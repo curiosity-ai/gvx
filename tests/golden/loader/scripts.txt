@@ -1,0 +1,432 @@
+newld => ok
+vdso => ok params=2000-3000
+mkdir /t 0755 => ok
+tmount /t '' => ok
+elf prog static_amd64 => ok len=1000
+put /t/prog prog 0755 => ok
+load /t/prog argv=prog,a,b env=HOME=/,X=1 => ok name="prog" os=0 nd=false userns=same secure=false ip=400100 sp=7f5196c80e40 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=prog
+vmas => ok v 400000-401000 *tmpfs.regularFile off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=*vfs.FileDescription name="" nm=0 lf=0 | v 7f5196481000-7f5196c81000 - off=0 rw-/rw-/rwx p1 gd1 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=- name="[stack]" nm=1 lf=7f5196c80000 | v 7f999164c000-7f999164d000 vvar off=0 r--/r--/r-- p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vvar name="" nm=0 lf=0 | v 7f999164d000-7f999164f000 vdso off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vdso name="" nm=0 lf=0 | p 7f5196c00000-7f5196c81000 mf off=3ff7f000 rwx/rw-/rwx cow0 p1 h0 im1 | c as=804000 locked=0 data=0 rss=81000 maxrss=81000 def=0 brk=401000-401000 pinned=0
+maps => ok 400000 401000 r-xp 0 0:3 2 /t/prog | 7f5196481000 7f5196c81000 rw-p 0 0:0 0 [stack] | 7f999164c000 7f999164d000 r--p 0 0:0 0 [vvar] | 7f999164d000 7f999164f000 r-xp 0 0:0 0  | ffffffffff600000 ffffffffff601000 r-xp 0 0:0 0 [vsyscall]
+auxv => ok 3=400040,4=38,5=1,9=400100,7=0,11=0,12=0,13=0,14=0,23=0,17=64,31=7f5196c80ff8,25=7f5196c80fe7,15=7f5196c80fe0,6=1000,33=7f999164d000,16=0,26=0
+stack => ok top=7f5196c81000 0300000000000000cc0fc896517f0000d10fc896517f0000d30fc896517f00000000000000000000d50fc896517f0000dc0fc896517f0000000000000000000003000000000000004000400000000000040000000000000038000000000000000500000000000000010000000000000009000000000000000001400000000000070000000000000000000000000000000b0000000000000000000000000000000c0000000000000000000000000000000d0000000000000000000000000000000e00000000000000000000000000000017000000000000000000000000000000110000000000000064000000000000001f00000000000000f80fc896517f00001900000000000000e70fc896517f00000f00000000000000e00fc896517f000006000000000000000010000000000000210000000000000000d06491997f0000100000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070726f670061006200484f4d453d2f00583d31007838365f3634007c742d6f139a4a0da82dacbab18b8120002f742f70726f6700
+mminfo => ok argv=7f5196c80fcc-7f5196c80fd5 envv=7f5196c80fd5-7f5196c80fe0 sigret=7f999164e000 exe=/t/prog layout=10000/7fffffff0000/2b0d11446000/7f999164f000/1/10000000000
+mem 400100 30 => ok 48c7c701000000488d35f200000048c7c20600000048c7c0010000000f0548c7c70700000048c7c0e70000000f050000
+mem 400200 8 => ok 68656c6c6f0a0000
+open w /t/prog wronly 0 => err=26 follow=true
+load /t/prog => ok name="prog" os=0 nd=false userns=same secure=false ip=400100 sp=7f22cb5f6e80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/prog
+mminfo => ok argv=7f22cb5f6fd8-7f22cb5f6fe0 envv=7f22cb5f6fe0-7f22cb5f6fe0 sigret=7f3095597000 exe=/t/prog layout=10000/7fffffff0000/2b760d4fd000/7f3095598000/1/10000000000
+load /t/prog seed=5 => ok name="prog" os=0 nd=false userns=same secure=false ip=400100 sp=7f67a0bc0e80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/prog
+mminfo => ok argv=7f67a0bc0fd8-7f67a0bc0fe0 envv=7f67a0bc0fe0-7f67a0bc0fe0 sigret=7f8aa82cd000 exe=/t/prog layout=10000/7fffffff0000/2b1bfa7c7000/7f8aa82ce000/1/10000000000
+elf at at_amd64 => ok len=1000
+put /t/at at 0755 => ok
+load /t/at => ok name="at" os=0 nd=false userns=same secure=false ip=10000100 sp=7fc4368d3e80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/at
+vmas => ok v 10000000-10001000 *tmpfs.regularFile off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=*vfs.FileDescription name="" nm=0 lf=0 | v 7f5d9f428000-7f5d9f429000 vvar off=0 r--/r--/r-- p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vvar name="" nm=0 lf=0 | v 7f5d9f429000-7f5d9f42b000 vdso off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vdso name="" nm=0 lf=0 | v 7fc4360d4000-7fc4368d4000 - off=0 rw-/rw-/rwx p1 gd1 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=- name="[stack]" nm=1 lf=7fc4368d3000 | p 7fc436800000-7fc4368d4000 mf off=3ff2c000 rwx/rw-/rwx cow0 p1 h0 im1 | c as=804000 locked=0 data=0 rss=d4000 maxrss=d4000 def=0 brk=10001000-10001000 pinned=0
+elf pie dyn_amd64 => ok len=1000
+put /t/pie pie 0755 => ok
+load /t/pie argv=pie => ok name="pie" os=0 nd=false userns=same secure=false ip=5652616ab100 sp=7f966b24ae80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=pie
+vmas => ok v 5652616ab000-5652616ac000 *tmpfs.regularFile off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=*vfs.FileDescription name="" nm=0 lf=0 | v 7f966aa4b000-7f966b24b000 - off=0 rw-/rw-/rwx p1 gd1 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=- name="[stack]" nm=1 lf=7f966b24a000 | v 7ff4a4372000-7ff4a4373000 vvar off=0 r--/r--/r-- p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vvar name="" nm=0 lf=0 | v 7ff4a4373000-7ff4a4375000 vdso off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vdso name="" nm=0 lf=0 | p 7f966b200000-7f966b24b000 mf off=3ffb5000 rwx/rw-/rwx cow0 p1 h0 im1 | c as=804000 locked=0 data=0 rss=4b000 maxrss=4b000 def=0 brk=5652616ac000-5652616ac000 pinned=0
+maps => ok 5652616ab000 5652616ac000 r-xp 0 0:3 4 /t/pie | 7f966aa4b000 7f966b24b000 rw-p 0 0:0 0 [stack] | 7ff4a4372000 7ff4a4373000 r--p 0 0:0 0 [vvar] | 7ff4a4373000 7ff4a4375000 r-xp 0 0:0 0  | ffffffffff600000 ffffffffff601000 r-xp 0 0:0 0 [vsyscall]
+auxv => ok 3=5652616ab040,4=38,5=1,9=5652616ab100,7=0,11=0,12=0,13=0,14=0,23=0,17=64,31=7f966b24aff9,25=7f966b24afe8,15=7f966b24afe1,6=1000,33=7ff4a4373000,16=0,26=0
+mminfo => ok argv=7f966b24afdc-7f966b24afe0 envv=7f966b24afe0-7f966b24afe0 sigret=7ff4a4374000 exe=/t/pie layout=10000/7fffffff0000/2ab1fe720000/7ff4a4375000/1/10000000000
+elf cat cat_amd64 => ok len=1000
+put /t/cat cat 0755 => ok
+load /t/cat argv=cat,/t/prog => ok name="cat" os=0 nd=false userns=same secure=false ip=560e8c877100 sp=7f67a0bc0e60 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=cat
+auxv => ok 3=560e8c877040,4=38,5=1,9=560e8c877100,7=0,11=0,12=0,13=0,14=0,23=0,17=64,31=7f67a0bc0ff9,25=7f67a0bc0fe8,15=7f67a0bc0fe1,6=1000,33=7f8aa82cc000,16=0,26=0
+elf write write_amd64 => ok len=1000
+put /t/write write 0755 => ok
+load /t/write => ok name="write" os=0 nd=false userns=same secure=false ip=55cab8a43100 sp=7f38d5537e60 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/write
+vmas => ok v 55cab8a43000-55cab8a44000 *tmpfs.regularFile off=0 rwx/rwx/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=*vfs.FileDescription name="" nm=0 lf=0 | v 7f21ad215000-7f21ad216000 vvar off=0 r--/r--/r-- p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vvar name="" nm=0 lf=0 | v 7f21ad216000-7f21ad218000 vdso off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vdso name="" nm=0 lf=0 | v 7f38d4d38000-7f38d5538000 - off=0 rw-/rw-/rwx p1 gd1 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=- name="[stack]" nm=1 lf=7f38d5537000 | p 7f38d5400000-7f38d5538000 mf off=3fec8000 rwx/rw-/rwx cow0 p1 h0 im1 | c as=804000 locked=0 data=1000 rss=138000 maxrss=138000 def=0 brk=55cab8a44000-55cab8a44000 pinned=0
+elf http http_amd64 => ok len=1000
+put /t/http http 0755 => ok
+load /t/http => ok name="http" os=0 nd=false userns=same secure=false ip=400100 sp=7f0a0aeade80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/http
+vmas => ok v 400000-401000 *tmpfs.regularFile off=0 rwx/rwx/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=*vfs.FileDescription name="" nm=0 lf=0 | v 7f0a0a6ae000-7f0a0aeae000 - off=0 rw-/rw-/rwx p1 gd1 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=- name="[stack]" nm=1 lf=7f0a0aead000 | v 7fb7b215e000-7fb7b215f000 vvar off=0 r--/r--/r-- p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vvar name="" nm=0 lf=0 | v 7fb7b215f000-7fb7b2161000 vdso off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vdso name="" nm=0 lf=0 | p 7f0a0ae00000-7f0a0aeae000 mf off=3ff52000 rwx/rw-/rwx cow0 p1 h0 im1 | c as=804000 locked=0 data=1000 rss=ae000 maxrss=ae000 def=0 brk=401000-401000 pinned=0
+elf fork fork_amd64 => ok len=1000
+put /t/fork fork 0755 => ok
+load /t/fork => ok name="fork" os=0 nd=false userns=same secure=false ip=56430fddb100 sp=7fdb3f813e80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/fork
+elf averyveryverylongname static_amd64 => ok len=1000
+put /t/averyveryverylongname averyveryverylongname 0755 => ok
+load /t/averyveryverylongname => ok name="averyveryverylo" os=0 nd=false userns=same secure=false ip=400100 sp=7fac7418ae40 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/averyveryverylongname
+dropmm => ok
+vmas => nomm
+newld => ok
+vdso => ok params=2000-3000
+mkdir /t 0755 => ok
+tmount /t '' => ok
+elf a1 static_arm64 => ok len=1000
+put /t/a1 a1 0755 => ok
+load /t/a1 => err=8 "failed to load /t/a1: exec format error" opened=1 trav=7 argv0=/t/a1
+elf a2 dyn_arm64 => ok len=1000
+put /t/a2 a2 0755 => ok
+load /t/a2 => err=8 "failed to load /t/a2: exec format error" opened=1 trav=7 argv0=/t/a2
+elf a3 shared_arm64 => ok len=3000
+put /t/a3 a3 0755 => ok
+load /t/a3 => err=8 "failed to load /t/a3: exec format error" opened=1 trav=7 argv0=/t/a3
+elf a4 cat_arm64 => ok len=1000
+put /t/a4 a4 0755 => ok
+load /t/a4 => err=8 "failed to load /t/a4: exec format error" opened=1 trav=7 argv0=/t/a4
+elf a5 write_arm64 => ok len=1000
+put /t/a5 a5 0755 => ok
+load /t/a5 => err=8 "failed to load /t/a5: exec format error" opened=1 trav=7 argv0=/t/a5
+elf a6 http_arm64 => ok len=1000
+put /t/a6 a6 0755 => ok
+load /t/a6 => err=8 "failed to load /t/a6: exec format error" opened=1 trav=7 argv0=/t/a6
+elf a7 fork_arm64 => ok len=1000
+put /t/a7 a7 0755 => ok
+load /t/a7 => err=8 "failed to load /t/a7: exec format error" opened=1 trav=7 argv0=/t/a7
+elf a8 at_arm64 => ok len=1000
+put /t/a8 a8 0755 => ok
+load /t/a8 => err=8 "failed to load /t/a8: exec format error" opened=1 trav=7 argv0=/t/a8
+newld => ok
+vdso => ok params=2000-3000
+mkdir /t 0755 => ok
+tmount /t '' => ok
+elf b static_amd64 4:u8:1 => ok len=1000
+put /t/b b 0755 => ok
+load /t/b => err=8 "failed to load /t/b: exec format error" opened=1 trav=7 argv0=/t/b
+elf b static_amd64 5:u8:2 => ok len=1000
+put /t/b b 0755 => ok
+load /t/b => err=8 "failed to load /t/b: exec format error" opened=1 trav=7 argv0=/t/b
+elf b static_amd64 6:u8:0 => ok len=1000
+put /t/b b 0755 => ok
+load /t/b => err=8 "failed to load /t/b: exec format error" opened=1 trav=7 argv0=/t/b
+elf b static_amd64 7:u8:9 => ok len=1000
+put /t/b b 0755 => ok
+load /t/b => ok name="b" os=0 nd=false userns=same secure=false ip=400100 sp=7fc4368d3e80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/b
+elf b static_amd64 12:u16:3 => ok len=1000
+put /t/b b 0755 => ok
+load /t/b => err=8 "failed to load /t/b: exec format error" opened=1 trav=7 argv0=/t/b
+elf b static_amd64 10:u16:1 => ok len=1000
+put /t/b b 0755 => ok
+load /t/b => err=8 "failed to load /t/b: exec format error" opened=1 trav=7 argv0=/t/b
+elf b static_amd64 10:u16:4 => ok len=1000
+put /t/b b 0755 => ok
+load /t/b => err=8 "failed to load /t/b: exec format error" opened=1 trav=7 argv0=/t/b
+elf b static_amd64 36:u16:20 => ok len=1000
+put /t/b b 0755 => ok
+load /t/b => err=8 "failed to load /t/b: exec format error" opened=1 trav=7 argv0=/t/b
+elf b static_amd64 38:u16:0 => ok len=1000
+put /t/b b 0755 => ok
+load /t/b => err=8 "failed to load /t/b: exec format error" opened=1 trav=7 argv0=/t/b
+elf b static_amd64 38:u16:49 => ok len=1000
+put /t/b b 0755 => ok
+load /t/b => err=8 "failed to load /t/b: exec format error" opened=1 trav=7 argv0=/t/b
+elf b static_amd64 38:u16:4a => ok len=1000
+put /t/b b 0755 => ok
+load /t/b => err=8 "failed to load /t/b: exec format error" opened=1 trav=7 argv0=/t/b
+elf b static_amd64 20:u64:8000000000000000 => ok len=1000
+put /t/b b 0755 => ok
+load /t/b => err=8 "failed to load /t/b: exec format error" opened=1 trav=7 argv0=/t/b
+elf b static_amd64 20:u64:7fffffffffffffff => ok len=1000
+put /t/b b 0755 => ok
+load /t/b => err=8 "failed to load /t/b: exec format error" opened=1 trav=7 argv0=/t/b
+elf b static_amd64 20:u64:2000 => ok len=1000
+put /t/b b 0755 => ok
+load /t/b => err=8 "failed to load /t/b: exec format error" opened=1 trav=7 argv0=/t/b
+elf b static_amd64 20:u64:fe0 => ok len=1000
+put /t/b b 0755 => ok
+load /t/b => err=8 "failed to load /t/b: exec format error" opened=1 trav=7 argv0=/t/b
+elf b static_amd64 len:3 => ok len=3
+put /t/b b 0755 => ok
+load /t/b => err=8 "failed to load /t/b: exec format error" opened=1 trav=7 argv0=/t/b
+elf b static_amd64 len:0 => ok len=0
+put /t/b b 0755 => ok
+load /t/b => err=8 "failed to load /t/b: exec format error" opened=1 trav=7 argv0=/t/b
+elf b static_amd64 len:30 => ok len=30
+put /t/b b 0755 => ok
+load /t/b => err=8 "failed to load /t/b: exec format error" opened=1 trav=7 argv0=/t/b
+elf b static_amd64 len:10 => ok len=10
+put /t/b b 0755 => ok
+load /t/b => err=8 "failed to load /t/b: exec format error" opened=1 trav=7 argv0=/t/b
+elf b static_amd64 0:u8:7e => ok len=1000
+put /t/b b 0755 => ok
+load /t/b => err=8 "failed to load /t/b: exec format error" opened=1 trav=7 argv0=/t/b
+elf b static_amd64 3:u8:0 => ok len=1000
+put /t/b b 0755 => ok
+load /t/b => err=8 "failed to load /t/b: exec format error" opened=1 trav=7 argv0=/t/b
+newld => ok
+vdso => ok params=2000-3000
+mkdir /t 0755 => ok
+tmount /t '' => ok
+elf s static_amd64 38:u16:2 78:u32:1 7c:u32:4 88:u64:200000 98:u64:1000 a0:u64:1000 a8:u64:1000 => ok len=1000
+put /t/s s 0755 => ok
+load /t/s => err=8 "failed to load /t/s: exec format error" opened=1 trav=7 argv0=/t/s
+elf s static_amd64 68:u64:ffffffffffffffff => ok len=1000
+put /t/s s 0755 => ok
+load /t/s => err=8 "failed to load /t/s: exec format error" opened=1 trav=7 argv0=/t/s
+elf s static_amd64 48:u64:10 => ok len=1000
+put /t/s s 0755 => ok
+load /t/s => err=22 "failed to load /t/s: invalid argument" opened=1 trav=7 argv0=/t/s
+elf s static_amd64 48:u64:3000 => ok len=1000
+put /t/s s 0755 => ok
+load /t/s => ok name="s" os=0 nd=false userns=same secure=false ip=400100 sp=7fc4368d3e80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/s
+elf s static_amd64 60:u64:110 68:u64:3000 => ok len=1000
+put /t/s s 0755 => ok
+load /t/s => ok name="s" os=0 nd=false userns=same secure=false ip=400100 sp=7f966b24ae80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/s
+vmas => ok v 400000-401000 *tmpfs.regularFile off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=*vfs.FileDescription name="" nm=0 lf=400000 | v 401000-403000 - off=0 rwx/rwx/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=- name="" nm=0 lf=401000 | v 7f966aa4b000-7f966b24b000 - off=0 rw-/rw-/rwx p1 gd1 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=- name="[stack]" nm=1 lf=7f966b24a000 | v 7ff4a4372000-7ff4a4373000 vvar off=0 r--/r--/r-- p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vvar name="" nm=0 lf=0 | v 7ff4a4373000-7ff4a4375000 vdso off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vdso name="" nm=0 lf=0 | p 400000-401000 mf off=3ffff000 rwx/r-x/rwx cow0 p1 h0 im1 | p 401000-403000 mf off=3fffd000 rwx/rwx/rwx cow0 p1 h0 im0 | p 7f966b200000-7f966b24b000 mf off=3ffb2000 rwx/rw-/rwx cow0 p1 h0 im1 | c as=806000 locked=0 data=2000 rss=4e000 maxrss=4e000 def=0 brk=403000-403000 pinned=0
+mem 400100 20 => ok 48c7c701000000488d35f200000048c700000000000000000000000000000000
+mem 401ff0 20 => ok 0000000000000000000000000000000000000000000000000000000000000000
+elf s static_amd64 60:u64:110 68:u64:3800 44:u32:7 => ok len=1000
+put /t/s s 0755 => ok
+load /t/s => ok name="s" os=0 nd=false userns=same secure=false ip=400100 sp=7f67a0bc0e80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/s
+vmas => ok v 400000-401000 *tmpfs.regularFile off=0 rwx/rwx/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=*vfs.FileDescription name="" nm=0 lf=400000 | v 401000-404000 - off=0 rwx/rwx/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=- name="" nm=0 lf=401000 | v 7f67a03c1000-7f67a0bc1000 - off=0 rw-/rw-/rwx p1 gd1 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=- name="[stack]" nm=1 lf=7f67a0bc0000 | v 7f8aa82cb000-7f8aa82cc000 vvar off=0 r--/r--/r-- p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vvar name="" nm=0 lf=0 | v 7f8aa82cc000-7f8aa82ce000 vdso off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vdso name="" nm=0 lf=0 | p 400000-401000 mf off=3ffff000 rwx/rwx/rwx cow0 p1 h0 im1 | p 401000-404000 mf off=3fffc000 rwx/rwx/rwx cow0 p1 h0 im0 | p 7f67a0a00000-7f67a0bc1000 mf off=3fe3b000 rwx/rw-/rwx cow0 p1 h0 im1 | c as=807000 locked=0 data=4000 rss=1c5000 maxrss=1c5000 def=0 brk=404000-404000 pinned=0
+elf s static_amd64 38:u16:2 60:u64:800 68:u64:800 78:u32:1 7c:u32:6 80:u64:800 88:u64:400800 90:u64:400800 98:u64:800 a0:u64:800 a8:u64:1000 => ok len=1000
+put /t/s s 0755 => ok
+load /t/s => ok name="s" os=0 nd=false userns=same secure=false ip=400100 sp=7f38d5537e80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/s
+vmas => ok v 400000-401000 *tmpfs.regularFile off=0 rwx/rwx/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=*vfs.FileDescription name="" nm=0 lf=0 | v 7f21ad215000-7f21ad216000 vvar off=0 r--/r--/r-- p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vvar name="" nm=0 lf=0 | v 7f21ad216000-7f21ad218000 vdso off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vdso name="" nm=0 lf=0 | v 7f38d4d38000-7f38d5538000 - off=0 rw-/rw-/rwx p1 gd1 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=- name="[stack]" nm=1 lf=7f38d5537000 | p 7f38d5400000-7f38d5538000 mf off=3fec8000 rwx/rw-/rwx cow0 p1 h0 im1 | c as=804000 locked=0 data=1000 rss=138000 maxrss=138000 def=0 brk=401000-401000 pinned=0
+maps => ok 400000 401000 rwxp 0 0:3 2 /t/s | 7f21ad215000 7f21ad216000 r--p 0 0:0 0 [vvar] | 7f21ad216000 7f21ad218000 r-xp 0 0:0 0  | 7f38d4d38000 7f38d5538000 rw-p 0 0:0 0 [stack] | ffffffffff600000 ffffffffff601000 r-xp 0 0:0 0 [vsyscall]
+elf s static_amd64 38:u16:2 78:u32:1 7c:u32:6 88:u64:500000 a8:u64:1000 => ok len=1000
+put /t/s s 0755 => ok
+load /t/s => ok name="s" os=0 nd=false userns=same secure=false ip=400100 sp=7f0a0aeade80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/s
+vmas => ok v 400000-401000 *tmpfs.regularFile off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=*vfs.FileDescription name="" nm=0 lf=0 | v 7f0a0a6ae000-7f0a0aeae000 - off=0 rw-/rw-/rwx p1 gd1 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=- name="[stack]" nm=1 lf=7f0a0aead000 | v 7fb7b215e000-7fb7b215f000 vvar off=0 r--/r--/r-- p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vvar name="" nm=0 lf=0 | v 7fb7b215f000-7fb7b2161000 vdso off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vdso name="" nm=0 lf=0 | p 7f0a0ae00000-7f0a0aeae000 mf off=3ff52000 rwx/rw-/rwx cow0 p1 h0 im1 | c as=804000 locked=0 data=0 rss=ae000 maxrss=ae000 def=0 brk=500000-500000 pinned=0
+elf s static_amd64 60:u64:800 68:u64:801 => ok len=1000
+put /t/s s 0755 => ok
+load /t/s => ok name="s" os=0 nd=false userns=same secure=false ip=400100 sp=7fdb3f813e80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/s
+mem 400800 8 => ok 0000000000000000
+elf s static_amd64 50:u64:400010 58:u64:400010 48:u64:10 => ok len=1000
+put /t/s s 0755 => ok
+load /t/s => ok name="s" os=0 nd=false userns=same secure=false ip=400100 sp=7fac7418ae80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/s
+vmas => ok v 400000-402000 *tmpfs.regularFile off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=*vfs.FileDescription name="" nm=0 lf=0 | v 7fac7398b000-7fac7418b000 - off=0 rw-/rw-/rwx p1 gd1 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=- name="[stack]" nm=1 lf=7fac7418a000 | v 7fe4bb001000-7fe4bb002000 vvar off=0 r--/r--/r-- p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vvar name="" nm=0 lf=0 | v 7fe4bb002000-7fe4bb004000 vdso off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vdso name="" nm=0 lf=0 | p 7fac74000000-7fac7418b000 mf off=3fe75000 rwx/rw-/rwx cow0 p1 h0 im1 | c as=805000 locked=0 data=0 rss=18b000 maxrss=18b000 def=0 brk=402000-402000 pinned=0
+elf s dyn_amd64 38:u16:2 78:u32:1 7c:u32:6 80:u64:0 88:u64:100000 98:u64:1000 a0:u64:1000 a8:u64:1000 => ok len=1000
+put /t/s s 0755 => ok
+load /t/s => ok name="s" os=0 nd=false userns=same secure=false ip=55bb68183100 sp=7f7ea9af0e80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/s
+vmas => ok v 55bb68183000-55bb68184000 *tmpfs.regularFile off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=*vfs.FileDescription name="" nm=0 lf=0 | v 55bb68283000-55bb68284000 *tmpfs.regularFile off=0 rw-/rw-/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=*vfs.FileDescription name="" nm=0 lf=0 | v 7f7bc0f5b000-7f7bc0f5c000 vvar off=0 r--/r--/r-- p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vvar name="" nm=0 lf=0 | v 7f7bc0f5c000-7f7bc0f5e000 vdso off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vdso name="" nm=0 lf=0 | v 7f7ea92f1000-7f7ea9af1000 - off=0 rw-/rw-/rwx p1 gd1 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=- name="[stack]" nm=1 lf=7f7ea9af0000 | p 7f7ea9a00000-7f7ea9af1000 mf off=3ff0f000 rwx/rw-/rwx cow0 p1 h0 im1 | c as=805000 locked=0 data=1000 rss=f1000 maxrss=f1000 def=0 brk=55bb68284000-55bb68284000 pinned=0
+elf s dyn_amd64 50:u64:200000 58:u64:200000 18:u64:200100 => ok len=1000
+put /t/s s 0755 => ok
+load /t/s => ok name="s" os=0 nd=false userns=same secure=false ip=55779353f100 sp=7f4fde467e80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/s
+vmas => ok v 55779353f000-557793540000 *tmpfs.regularFile off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=*vfs.FileDescription name="" nm=0 lf=0 | v 7f12c4ea4000-7f12c4ea5000 vvar off=0 r--/r--/r-- p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vvar name="" nm=0 lf=0 | v 7f12c4ea5000-7f12c4ea7000 vdso off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vdso name="" nm=0 lf=0 | v 7f4fddc68000-7f4fde468000 - off=0 rw-/rw-/rwx p1 gd1 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=- name="[stack]" nm=1 lf=7f4fde467000 | p 7f4fde400000-7f4fde468000 mf off=3ff98000 rwx/rw-/rwx cow0 p1 h0 im1 | c as=804000 locked=0 data=0 rss=68000 maxrss=68000 def=0 brk=557793540000-557793540000 pinned=0
+mminfo => ok argv=7f4fde467fdb-7f4fde467fe0 envv=7f4fde467fe0-7f4fde467fe0 sigret=7f12c4ea6000 exe=/t/s layout=10000/7fffffff0000/2b93ddbee000/7f12c4ea7000/1/10000000000
+elf s dyn_amd64 18:u64:ffffffffffffff00 => ok len=1000
+put /t/s s 0755 => ok
+load /t/s => ok name="s" os=0 nd=false userns=same secure=false ip=0 sp=7f2013ddde80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/s
+elf s static_amd64 38:u16:3 78:u32:6 b0:u32:7 e8:u32:6474e551 => ok len=1000
+put /t/s s 0755 => ok
+load /t/s => ok name="s" os=0 nd=false userns=same secure=false ip=400100 sp=7ff248744e80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/s
+auxv => ok 3=400040,4=38,5=3,9=400100,7=0,11=0,12=0,13=0,14=0,23=0,17=64,31=7ff248744ffb,25=7ff248744fea,15=7ff248744fe3,6=1000,33=7f3fced48000,16=0,26=0
+newld => ok
+vdso => ok params=2000-3000
+mkdir /t 0755 => ok
+tmount /t '' => ok
+elf ld dyn_amd64 => ok len=1000
+put /t/ld.so ld 0755 => ok
+elf main static_amd64 38:u16:2 78:u32:3 7c:u32:4 80:u64:f00 88:u64:400f00 98:u64:9 a0:u64:9 a8:u64:1 f00:str:/t/ld.so => ok len=1000
+put /t/main main 0755 => ok
+load /t/main argv=main => ok name="main" os=0 nd=false userns=same secure=false ip=7f999164e100 sp=7f5196c80e80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=2 trav=40 argv0=main
+vmas => ok v 400000-401000 *tmpfs.regularFile off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=*vfs.FileDescription name="" nm=0 lf=0 | v 7f5196481000-7f5196c81000 - off=0 rw-/rw-/rwx p1 gd1 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=- name="[stack]" nm=1 lf=7f5196c80000 | v 7f999164b000-7f999164c000 vvar off=0 r--/r--/r-- p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vvar name="" nm=0 lf=0 | v 7f999164c000-7f999164e000 vdso off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vdso name="" nm=0 lf=0 | v 7f999164e000-7f999164f000 *tmpfs.regularFile off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=*vfs.FileDescription name="" nm=0 lf=0 | p 7f5196c00000-7f5196c81000 mf off=3ff7f000 rwx/rw-/rwx cow0 p1 h0 im1 | c as=805000 locked=0 data=0 rss=81000 maxrss=81000 def=0 brk=401000-401000 pinned=0
+auxv => ok 3=400040,4=38,5=2,9=400100,7=7f999164e000,11=0,12=0,13=0,14=0,23=0,17=64,31=7f5196c80ff8,25=7f5196c80fe7,15=7f5196c80fe0,6=1000,33=7f999164c000,16=0,26=0
+mminfo => ok argv=7f5196c80fdb-7f5196c80fe0 envv=7f5196c80fe0-7f5196c80fe0 sigret=7f999164d000 exe=/t/main layout=10000/7fffffff0000/2b0d11446000/7f999164f000/1/10000000000
+stack => ok top=7f5196c81000 0100000000000000db0fc896517f00000000000000000000000000000000000003000000000000004000400000000000040000000000000038000000000000000500000000000000020000000000000009000000000000000001400000000000070000000000000000e06491997f00000b0000000000000000000000000000000c0000000000000000000000000000000d0000000000000000000000000000000e00000000000000000000000000000017000000000000000000000000000000110000000000000064000000000000001f00000000000000f80fc896517f00001900000000000000e70fc896517f00000f00000000000000e00fc896517f000006000000000000000010000000000000210000000000000000c06491997f0000100000000000000000000000000000001a0000000000000000000000000000000000000000000000000000000000000000000000000000000000006d61696e007838365f3634007c742d6f139a4a0da82dacbab18b8120002f742f6d61696e00
+elf pmain dyn_amd64 38:u16:2 78:u32:3 7c:u32:4 80:u64:f00 88:u64:f00 98:u64:9 a0:u64:9 a8:u64:1 f00:str:/t/ld.so => ok len=1000
+put /t/pmain pmain 0755 => ok
+load /t/pmain => ok name="pmain" os=0 nd=false userns=same secure=false ip=7f3095597100 sp=7f22cb5f6e60 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=2 trav=40 argv0=/t/pmain
+vmas => ok v 561ddf137000-561ddf138000 *tmpfs.regularFile off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=*vfs.FileDescription name="" nm=0 lf=0 | v 7f22cadf7000-7f22cb5f7000 - off=0 rw-/rw-/rwx p1 gd1 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=- name="[stack]" nm=1 lf=7f22cb5f6000 | v 7f3095594000-7f3095595000 vvar off=0 r--/r--/r-- p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vvar name="" nm=0 lf=0 | v 7f3095595000-7f3095597000 vdso off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vdso name="" nm=0 lf=0 | v 7f3095597000-7f3095598000 *tmpfs.regularFile off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=*vfs.FileDescription name="" nm=0 lf=0 | p 7f22cb400000-7f22cb5f7000 mf off=3fe09000 rwx/rw-/rwx cow0 p1 h0 im1 | c as=805000 locked=0 data=0 rss=1f7000 maxrss=1f7000 def=0 brk=561ddf138000-561ddf138000 pinned=0
+auxv => ok 3=561ddf137040,4=38,5=2,9=561ddf137100,7=7f3095597000,11=0,12=0,13=0,14=0,23=0,17=64,31=7f22cb5f6ff7,25=7f22cb5f6fe6,15=7f22cb5f6fdf,6=1000,33=7f3095595000,16=0,26=0
+elf rel static_amd64 38:u16:2 78:u32:3 7c:u32:4 80:u64:f00 98:u64:6 a0:u64:6 f00:str:ld.so => ok len=1000
+put /t/rel rel 0755 => ok
+load /t/rel => err=2 "failed to load /t/rel: no such file or directory" opened=1 trav=40 argv0=/t/rel
+cd /t => ok mnt=3 anon path=/t
+load /t/rel => ok name="rel" os=0 nd=false userns=same secure=false ip=7f5d9f42a100 sp=7fc4368d3e80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=2 trav=40 argv0=/t/rel
+cd / => ok mnt=2 ino=1 path=/
+elf i static_amd64 38:u16:2 78:u32:3 80:u64:f00 98:u64:7 f00:str:/t/nope => ok len=1000
+put /t/i i 0755 => ok
+load /t/i => err=8 "failed to load /t/i: exec format error" opened=1 trav=7 argv0=/t/i
+put /t/ldscript ld 0755 => ok
+putscript /t/ldscript 0755 #!/t/prog => ok
+elf i static_amd64 38:u16:2 78:u32:3 80:u64:f00 98:u64:d f00:str:/t/ldscript => ok len=1000
+put /t/i i 0755 => ok
+load /t/i => err=80 "failed to load /t/i: accessing a corrupted shared library" opened=2 trav=40 argv0=/t/i
+elf ldarm dyn_arm64 => ok len=1000
+put /t/ldarm ldarm 0755 => ok
+elf i static_amd64 38:u16:2 78:u32:3 80:u64:f00 98:u64:b f00:str:/t/ldarm => ok len=1000
+put /t/i i 0755 => ok
+load /t/i => err=80 "failed to load /t/i: accessing a corrupted shared library" opened=2 trav=40 argv0=/t/i
+put /t/ldmain main 0755 => ok
+elf i static_amd64 38:u16:2 78:u32:3 80:u64:f00 98:u64:b f00:str:/t/ldmain => ok len=1000
+put /t/i i 0755 => ok
+load /t/i => err=8 "failed to load /t/i: exec format error" opened=2 trav=40 argv0=/t/i
+elf i static_amd64 38:u16:2 78:u32:3 80:u64:f00 98:u64:8 f00:str:/t/ld.so => ok len=1000
+put /t/i i 0755 => ok
+load /t/i => err=8 "failed to load /t/i: exec format error" opened=1 trav=7 argv0=/t/i
+elf i static_amd64 38:u16:2 78:u32:3 80:u64:f00 98:u64:2 => ok len=1000
+put /t/i i 0755 => ok
+load /t/i => err=13 "failed to load /t/i: permission denied" opened=1 trav=7 argv0=/t/i
+elf i static_amd64 38:u16:2 78:u32:3 80:u64:f00 98:u64:1 => ok len=1000
+put /t/i i 0755 => ok
+load /t/i => err=8 "failed to load /t/i: exec format error" opened=1 trav=7 argv0=/t/i
+elf i static_amd64 38:u16:2 78:u32:3 80:u64:f00 98:u64:1001 => ok len=1000
+put /t/i i 0755 => ok
+load /t/i => err=8 "failed to load /t/i: exec format error" opened=1 trav=7 argv0=/t/i
+elf i static_amd64 38:u16:2 78:u32:3 80:u64:8000000000000000 98:u64:9 => ok len=1000
+put /t/i i 0755 => ok
+load /t/i => err=8 "failed to load /t/i: exec format error" opened=1 trav=7 argv0=/t/i
+elf i static_amd64 38:u16:2 78:u32:3 80:u64:ffc 98:u64:9 => ok len=1000
+put /t/i i 0755 => ok
+load /t/i => err=8 "failed to load /t/i: exec format error" opened=1 trav=7 argv0=/t/i
+elf i static_amd64 38:u16:2 78:u32:3 80:u64:f00 98:u64:9 f00:str:/t/ld.so f05:u8:0 => ok len=1000
+put /t/i i 0755 => ok
+load /t/i => err=2 "failed to load /t/i: no such file or directory" opened=1 trav=40 argv0=/t/i
+elf i static_amd64 38:u16:2 78:u32:3 80:u64:f00 98:u64:3 f00:str:/t => ok len=1000
+put /t/i i 0755 => ok
+load /t/i => err=13 "failed to load /t/i: permission denied" opened=1 trav=40 argv0=/t/i
+put /t/ldro ld 0644 => ok
+elf i static_amd64 38:u16:2 78:u32:3 80:u64:f00 98:u64:9 f00:str:/t/ldro => ok len=1000
+put /t/i i 0755 => ok
+load /t/i => err=13 "failed to load /t/i: permission denied" opened=1 trav=40 argv0=/t/i
+symlink ld.so /t/ldlink => ok
+elf i static_amd64 38:u16:2 78:u32:3 80:u64:f00 98:u64:b f00:str:/t/ldlink => ok len=1000
+put /t/i i 0755 => ok
+load /t/i nofinal => ok name="i" os=0 nd=false userns=same secure=false ip=7f99e1a8f100 sp=7f371cd1de80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=2 trav=40 argv0=/t/i
+elf bad static_amd64 4:u8:1 => ok len=1000
+put /t/ldbad bad 0755 => ok
+elf i static_amd64 38:u16:2 78:u32:3 80:u64:f00 98:u64:b f00:str:/t/ldbad => ok len=1000
+put /t/i i 0755 => ok
+load /t/i => err=80 "failed to load /t/i: accessing a corrupted shared library" opened=2 trav=40 argv0=/t/i
+elf ldbig dyn_amd64 68:u64:ffffffffffff0000 => ok len=1000
+put /t/ldbig ldbig 0755 => ok
+elf i static_amd64 38:u16:2 78:u32:3 80:u64:f00 98:u64:b f00:str:/t/ldbig => ok len=1000
+put /t/i i 0755 => ok
+load /t/i => err=12 "failed to load /t/i: out of memory" opened=2 trav=40 argv0=/t/i
+newld => ok
+vdso => ok params=2000-3000
+mkdir /t 0755 => ok
+tmount /t '' => ok
+elf prog static_amd64 => ok len=1000
+put /t/prog prog 0755 => ok
+putscript /t/s1 0755 #!/t/prog => ok
+load /t/s1 argv=s1,x => ok name="s1" os=0 nd=false userns=same secure=false ip=400100 sp=7f5196c80e60 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=2 trav=40 argv0=/t/s1
+putscript /t/s2 0755 #!\t /t/prog \t arg one\t two \nrest => ok
+load /t/s2 argv=s2,x => ok name="s2" os=0 nd=false userns=same secure=false ip=400100 sp=7f22cb5f6e40 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=2 trav=40 argv0=/t/s2
+load /t/s2 argv= => ok name="s2" os=0 nd=false userns=same secure=false ip=400100 sp=7ff301f6de60 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=2 trav=40 argv0=-
+putscript /t/s3 0755 #!/t/s1 => ok
+load /t/s3 => ok name="s3" os=0 nd=false userns=same secure=false ip=400100 sp=7fc4368d3e60 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=3 trav=40 argv0=/t/s3
+putscript /t/loop 0755 #!/t/loop => ok
+load /t/loop => err=40 "failed to load /t/loop: too many symbolic links encountered" opened=6 trav=40 argv0=/t/loop
+putscript /t/l1 0755 #!/t/l2 => ok
+putscript /t/l2 0755 #!/t/l3 => ok
+putscript /t/l3 0755 #!/t/l4 => ok
+putscript /t/l4 0755 #!/t/l5 => ok
+putscript /t/l5 0755 #!/t/prog => ok
+load /t/l1 => ok name="l1" os=0 nd=false userns=same secure=false ip=400100 sp=7f67a0bc0e40 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=6 trav=40 argv0=/t/l1
+putscript /t/l0 0755 #!/t/l1 => ok
+load /t/l0 => err=40 "failed to load /t/l0: too many symbolic links encountered" opened=6 trav=40 argv0=/t/l0
+putscript /t/empty 0755 #! => ok
+load /t/empty => err=8 "failed to load /t/empty: exec format error" opened=1 trav=7 argv0=/t/empty
+putscript /t/blank 0755 #!\t \n/t/prog => ok
+load /t/blank => err=8 "failed to load /t/blank: exec format error" opened=1 trav=7 argv0=/t/blank
+putlong /t/long 0755 /t/prog 200 => ok
+load /t/long => ok name="long" os=0 nd=false userns=same secure=false ip=400100 sp=7fac7418ade0 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=2 trav=40 argv0=/t/long
+putlong /t/long2 0755 /t/prog 130 => ok
+load /t/long2 => ok name="long2" os=0 nd=false userns=same secure=false ip=400100 sp=7f7ea9af0de0 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=2 trav=40 argv0=/t/long2
+putscript /t/short 0755 #!a => ok
+load /t/short => err=2 "failed to load /t/short: no such file or directory" opened=1 trav=40 argv0=/t/short
+cd /t => ok mnt=3 anon path=/t
+putscript /t/a 0755 #!/t/prog => ok
+load /t/short => ok name="short" os=0 nd=false userns=same secure=false ip=400100 sp=7f2013ddde40 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=3 trav=40 argv0=/t/short
+load short => ok name="short" os=0 nd=false userns=same secure=false ip=400100 sp=7ff248744e60 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=3 trav=40 argv0=short
+cd / => ok mnt=2 ino=1 path=/
+load /t/s1 cloexec => err=2 "failed to load /t/s1: no such file or directory" opened=1 trav=7 argv0=/t/s1
+putscript /t/missing 0755 #!/t/nope => ok
+load /t/missing => err=2 "failed to load /t/missing: no such file or directory" opened=1 trav=40 argv0=/t/missing
+putscript /t/noexec 0755 #!/t/text => ok
+putscript /t/text 0644 text => ok
+load /t/noexec => err=13 "failed to load /t/noexec: permission denied" opened=1 trav=40 argv0=/t/noexec
+load /t/text => err=13 "failed to load /t/text: permission denied" opened=0 trav=7 argv0=/t/text
+putscript /t/notelf 0755 \x7fELX => ok
+load /t/notelf => err=8 "failed to load /t/notelf: exec format error" opened=1 trav=7 argv0=/t/notelf
+putscript /t/zero 0755 => ok
+load /t/zero => err=8 "failed to load /t/zero: exec format error" opened=1 trav=7 argv0=/t/zero
+putscript /t/one 0755 # => ok
+load /t/one => err=8 "failed to load /t/one: exec format error" opened=1 trav=7 argv0=/t/one
+newld => ok
+vdso => ok params=2000-3000
+mkdir /t 0755 => ok
+tmount /t '' => ok
+elf prog static_amd64 => ok len=1000
+put /t/prog prog 0755 => ok
+load '' => err=2 "failed to load : no such file or directory" opened=0 trav=7 argv0=
+load /t/none => err=2 "failed to load /t/none: no such file or directory" opened=0 trav=7 argv0=/t/none
+load /t => err=13 "failed to load /t: permission denied" opened=0 trav=7 argv0=/t
+load /t/prog/x => err=20 "failed to load /t/prog/x: not a directory" opened=0 trav=7 argv0=/t/prog/x
+cd /t => ok mnt=3 anon path=/t
+load prog => ok name="prog" os=0 nd=false userns=same secure=false ip=400100 sp=7f966b24ae80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=prog
+load ./prog argv=x => ok name="prog" os=0 nd=false userns=same secure=false ip=400100 sp=7f67a0bc0e80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=x
+cd / => ok mnt=2 ino=1 path=/
+symlink prog /t/link => ok
+load /t/link => ok name="link" os=0 nd=false userns=same secure=false ip=400100 sp=7f38d5537e80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/link
+load /t/link nofinal => err=40 "failed to load /t/link: too many symbolic links encountered" opened=0 trav=7 argv0=/t/link
+symlink /t/link /t/link2 => ok
+load /t/link2 => ok name="link2" os=0 nd=false userns=same secure=false ip=400100 sp=7fdb3f813e60 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/link2
+open f /t/prog rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/t/prog
+load /ignored fd=f => ok name="ignored" os=0 nd=false userns=same secure=false ip=400100 sp=7fac7418ae60 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=0 trav=7 argv0=/ignored
+mkdir /t/d 0755 => ok
+open dfd /t/d rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=3 anon path=/t/d
+load /t/d fd=dfd => err=13 "failed to load /t/d: permission denied" opened=0 trav=7 argv0=/t/d
+put /t/ro prog 0644 => ok
+load /t/ro => err=13 "failed to load /t/ro: permission denied" opened=0 trav=7 argv0=/t/ro
+put /t/x prog 0111 => ok
+load /t/x => ok name="x" os=0 nd=false userns=same secure=false ip=400100 sp=7f2013ddde80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/x
+put /t/sticky prog 1755 => ok
+load /t/sticky => ok name="sticky" os=0 nd=false userns=same secure=false ip=400100 sp=7ff248744e60 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/sticky
+mkdir /t/ne 0755 => ok
+tmount /t/ne '' noexec => ok
+put /t/ne/prog prog 0755 => ok
+load /t/ne/prog => ok name="prog" os=0 nd=false userns=same secure=false ip=400100 sp=7fc37d0cae60 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/ne/prog
+mknod /t/fifo 010755 => ok
+load /t/fifo => err=13 "failed to load /t/fifo: permission denied" opened=0 trav=7 argv0=/t/fifo
+newld => ok
+vdso => ok params=2000-3000
+mkdir /t 0755 => ok
+tmount /t '' => ok
+elf prog static_amd64 => ok len=1000
+put /t/prog prog 0755 => ok
+put /t/exonly prog 0711 => ok
+put /t/suid prog 4755 => ok
+put /t/sgid prog 2755 => ok
+put /t/sugid prog 6755 => ok
+chown /t/suid 0 0 => ok
+as user => ok
+load /t/prog => ok name="prog" os=0 nd=false userns=same secure=false ip=400100 sp=7f5196c80e80 uid=1000/1000/1000 gid=1000/1000/1000 caps=0/0/0/0 opened=1 trav=7 argv0=/t/prog
+load /t/exonly => ok name="exonly" os=0 nd=true userns=same secure=false ip=400100 sp=7f22cb5f6e60 uid=1000/1000/1000 gid=1000/1000/1000 caps=0/0/0/0 opened=1 trav=7 argv0=/t/exonly
+load /t/suid => ok name="suid" os=0 nd=false userns=same secure=true ip=400100 sp=7ff301f6de80 uid=1000/0/0 gid=1000/1000/1000 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/suid
+auxv => ok 3=400040,4=38,5=1,9=400100,7=0,11=3e8,12=0,13=3e8,14=3e8,23=1,17=64,31=7ff301f6dff8,25=7ff301f6dfe7,15=7ff301f6dfe0,6=1000,33=7fc69a4e0000,16=0,26=0
+load /t/suid nosuid => ok name="suid" os=0 nd=false userns=same secure=false ip=400100 sp=7fc4368d3e80 uid=1000/1000/1000 gid=1000/1000/1000 caps=0/0/0/0 opened=1 trav=7 argv0=/t/suid
+load /t/suid nnp => ok name="suid" os=0 nd=false userns=same secure=false ip=400100 sp=7f966b24ae80 uid=1000/1000/1000 gid=1000/1000/1000 caps=0/0/0/0 opened=1 trav=7 argv0=/t/suid
+load /t/suid stoppriv => ok name="suid" os=0 nd=false userns=same secure=true ip=400100 sp=7f67a0bc0e80 uid=1000/1000/1000 gid=1000/1000/1000 caps=0/0/0/0 opened=1 trav=7 argv0=/t/suid
+load /t/sgid => ok name="sgid" os=0 nd=false userns=same secure=true ip=400100 sp=7f38d5537e80 uid=1000/1000/1000 gid=1000/0/0 caps=0/0/0/0 opened=1 trav=7 argv0=/t/sgid
+load /t/sugid => ok name="sugid" os=0 nd=false userns=same secure=true ip=400100 sp=7f0a0aeade60 uid=1000/0/0 gid=1000/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/sugid
+as root => ok
+chown /t/suid 1000 1000 => ok
+chown /t/exonly 1000 1000 => ok
+load /t/suid => ok name="suid" os=0 nd=false userns=same secure=true ip=400100 sp=7fdb3f813e80 uid=0/1000/1000 gid=0/0/0 caps=1ffffffffff/0/0/0 opened=1 trav=7 argv0=/t/suid
+load /t/exonly => ok name="exonly" os=0 nd=false userns=same secure=false ip=400100 sp=7fac7418ae60 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/exonly
+as user => ok
+load /t/exonly => ok name="exonly" os=0 nd=false userns=same secure=false ip=400100 sp=7f7ea9af0e60 uid=1000/1000/1000 gid=1000/1000/1000 caps=0/0/0/0 opened=1 trav=7 argv0=/t/exonly
+load /t/suid => ok name="suid" os=0 nd=false userns=same secure=false ip=400100 sp=7f4fde467e80 uid=1000/1000/1000 gid=1000/1000/1000 caps=0/0/0/0 opened=1 trav=7 argv0=/t/suid
+as root => ok
+newld => ok
+vdso => ok params=2000-3000
+mkdir /t 0755 => ok
+tmount /t '' => ok
+elf prog static_amd64 => ok len=1000
+put /t/prog prog 0755 => ok
+rlimit stack ffffffffffffffff => ok
+load /t/prog => ok name="prog" os=0 nd=false userns=same secure=false ip=400100 sp=7f5196c80e80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/prog
+mminfo => ok argv=7f5196c80fd8-7f5196c80fe0 envv=7f5196c80fe0-7f5196c80fe0 sigret=2b0d11448000 exe=/t/prog layout=10000/7fffffff0000/2b0d11446000/14f2eebb1000/0/10000000000
+vmas => ok v 400000-401000 *tmpfs.regularFile off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=*vfs.FileDescription name="" nm=0 lf=0 | v 2b0d11446000-2b0d11447000 vvar off=0 r--/r--/r-- p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vvar name="" nm=0 lf=0 | v 2b0d11447000-2b0d11449000 vdso off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vdso name="" nm=0 lf=0 | v 7f518ec81000-7f5196c81000 - off=0 rw-/rw-/rwx p1 gd1 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=- name="[stack]" nm=1 lf=7f5196c80000 | p 7f5196c00000-7f5196c81000 mf off=4000 rwx/rw-/rwx cow0 p1 h0 im1 | c as=8004000 locked=0 data=0 rss=81000 maxrss=81000 def=0 brk=401000-401000 pinned=0
+rlimit stack 20000 => ok
+load /t/prog => ok name="prog" os=0 nd=false userns=same secure=false ip=400100 sp=7f22cb5f6e80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/prog
+mminfo => ok argv=7f22cb5f6fd8-7f22cb5f6fe0 envv=7f22cb5f6fe0-7f22cb5f6fe0 sigret=7f3095597000 exe=/t/prog layout=10000/7fffffff0000/2b760d4fd000/7f3095598000/1/10000000000
+load /t/prog env=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA => ok name="prog" os=0 nd=false userns=same secure=false ip=400100 sp=7ff301f6de00 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/prog
+rlimit stack 1000 => ok
+load /t/prog => ok name="prog" os=0 nd=false userns=same secure=false ip=400100 sp=7fc4368d3e80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/prog
+rlimit stack 0 => ok
+load /t/prog => err=12 "Failed to allocate stack: out of memory" opened=1 trav=7 argv0=/t/prog
+rlimit stack 800000 => ok
+rlimit as 1000 => ok
+load /t/prog => err=12 "error loading VDSO: out of memory" opened=1 trav=7 argv0=/t/prog
+rlimit as 3000 => ok
+load /t/prog => err=12 "error loading VDSO: out of memory" opened=1 trav=7 argv0=/t/prog
+rlimit as 100000000 => ok
+elf pie dyn_amd64 => ok len=1000
+put /t/pie pie 0755 => ok
+load /t/pie => ok name="pie" os=0 nd=false userns=same secure=false ip=5586e4c0f100 sp=7f0a0aeade80 uid=0/0/0 gid=0/0/0 caps=1ffffffffff/0/1ffffffffff/0 opened=1 trav=7 argv0=/t/pie
+vmas => ok v 5586e4c0f000-5586e4c10000 *tmpfs.regularFile off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=*vfs.FileDescription name="" nm=0 lf=0 | v 7f0a0a6ae000-7f0a0aeae000 - off=0 rw-/rw-/rwx p1 gd1 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=- name="[stack]" nm=1 lf=7f0a0aead000 | v 7fb7b215e000-7fb7b215f000 vvar off=0 r--/r--/r-- p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vvar name="" nm=0 lf=0 | v 7fb7b215f000-7fb7b2161000 vdso off=0 r-x/r-x/rwx p1 gd0 st0 df0 dd0 ef0 se0 ml0 numa=0/0 id=vdso name="" nm=0 lf=0 | p 7f0a0ae00000-7f0a0aeae000 mf off=3ff52000 rwx/rw-/rwx cow0 p1 h0 im1 | c as=804000 locked=0 data=0 rss=ae000 maxrss=ae000 def=0 brk=5586e4c10000-5586e4c10000 pinned=0

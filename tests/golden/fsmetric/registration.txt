@@ -1,0 +1,14 @@
+/fs/opens	fs_opens	true	false	TYPE_UINT64	UNITS_NONE	Number of file opens.	0
+/fs/read_wait	fs_read_wait	true	false	TYPE_UINT64	UNITS_NANOSECONDS	Time waiting on file reads, in nanoseconds.	0
+/fs/reads	fs_reads	true	false	TYPE_UINT64	UNITS_NONE	Number of file reads.	0
+/gofer/opens_9p	gofer_opens_9p	true	false	TYPE_UINT64	UNITS_NONE	Number of times a file was opened from a gofer and did not have a host file descriptor.	0
+/gofer/opens_by_connecting	gofer_opens_by_connecting	true	false	TYPE_UINT64	UNITS_NONE	Number of times a socket was opened via open syscall that is silently translated to connect	0
+/gofer/opens_host	gofer_opens_host	true	false	TYPE_UINT64	UNITS_NONE	Number of times a file was opened from a gofer and did have a host file descriptor.	0
+/gofer/read_wait_9p	gofer_read_wait_9p	true	false	TYPE_UINT64	UNITS_NANOSECONDS	Time waiting on 9P file reads from a gofer, in nanoseconds.	0
+/gofer/read_wait_host	gofer_read_wait_host	true	false	TYPE_UINT64	UNITS_NANOSECONDS	Time waiting on host file reads from a gofer, in nanoseconds.	0
+/gofer/reads_9p	gofer_reads_9p	true	false	TYPE_UINT64	UNITS_NONE	Number of 9P file reads from a gofer.	0
+/gofer/reads_host	gofer_reads_host	true	false	TYPE_UINT64	UNITS_NONE	Number of host file reads from a gofer.	0
+/in_memory_file/opens_ro	in_memory_file_opens_ro	true	false	TYPE_UINT64	UNITS_NONE	Number of times an in-memory file was opened in read-only mode.	0
+/in_memory_file/opens_w	in_memory_file_opens_w	true	false	TYPE_UINT64	UNITS_NONE	Number of times an in-memory file was opened in write mode.	0
+/in_memory_file/read_wait	in_memory_file_read_wait	true	false	TYPE_UINT64	UNITS_NANOSECONDS	Time waiting on in-memory file reads, in nanoseconds.	0
+/in_memory_file/reads	in_memory_file_reads	true	false	TYPE_UINT64	UNITS_NONE	Number of in-memory file reads.	0

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The control plane on urpc: pkg/control/api (Gvx.Control.Api),
+       pkg/control/client (Gvx.Control.Client),
+       pkg/sentry/control/controlapi (Gvx.Sentry.Control.Controlapi),
+       pkg/control/server (Gvx.Control.Server), and pkg/sentry/state/stateipc
+       (Gvx.Sentry.State.Stateipc, which needs flipcall from Gvx.Gofer),
+       pkg/sentry/state (Gvx.Sentry.State, which needs statefile from
+       Gvx.State), and pkg/sentry/control (Gvx.Sentry.Control). -->
+  <ItemGroup>
+    <ProjectReference Include="..\Gvx.Base\Gvx.Base.csproj" />
+    <ProjectReference Include="..\Gvx.Urpc\Gvx.Urpc.csproj" />
+    <ProjectReference Include="..\Gvx.Sentry\Gvx.Sentry.csproj" />
+    <ProjectReference Include="..\Gvx.Prometheus\Gvx.Prometheus.csproj" />
+    <ProjectReference Include="..\Gvx.Gofer\Gvx.Gofer.csproj" />
+    <ProjectReference Include="..\Gvx.State\Gvx.State.csproj" />
+  </ItemGroup>
+</Project>

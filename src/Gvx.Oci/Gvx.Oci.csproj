@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Gvx.Base\Gvx.Base.csproj" />
+    <ProjectReference Include="..\Gvx.Abi\Gvx.Abi.csproj" />
+    <ProjectReference Include="..\Gvx.Erofs\Gvx.Erofs.csproj" />
+    <ProjectReference Include="..\Gvx.Interop\Gvx.Interop.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- pkg/gvx control fs.import reads tar streams with the archive/tar port. -->
+    <InternalsVisibleTo Include="Gvx.Runsc" />
+    <!-- tmpfs reads tar archives (SourceTar, filesystem checkpoints) with it too. -->
+    <InternalsVisibleTo Include="Gvx.Sentry" />
+  </ItemGroup>
+</Project>

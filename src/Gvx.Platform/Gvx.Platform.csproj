@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Gvx.Base\Gvx.Base.csproj" />
+    <ProjectReference Include="..\Gvx.Abi\Gvx.Abi.csproj" />
+    <ProjectReference Include="..\Gvx.Interop\Gvx.Interop.csproj" />
+    <ProjectReference Include="..\Gvx.Sentry\Gvx.Sentry.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\.references\pkg\sentry\platform\systrap\sysmsg\sighandler.built-in.amd64.bin" LogicalName="sighandler.built-in.amd64.bin" />
+    <EmbeddedResource Include="..\..\.references\pkg\sentry\platform\systrap\sysmsg\sighandler.built-in.arm64.bin" LogicalName="sighandler.built-in.arm64.bin" />
+  </ItemGroup>
+</Project>

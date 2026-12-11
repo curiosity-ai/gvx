@@ -1,0 +1,23 @@
+// Stubs for syscalls of pkg/sentry/syscalls/linux whose implementation is
+// not ported yet. Each returns ENOSYS and counts as unimplemented. Remove a
+// stub when its port lands.
+
+using Gvx.Errors;
+using Gvx.Sentry.Arch;
+using Gvx.Sentry.Kernel;
+using KTask = Gvx.Sentry.Kernel.Task;
+
+namespace Gvx.Sentry.Syscalls.Linux;
+
+public static partial class Linux
+{
+    private static Errno NotPorted(KTask t, ulong sysno, out ulong rval, out SyscallControl? ctrl)
+    {
+        UnimplementedCounter.EmitEvent(t, sysno);
+        rval = 0;
+        ctrl = null;
+        return Errno.ENOSYS;
+    }
+
+    internal static Errno AFSSyscall(KTask t, ulong sysno, in SyscallArguments args, out ulong rval, out SyscallControl? ctrl) => NotPorted(t, sysno, out rval, out ctrl);
+}

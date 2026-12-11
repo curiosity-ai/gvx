@@ -1,0 +1,108 @@
+case grow-ok grow off=1048576 n=4194304 page=16384 avail=0:0 fstat=- fcntl=- ftruncate=- fallocate=- write=-
+trace fcntl 42 6 3 0 4194304;ftruncate 5242880
+result err=0
+case grow-contig-fails grow off=0 n=16777216 page=16384 avail=0:0 fstat=- fcntl=28,0 ftruncate=- fallocate=- write=-
+trace fcntl 42 6 3 0 16777216;fcntl 42 4 3 0 16777216;ftruncate 16777216
+result err=0
+case grow-both-fail grow off=0 n=16777216 page=16384 avail=0:0 fstat=- fcntl=28,28 ftruncate=- fallocate=- write=-
+trace fcntl 42 6 3 0 16777216;fcntl 42 4 3 0 16777216
+result err=28
+case grow-notsup grow off=0 n=16777216 page=16384 avail=0:0 fstat=- fcntl=45,45 ftruncate=- fallocate=- write=-
+trace fcntl 42 6 3 0 16777216;fcntl 42 4 3 0 16777216
+result err=45
+case grow-einval grow off=4194304 n=1048576 page=16384 avail=0:0 fstat=- fcntl=22,22 ftruncate=- fallocate=- write=-
+trace fcntl 42 6 3 0 1048576;fcntl 42 4 3 0 1048576
+result err=22
+case grow-fcntl-eintr grow off=0 n=1048576 page=16384 avail=0:0 fstat=- fcntl=4,0 ftruncate=- fallocate=- write=-
+trace fcntl 42 6 3 0 1048576;fcntl 42 6 3 0 1048576;ftruncate 1048576
+result err=0
+case grow-ftruncate-eintr grow off=0 n=1048576 page=16384 avail=0:0 fstat=- fcntl=- ftruncate=4,4,0 fallocate=- write=-
+trace fcntl 42 6 3 0 1048576;ftruncate 1048576;ftruncate 1048576;ftruncate 1048576
+result err=0
+case grow-ftruncate-eio grow off=0 n=1048576 page=16384 avail=0:0 fstat=- fcntl=- ftruncate=5 fallocate=- write=-
+trace fcntl 42 6 3 0 1048576;ftruncate 1048576
+result err=5
+case alloc-dense alloc off=0 n=1048576 page=16384 avail=1099511627776:0 fstat=8388608:16384:0 fcntl=- ftruncate=- fallocate=- write=-
+trace fstat
+result err=0
+case alloc-dense-overblocked alloc off=4194304 n=4194304 page=16384 avail=1099511627776:0 fstat=8388608:18432:0 fcntl=- ftruncate=- fallocate=- write=-
+trace fstat
+result err=0
+case alloc-past-end alloc off=7340032 n=2097152 page=16384 avail=1099511627776:0 fstat=8388608:16384:0 fcntl=- ftruncate=- fallocate=- write=-
+trace fstat;avail;write 7340032 262144;write 7602176 262144;write 7864320 262144;write 8126464 262144;write 8388608 262144;write 8650752 262144;write 8912896 262144;write 9175040 262144
+result err=0
+case alloc-sparse alloc off=1048576 n=1048576 page=16384 avail=1099511627776:0 fstat=8388608:4096:0 fcntl=- ftruncate=- fallocate=- write=-
+trace fstat;avail;write 1048576 262144;write 1310720 262144;write 1572864 262144;write 1835008 262144
+result err=0
+case alloc-sparse-small alloc off=4096 n=1000 page=16384 avail=1099511627776:0 fstat=8388608:0:0 fcntl=- ftruncate=- fallocate=- write=-
+trace fstat;avail;write 4096 1000
+result err=0
+case alloc-sparse-odd alloc off=0 n=307200 page=16384 avail=1099511627776:0 fstat=8388608:0:0 fcntl=- ftruncate=- fallocate=- write=-
+trace fstat;avail;write 0 262144;write 262144 45056
+result err=0
+case alloc-no-space alloc off=0 n=1048576 page=16384 avail=1048575:0 fstat=8388608:0:0 fcntl=- ftruncate=- fallocate=- write=-
+trace fstat;avail
+result err=28
+case alloc-exact-space alloc off=0 n=524288 page=16384 avail=524288:0 fstat=8388608:0:0 fcntl=- ftruncate=- fallocate=- write=-
+trace fstat;avail;write 0 262144;write 262144 262144
+result err=0
+case alloc-avail-fails alloc off=0 n=524288 page=16384 avail=0:5 fstat=8388608:0:0 fcntl=- ftruncate=- fallocate=- write=-
+trace fstat;avail;write 0 262144;write 262144 262144
+result err=0
+case alloc-write-fails alloc off=0 n=1048576 page=16384 avail=1099511627776:0 fstat=8388608:0:0 fcntl=- ftruncate=- fallocate=- write=0,28
+trace fstat;avail;write 0 262144;write 262144 262144
+result err=28
+case alloc-fstat-eintr alloc off=0 n=1048576 page=16384 avail=1099511627776:0 fstat=0:0:4,8388608:16384:0 fcntl=- ftruncate=- fallocate=- write=-
+trace fstat;fstat
+result err=0
+case alloc-fstat-fails alloc off=0 n=1048576 page=16384 avail=1099511627776:0 fstat=0:0:9 fcntl=- ftruncate=- fallocate=- write=-
+trace fstat
+result err=9
+case punch-4k-page punch off=4096 n=65536 page=4096 avail=0:0 fstat=1048576:0:0 fcntl=- ftruncate=- fallocate=- write=-
+trace fstat;fallocate 3 16384 49152
+result lo=16384 len=49152 err=0
+case punch-16k-page punch off=16384 n=65536 page=16384 avail=0:0 fstat=1048576:0:0 fcntl=- ftruncate=- fallocate=- write=-
+trace fstat;fallocate 3 16384 65536
+result lo=16384 len=65536 err=0
+case punch-64k-page punch off=16384 n=262144 page=65536 avail=0:0 fstat=1048576:0:0 fcntl=- ftruncate=- fallocate=- write=-
+trace fstat;fallocate 3 65536 196608
+result lo=65536 len=196608 err=0
+case punch-past-size punch off=1048576 n=65536 page=16384 avail=0:0 fstat=1048576:0:0 fcntl=- ftruncate=- fallocate=- write=-
+trace fstat
+result lo=0 len=0 err=0
+case punch-clamped punch off=983040 n=1048576 page=16384 avail=0:0 fstat=1052672:0:0 fcntl=- ftruncate=- fallocate=- write=-
+trace fstat;fallocate 3 983040 65536
+result lo=983040 len=65536 err=0
+case punch-too-small punch off=1000 n=20000 page=16384 avail=0:0 fstat=1048576:0:0 fcntl=- ftruncate=- fallocate=- write=-
+trace fstat
+result lo=0 len=0 err=0
+case punch-one-block punch off=16384 n=4096 page=16384 avail=0:0 fstat=1048576:0:0 fcntl=- ftruncate=- fallocate=- write=-
+trace fstat
+result lo=0 len=0 err=0
+case punch-eintr punch off=0 n=32768 page=16384 avail=0:0 fstat=1048576:0:0 fcntl=- ftruncate=- fallocate=4,0 write=-
+trace fstat;fallocate 3 0 32768;fallocate 3 0 32768
+result lo=0 len=32768 err=0
+case punch-notsup punch off=0 n=32768 page=16384 avail=0:0 fstat=1048576:0:0 fcntl=- ftruncate=- fallocate=45 write=-
+trace fstat;fallocate 3 0 32768
+result lo=0 len=0 err=45
+case punch-fstat-fails punch off=0 n=32768 page=16384 avail=0:0 fstat=0:0:5 fcntl=- ftruncate=- fallocate=- write=-
+trace fstat
+result lo=0 len=0 err=5
+case gran-4k gran off=0 n=0 page=4096 avail=0:0 fstat=- fcntl=- ftruncate=- fallocate=- write=-
+trace -
+result gran=16384
+case gran-16k gran off=0 n=0 page=16384 avail=0:0 fstat=- fcntl=- ftruncate=- fallocate=- write=-
+trace -
+result gran=16384
+case gran-64k gran off=0 n=0 page=65536 avail=0:0 fstat=- fcntl=- ftruncate=- fallocate=- write=-
+trace -
+result gran=65536
+class 0 native=false punch=false
+class 4 native=false punch=false
+class 5 native=false punch=false
+class 9 native=false punch=false
+class 22 native=true punch=true
+class 28 native=false punch=false
+class 45 native=true punch=true
+class 78 native=false punch=true
+class 102 native=false punch=true

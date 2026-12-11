@@ -1,0 +1,111 @@
+{"op":"Path","args":["runsc-metric-server"],"out":"","err":"stat $T/bin/runsc-metric-server: no such file or directory"}
+{"op":"ForkExec.missing","args":["runsc-metric-server"],"out":"","err":"sidecar binary \"runsc-metric-server\" not found (expected at \"$T/bin/runsc-metric-server\"); install it per https://gvisor.dev/docs/user_guide/install/ instructions"}
+{"op":"Path","args":["checkpointgofer"],"out":"","err":"\"$T/bin/checkpointgofer\" is not a regular file"}
+{"op":"ForkExec.missing","args":["checkpointgofer"],"out":"","err":"sidecar binary \"checkpointgofer\" not found (expected at \"$T/bin/checkpointgofer\"); install it per https://gvisor.dev/docs/user_guide/install/ instructions"}
+{"op":"Path","args":["runsc-netgofer"],"out":"","err":"\"$T/bin/runsc-netgofer\" is not executable"}
+{"op":"ForkExec.missing","args":["runsc-netgofer"],"out":"","err":"sidecar binary \"runsc-netgofer\" not found (expected at \"$T/bin/runsc-netgofer\"); install it per https://gvisor.dev/docs/user_guide/install/ instructions"}
+{"op":"Path","args":["gvisor_sentry"],"out":"$T/bin/gvisor_sentry"}
+{"op":"Path","args":["gvisor-sentry-prewarmer"],"out":"","err":"stat $T/bin/gvisor-sentry-prewarmer: no such file or directory"}
+{"op":"ForkExec.missing","args":["gvisor-sentry-prewarmer"],"out":"","err":"sidecar binary \"gvisor-sentry-prewarmer\" not found (expected at \"$T/bin/gvisor-sentry-prewarmer\"); install it per https://gvisor.dev/docs/user_guide/install/ instructions"}
+{"op":"Path","args":["runsc-fd-parking"],"out":"","err":"stat $T/bin/runsc-fd-parking: no such file or directory"}
+{"op":"ForkExec.missing","args":["runsc-fd-parking"],"out":"","err":"sidecar binary \"runsc-fd-parking\" not found (expected at \"$T/bin/runsc-fd-parking\"); install it per https://gvisor.dev/docs/user_guide/install/ instructions"}
+{"op":"Path","args":["gvisor-proc-umounter"],"out":"","err":"stat $T/bin/gvisor-proc-umounter: no such file or directory"}
+{"op":"ForkExec.missing","args":["gvisor-proc-umounter"],"out":"","err":"sidecar binary \"gvisor-proc-umounter\" not found (expected at \"$T/bin/gvisor-proc-umounter\"); install it per https://gvisor.dev/docs/user_guide/install/ instructions"}
+{"op":"Path","args":["gvisor_sentry_plugin_stack"],"out":"","err":"stat $T/bin/gvisor_sentry_plugin_stack: no such file or directory"}
+{"op":"ForkExec.missing","args":["gvisor_sentry_plugin_stack"],"out":"","err":"sidecar binary \"gvisor_sentry_plugin_stack\" not found (expected at \"$T/bin/gvisor_sentry_plugin_stack\"); install it per https://gvisor.dev/docs/user_guide/install/ instructions"}
+{"op":"DirForExecutable","args":["env","a/runsc"],"out":"/env/dir"}
+{"op":"DirForExecutable","args":["","a/runsc"],"out":"$T/a/gvisor-bin"}
+{"op":"DirForExecutable","args":["","b/runsc"],"out":"$T/b/real/gvisor-bin"}
+{"op":"DirForExecutable","args":["","c/runsc"],"out":"$T/c/gvisor-bin"}
+{"op":"DirForExecutable","args":["","missing/runsc"],"out":"","err":"cannot resolve path to runsc binary \"$T/missing/runsc\": lstat $T/missing: no such file or directory"}
+{"op":"DirForExecutable","args":["","loop"],"out":"","err":"cannot resolve path to runsc binary \"$T/loop\": EvalSymlinks: too many links"}
+{"op":"DirForExecutable","args":["","c/runsc/x"],"out":"","err":"cannot resolve path to runsc binary \"$T/c/runsc/x\": not a directory"}
+{"op":"WithEnforceRelease","args":["","NEVER"],"out":"[\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["","NEVER","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["","ALWAYS"],"out":"[\"GVISOR_ENFORCE_RELEASE=VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["","ALWAYS","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["","IF_RELEASE_BUILD"],"out":"[\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["","IF_RELEASE_BUILD","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"VerifyMatchingRelease","args":["",""],"out":"ok"}
+{"op":"VerifyMatchingRelease","args":["","runsc-netgofer"],"out":"ok"}
+{"op":"WithEnforceRelease","args":["SKIP","NEVER"],"out":"[\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["SKIP","NEVER","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["SKIP","ALWAYS"],"out":"[\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["SKIP","ALWAYS","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["SKIP","IF_RELEASE_BUILD"],"out":"[\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["SKIP","IF_RELEASE_BUILD","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"VerifyMatchingRelease","args":["SKIP",""],"out":"ok"}
+{"op":"VerifyMatchingRelease","args":["SKIP","runsc-netgofer"],"out":"ok"}
+{"op":"WithEnforceRelease","args":["SKIP:","NEVER"],"out":"[\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["SKIP:","NEVER","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["SKIP:","ALWAYS"],"out":"[\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["SKIP:","ALWAYS","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["SKIP:","IF_RELEASE_BUILD"],"out":"[\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["SKIP:","IF_RELEASE_BUILD","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"VerifyMatchingRelease","args":["SKIP:",""],"out":"ok"}
+{"op":"VerifyMatchingRelease","args":["SKIP:","runsc-netgofer"],"out":"ok"}
+{"op":"WithEnforceRelease","args":["SKIP:v1","NEVER"],"out":"[\"GVISOR_ENFORCE_RELEASE=SKIP:v1\"]"}
+{"op":"WithEnforceRelease","args":["SKIP:v1","NEVER","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=SKIP:v1\"]"}
+{"op":"WithEnforceRelease","args":["SKIP:v1","ALWAYS"],"out":"[\"GVISOR_ENFORCE_RELEASE=SKIP:v1\"]"}
+{"op":"WithEnforceRelease","args":["SKIP:v1","ALWAYS","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=SKIP:v1\"]"}
+{"op":"WithEnforceRelease","args":["SKIP:v1","IF_RELEASE_BUILD"],"out":"[\"GVISOR_ENFORCE_RELEASE=SKIP:v1\"]"}
+{"op":"WithEnforceRelease","args":["SKIP:v1","IF_RELEASE_BUILD","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=SKIP:v1\"]"}
+{"op":"VerifyMatchingRelease","args":["SKIP:v1",""],"out":"ok"}
+{"op":"VerifyMatchingRelease","args":["SKIP:v1","runsc-netgofer"],"out":"ok"}
+{"op":"WithEnforceRelease","args":["TESTONLY_SKIP","NEVER"],"out":"[\"GVISOR_ENFORCE_RELEASE=TESTONLY_SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["TESTONLY_SKIP","NEVER","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=TESTONLY_SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["TESTONLY_SKIP","ALWAYS"],"out":"[\"GVISOR_ENFORCE_RELEASE=TESTONLY_SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["TESTONLY_SKIP","ALWAYS","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=TESTONLY_SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["TESTONLY_SKIP","IF_RELEASE_BUILD"],"out":"[\"GVISOR_ENFORCE_RELEASE=TESTONLY_SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["TESTONLY_SKIP","IF_RELEASE_BUILD","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=TESTONLY_SKIP:VERSION_MISSING\"]"}
+{"op":"VerifyMatchingRelease","args":["TESTONLY_SKIP",""],"out":"ok"}
+{"op":"VerifyMatchingRelease","args":["TESTONLY_SKIP","runsc-netgofer"],"out":"ok"}
+{"op":"WithEnforceRelease","args":["TESTONLY_SKIP:v2","NEVER"],"out":"[\"GVISOR_ENFORCE_RELEASE=TESTONLY_SKIP:v2\"]"}
+{"op":"WithEnforceRelease","args":["TESTONLY_SKIP:v2","NEVER","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=TESTONLY_SKIP:v2\"]"}
+{"op":"WithEnforceRelease","args":["TESTONLY_SKIP:v2","ALWAYS"],"out":"[\"GVISOR_ENFORCE_RELEASE=TESTONLY_SKIP:v2\"]"}
+{"op":"WithEnforceRelease","args":["TESTONLY_SKIP:v2","ALWAYS","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=TESTONLY_SKIP:v2\"]"}
+{"op":"WithEnforceRelease","args":["TESTONLY_SKIP:v2","IF_RELEASE_BUILD"],"out":"[\"GVISOR_ENFORCE_RELEASE=TESTONLY_SKIP:v2\"]"}
+{"op":"WithEnforceRelease","args":["TESTONLY_SKIP:v2","IF_RELEASE_BUILD","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=TESTONLY_SKIP:v2\"]"}
+{"op":"VerifyMatchingRelease","args":["TESTONLY_SKIP:v2",""],"out":"ok"}
+{"op":"VerifyMatchingRelease","args":["TESTONLY_SKIP:v2","runsc-netgofer"],"out":"ok"}
+{"op":"WithEnforceRelease","args":["SKIPX","NEVER"],"out":"[\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["SKIPX","NEVER","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["SKIPX","ALWAYS"],"out":"[\"GVISOR_ENFORCE_RELEASE=VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["SKIPX","ALWAYS","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["SKIPX","IF_RELEASE_BUILD"],"out":"[\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["SKIPX","IF_RELEASE_BUILD","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"VerifyMatchingRelease","args":["SKIPX",""],"out":"this binary's build label \"VERSION_MISSING\" does not match the expected release \"SKIPX\"; all gVisor binaries must come from the same release (fix your gVisor installation deployment, or disable enforcement with `--sidecar-release-enforcement-policy=...` at your own risk)"}
+{"op":"VerifyMatchingRelease","args":["SKIPX","runsc-netgofer"],"out":"this binary's build label \"VERSION_MISSING\" in sidecar \"runsc-netgofer\" does not match the expected release \"SKIPX\"; all gVisor binaries must come from the same release (fix your gVisor installation deployment, or disable enforcement with `--sidecar-release-enforcement-policy=...` at your own risk)"}
+{"op":"WithEnforceRelease","args":["VERSION_MISSING","NEVER"],"out":"[\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["VERSION_MISSING","NEVER","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["VERSION_MISSING","ALWAYS"],"out":"[\"GVISOR_ENFORCE_RELEASE=VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["VERSION_MISSING","ALWAYS","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["VERSION_MISSING","IF_RELEASE_BUILD"],"out":"[\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["VERSION_MISSING","IF_RELEASE_BUILD","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"VerifyMatchingRelease","args":["VERSION_MISSING",""],"out":"ok"}
+{"op":"VerifyMatchingRelease","args":["VERSION_MISSING","runsc-netgofer"],"out":"ok"}
+{"op":"WithEnforceRelease","args":["other","NEVER"],"out":"[\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["other","NEVER","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["other","ALWAYS"],"out":"[\"GVISOR_ENFORCE_RELEASE=VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["other","ALWAYS","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["other","IF_RELEASE_BUILD"],"out":"[\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["other","IF_RELEASE_BUILD","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"VerifyMatchingRelease","args":["other",""],"out":"this binary's build label \"VERSION_MISSING\" does not match the expected release \"other\"; all gVisor binaries must come from the same release (fix your gVisor installation deployment, or disable enforcement with `--sidecar-release-enforcement-policy=...` at your own risk)"}
+{"op":"VerifyMatchingRelease","args":["other","runsc-netgofer"],"out":"this binary's build label \"VERSION_MISSING\" in sidecar \"runsc-netgofer\" does not match the expected release \"other\"; all gVisor binaries must come from the same release (fix your gVisor installation deployment, or disable enforcement with `--sidecar-release-enforcement-policy=...` at your own risk)"}
+{"op":"WithEnforceRelease","args":["TESTONLY_SKIP:VERSION_MISSING","NEVER"],"out":"[\"GVISOR_ENFORCE_RELEASE=TESTONLY_SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["TESTONLY_SKIP:VERSION_MISSING","NEVER","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=TESTONLY_SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["TESTONLY_SKIP:VERSION_MISSING","ALWAYS"],"out":"[\"GVISOR_ENFORCE_RELEASE=TESTONLY_SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["TESTONLY_SKIP:VERSION_MISSING","ALWAYS","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=TESTONLY_SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["TESTONLY_SKIP:VERSION_MISSING","IF_RELEASE_BUILD"],"out":"[\"GVISOR_ENFORCE_RELEASE=TESTONLY_SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["TESTONLY_SKIP:VERSION_MISSING","IF_RELEASE_BUILD","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=TESTONLY_SKIP:VERSION_MISSING\"]"}
+{"op":"VerifyMatchingRelease","args":["TESTONLY_SKIP:VERSION_MISSING",""],"out":"ok"}
+{"op":"VerifyMatchingRelease","args":["TESTONLY_SKIP:VERSION_MISSING","runsc-netgofer"],"out":"ok"}
+{"op":"WithEnforceRelease","args":["SKIP:VERSION_MISSING","NEVER"],"out":"[\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["SKIP:VERSION_MISSING","NEVER","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["SKIP:VERSION_MISSING","ALWAYS"],"out":"[\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["SKIP:VERSION_MISSING","ALWAYS","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["SKIP:VERSION_MISSING","IF_RELEASE_BUILD"],"out":"[\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"WithEnforceRelease","args":["SKIP:VERSION_MISSING","IF_RELEASE_BUILD","A=1","GVISOR_ENFORCE_RELEASE=old","B=2"],"out":"[\"A=1\",\"B=2\",\"GVISOR_ENFORCE_RELEASE=SKIP:VERSION_MISSING\"]"}
+{"op":"VerifyMatchingRelease","args":["SKIP:VERSION_MISSING",""],"out":"ok"}
+{"op":"VerifyMatchingRelease","args":["SKIP:VERSION_MISSING","runsc-netgofer"],"out":"ok"}
+{"op":"Options.String","out":"[a b c]"}

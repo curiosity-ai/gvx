@@ -1,0 +1,875 @@
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+hstat /h => ok mask=fff ino=i1 mode=40755 nlink=4 uid=0 gid=0 size=4096 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+hstat /h/a.txt => ok mask=fff ino=i2 mode=100644 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+hstat /h/sub => ok mask=fff ino=i3 mode=40755 nlink=3 uid=0 gid=0 size=4096 rdev=0:0 mtime=102 ctime=new btime=new blksize=4096
+hstat /h/sub/deep => ok mask=fff ino=i4 mode=40700 nlink=2 uid=0 gid=0 size=4096 rdev=0:0 mtime=104 ctime=new btime=new blksize=4096
+hstat /h/sub/deep/c.txt => ok mask=fff ino=i5 mode=100444 nlink=1 uid=0 gid=0 size=3 rdev=0:0 mtime=105 ctime=new btime=new blksize=4096
+hstat /h/link-in nofollow => ok mask=fff ino=i6 mode=120777 nlink=1 uid=0 gid=0 size=5 rdev=0:0 mtime=108 ctime=new btime=new blksize=4096
+hstat /h/link-in => ok mask=fff ino=i2 mode=100644 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+readlink /h/link-in => ok a.txt
+readlink /h/sub/up => ok ../a.txt
+hstat /h/sub/up => ok mask=fff ino=i2 mode=100644 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+hstat /h/link-out nofollow => err=13
+hstat /h/link-abs nofollow => err=13
+hstat /h/~gvx~tmp.stale => err=2
+hstat /h/hostfifo => err=13
+hstat /h/missing => err=2
+hstat /h/a.txt/x => err=20
+hstat /h/.gvx_meta => err=2
+hstat /h/exec.sh => ok mask=fff ino=i7 mode=100755 nlink=1 uid=0 gid=0 size=10 rdev=0:0 mtime=113 ctime=new btime=new blksize=4096
+open d1 /h rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=3 anon path=/h
+hdents d1 => ok .:4:i1:1,..:4:i1:2,a.txt:8:i2:3,big.bin:8:i8:4,empty:4:i9:5,exec.sh:8:i7:6,link-in:10:i6:7,sub:4:i3:8
+close d1 => ok
+open d2 /h/sub rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=3 anon path=/h/sub
+hdents d2 => ok .:4:i3:1,..:4:i1:2,b.txt:8:i10:3,deep:4:i4:4,up:10:i11:5
+close d2 => ok
+open d3 /h/empty rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=3 anon path=/h/empty
+hdents d3 => ok .:4:i9:1,..:4:i1:2
+seek d3 0 0 => ok off=0
+hdents d3 => ok .:4:i9:1,..:4:i1:2
+close d3 => ok
+access /h/sub/deep/c.txt 4 => ok
+access /h/sub/deep/c.txt 2 => ok
+statfs /h => ok type=686f7374 flags=0 namelen=255
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+open f /h/a.txt rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/h/a.txt
+read f 5 => ok n=5 data=68656c6c6f
+read f 100 => ok n=7 data=20776f726c640a
+read f 10 => EOF n=0 data=-
+pread f 6 5 => ok n=5 data=776f726c64
+hfstat f => ok mask=fff ino=i1 mode=100644 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+seek f 0 2 => ok off=12
+seek f -3 1 => ok off=9
+fdops2 f => sync=ok statfs=ok type=686f7374 namelen=255
+close f => ok
+open g /h/new.txt rdwr|creat 640 => ok created=true r=true w=true flags=2 mnt=3 anon path=/h/new.txt
+hfstat g => ok mask=fff ino=i2 mode=100640 nlink=1 uid=0 gid=0 size=0 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+write g abcdef => ok n=6
+pwrite g 10 XY => ok n=2
+hfstat g => ok mask=fff ino=i2 mode=100640 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+close g => ok
+hostread new.txt => "abcdef\x00\x00\x00\x00XY"
+hstat /h/new.txt => ok mask=fff ino=i2 mode=100640 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+open g2 /h/new.txt rdwr 0 => ok created=false r=true w=true flags=2 mnt=3 anon path=/h/new.txt
+seek g2 0 2 => ok off=12
+write g2 tail => ok n=4
+close g2 => ok
+hostread new.txt => "abcdef\x00\x00\x00\x00XYtail"
+open g3 /h/new.txt wronly|trunc 0 => ok created=false r=false w=true flags=1 mnt=3 anon path=/h/new.txt
+close g3 => ok
+hstat /h/new.txt => ok mask=fff ino=i2 mode=100640 nlink=1 uid=0 gid=0 size=0 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+open ex /h/new.txt wronly|creat|excl 644 => err=17 follow=true
+open ap /h/a.txt wronly|append 0 => ok created=false r=false w=true flags=401 mnt=3 anon path=/h/a.txt
+write ap more => ok n=4
+close ap => ok
+hostread a.txt => "hello world\nmore"
+truncate /h/a.txt 4 => ok
+hostread a.txt => "hell"
+hstat /h/a.txt => ok mask=fff ino=i1 mode=100644 nlink=1 uid=0 gid=0 size=4 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+open bf /h/big.bin rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/h/big.bin
+pread bf 65530 12 => ok n=12 data=858c939aa1a8afb6bdc4cbd2
+pread bf 199990 100 => ok n=10 data=676e757c838a91989fa6
+pread bf 200000 1 => EOF n=0 data=-
+close bf => ok
+open r1 /h/sub rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/h/sub
+read r1 1 => err=21 n=0 data=-
+close r1 => ok
+open r2 /h/sub wronly 0 => err=21 follow=true
+open r3 /h/missing rdonly 0 => err=2 follow=true
+open r4 /h/hostfifo rdonly 0 => err=13 follow=true
+open r5 /h/link-out rdonly 0 => err=13 follow=true
+hostls => . dir 755; a.txt file 644 size=4 sha=0ebdc3317b75; big.bin file 600 size=200000 sha=ff41b7e9cc39; empty dir 755; exec.sh file 755 size=10 sha=a8076d3d28d2; hostfifo fifo; link-abs link "/etc/passwd"; link-in link "a.txt"; link-out link "../outside"; new.txt file 600 size=0 sha=e3b0c44298fc; sub dir 755; sub/b.txt file 640 size=3 sha=62cb81b5904a; sub/deep dir 700; sub/deep/c.txt file 444 size=3 sha=4a69f19c8c26; sub/up link "../a.txt"
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+chmod /h/a.txt 600 => ok
+hstat /h/a.txt => ok mask=fff ino=i1 mode=100600 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+chown /h/a.txt 1000 1000 => ok
+hstat /h/a.txt => ok mask=fff ino=i1 mode=100600 nlink=1 uid=1000 gid=1000 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+chmod /h/sub 700 => ok
+hstat /h/sub => ok mask=fff ino=i2 mode=40700 nlink=3 uid=0 gid=0 size=4096 rdev=0:0 mtime=102 ctime=new btime=new blksize=4096
+utimes /h/a.txt 5 7 => ok
+hstat /h/a.txt => ok mask=fff ino=i1 mode=100600 nlink=1 uid=1000 gid=1000 size=12 rdev=0:0 mtime=7 ctime=new btime=new blksize=4096
+utimes /h/sub/b.txt now 9 => ok
+hstat /h/sub/b.txt => ok mask=fff ino=i3 mode=100640 nlink=1 uid=0 gid=0 size=3 rdev=0:0 mtime=9 ctime=new btime=new blksize=4096
+mkdir /h/nd 750 => ok
+hstat /h/nd => ok mask=fff ino=i4 mode=40750 nlink=2 uid=0 gid=0 size=4096 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+chmod /h/nd 2775 => ok
+mkdir /h/nd/kid 700 => ok
+hstat /h/nd/kid => ok mask=fff ino=i5 mode=42700 nlink=2 uid=0 gid=0 size=4096 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+open k /h/nd/kid/f rdwr|creat 666 => ok created=true r=true w=true flags=2 mnt=3 anon path=/h/nd/kid/f
+close k => ok
+hstat /h/nd/kid/f => ok mask=fff ino=i6 mode=100666 nlink=1 uid=0 gid=0 size=0 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+chmod /h/exec.sh 6755 => ok
+hstat /h/exec.sh => ok mask=fff ino=i7 mode=106755 nlink=1 uid=0 gid=0 size=10 rdev=0:0 mtime=113 ctime=new btime=new blksize=4096
+open w /h/exec.sh wronly 0 => ok created=false r=false w=true flags=1 mnt=3 anon path=/h/exec.sh
+write w x => ok n=1
+close w => ok
+hstat /h/exec.sh => ok mask=fff ino=i7 mode=100755 nlink=1 uid=0 gid=0 size=10 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+as user => ok
+open u /h/sub/deep/c.txt rdonly 0 => err=13 follow=true
+chmod /h/a.txt 644 => ok
+mkdir /h/sub/deep/nope 755 => err=13
+as root => ok
+hostls => . dir 755; a.txt file 644 size=12 sha=a948904f2f0f; big.bin file 600 size=200000 sha=ff41b7e9cc39; empty dir 755; exec.sh file 755 size=10 sha=47aae5c8491b; hostfifo fifo; link-abs link "/etc/passwd"; link-in link "a.txt"; link-out link "../outside"; nd dir 700; nd/kid dir 700; nd/kid/f file 600 size=0 sha=e3b0c44298fc; sub dir 755; sub/b.txt file 640 size=3 sha=62cb81b5904a; sub/deep dir 700; sub/deep/c.txt file 444 size=3 sha=4a69f19c8c26; sub/up link "../a.txt"
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+symlink b.txt /h/sub/vlink => ok
+hstat /h/sub/vlink nofollow => ok mask=fff ino=i1 mode=120777 nlink=1 uid=0 gid=0 size=5 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+readlink /h/sub/vlink => ok b.txt
+open v /h/sub/vlink rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/h/sub/b.txt
+read v 10 => ok n=3 data=626565
+close v => ok
+symlink ../../etc /h/esc => ok
+readlink /h/esc => ok ../../etc
+symlink /abs/target /h/abs => ok
+readlink /h/abs => ok /abs/target
+open d /h/sub rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=3 anon path=/h/sub
+hdents d => ok .:4:i2:1,..:4:i3:2,b.txt:8:i4:3,deep:4:i5:4,up:10:i6:5,vlink:10:i1:6
+close d => ok
+chown /h/sub/vlink 7 8 nofollow => ok
+hstat /h/sub/vlink nofollow => ok mask=fff ino=i1 mode=120777 nlink=1 uid=7 gid=8 size=5 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+rename /h/sub/vlink /h/moved => ok
+readlink /h/moved => ok b.txt
+hstat /h/sub/vlink nofollow => err=2
+rename /h/link-in /h/sub/link-moved => ok
+readlink /h/sub/link-moved => ok a.txt
+hstat /h/sub/link-moved nofollow => ok mask=fff ino=i7 mode=120777 nlink=1 uid=0 gid=0 size=5 rdev=0:0 mtime=108 ctime=new btime=new blksize=4096
+hstat /h/link-in nofollow => err=2
+rename /h/sub/up /h/up-moved => ok
+hstat /h/up-moved nofollow => ok mask=fff ino=i8 mode=120777 nlink=1 uid=0 gid=0 size=8 rdev=0:0 mtime=106 ctime=new btime=new blksize=4096
+readlink /h/up-moved => ok ../a.txt
+unlink /h/moved => ok
+hstat /h/moved nofollow => err=2
+unlink /h/abs => ok
+symlink x /h/a.txt => err=17
+open d2 /h rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=3 anon path=/h
+hdents d2 => ok .:4:i3:1,..:4:i3:2,a.txt:8:i9:3,big.bin:8:i10:4,empty:4:i11:5,esc:10:i12:6,exec.sh:8:i13:7,sub:4:i2:8,up-moved:10:i8:9
+close d2 => ok
+hostls => . dir 755; a.txt file 644 size=12 sha=a948904f2f0f; big.bin file 600 size=200000 sha=ff41b7e9cc39; empty dir 755; exec.sh file 755 size=10 sha=a8076d3d28d2; hostfifo fifo; link-abs link "/etc/passwd"; link-out link "../outside"; sub dir 755; sub/b.txt file 640 size=3 sha=62cb81b5904a; sub/deep dir 700; sub/deep/c.txt file 444 size=3 sha=4a69f19c8c26; sub/link-moved link "a.txt"
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+rename /h/a.txt /h/sub/a2.txt => ok
+hstat /h/sub/a2.txt => ok mask=fff ino=i1 mode=100644 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+hstat /h/a.txt => err=2
+chmod /h/sub/a2.txt 604 => ok
+rename /h/sub/a2.txt /h/empty/a3.txt => ok
+hstat /h/empty/a3.txt => ok mask=fff ino=i1 mode=100604 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+rename /h/sub /h/sub2 => ok
+hstat /h/sub2/b.txt => ok mask=fff ino=i2 mode=100640 nlink=1 uid=0 gid=0 size=3 rdev=0:0 mtime=103 ctime=new btime=new blksize=4096
+hstat /h/sub2/deep/c.txt => ok mask=fff ino=i3 mode=100444 nlink=1 uid=0 gid=0 size=3 rdev=0:0 mtime=105 ctime=new btime=new blksize=4096
+rename /h/sub2 /h/sub2/deep/x => err=22
+rename /h/empty /h/sub2 => err=39
+rename /h/sub2 /h/empty => err=39
+rename /h/big.bin /h/sub2 => err=21
+mkdir /h/e2 700 => ok
+rename /h/e2 /h/empty => err=39
+rename /h/sub2/b.txt /h/exec.sh noreplace => err=17
+rename /h/sub2/b.txt /h/exec.sh => ok
+hstat /h/exec.sh => ok mask=fff ino=i2 mode=100640 nlink=1 uid=0 gid=0 size=3 rdev=0:0 mtime=103 ctime=new btime=new blksize=4096
+hstat /h/sub2/b.txt => err=2
+link /h/exec.sh /h/hard => ok
+hstat /h/hard => ok mask=fff ino=i2 mode=100640 nlink=2 uid=0 gid=0 size=3 rdev=0:0 mtime=103 ctime=new btime=new blksize=4096
+chmod /h/hard 600 => ok
+hstat /h/exec.sh => ok mask=fff ino=i2 mode=100600 nlink=2 uid=0 gid=0 size=3 rdev=0:0 mtime=103 ctime=new btime=new blksize=4096
+link /h/sub2 /h/dirlink => err=1
+link /h/link-in /h/hl2 => err=1
+unlink /h/exec.sh => ok
+hstat /h/hard => ok mask=fff ino=i2 mode=100600 nlink=1 uid=0 gid=0 size=3 rdev=0:0 mtime=103 ctime=new btime=new blksize=4096
+unlink /h/sub2 => err=21
+rmdir /h/sub2 => err=39
+rmdir /h/sub2/deep => err=39
+unlink /h/sub2/deep/c.txt => ok
+rmdir /h/sub2/deep => ok
+rmdir /h/missing => err=2
+rmdir /h/. => err=22
+unlink /h/hostfifo => err=13
+hostls => . dir 755; big.bin file 600 size=200000 sha=ff41b7e9cc39; e2 dir 700; empty dir 755; empty/a3.txt file 644 size=12 sha=a948904f2f0f; hard file 640 size=3 sha=62cb81b5904a; hostfifo fifo; link-abs link "/etc/passwd"; link-in link "a.txt"; link-out link "../outside"; sub2 dir 755
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+xlist /h/a.txt => ok []
+xset /h/a.txt user.color blue => ok
+xget /h/a.txt user.color => ok "blue"
+xset /h/a.txt user.color red create => err=17
+xset /h/a.txt user.color red replace => ok
+xget /h/a.txt user.color => ok "red"
+xset /h/a.txt trusted.t secret => ok
+xget /h/a.txt trusted.t => ok "secret"
+xset /h/a.txt security.s sec => err=95
+xlist /h/a.txt => ok [trusted.t,user.color]
+xrm /h/a.txt user.color => ok
+xrm /h/a.txt user.color => err=61
+xrm /h/a.txt trusted.t => ok
+xlist /h/a.txt => ok []
+xset /h/sub user.d dirval => ok
+xget /h/sub user.d => ok "dirval"
+xset /h/link-in user.l v => ok
+xset /h/a.txt bogus.x v => err=95
+xget /h/a.txt user.none => err=61
+symlink t /h/vl => ok
+xset /h/vl trusted.v vv => err=2
+xlist /h/vl => err=2
+open xf /h/sub/b.txt rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/h/sub/b.txt
+fxset xf user.fd fdval => ok
+fxget xf user.fd => ok "fdval"
+close xf => ok
+as user => ok
+xget /h/a.txt user.color => err=61
+xset /h/a.txt user.u v => err=13
+as root => ok
+hostls => . dir 755; a.txt file 644 size=12 sha=a948904f2f0f x[user.l="v"]; big.bin file 600 size=200000 sha=ff41b7e9cc39; empty dir 755; exec.sh file 755 size=10 sha=a8076d3d28d2; hostfifo fifo; link-abs link "/etc/passwd"; link-in link "a.txt"; link-out link "../outside"; sub dir 755 x[user.d="dirval"]; sub/b.txt file 640 size=3 sha=62cb81b5904a x[user.fd="fdval"]; sub/deep dir 700; sub/deep/c.txt file 444 size=3 sha=4a69f19c8c26; sub/up link "../a.txt"
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+mknod /h/fifo 10644 => ok
+hstat /h/fifo => ok mask=fff ino=i1 mode=10644 nlink=1 uid=0 gid=0 size=0 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+open fr /h/fifo rdonly|nonblock 0 => ok created=false r=true w=false flags=800 mnt=3 anon path=/h/fifo
+open fw /h/fifo wronly|nonblock 0 => ok created=false r=false w=true flags=801 mnt=3 anon path=/h/fifo
+write fw pipe-data => ok n=9
+read fr 100 => ok n=9 data=706970652d64617461
+close fw => ok
+close fr => ok
+open fx /h/fifo wronly|nonblock 0 => err=6 follow=true
+mknod /h/chr 20600 => ok
+mknod /h/badchr 0 => ok
+sockbind /h/sock => ok
+hstat /h/sock => ok mask=fff ino=i2 mode=140755 nlink=1 uid=0 gid=0 size=0 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+bep /h/sock => ok /h/sock
+bep /h/a.txt => err=111
+open so /h/sock rdonly 0 => err=6 follow=true
+open d /h rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=3 anon path=/h
+hdents d => ok .:4:i3:1,..:4:i3:2,a.txt:8:i4:3,badchr:8:i5:4,big.bin:8:i6:5,chr:2:i7:6,empty:4:i8:7,exec.sh:8:i9:8,fifo:1:i1:9,link-in:10:i10:10,sock:12:i2:11,sub:4:i11:12
+close d => ok
+rename /h/fifo /h/sub/fifo2 => ok
+hstat /h/sub/fifo2 => ok mask=fff ino=i1 mode=10644 nlink=1 uid=0 gid=0 size=0 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+unlink /h/sub/fifo2 => ok
+hstat /h/sub/fifo2 => err=2
+hostls => . dir 755; a.txt file 644 size=12 sha=a948904f2f0f; badchr file 600 size=0 sha=e3b0c44298fc; big.bin file 600 size=200000 sha=ff41b7e9cc39; chr file 600 size=0 sha=e3b0c44298fc; empty dir 755; exec.sh file 755 size=10 sha=a8076d3d28d2; hostfifo fifo; link-abs link "/etc/passwd"; link-in link "a.txt"; link-out link "../outside"; sock file 600 size=0 sha=e3b0c44298fc; sub dir 755; sub/b.txt file 640 size=3 sha=62cb81b5904a; sub/deep dir 700; sub/deep/c.txt file 444 size=3 sha=4a69f19c8c26; sub/up link "../a.txt"
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+open m /h/big.bin rdwr 0 => ok created=false r=true w=true flags=2 mnt=3 anon path=/h/big.bin
+mmap mp m 0 131072 w => ok sentryowned=true
+mtrans mp 0 4096 r => 0 [0-4096:0:r-x:ok:9141107b6ed1]
+mtrans mp 65536 8192 r => 0 [65536-73728:65536:r-x:ok:60b1ae067f82]
+mpoke mp 100 MAPPED => 6 ok
+mtrans mp 0 4096 r => 0 [0-4096:0:r-x:ok:d30b4ed85652]
+pread m 100 6 => ok n=6 data=4d4150504544
+hostread big.bin => len=200000 sha=8d1db8b761a5
+fdops2 m => sync=ok statfs=ok type=686f7374 namelen=255
+hostread big.bin => len=200000 sha=8d1db8b761a5
+write m 0123456789 => ok n=10
+mtrans mp 0 4096 r => 0 [0-4096:0:r-x:ok:99da11fead1a]
+ftruncate m 70000 => err=7
+inval => -
+mtrans mp 65536 8192 r => 0 [65536-73728:65536:r-x:ok:60b1ae067f82]
+hfstat m => ok mask=fff ino=i1 mode=100600 nlink=1 uid=0 gid=0 size=200000 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+munmap mp => ok
+close m => ok
+open ro /h/a.txt rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/h/a.txt
+mmap mr ro 0 4096 r => ok sentryowned=true
+mtrans mr 0 4096 r => 0 [0-4096:0:r-x:ok:933bb79e8993]
+mtrans mr 0 4096 w => bus:13 []
+mtrans mr 4096 4096 r => bus:EOF []
+munmap mr => ok
+close ro => ok
+open pv /h/a.txt rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/h/a.txt
+mmap mpv pv 0 4096 w private => ok sentryowned=true
+munmap mpv => ok
+close pv => ok
+open fa /h/sub/b.txt rdwr 0 => ok created=false r=true w=true flags=2 mnt=3 anon path=/h/sub/b.txt
+falloc fa 0 0 10000 => err=7
+hfstat fa => ok mask=fff ino=i2 mode=100640 nlink=1 uid=0 gid=0 size=3 rdev=0:0 mtime=103 ctime=new btime=new blksize=4096
+falloc fa 1 0 20000 => ok
+hfstat fa => ok mask=fff ino=i2 mode=100640 nlink=1 uid=0 gid=0 size=3 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+falloc fa 3 2 4 => ok
+hostread sub/b.txt => "be\x00"
+falloc fa 8 0 1 => err=95
+close fa => ok
+hostls => . dir 755; a.txt file 644 size=12 sha=a948904f2f0f; big.bin file 600 size=200000 sha=033fb6103675; empty dir 755; exec.sh file 755 size=10 sha=a8076d3d28d2; hostfifo fifo; link-abs link "/etc/passwd"; link-in link "a.txt"; link-out link "../outside"; sub dir 755; sub/b.txt file 640 size=3 sha=81c78acaabbc; sub/deep dir 700; sub/deep/c.txt file 444 size=3 sha=4a69f19c8c26; sub/up link "../a.txt"
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmount /h ro => ok
+hstat /h/a.txt => ok mask=fff ino=i1 mode=100644 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+open f /h/a.txt rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/h/a.txt
+read f 100 => ok n=12 data=68656c6c6f20776f726c640a
+close f => ok
+open g /h/a.txt wronly 0 => err=30 follow=true
+open n /h/new rdwr|creat 644 => err=30 follow=true
+mkdir /h/d 755 => err=30
+unlink /h/a.txt => err=30
+chmod /h/a.txt 600 => err=30
+xset /h/a.txt user.x y => err=30
+symlink a /h/sl => err=30
+access /h/a.txt 2 => err=30
+statfs /h => ok type=686f7374 flags=1 namelen=255
+hostcreate ext.txt external => ok
+hstat /h/ext.txt => ok mask=fff ino=i2 mode=100644 nlink=1 uid=0 gid=0 size=8 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+open e /h/ext.txt rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/h/ext.txt
+read e 100 => ok n=8 data=65787465726e616c
+close e => ok
+hostls => . dir 755; a.txt file 644 size=12 sha=a948904f2f0f; big.bin file 600 size=200000 sha=ff41b7e9cc39; empty dir 755; exec.sh file 755 size=10 sha=a8076d3d28d2; ext.txt file 644 size=8 sha=3c4623849a49; hostfifo fifo; link-abs link "/etc/passwd"; link-in link "a.txt"; link-out link "../outside"; sub dir 755; sub/b.txt file 640 size=3 sha=62cb81b5904a; sub/deep dir 700; sub/deep/c.txt file 444 size=3 sha=4a69f19c8c26; sub/up link "../a.txt"; ~gvx~tmp.stale file 600 size=5 sha=a03f2386ae06
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+hostmetals => meta=- lock=16 tmp=0
+chmod /h/a.txt 600 => ok
+chown /h/sub/b.txt 1000 1001 => ok
+symlink target/x /h/sub/vl => ok
+mkdir /h/nd 750 => ok
+xset /h/a.txt trusted.t secret => ok
+mknod /h/fifo 10644 => ok
+hsync => ok
+readmeta => 5 ["a.txt"{mode=100600 uid=0 gid=0 sym="" x=[trusted.t="secret"] a=0 m=0 c=new rdev=0} "fifo"{mode=10644 uid=0 gid=0 sym="" x=[] a=0 m=0 c=0 rdev=0} "nd"{mode=40750 uid=0 gid=0 sym="" x=[] a=0 m=0 c=0 rdev=0} "sub/b.txt"{mode=100640 uid=1000 gid=1001 sym="" x=[] a=0 m=0 c=new rdev=0} "sub/vl"{mode=120777 uid=0 gid=0 sym="target/x" x=[] a=new m=new c=new rdev=0}]
+hostmetals => meta="GVXMETA\x04" lock=16 tmp=0
+remount => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+hstat /h/a.txt => ok mask=fff ino=i1 mode=100600 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+hstat /h/sub/b.txt => ok mask=fff ino=i2 mode=100640 nlink=1 uid=1000 gid=1001 size=3 rdev=0:0 mtime=103 ctime=new btime=new blksize=4096
+hstat /h/sub/vl nofollow => ok mask=fff ino=i3 mode=120777 nlink=1 uid=0 gid=0 size=8 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+readlink /h/sub/vl => ok target/x
+hstat /h/nd => ok mask=fff ino=i4 mode=40750 nlink=2 uid=0 gid=0 size=4096 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+xget /h/a.txt trusted.t => ok "secret"
+hstat /h/fifo => ok mask=fff ino=i5 mode=10644 nlink=1 uid=0 gid=0 size=0 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+unlink /h/sub/vl => ok
+rename /h/a.txt /h/sub/a2.txt => ok
+link /h/sub/a2.txt /h/hard => ok
+chmod /h/hard 604 => ok
+hsync => ok
+readmeta => 5 ["fifo"{mode=10644 uid=0 gid=0 sym="" x=[] a=0 m=0 c=0 rdev=0} "hard"{mode=100604 uid=0 gid=0 sym="" x=[trusted.t="secret"] a=0 m=0 c=new rdev=0} "nd"{mode=40750 uid=0 gid=0 sym="" x=[] a=0 m=0 c=0 rdev=0} "sub/a2.txt"{mode=100604 uid=0 gid=0 sym="" x=[trusted.t="secret"] a=0 m=0 c=new rdev=0} "sub/b.txt"{mode=100640 uid=1000 gid=1001 sym="" x=[] a=0 m=0 c=new rdev=0}]
+remount => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+hstat /h/sub/a2.txt => ok mask=fff ino=i1 mode=100604 nlink=2 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+hstat /h/hard => ok mask=fff ino=i1 mode=100604 nlink=2 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+hstat /h/sub/vl nofollow => err=2
+rmdir /h/nd => ok
+hsync => ok
+readmeta => 4 ["fifo"{mode=10644 uid=0 gid=0 sym="" x=[] a=0 m=0 c=0 rdev=0} "hard"{mode=100604 uid=0 gid=0 sym="" x=[trusted.t="secret"] a=0 m=0 c=new rdev=0} "sub/a2.txt"{mode=100604 uid=0 gid=0 sym="" x=[trusted.t="secret"] a=0 m=0 c=new rdev=0} "sub/b.txt"{mode=100640 uid=1000 gid=1001 sym="" x=[] a=0 m=0 c=new rdev=0}]
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+mkdir /p 755 => ok
+hostmount /h => ok
+hostmount /p => ok
+hstat /p/a.txt => ok mask=fff ino=i1 mode=100644 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+chmod /h/a.txt 600 => ok
+symlink a.txt /h/peer-link => ok
+hsync 0 => ok
+hstat /p/a.txt => ok mask=fff ino=i1 mode=100600 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+readlink /p/peer-link => ok a.txt
+chown /p/sub/b.txt 7 8 => ok
+xset /p/sub trusted.k v => ok
+hsync 1 => ok
+hstat /h/sub/b.txt => ok mask=fff ino=i2 mode=100640 nlink=1 uid=7 gid=8 size=3 rdev=0:0 mtime=103 ctime=new btime=new blksize=4096
+xget /h/sub trusted.k => ok "v"
+chmod /h/a.txt 640 => ok
+chmod /p/exec.sh 700 => ok
+hsync => ok,ok
+hstat /p/a.txt => ok mask=fff ino=i1 mode=100640 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+hstat /h/exec.sh => ok mask=fff ino=i3 mode=100700 nlink=1 uid=0 gid=0 size=10 rdev=0:0 mtime=113 ctime=new btime=new blksize=4096
+unlink /p/peer-link => ok
+hsync 1 => ok
+hstat /h/peer-link nofollow => err=2
+hostmetals => meta="GVXMETA\x04" lock=16 tmp=0
+readmeta => 4 ["a.txt"{mode=100640 uid=0 gid=0 sym="" x=[] a=0 m=0 c=new rdev=0} "exec.sh"{mode=100700 uid=0 gid=0 sym="" x=[] a=0 m=0 c=new rdev=0} "sub"{mode=40755 uid=0 gid=0 sym="" x=[trusted.k="v"] a=0 m=0 c=new rdev=0} "sub/b.txt"{mode=100640 uid=7 gid=8 sym="" x=[] a=0 m=0 c=new rdev=0}]
+end => ok
+newvfs => ok
+tree => ok
+hostwritestr .gvx_meta {"version":2,"entries":{"a.txt":{"mode":33216,"uid":5,"gid":6,"ctime":1000000003000000000},"sub/ln":{"mode":41471,"symlink":"b.txt","uid":3,"gid":4},"../esc":{"mode":33188},".gvx_meta":{"mode":33188},"sub/b.txt":{"Mode":33152,"xattrs":{"trusted.k":"dmFs"}},"gone.txt":{"mode":33188}}} => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+hstat /h/a.txt => ok mask=fff ino=i1 mode=100700 nlink=1 uid=5 gid=6 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+hstat /h/sub/ln nofollow => ok mask=fff ino=i2 mode=120777 nlink=1 uid=3 gid=4 size=5 rdev=0:0 mtime=odd0.0 ctime=odd0.0 btime=odd0.0 blksize=4096
+readlink /h/sub/ln => ok b.txt
+hstat /h/sub/b.txt => ok mask=fff ino=i3 mode=100600 nlink=1 uid=0 gid=0 size=3 rdev=0:0 mtime=103 ctime=new btime=new blksize=4096
+xget /h/sub/b.txt trusted.k => ok "val"
+readmeta => 4 ["a.txt"{mode=100700 uid=5 gid=6 sym="" x=[] a=0 m=0 c=3 rdev=0} "gone.txt"{mode=100644 uid=0 gid=0 sym="" x=[] a=0 m=0 c=0 rdev=0} "sub/b.txt"{mode=100600 uid=0 gid=0 sym="" x=[trusted.k="val"] a=0 m=0 c=0 rdev=0} "sub/ln"{mode=120777 uid=3 gid=4 sym="b.txt" x=[] a=0 m=0 c=0 rdev=0}]
+hostmetals => meta="{\"versio" lock=16 tmp=0
+chmod /h/empty 700 => ok
+hsync => ok
+readmeta => 4 ["a.txt"{mode=100700 uid=5 gid=6 sym="" x=[] a=0 m=0 c=3 rdev=0} "empty"{mode=40700 uid=0 gid=0 sym="" x=[] a=0 m=0 c=new rdev=0} "sub/b.txt"{mode=100600 uid=0 gid=0 sym="" x=[trusted.k="val"] a=0 m=0 c=0 rdev=0} "sub/ln"{mode=120777 uid=3 gid=4 sym="b.txt" x=[] a=0 m=0 c=0 rdev=0}]
+hostmetals => meta="GVXMETA\x04" lock=16 tmp=0
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+chmod /h/a.txt 640 => ok
+hsync => ok
+remount => ok
+hostappend .gvx_meta garbage-tail => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+hstat /h/a.txt => ok mask=fff ino=i1 mode=100640 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+hostmetals => meta="GVXMETA\x04" lock=16 tmp=0
+chmod /h/sub 711 => ok
+hsync => ok
+hostmetals => meta="GVXMETA\x04" lock=16 tmp=0
+readmeta => 2 ["a.txt"{mode=100640 uid=0 gid=0 sym="" x=[] a=0 m=0 c=new rdev=0} "sub"{mode=40711 uid=0 gid=0 sym="" x=[] a=0 m=0 c=new rdev=0}]
+remount => ok
+hostwritestr .gvx_meta GVXMETA9 => ok
+mkdir /h 755 => ok
+hostmount /h => error hostfs: .gvx_meta has unsupported version 57
+hostmountopt /h ro => error hostfs: .gvx_meta has unsupported version 57
+hostwritestr .gvx_meta xyz => ok
+hostmount /h => error hostfs: .gvx_meta has an unknown format
+hostwritestr .gvx_meta {"version":7,"entries":{}} => ok
+hostmount /h => error hostfs: .gvx_meta has unsupported version 7
+hostwritestr .gvx_meta GVXM => ok
+hostmount /h => ok
+hstat /h/a.txt => ok mask=fff ino=i1 mode=100644 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+readmeta => 0 []
+hostwritestr .gvx_meta => ok
+remount => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+hstat /h/a.txt => ok mask=fff ino=i1 mode=100644 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+end => ok
+newvfs => ok
+tree => ok
+basemkdir md => ok
+mkdir /h 755 => ok
+hostmountopt /h ignoremeta => error hostfs: IgnoreMeta requires ReadOnly
+hostmountopt /h perm=bogus => error hostfs: unsupported PermMode "bogus" (want "virtual" or "host")
+hostmountopt /h symlink=bogus => error hostfs: unsupported SymlinkMode "bogus" (want "virtual", "contained" or "host")
+hostmountopt /h perm=host,metadir=md => error hostfs: PermHost cannot be combined with MetaDir
+hostmountopt /h perm=host,symlink=virtual => error hostfs: PermHost cannot be combined with SymlinkVirtual
+hostmountopt /h ro,ignoremeta,metadir=md => error hostfs: IgnoreMeta cannot be combined with MetaDir
+hostmountopt /h metadir=missing => error hostfs: stat MetaDir "$B/missing": stat $B/missing: no such file or directory
+hostmountopt /h metadir=ws/sub => error hostfs: MetaDir "$B/ws/sub" must not lie inside workspace "$B/ws"
+hostmountopt /h metadir=. => error hostfs: MetaDir "$B" must not be an ancestor of workspace "$B/ws"
+hostmountopt /h metadir=ws/a.txt => error hostfs: MetaDir "$B/ws/a.txt" must be a directory
+hostmountopt /h path=missing => error hostfs: os.OpenRoot("$B/missing"): open $B/missing: no such file or directory
+hostmountopt /h metadir=ws => mode=virtual/virtual ro=false ignore=false single=false metadir=false ok
+chmod /h/a.txt 600 => ok
+hsync => ok
+hostmetals => meta="GVXMETA\x04" lock=16 tmp=0
+readmeta => 1 ["a.txt"{mode=100600 uid=0 gid=0 sym="" x=[] a=0 m=0 c=new rdev=0}]
+end => ok
+newvfs => ok
+tree => ok
+basemkdir md => ok
+mkdir /h 755 => ok
+hostmountopt /h metadir=md => mode=virtual/virtual ro=false ignore=false single=false metadir=true ok
+chmod /h/a.txt 600 => ok
+symlink sub /h/ml => ok
+hsync => ok
+readmetaat md => 2 ["a.txt"{mode=100600 uid=0 gid=0 sym="" x=[] a=0 m=0 c=new rdev=0} "ml"{mode=120777 uid=0 gid=0 sym="sub" x=[] a=new m=new c=new rdev=0}]
+basels md => meta="GVXMETA\x04" lock=16 tmp=0
+hostmetals => meta=- lock=- tmp=0
+hostwritestr .gvx_meta notmeta => ok
+hstat /h/.gvx_meta => ok mask=fff ino=i1 mode=100644 nlink=1 uid=0 gid=0 size=7 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+open d /h rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=3 anon path=/h
+hdents d => ok .:4:i2:1,..:4:i2:2,.gvx_meta:8:i1:3,a.txt:8:i3:4,big.bin:8:i4:5,empty:4:i5:6,exec.sh:8:i6:7,link-in:10:i7:8,ml:10:i8:9,sub:4:i9:10
+close d => ok
+remount => ok
+mkdir /h 755 => ok
+hostmountopt /h metadir=md => mode=virtual/virtual ro=false ignore=false single=false metadir=true ok
+hstat /h/a.txt => ok mask=fff ino=i3 mode=100600 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+readlink /h/ml => ok sub
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+chmod /h/a.txt 600 => ok
+symlink a.txt /h/vl => ok
+hsync => ok
+remount => ok
+mkdir /h 755 => ok
+hostmountopt /h ro,ignoremeta => mode=virtual/virtual ro=true ignore=true single=false metadir=false ok
+hstat /h/a.txt => ok mask=fff ino=i1 mode=100644 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+hstat /h/vl nofollow => err=2
+hstat /h/.gvx_meta.lock => ok mask=fff ino=i2 mode=100600 nlink=1 uid=0 gid=0 size=16 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+open d /h rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=3 anon path=/h
+hdents d => ok .:4:i3:1,..:4:i3:2,.gvx_meta:8:i4:3,.gvx_meta.lock:8:i2:4,a.txt:8:i1:5,big.bin:8:i5:6,empty:4:i6:7,exec.sh:8:i7:8,link-in:10:i8:9,sub:4:i9:10
+close d => ok
+mkdir /r 755 => ok
+hostmountopt /r ro => mode=virtual/virtual ro=true ignore=false single=false metadir=false ok
+hstat /r/a.txt => ok mask=fff ino=i1 mode=100600 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+hstat /r/vl nofollow => ok mask=fff ino=i10 mode=120777 nlink=1 uid=0 gid=0 size=5 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+open f /r/a.txt rdonly 0 => ok created=false r=true w=false flags=0 mnt=4 anon path=/r/a.txt
+read f 100 => ok n=12 data=68656c6c6f20776f726c640a
+hfstat f => ok mask=fff ino=i1 mode=100600 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+seek f 0 2 => ok off=12
+pread f 0 5 => ok n=5 data=68656c6c6f
+close f => ok
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmountopt /h perm=host => mode=host/contained ro=false ignore=true single=false metadir=false ok
+hstatp /h/a.txt => ok mask=fff ino=i1 mode=100644 nlink=1 uid=me gid=me size=12 mtime=100
+hstatp /h/sub/b.txt => ok mask=fff ino=i2 mode=100640 nlink=1 uid=me gid=me size=3 mtime=103
+chmod /h/a.txt 640 => ok
+hstatp /h/a.txt => ok mask=fff ino=i1 mode=100640 nlink=1 uid=me gid=me size=12 mtime=100
+chmod /h/exec.sh 6755 => ok
+hstatp /h/exec.sh => ok mask=fff ino=i3 mode=100755 nlink=1 uid=me gid=me size=10 mtime=113
+open n /h/new.txt rdwr|creat 664 => ok created=true r=true w=true flags=2 mnt=3 anon path=/h/new.txt
+close n => ok
+hstatp /h/new.txt => ok mask=fff ino=i4 mode=100664 nlink=1 uid=me gid=me size=0 mtime=new
+mkdir /h/nd 2775 => ok
+hstatp /h/nd => ok mask=fff ino=i5 mode=40775 nlink=2 uid=me gid=me size=4096 mtime=new
+mkdir /h/nx 111 => ok
+hstatp /h/nx => ok mask=fff ino=i6 mode=40111 nlink=2 uid=me gid=me size=4096 mtime=new
+chmod /h/sub 1777 => ok
+hstatp /h/sub => ok mask=fff ino=i7 mode=41777 nlink=3 uid=me gid=me size=4096 mtime=102
+symlink b.txt /h/sub/sl => ok
+readlink /h/sub/sl => ok b.txt
+hstatp /h/sub/sl nofollow => ok mask=fff ino=i8 mode=120777 nlink=1 uid=me gid=me size=5 mtime=new
+symlink ../../escape /h/sub/sl2 => err=13
+symlink /abs /h/abs => err=13
+mknod /h/fifo 10644 => err=95
+xset /h/a.txt user.k v => ok
+xget /h/a.txt user.k => ok "v"
+xset /h/a.txt trusted.k v => err=95
+xrm /h/a.txt user.k => ok
+xrm /h/a.txt user.k => err=61
+hstatp /h/link-out nofollow => err=13
+rename /h/a.txt /h/sub/a2.txt => ok
+hstatp /h/sub/a2.txt => ok mask=fff ino=i1 mode=100640 nlink=1 uid=me gid=me size=12 mtime=100
+hostmetals => meta=- lock=- tmp=0
+hostls => . dir 755; big.bin file 600 size=200000 sha=ff41b7e9cc39; empty dir 755; exec.sh file 755 size=10 sha=a8076d3d28d2; hostfifo fifo; link-abs link "/etc/passwd"; link-in link "a.txt"; link-out link "../outside"; nd dir 775; new.txt file 664 size=0 sha=e3b0c44298fc; nx dir 111; sub dir 777; sub/a2.txt file 640 size=12 sha=a948904f2f0f; sub/b.txt file 640 size=3 sha=62cb81b5904a; sub/deep dir 700; sub/deep/c.txt file 444 size=3 sha=4a69f19c8c26; sub/sl link "b.txt"; sub/up link "../a.txt"; ~gvx~tmp.stale file 600 size=5 sha=a03f2386ae06
+end => ok
+newvfs => ok
+tree => ok
+open x /f wronly|creat 644 => ok created=true r=false w=true flags=1 mnt=2 ino=2 path=/f
+close x => ok
+hostmountopt /f file=a.txt => mode=virtual/virtual ro=false ignore=false single=true metadir=false ok
+hstat /f => ok mask=fff ino=i1 mode=100644 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+open r /f rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/f
+read r 100 => ok n=12 data=68656c6c6f20776f726c640a
+close r => ok
+open w /f wronly|append 0 => ok created=false r=false w=true flags=401 mnt=3 anon path=/f
+write w more => ok n=4
+close w => ok
+hostread a.txt => "hello world\nmore"
+chmod /f 600 => ok
+hstat /f => ok mask=fff ino=i1 mode=100600 nlink=1 uid=0 gid=0 size=16 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+utimes /f 5 7 => ok
+hstat /f => ok mask=fff ino=i1 mode=100600 nlink=1 uid=0 gid=0 size=16 rdev=0:0 mtime=7 ctime=new btime=new blksize=4096
+xset /f trusted.k v => ok
+xget /f trusted.k => ok "v"
+hsync => ok
+hostmetals => meta=- lock=- tmp=0
+hostmountopt /f file=a.txt,metadir=md => error hostfs: MetaDir is unsupported for single-file mount "$B/ws/a.txt"
+hostmountopt /f file=a.txt,perm=host => error hostfs: PermMode is unsupported for single-file mount "$B/ws/a.txt"
+hostmountopt /f file=a.txt,symlink=contained => error hostfs: SymlinkMode is unsupported for single-file mount "$B/ws/a.txt"
+open y /g wronly|creat 644 => ok created=true r=false w=true flags=1 mnt=2 ino=3 path=/g
+close y => ok
+hostmountopt /g file=link-in,ro => mode=virtual/virtual ro=true ignore=false single=true metadir=false ok
+hstat /g => ok mask=fff ino=i1 mode=100644 nlink=1 uid=0 gid=0 size=16 rdev=0:0 mtime=7 ctime=new btime=new blksize=4096
+open r2 /g rdonly 0 => ok created=false r=true w=false flags=0 mnt=4 anon path=/g
+read r2 100 => ok n=16 data=68656c6c6f20776f726c640a6d6f7265
+close r2 => ok
+open w2 /g wronly 0 => err=30 follow=true
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmountopt /h symlink=contained => mode=virtual/contained ro=false ignore=false single=false metadir=false ok
+symlink b.txt /h/sub/cl => ok
+readlink /h/sub/cl => ok b.txt
+hstat /h/sub/cl nofollow => ok mask=fff ino=i1 mode=120777 nlink=1 uid=0 gid=0 size=5 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+symlink ../../out /h/sub/vl => ok
+readlink /h/sub/vl => ok ../../out
+symlink /abs /h/abs2 => ok
+readlink /h/abs2 => ok /abs
+chown /h/sub/cl 5 6 nofollow => ok
+hstat /h/sub/cl nofollow => ok mask=fff ino=i1 mode=120777 nlink=1 uid=5 gid=6 size=5 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+hsync => ok
+readmeta => 3 ["abs2"{mode=120777 uid=0 gid=0 sym="/abs" x=[] a=new m=new c=new rdev=0} "sub/cl"{mode=120777 uid=5 gid=6 sym="" x=[] a=0 m=0 c=new rdev=0} "sub/vl"{mode=120777 uid=0 gid=0 sym="../../out" x=[] a=new m=new c=new rdev=0}]
+rename /h/sub/cl /h/cl2 => ok
+readlink /h/cl2 => ok b.txt
+hstat /h/cl2 nofollow => ok mask=fff ino=i1 mode=120777 nlink=1 uid=5 gid=6 size=5 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+symlink deep/c.txt /h/sub/dl => ok
+rename /h/sub /h/sub2 => ok
+readlink /h/sub2/dl => ok deep/c.txt
+open d /h/sub2 rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=3 anon path=/h/sub2
+hdents d => ok .:4:i2:1,..:4:i3:2,b.txt:8:i4:3,deep:4:i5:4,dl:10:i6:5,up:10:i7:6,vl:10:i8:7
+close d => ok
+hostls => . dir 755; a.txt file 644 size=12 sha=a948904f2f0f; big.bin file 600 size=200000 sha=ff41b7e9cc39; cl2 link "b.txt"; empty dir 755; exec.sh file 755 size=10 sha=a8076d3d28d2; hostfifo fifo; link-abs link "/etc/passwd"; link-in link "a.txt"; link-out link "../outside"; sub2 dir 755; sub2/b.txt file 640 size=3 sha=62cb81b5904a; sub2/deep dir 700; sub2/deep/c.txt file 444 size=3 sha=4a69f19c8c26; sub2/dl link "deep/c.txt"
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmountopt /h symlink=host => mode=virtual/host ro=false ignore=false single=false metadir=false ok
+hstat /h/link-out nofollow => ok mask=fff ino=i1 mode=120777 nlink=1 uid=0 gid=0 size=10 rdev=0:0 mtime=109 ctime=new btime=new blksize=4096
+readlink /h/link-out => ok ../outside
+readlink /h/link-abs => ok /etc/passwd
+open d /h rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=3 anon path=/h
+hdents d => ok .:4:i2:1,..:4:i2:2,a.txt:8:i3:3,big.bin:8:i4:4,empty:4:i5:5,exec.sh:8:i6:6,link-abs:10:i7:7,link-in:10:i8:8,link-out:10:i1:9,sub:4:i9:10
+close d => ok
+symlink /etc/x /h/abs3 => ok
+readlink /h/abs3 => ok /etc/x
+symlink sub/b.txt /h/rel3 => ok
+readlink /h/rel3 => ok sub/b.txt
+rename /h/link-abs /h/sub/la => ok
+readlink /h/sub/la => ok /etc/passwd
+hostls => . dir 755; a.txt file 644 size=12 sha=a948904f2f0f; big.bin file 600 size=200000 sha=ff41b7e9cc39; empty dir 755; exec.sh file 755 size=10 sha=a8076d3d28d2; hostfifo fifo; link-in link "a.txt"; link-out link "../outside"; rel3 link "sub/b.txt"; sub dir 755; sub/b.txt file 640 size=3 sha=62cb81b5904a; sub/deep dir 700; sub/deep/c.txt file 444 size=3 sha=4a69f19c8c26; sub/la link "/etc/passwd"; sub/up link "../a.txt"
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmountopt /h perm=host,symlink=host => mode=host/host ro=false ignore=true single=false metadir=false ok
+symlink /etc/x /h/abs4 => ok
+readlink /h/abs4 => ok /etc/x
+hstatp /h/abs4 nofollow => ok mask=fff ino=i1 mode=120777 nlink=1 uid=me gid=me size=6 mtime=new
+symlink ../../esc /h/sub/esc => ok
+readlink /h/sub/esc => ok ../../esc
+rename /h/link-abs /h/sub/la => ok
+readlink /h/sub/la => ok /etc/passwd
+symlink x /h/.gvx_meta => ok
+hostls => . dir 755; a.txt file 644 size=12 sha=a948904f2f0f; abs4 link "/etc/x"; big.bin file 600 size=200000 sha=ff41b7e9cc39; empty dir 755; exec.sh file 755 size=10 sha=a8076d3d28d2; hostfifo fifo; link-in link "a.txt"; link-out link "../outside"; sub dir 755; sub/b.txt file 640 size=3 sha=62cb81b5904a; sub/deep dir 700; sub/deep/c.txt file 444 size=3 sha=4a69f19c8c26; sub/esc link "../../esc"; sub/la link "/etc/passwd"; sub/up link "../a.txt"; ~gvx~tmp.stale file 600 size=5 sha=a03f2386ae06
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+hosttmps => 0
+cd /h => ok mnt=3 anon path=/h
+open t sub tmpfile|directory|rdwr 640 => ok created=false r=true w=true flags=2 mnt=3 anon path=
+write t tmpdata => ok n=7
+hfstat t => ok mask=fff ino=i1 mode=100640 nlink=0 uid=0 gid=0 size=7 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+hosttmps => 1
+open d /h/sub rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=3 anon path=/h/sub
+hdents d => ok .:4:i2:1,..:4:i3:2,b.txt:8:i4:3,deep:4:i5:4,up:10:i6:5
+close d => ok
+linkfd t /h/sub/linked => ok
+hstat /h/sub/linked => ok mask=fff ino=i1 mode=100640 nlink=1 uid=0 gid=0 size=7 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+hosttmps => 0
+pread t 0 7 => ok n=7 data=746d7064617461
+close t => ok
+hostread sub/linked => "tmpdata"
+open u . tmpfile|directory|rdwr|excl 600 => ok created=false r=true w=true flags=2 mnt=3 anon path=
+write u x => ok n=1
+hfstat u => ok mask=fff ino=i7 mode=100600 nlink=0 uid=0 gid=0 size=1 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+linkfd u /h/nolink => err=2
+hosttmps => 0
+close u => ok
+open v . tmpfile|directory|wronly 644 => ok created=false r=false w=true flags=1 mnt=3 anon path=
+hosttmps => 1
+close v => ok
+hosttmps => 0
+open w . tmpfile|directory|rdonly 644 => err=22 follow=true
+open x a.txt tmpfile|directory|rdwr 644 => err=20 follow=true
+as user => ok
+open y sub/deep tmpfile|directory|rdwr 644 => err=13 follow=true
+as root => ok
+cd / => ok mnt=2 ino=1 path=/
+hsync => ok
+readmeta => 1 ["sub/linked"{mode=100640 uid=0 gid=0 sym="" x=[] a=0 m=0 c=0 rdev=0}]
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+inotify i nonblock => ok mnt=1 anon path=anon_inode:[inotifyfd:1]
+iwatch i /h/sub fff => ok wd=1
+iwatch i /h/a.txt fff => ok wd=2
+hevents i => err=11
+hostcreate sub/new.txt hello => ok
+hevents i => wd=1 mask=100 cookie=0 name="new.txt"
+hostcreate a.txt changed => ok
+hevents i => wd=2 mask=2 cookie=0 name=""
+hostmv sub/new.txt sub/moved.txt => ok
+hevents i => wd=1 mask=40 cookie=h1 name="new.txt"; wd=1 mask=80 cookie=h1 name="moved.txt"
+hostmv sub/moved.txt empty.txt => ok
+hevents i => wd=1 mask=200 cookie=0 name="moved.txt"
+hostrm sub/b.txt => ok
+hevents i => wd=1 mask=200 cookie=0 name="b.txt"
+open f /h/sub/g.txt rdwr|creat 644 => ok created=true r=true w=true flags=2 mnt=3 anon path=/h/sub/g.txt
+write f abc => ok n=3
+close f => ok
+hevents i => wd=1 mask=100 cookie=0 name="g.txt"; wd=1 mask=20 cookie=0 name="g.txt"; wd=1 mask=2 cookie=0 name="g.txt"; wd=1 mask=8 cookie=0 name="g.txt"
+mkdir /h/sub/dd 755 => ok
+rename /h/sub/g.txt /h/sub/g2.txt => ok
+unlink /h/sub/g2.txt => ok
+hevents i => wd=1 mask=40000100 cookie=0 name="dd"; wd=1 mask=40 cookie=1 name="g.txt"; wd=1 mask=80 cookie=1 name="g2.txt"; wd=1 mask=200 cookie=0 name="g2.txt"
+chmod /h/a.txt 600 => ok
+open w /h/a.txt wronly|append 0 => ok created=false r=false w=true flags=401 mnt=3 anon path=/h/a.txt
+write w more => ok n=4
+close w => ok
+hevents i => wd=2 mask=4 cookie=0 name=""; wd=2 mask=20 cookie=0 name=""; wd=2 mask=2 cookie=0 name=""; wd=2 mask=8 cookie=0 name=""
+hostrm a.txt => ok
+hevents i => wd=2 mask=400 cookie=0 name=""; wd=2 mask=8000 cookie=0 name=""
+irm i 1 => ok
+hostcreate sub/z.txt z => ok
+hevents i => wd=1 mask=8000 cookie=0 name=""
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+rename /h/a.txt /h/exec.sh exchange noreplace => err=22
+rename /h/a.txt /h/exec.sh exchange whiteout => err=22
+rename /h/a.txt /h/missing exchange => err=2
+rename /h/missing /h/a.txt exchange => err=2
+rename /h/a.txt /h/a.txt exchange => ok
+chmod /h/a.txt 640 => ok
+open f /h/a.txt rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 anon path=/h/a.txt
+rename /h/a.txt /h/exec.sh exchange => ok
+hstat /h/a.txt => ok mask=fff ino=i1 mode=100755 nlink=1 uid=0 gid=0 size=10 rdev=0:0 mtime=113 ctime=new btime=new blksize=4096
+hstat /h/exec.sh => ok mask=fff ino=i2 mode=100640 nlink=1 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+pread f 0 32 => ok n=12 data=68656c6c6f20776f726c640a
+close f => ok
+hostread a.txt => "#!/bin/sh\n"
+hostread exec.sh => "hello world\n"
+rename /h/sub /h/sub/deep exchange => err=22
+rename /h/sub/deep /h/sub exchange => err=22
+rename /h/sub /h/empty exchange => ok
+hstat /h/sub => ok mask=fff ino=i3 mode=40755 nlink=2 uid=0 gid=0 size=4096 rdev=0:0 mtime=107 ctime=new btime=new blksize=4096
+hstat /h/empty/b.txt => ok mask=fff ino=i4 mode=100640 nlink=1 uid=0 gid=0 size=3 rdev=0:0 mtime=103 ctime=new btime=new blksize=4096
+hstat /h/empty/deep/c.txt => ok mask=fff ino=i5 mode=100444 nlink=1 uid=0 gid=0 size=3 rdev=0:0 mtime=105 ctime=new btime=new blksize=4096
+readlink /h/empty/up => ok ../a.txt
+rename /h/big.bin /h/empty/deep exchange => ok
+hstat /h/big.bin => ok mask=fff ino=i6 mode=40700 nlink=2 uid=0 gid=0 size=4096 rdev=0:0 mtime=104 ctime=new btime=new blksize=4096
+hstat /h/empty/deep => ok mask=fff ino=i7 mode=100600 nlink=1 uid=0 gid=0 size=200000 rdev=0:0 mtime=101 ctime=new btime=new blksize=4096
+hstat /h/empty/deep/c.txt nofollow => err=20
+hstat /h/empty/big.bin => err=2
+link /h/exec.sh /h/hard => ok
+rename /h/exec.sh /h/hard exchange => ok
+hstat /h/hard => ok mask=fff ino=i2 mode=100640 nlink=2 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+symlink target-one /h/v1 => ok
+symlink target-two /h/v2 => ok
+rename /h/v1 /h/v2 exchange => ok
+readlink /h/v1 => ok target-two
+readlink /h/v2 => ok target-one
+rename /h/v1 /h/a.txt exchange => ok
+readlink /h/a.txt => ok target-two
+hstat /h/v1 => ok mask=fff ino=i1 mode=100755 nlink=1 uid=0 gid=0 size=10 rdev=0:0 mtime=113 ctime=new btime=new blksize=4096
+hostread v1 => "#!/bin/sh\n"
+rename /h/link-in /h/sub2 exchange => err=2
+rename /h/link-in /h/empty exchange => ok
+readlink /h/empty => ok a.txt
+hstat /h/link-in => ok mask=fff ino=i8 mode=40755 nlink=2 uid=0 gid=0 size=4096 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+as user => ok
+rename /h/v2 /h/hard exchange => err=13
+rename /h/v2 /h/v3 whiteout => err=1
+as root => ok
+rename /h/v2 /h/v3 whiteout => ok
+hstat /h/v2 nofollow => ok mask=fff ino=i9 mode=20000 nlink=1 uid=0 gid=0 size=0 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+hstat /h/v3 nofollow => ok mask=fff ino=i10 mode=120777 nlink=1 uid=0 gid=0 size=10 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+readlink /h/v3 => ok target-one
+rename /h/hard /h/sub-moved whiteout => ok
+hstat /h/hard => ok mask=fff ino=i11 mode=20000 nlink=1 uid=0 gid=0 size=0 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+hstat /h/sub-moved => ok mask=fff ino=i2 mode=100640 nlink=2 uid=0 gid=0 size=12 rdev=0:0 mtime=100 ctime=new btime=new blksize=4096
+rename /h/sub-moved /h/v3 whiteout => ok
+hostls => . dir 755; big.bin dir 700; big.bin/c.txt file 444 size=3 sha=4a69f19c8c26; empty link "a.txt"; exec.sh file 644 size=12 sha=a948904f2f0f; hard file 600 size=0 sha=e3b0c44298fc; hostfifo fifo; link-abs link "/etc/passwd"; link-in dir 755; link-in/b.txt file 640 size=3 sha=62cb81b5904a; link-in/deep file 600 size=200000 sha=ff41b7e9cc39; link-out link "../outside"; sub dir 755; sub-moved file 600 size=0 sha=e3b0c44298fc; v1 file 755 size=10 sha=a8076d3d28d2; v2 file 600 size=0 sha=e3b0c44298fc; v3 file 644 size=12 sha=a948904f2f0f
+hsync => ok
+readmeta => 7 ["a.txt"{mode=120777 uid=0 gid=0 sym="target-two" x=[] a=new m=new c=new rdev=0} "exec.sh"{mode=100640 uid=0 gid=0 sym="" x=[] a=0 m=0 c=new rdev=0} "hard"{mode=20000 uid=0 gid=0 sym="" x=[] a=0 m=0 c=0 rdev=0} "link-in/up"{mode=120777 uid=0 gid=0 sym="../a.txt" x=[] a=new m=106 c=new rdev=0} "sub-moved"{mode=20000 uid=0 gid=0 sym="" x=[] a=0 m=0 c=0 rdev=0} "v2"{mode=20000 uid=0 gid=0 sym="" x=[] a=0 m=0 c=0 rdev=0} "v3"{mode=100640 uid=0 gid=0 sym="" x=[] a=0 m=0 c=new rdev=0}]
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmountopt /h perm=host,symlink=host => mode=host/host ro=false ignore=true single=false metadir=false ok
+rename /h/a.txt /h/exec.sh exchange => ok
+hostread a.txt => "#!/bin/sh\n"
+hostread exec.sh => "hello world\n"
+rename /h/link-in /h/sub/b.txt exchange => ok
+readlink /h/sub/b.txt => ok a.txt
+hstat /h/link-in => ok mask=fff ino=i1 mode=100640 nlink=1 uid=0 gid=0 size=3 rdev=0:0 mtime=103 ctime=new btime=new blksize=4096
+rename /h/a.txt /h/a2.txt whiteout => err=95
+hostls => . dir 755; a.txt file 755 size=10 sha=a8076d3d28d2; big.bin file 600 size=200000 sha=ff41b7e9cc39; empty dir 755; exec.sh file 644 size=12 sha=a948904f2f0f; hostfifo fifo; link-abs link "/etc/passwd"; link-in file 640 size=3 sha=62cb81b5904a; link-out link "../outside"; sub dir 755; sub/b.txt link "a.txt"; sub/deep dir 700; sub/deep/c.txt file 444 size=3 sha=4a69f19c8c26; sub/up link "../a.txt"; ~gvx~tmp.stale file 600 size=5 sha=a03f2386ae06
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmount /h => ok
+ws stat . => ok mode=40755 uid=0 gid=0
+ws stat a.txt => ok mode=100644 uid=0 gid=0 size=12
+ws stat /sub//b.txt => ok mode=100640 uid=0 gid=0 size=3
+ws stat ../a.txt => err=13
+ws stat nope => err=2
+ws stat link-in => ok mode=120777 uid=0 gid=0 size=5 link="a.txt"
+ws readlink link-in => "a.txt"
+ws readlink sub/up => "../a.txt"
+ws readlink a.txt => err=22
+ws ls . => ok a.txt{mode=100644 uid=0 gid=0 size=12} big.bin{mode=100600 uid=0 gid=0 size=200000} empty{mode=40755 uid=0 gid=0} exec.sh{mode=100755 uid=0 gid=0 size=10} link-in{mode=120777 uid=0 gid=0 size=5 link="a.txt"} sub{mode=40755 uid=0 gid=0}
+ws ls sub => ok b.txt{mode=100640 uid=0 gid=0 size=3} deep{mode=40700 uid=0 gid=0} up{mode=120777 uid=0 gid=0 size=8 link="../a.txt"}
+ws ls a.txt => err=20
+ws entries => ok a.txt,big.bin,empty,exec.sh,link-in,sub,sub/b.txt,sub/deep,sub/deep/c.txt,sub/up
+ws read a.txt => "hello world\n"
+ws read sub => err=21
+ws read link-in => err=13
+ws write new.txt hello 640 => ok
+ws stat new.txt => ok mode=100640 uid=0 gid=0 size=5
+ws write new.txt replaced 600 => ok
+ws read new.txt => "replaced"
+ws stat new.txt => ok mode=100600 uid=0 gid=0 size=8
+ws open new.txt rdonly 0 => ok
+ws open new.txt wronly,append 0 => err=22
+ws open new.txt creat,excl,rdwr 644 => err=17
+ws open fresh.txt creat,rdwr 600 => ok
+ws stat fresh.txt => ok mode=100600 uid=0 gid=0 size=0
+ws open fresh.txt creat,trunc,wronly 600 => ok
+ws mkdir d 750 => ok
+ws mkdir d 750 => err=17
+ws mkdirall d/e/f 700 => ok
+ws mkdirall a.txt/x 700 => err=20
+ws stat d/e => ok mode=40700 uid=0 gid=0
+ws chmod a.txt 4600 => ok
+ws stat a.txt => ok mode=104600 uid=0 gid=0 size=12
+ws chown a.txt 12 34 => ok
+ws stat a.txt => ok mode=104600 uid=12 gid=34 size=12
+ws symlink ../a.txt d/up => ok
+ws readlink d/up => "../a.txt"
+ws symlink /abs d/bad => ok
+ws rename new.txt d/moved.txt => ok
+ws read d/moved.txt => "replaced"
+ws rename d ../x => err=13
+ws unlink d/moved.txt => ok
+ws unlink sub => err=21
+ws rmdir sub => err=39
+ws rmdir d/e/f => ok
+ws truncate fresh.txt 5 => ok
+ws stat fresh.txt => ok mode=100600 uid=0 gid=0 size=5
+ws truncate sub 0 => err=21
+ws chtimes a.txt 7 9 => ok
+hstat /h/a.txt => ok mask=fff ino=i1 mode=104600 nlink=1 uid=12 gid=34 size=12 rdev=0:0 mtime=9 ctime=new btime=new blksize=4096
+ws chtimes a.txt - 11 => ok
+hstat /h/a.txt => ok mask=fff ino=i1 mode=104600 nlink=1 uid=12 gid=34 size=12 rdev=0:0 mtime=9 ctime=new btime=new blksize=4096
+ws entries => ok a.txt,big.bin,d,d/bad,d/e,d/up,empty,exec.sh,fresh.txt,link-in,sub,sub/b.txt,sub/deep,sub/deep/c.txt,sub/up
+hstat /h/d/up nofollow => ok mask=fff ino=i2 mode=120777 nlink=1 uid=0 gid=0 size=8 rdev=0:0 mtime=new ctime=new btime=new blksize=4096
+hostls => . dir 755; a.txt file 644 size=12 sha=a948904f2f0f; big.bin file 600 size=200000 sha=ff41b7e9cc39; d dir 700; d/e dir 700; empty dir 755; exec.sh file 755 size=10 sha=a8076d3d28d2; fresh.txt file 600 size=5 sha=8855508aade1; hostfifo fifo; link-abs link "/etc/passwd"; link-in link "a.txt"; link-out link "../outside"; sub dir 755; sub/b.txt file 640 size=3 sha=62cb81b5904a; sub/deep dir 700; sub/deep/c.txt file 444 size=3 sha=4a69f19c8c26; sub/up link "../a.txt"
+end => ok
+newvfs => ok
+tree => ok
+mkdir /h 755 => ok
+hostmount /h ro => ok
+ws read a.txt => "hello world\n"
+ws write a.txt x 644 => err=30
+ws open a.txt wronly 0 => err=30
+ws mkdirall q 755 => err=30
+ws truncate a.txt 0 => err=30
+ws unlink a.txt => err=30
+end => ok

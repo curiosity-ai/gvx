@@ -1,0 +1,1094 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> fopen 1 /fuse 0x2 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fread 1 0 8192
+= 1 -1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fpoll 1 0
+= 1 8
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fopen 1 /mnt/x 0x0 0
+= 1 -2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fmount 1 /mnt 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fpoll 1 0
+= 1 325
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fdev 0 100
+= drv read -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=INIT u=2 n=0 uid=0 gid=0 pid=1 body=070000001f0000000000020028004000
+= drv reply u=2 err=0 len=80 payload=070000001f0000000000020028004000000000000000010001000000200000000000000000000000000000000000000000000000000000000000000000000000 -> 80 0
+= drv read -11
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fpoll 1 0
+= 1 260
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fstat 1 /mnt
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=GETATTR u=4 n=1 uid=0 gid=0 pid=1 body=00000000000000000000000000000000
+= drv reply u=4 err=0 len=120 payload=len=104,fnv=d6c22b24 -> 120 0
+= drv read -11
+= 1 0 mask=0x7ff mode=040755 ino=1 nlink=2 uid=0 gid=0 size=0 blocks=0 blksize=4096 a=1000.1000000 m=1000.1000000 c=1000.1000000 dev=0:10 rdev=0:0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fstat 1 /mnt/none
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=ACCESS u=6 n=1 uid=0 gid=0 pid=1 body=0100000000000000
+= drv reply u=6 err=0 len=16 payload= -> 16 0
+= drv req op=LOOKUP u=8 n=1 uid=0 gid=0 pid=1 body=6e6f6e6500
+= drv reply u=8 err=-2 len=16 payload= -> 16 0
+= drv read -11
+= 1 -2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fmkdir 1 /mnt/d 0755
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=ACCESS u=10 n=1 uid=0 gid=0 pid=1 body=0100000000000000
+= drv reply u=10 err=0 len=16 payload= -> 16 0
+= drv req op=ACCESS u=12 n=1 uid=0 gid=0 pid=1 body=0200000000000000
+= drv reply u=12 err=0 len=16 payload= -> 16 0
+= drv req op=MKDIR u=14 n=1 uid=0 gid=0 pid=1 body=ed010000000000006400
+= drv reply u=14 err=0 len=144 payload=len=128,fnv=9c2cc038 -> 144 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> faccess 1 /mnt/d 2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=ACCESS u=16 n=1 uid=0 gid=0 pid=1 body=0100000000000000
+= drv reply u=16 err=0 len=16 payload= -> 16 0
+= drv req op=ACCESS u=18 n=2 uid=0 gid=0 pid=1 body=0200000000000000
+= drv reply u=18 err=0 len=16 payload= -> 16 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fcfg err 34 38
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> faccess 1 /mnt/d 2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=ACCESS u=20 n=1 uid=0 gid=0 pid=1 body=0100000000000000
+= drv reply u=20 err=-38 len=16 payload= -> 16 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> faccess 1 /mnt/d 2
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fstat 1 /mnt/d
+= 1 0 mask=0x7ff mode=040755 ino=2 nlink=2 uid=0 gid=0 size=0 blocks=0 blksize=4096 a=1001.1001000 m=1001.1001000 c=1001.1001000 dev=0:10 rdev=0:0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fopen 1 /mnt/f 0x42 0644
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=LOOKUP u=22 n=1 uid=0 gid=0 pid=1 body=6600
+= drv reply u=22 err=-2 len=16 payload= -> 16 0
+= drv req op=CREATE u=24 n=1 uid=0 gid=0 pid=1 body=42000000a481000000000000000000006600
+= drv reply u=24 err=0 len=160 payload=len=144,fnv=7fdda875 -> 160 0
+= drv read -11
+= 1 1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> fwrite 1 1 s:hello
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> fsrv 0
+= drv req op=WRITE u=26 n=3 uid=0 gid=0 pid=1 body=6400000000000000000000000000000005000000000000000000000000000000020000000000000068656c6c6f
+= drv reply u=26 err=0 len=24 payload=0500000000000000 -> 24 0
+= drv read -11
+= 1 5
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> fseek 1 1 0 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> fread 1 1 64
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> fsrv 0
+= drv req op=GETATTR u=28 n=3 uid=0 gid=0 pid=1 body=01000000000000006400000000000000
+= drv reply u=28 err=0 len=120 payload=len=104,fnv=fba26374 -> 120 0
+= drv req op=READ u=30 n=3 uid=0 gid=0 pid=1 body=64000000000000000000000000000000001000000000000000000000000000000200000000000000
+= drv reply u=30 err=0 len=21 payload=68656c6c6f -> 21 0
+= drv read -11
+= 1 5 data=68656c6c6f
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> fpread 1 1 4 1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> fsrv 0
+= drv req op=READ u=32 n=3 uid=0 gid=0 pid=1 body=64000000000000000100000000000000001000000000000000000000000000000200000000000000
+= drv reply u=32 err=0 len=20 payload=656c6c6f -> 20 0
+= drv read -11
+= 1 4 data=656c6c6f
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> fseek 1 1 0 2
+= 1 5
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> ffstat 1 1
+= 1 0 mask=0x7ff mode=0100644 ino=3 nlink=1 uid=0 gid=0 size=5 blocks=1 blksize=4096 a=946684800.0 m=1005.1005000 c=1005.1005000 dev=0:10 rdev=0:0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> ffsync 1 1
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> fclose 1 1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=FSYNC u=34 n=3 uid=0 gid=0 pid=1 body=64000000000000000000000000000000
+= drv reply u=34 err=0 len=16 payload= -> 16 0
+= drv req op=FLUSH u=36 n=3 uid=0 gid=0 pid=1 body=640000000000000000000000000000000000000000000000
+= drv reply u=36 err=0 len=16 payload= -> 16 0
+= drv req op=RELEASE u=38 n=3 uid=0 gid=0 pid=1 body=640000000000000002000000000000000000000000000000
+= drv reply u=38 err=0 len=16 payload= -> 16 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fls
+= drv 1:40755:3:0[d:2,f:3] 2:40755:2:0[] 3:100644:1:5[]
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fstat 1 /mnt/f
+= 1 0 mask=0x7ff mode=0100644 ino=3 nlink=1 uid=0 gid=0 size=5 blocks=1 blksize=4096 a=946684800.0 m=1005.1005000 c=1005.1005000 dev=0:10 rdev=0:0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> sleep 100000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fstat 1 /mnt/f
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=LOOKUP u=40 n=1 uid=0 gid=0 pid=1 body=6600
+= drv reply u=40 err=0 len=144 payload=len=128,fnv=437ebe93 -> 144 0
+= drv req op=GETATTR u=42 n=3 uid=0 gid=0 pid=1 body=00000000000000000000000000000000
+= drv reply u=42 err=0 len=120 payload=len=104,fnv=fba26374 -> 120 0
+= drv read -11
+= 1 0 mask=0x7ff mode=0100644 ino=3 nlink=1 uid=0 gid=0 size=5 blocks=1 blksize=4096 a=1005.1005000 m=1005.1005000 c=1005.1005000 dev=0:10 rdev=0:0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fstat 1 /mnt/f
+= 1 0 mask=0x7ff mode=0100644 ino=3 nlink=1 uid=0 gid=0 size=5 blocks=1 blksize=4096 a=1005.1005000 m=1005.1005000 c=1005.1005000 dev=0:10 rdev=0:0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv read -11
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fcfg gen 3
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fcfg entry_valid 0
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fcfg attr_valid 0
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> sleep 100000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fstat 1 /mnt/f
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=LOOKUP u=44 n=1 uid=0 gid=0 pid=1 body=6600
+= drv reply u=44 err=0 len=144 payload=len=128,fnv=d5a6d46a -> 144 0
+= drv req op=LOOKUP u=46 n=1 uid=0 gid=0 pid=1 body=6600
+= drv reply u=46 err=0 len=144 payload=len=128,fnv=d5a6d46a -> 144 0
+= drv read -11
+= 1 0 mask=0x7ff mode=0100644 ino=3 nlink=1 uid=0 gid=0 size=5 blocks=1 blksize=4096 a=1005.1005000 m=1005.1005000 c=1005.1005000 dev=0:10 rdev=0:0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fcfg entry_valid 50
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fcfg attr_valid 50
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fstat 1 /mnt/f
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=LOOKUP u=48 n=1 uid=0 gid=0 pid=1 body=6600
+= drv reply u=48 err=0 len=144 payload=len=128,fnv=526b41ea -> 144 0
+= drv read -11
+= 1 0 mask=0x7ff mode=0100644 ino=3 nlink=1 uid=0 gid=0 size=5 blocks=1 blksize=4096 a=1005.1005000 m=1005.1005000 c=1005.1005000 dev=0:10 rdev=0:0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsymlink 1 target /mnt/s
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=SYMLINK u=50 n=1 uid=0 gid=0 pid=1 body=730074617267657400
+= drv reply u=50 err=0 len=144 payload=len=128,fnv=2cf42770 -> 144 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> freadlink 1 /mnt/s
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=READLINK u=52 n=4 uid=0 gid=0 pid=1 body=
+= drv reply u=52 err=0 len=22 payload=746172676574 -> 22 0
+= drv read -11
+= 1 0 target=target
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> freadlink 1 /mnt/s
+= 1 0 target=target
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> flink 1 /mnt/f /mnt/d/g
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=LOOKUP u=54 n=1 uid=0 gid=0 pid=1 body=6400
+= drv reply u=54 err=0 len=144 payload=len=128,fnv=9c2cc038 -> 144 0
+= drv req op=LINK u=56 n=2 uid=0 gid=0 pid=1 body=03000000000000006700
+= drv reply u=56 err=0 len=144 payload=len=128,fnv=1afcb929 -> 144 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fmknod 1 /mnt/p 010644 0 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=MKNOD u=58 n=1 uid=0 gid=0 pid=1 body=a41100000000000000000000000000007000
+= drv reply u=58 err=0 len=144 payload=len=128,fnv=6f0f403b -> 144 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fmknod 1 /mnt/c 020644 1 3
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=MKNOD u=60 n=1 uid=0 gid=0 pid=1 body=a42100000301000000000000000000006300
+= drv reply u=60 err=0 len=144 payload=len=128,fnv=6ed9500d -> 144 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fopen 1 /mnt 0x10000 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=OPENDIR u=62 n=1 uid=0 gid=0 pid=1 body=0000010000000000
+= drv reply u=62 err=0 len=32 payload=65000000000000000000000000000000 -> 32 0
+= drv read -11
+= 1 1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt]
+> fdents 1 1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt]
+> fsrv 0
+= drv req op=READDIR u=64 n=1 uid=0 gid=0 pid=1 body=65000000000000000000000000000000001000000000000000000000000000000000010000000000
+= drv reply u=64 err=0 len=176 payload=len=160,fnv=b3244a54 -> 176 0
+= drv read -11
+= 1 0 [d:4:2:1 f:8:3:2 s:10:4:3 p:1:5:4 c:2:6:5]
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt]
+> fdents 1 1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt]
+> fsrv 0
+= drv req op=READDIR u=66 n=1 uid=0 gid=0 pid=1 body=65000000000000000500000000000000001000000000000000000000000000000000010000000000
+= drv reply u=66 err=0 len=16 payload= -> 16 0
+= drv read -11
+= 1 0 []
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt]
+> fseek 1 1 0 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt]
+> fdents 1 1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt]
+> fsrv 0
+= drv req op=READDIR u=68 n=1 uid=0 gid=0 pid=1 body=65000000000000000000000000000000001000000000000000000000000000000000010000000000
+= drv reply u=68 err=0 len=176 payload=len=160,fnv=b3244a54 -> 176 0
+= drv read -11
+= 1 0 [d:4:2:1 f:8:3:2 s:10:4:3 p:1:5:4 c:2:6:5]
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt]
+> fread 1 1 10
+= 1 -21
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt]
+> fclose 1 1
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=RELEASEDIR u=70 n=1 uid=0 gid=0 pid=1 body=650000000000000000000100000000000000000000000000
+= drv reply u=70 err=0 len=16 payload= -> 16 0
+= drv read -11
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> frename 1 /mnt/d/g /mnt/h
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=RENAME u=72 n=2 uid=0 gid=0 pid=1 body=010000000000000067006800
+= drv reply u=72 err=0 len=16 payload= -> 16 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> funlink 1 /mnt/h
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=UNLINK u=74 n=1 uid=0 gid=0 pid=1 body=6800
+= drv reply u=74 err=0 len=16 payload= -> 16 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> frmdir 1 /mnt/d
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=RMDIR u=76 n=1 uid=0 gid=0 pid=1 body=6400
+= drv reply u=76 err=0 len=16 payload= -> 16 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> funlink 1 /mnt/p
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=UNLINK u=78 n=1 uid=0 gid=0 pid=1 body=7000
+= drv reply u=78 err=0 len=16 payload= -> 16 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fls
+= drv 1:40755:2:0[f:3,s:4,c:6] 2:40755:0:0[] 3:100644:1:5[] 4:120777:1:0[] 5:10644:0:0[] 6:20644:1:0[]
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fchmod 1 /mnt/f 0600
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=SETATTR u=80 n=3 uid=0 gid=0 pid=1 body=len=88,fnv=a5f34e4f
+= drv reply u=80 err=0 len=120 payload=len=104,fnv=37bc6874 -> 120 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fchown 1 /mnt/f 5 6
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=SETATTR u=82 n=3 uid=0 gid=0 pid=1 body=len=88,fnv=369d6d30
+= drv reply u=82 err=0 len=120 payload=len=104,fnv=5e52fb16 -> 120 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> futime 1 /mnt/f 7000 8000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=SETATTR u=84 n=3 uid=0 gid=0 pid=1 body=len=88,fnv=02a989f1
+= drv reply u=84 err=0 len=120 payload=len=104,fnv=0490657a -> 120 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> futime 1 /mnt/f -1 -1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=SETATTR u=86 n=3 uid=0 gid=0 pid=1 body=len=88,fnv=ea5786cd
+= drv reply u=86 err=0 len=120 payload=len=104,fnv=7927327f -> 120 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> ftrunc 1 /mnt/f 3
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=SETATTR u=88 n=3 uid=0 gid=0 pid=1 body=len=88,fnv=744b424e
+= drv reply u=88 err=0 len=120 payload=len=104,fnv=e011bf35 -> 120 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fstat 1 /mnt/f
+= 1 0 mask=0x7ff mode=0100600 ino=3 nlink=1 uid=5 gid=6 size=3 blocks=1 blksize=4096 a=1022.1022000 m=1022.1022000 c=1022.1022000 dev=0:10 rdev=0:0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fstatfs 1 /mnt
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=STATFS u=90 n=1 uid=0 gid=0 pid=1 body=
+= drv reply u=90 err=0 len=96 payload=len=80,fnv=1bed2b18 -> 96 0
+= drv read -11
+= 1 0 type=0x65735546 bsize=4096 blocks=1000 bfree=600 bavail=500 files=100 ffree=90 namelen=255 frsize=4096
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> faccess 1 /mnt/f 4
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv read -11
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsetx 1 /mnt/f user.a s:one 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=SETXATTR u=92 n=3 uid=0 gid=0 pid=1 body=0300000000000000757365722e61006f6e65
+= drv reply u=92 err=0 len=16 payload= -> 16 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsetx 1 /mnt/f user.b s:two 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=SETXATTR u=94 n=3 uid=0 gid=0 pid=1 body=0300000000000000757365722e620074776f
+= drv reply u=94 err=0 len=16 payload= -> 16 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsetx 1 /mnt/f user.a s:x 1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=SETXATTR u=96 n=3 uid=0 gid=0 pid=1 body=0100000001000000757365722e610078
+= drv reply u=96 err=-17 len=16 payload= -> 16 0
+= drv read -11
+= 1 -17
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fgetx 1 /mnt/f user.a 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=GETXATTR u=98 n=3 uid=0 gid=0 pid=1 body=0000000000000000757365722e6100
+= drv reply u=98 err=0 len=24 payload=0300000000000000 -> 24 0
+= drv read -11
+= 1 0 value=000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fgetx 1 /mnt/f user.a 64
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=GETXATTR u=100 n=3 uid=0 gid=0 pid=1 body=4000000000000000757365722e6100
+= drv reply u=100 err=0 len=19 payload=6f6e65 -> 19 0
+= drv read -11
+= 1 0 value=6f6e65
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fgetx 1 /mnt/f user.a 1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=GETXATTR u=102 n=3 uid=0 gid=0 pid=1 body=0100000000000000757365722e6100
+= drv reply u=102 err=-34 len=16 payload= -> 16 0
+= drv read -11
+= 1 -34
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> flistx 1 /mnt/f 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=LISTXATTR u=104 n=3 uid=0 gid=0 pid=1 body=0000000000000000
+= drv reply u=104 err=0 len=24 payload=0e00000000000000 -> 24 0
+= drv read -11
+= 1 0 n=1 [00000000000000000000000000]
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> flistx 1 /mnt/f 64
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=LISTXATTR u=106 n=3 uid=0 gid=0 pid=1 body=4000000000000000
+= drv reply u=106 err=0 len=30 payload=757365722e6100757365722e6200 -> 30 0
+= drv read -11
+= 1 0 n=2 [757365722e61 757365722e62]
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> frmx 1 /mnt/f user.b
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=REMOVEXATTR u=108 n=3 uid=0 gid=0 pid=1 body=757365722e6200
+= drv reply u=108 err=0 len=16 payload= -> 16 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fgetx 1 /mnt/f user.b 64
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=GETXATTR u=110 n=3 uid=0 gid=0 pid=1 body=4000000000000000757365722e6200
+= drv reply u=110 err=-61 len=16 payload= -> 16 0
+= drv read -11
+= 1 -61
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fopen 1 /mnt/f 0x202 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=OPEN u=112 n=3 uid=0 gid=0 pid=1 body=0202000000000000
+= drv reply u=112 err=0 len=32 payload=66000000000000000000000000000000 -> 32 0
+= drv read -11
+= 1 1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> falloc 1 1 0 0 100
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> fsrv 0
+= drv req op=FALLOCATE u=114 n=3 uid=0 gid=0 pid=1 body=6600000000000000000000000000000064000000000000000000000000000000
+= drv reply u=114 err=0 len=16 payload= -> 16 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> falloc 1 1 1 0 200
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> fsrv 0
+= drv req op=FALLOCATE u=116 n=3 uid=0 gid=0 pid=1 body=66000000000000000000000000000000c8000000000000000100000000000000
+= drv reply u=116 err=0 len=16 payload= -> 16 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> falloc 1 1 8 0 1
+= 1 -95
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> fdsync 1 1
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> fsrv 0
+= drv req op=FSYNC u=118 n=3 uid=0 gid=0 pid=1 body=66000000000000000100000000000000
+= drv reply u=118 err=0 len=16 payload= -> 16 0
+= drv read -11
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> fftrunc 1 1 50
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> fsrv 0
+= drv req op=SETATTR u=120 n=3 uid=0 gid=0 pid=1 body=len=88,fnv=92db7639
+= drv reply u=120 err=0 len=120 payload=len=104,fnv=e881a72c -> 120 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> ffstat 1 1
+= 1 0 mask=0x7ff mode=0100600 ino=3 nlink=1 uid=5 gid=6 size=50 blocks=1 blksize=4096 a=1026.1026000 m=1026.1026000 c=1026.1026000 dev=0:10 rdev=0:0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> fclose 1 1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=FLUSH u=122 n=3 uid=0 gid=0 pid=1 body=660000000000000000000000000000000000000000000000
+= drv reply u=122 err=0 len=16 payload= -> 16 0
+= drv req op=RELEASE u=124 n=3 uid=0 gid=0 pid=1 body=660000000000000002000000000000000000000000000000
+= drv reply u=124 err=0 len=16 payload= -> 16 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fopen 1 /mnt/big 0xc2 0644
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=LOOKUP u=126 n=1 uid=0 gid=0 pid=1 body=62696700
+= drv reply u=126 err=-2 len=16 payload= -> 16 0
+= drv req op=CREATE u=128 n=1 uid=0 gid=0 pid=1 body=c2000000a4810000000000000000000062696700
+= drv reply u=128 err=0 len=160 payload=len=144,fnv=776ef1c5 -> 160 0
+= drv read -11
+= 1 1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/big]
+> fwrite 1 1 r200000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/big]
+> fsrv 0
+= drv req op=WRITE u=130 n=7 uid=0 gid=0 pid=1 body=len=65576,fnv=011fb2d9
+= drv reply u=130 err=0 len=24 payload=0000010000000000 -> 24 0
+= drv req op=WRITE u=132 n=7 uid=0 gid=0 pid=1 body=len=65576,fnv=598178c0
+= drv reply u=132 err=0 len=24 payload=0000010000000000 -> 24 0
+= drv req op=WRITE u=134 n=7 uid=0 gid=0 pid=1 body=len=65576,fnv=c41702ab
+= drv reply u=134 err=0 len=24 payload=0000010000000000 -> 24 0
+= drv req op=WRITE u=136 n=7 uid=0 gid=0 pid=1 body=len=3432,fnv=7be54260
+= drv reply u=136 err=0 len=24 payload=400d000000000000 -> 24 0
+= drv read -11
+= 1 200000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/big]
+> fpread 1 1 200000 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/big]
+> fsrv 0
+= drv req op=READ u=138 n=7 uid=0 gid=0 pid=1 body=67000000000000000000000000000000000002000000000000000000000000000200000000000000
+= drv reply u=138 err=0 len=131088 payload=len=131072,fnv=d6389dc5 -> 131088 0
+= drv req op=READ u=140 n=7 uid=0 gid=0 pid=1 body=67000000000000000000020000000000001001000000000000000000000000000200000000000000
+= drv reply u=140 err=0 len=68944 payload=len=68928,fnv=9a6b17c5 -> 68944 0
+= drv read -11
+= 1 200000 len=200000 fnv=9b8717c5
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/big]
+> fpread 1 1 100 199950
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/big]
+> fsrv 0
+= drv req op=GETATTR u=142 n=7 uid=0 gid=0 pid=1 body=01000000000000006700000000000000
+= drv reply u=142 err=0 len=120 payload=len=104,fnv=dd308a92 -> 120 0
+= drv req op=READ u=144 n=7 uid=0 gid=0 pid=1 body=67000000000000000e0d030000000000001000000000000000000000000000000200000000000000
+= drv reply u=144 err=0 len=66 payload=656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7aeb5bc -> 66 0
+= drv read -11
+= 1 50 data=656c737a81888f969da4abb2b9c0c7ced5dce3eaf1f8ff060d141b222930373e454c535a61686f767d848b9299a0a7aeb5bc
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/big]
+> fpread 1 1 100 300000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/big]
+> fsrv 0
+= drv req op=GETATTR u=146 n=7 uid=0 gid=0 pid=1 body=01000000000000006700000000000000
+= drv reply u=146 err=0 len=120 payload=len=104,fnv=dd308a92 -> 120 0
+= drv read -11
+= 1 0 data=
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/big]
+> fcfg readmax 1000
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/big]
+> fpread 1 1 5000 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/big]
+> fsrv 0
+= drv req op=READ u=148 n=7 uid=0 gid=0 pid=1 body=67000000000000000000000000000000002000000000000000000000000000000200000000000000
+= drv reply u=148 err=0 len=1016 payload=len=1000,fnv=0e5a3dd5 -> 1016 0
+= drv read -11
+= 1 1000 len=1000 fnv=0e5a3dd5
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/big]
+> fcfg readmax 0
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/big]
+> fcfg wshort 10
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/big]
+> fpwrite 1 1 r100 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/big]
+> fsrv 0
+= drv req op=WRITE u=150 n=7 uid=0 gid=0 pid=1 body=len=140,fnv=6e5be1b4
+= drv reply u=150 err=0 len=24 payload=0a00000000000000 -> 24 0
+= drv read -11
+= 1 10
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/big]
+> fcfg wshort 0
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/big]
+> fclose 1 1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=FLUSH u=152 n=7 uid=0 gid=0 pid=1 body=670000000000000000000000000000000000000000000000
+= drv reply u=152 err=0 len=16 payload= -> 16 0
+= drv req op=RELEASE u=154 n=7 uid=0 gid=0 pid=1 body=670000000000000002000000000000000000000000000000
+= drv reply u=154 err=0 len=16 payload= -> 16 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> sleep 100000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fcfg err 3 13
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fstat 1 /mnt/f
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=LOOKUP u=156 n=1 uid=0 gid=0 pid=1 body=6600
+= drv reply u=156 err=0 len=144 payload=len=128,fnv=87029dfe -> 144 0
+= drv req op=GETATTR u=158 n=3 uid=0 gid=0 pid=1 body=00000000000000000000000000000000
+= drv reply u=158 err=-13 len=16 payload= -> 16 0
+= drv read -11
+= 1 -13
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fcfg err 3 99999
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fstat 1 /mnt/f
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=GETATTR u=160 n=3 uid=0 gid=0 pid=1 body=00000000000000000000000000000000
+= drv reply u=160 err=-99999 len=16 payload= -> 16 0
+= drv read -11
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fcfg err 3 0
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fcfg err 35 38
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fcfg err 34 0
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fopen 1 /mnt/n 0x42 0644
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=LOOKUP u=162 n=1 uid=0 gid=0 pid=1 body=6e00
+= drv reply u=162 err=-2 len=16 payload= -> 16 0
+= drv req op=CREATE u=164 n=1 uid=0 gid=0 pid=1 body=42000000a481000000000000000000006e00
+= drv reply u=164 err=-38 len=16 payload= -> 16 0
+= drv req op=MKNOD u=166 n=1 uid=0 gid=0 pid=1 body=a48100000000000000000000000000006e00
+= drv reply u=166 err=0 len=144 payload=len=128,fnv=47f0922b -> 144 0
+= drv req op=OPEN u=168 n=8 uid=0 gid=0 pid=1 body=0200000000000000
+= drv reply u=168 err=0 len=32 payload=68000000000000000000000000000000 -> 32 0
+= drv read -11
+= 1 1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/n]
+> fopen 1 /mnt/n2 0x42 0644
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/n]
+> fsrv 0
+= drv req op=LOOKUP u=170 n=1 uid=0 gid=0 pid=1 body=6e3200
+= drv reply u=170 err=-2 len=16 payload= -> 16 0
+= drv req op=MKNOD u=172 n=1 uid=0 gid=0 pid=1 body=a48100000000000000000000000000006e3200
+= drv reply u=172 err=0 len=144 payload=len=128,fnv=a2fb4a46 -> 144 0
+= drv req op=OPEN u=174 n=9 uid=0 gid=0 pid=1 body=0200000000000000
+= drv reply u=174 err=0 len=32 payload=69000000000000000000000000000000 -> 32 0
+= drv read -11
+= 1 2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/n 2:/mnt/n2]
+> fcfg err 25 38
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/n 2:/mnt/n2]
+> fclose 1 1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 2:/mnt/n2]
+> fsrv 0
+= drv req op=FLUSH u=176 n=8 uid=0 gid=0 pid=1 body=680000000000000000000000000000000000000000000000
+= drv reply u=176 err=-38 len=16 payload= -> 16 0
+= drv req op=RELEASE u=178 n=8 uid=0 gid=0 pid=1 body=680000000000000002000000000000000000000000000000
+= drv reply u=178 err=0 len=16 payload= -> 16 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 2:/mnt/n2]
+> fclose 1 2
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=RELEASE u=180 n=9 uid=0 gid=0 pid=1 body=690000000000000002000000000000000000000000000000
+= drv reply u=180 err=0 len=16 payload= -> 16 0
+= drv read -11
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fcfg err 25 0
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fcfg err 35 0
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fcfg err 14 38
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fopen 1 /mnt/f 0x202 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=OPEN u=182 n=3 uid=0 gid=0 pid=1 body=0202000000000000
+= drv reply u=182 err=-38 len=16 payload= -> 16 0
+= drv req op=SETATTR u=184 n=3 uid=0 gid=0 pid=1 body=len=88,fnv=08c95a2d
+= drv reply u=184 err=0 len=120 payload=len=104,fnv=5aa910a8 -> 120 0
+= drv read -11
+= 1 1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> fclose 1 1
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fopen 1 /mnt/f 0x0 0
+= 1 1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> ffsync 1 1
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/mnt/f]
+> fclose 1 1
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fcfg err 14 0
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fraw 0 10000000000000000300000000000000
+= drv 0 -2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fraw 0 1000000000000000
+= drv 0 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fraw 0 3000000000000000000400000000000000000000000000000000000000000000
+= drv 0 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fraw 0 10000000000000000004000000000000
+= drv 0 -2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fork 1
+= 1 2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> sigaction 2 10 h 0x0 0x0
+= 2 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fcfg hold 1
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fstat 2 /mnt/q
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=LOOKUP u=186 n=1 uid=0 gid=0 pid=2 body=7100
+= drv held
+= drv read -11
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> tkill 1 2 10
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x200 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=INTERRUPT u=187 n=0 uid=0 gid=0 pid=0 body=ba00000000000000
+= drv reply u=186 err=-4 len=16 payload= -> 16 0
+= drv read -11
+= 2 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x10a00 h=10 si=10,-6,1,0,0 um=0x0 onalt=false fds=[0:/fuse]
+> sigreturn 2
+= 2 -4
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fcfg intr 1
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fcfg hold 1
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fstat 2 /mnt/q
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=LOOKUP u=188 n=1 uid=0 gid=0 pid=2 body=7100
+= drv held
+= drv read -11
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> tkill 1 2 10
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x200 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=INTERRUPT u=189 n=0 uid=0 gid=0 pid=0 body=bc00000000000000
+= drv reply u=189 err=-38 len=16 payload= -> 16 0
+= drv read -11
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x200 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> tkill 1 2 10
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x200 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> frel 0
+= drv rel op=LOOKUP u=188 n=1 uid=0 gid=0 pid=2 body=7100
+= drv reply u=188 err=-2 len=16 payload= -> 16 0
+= 2 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x10a00 h=10 si=10,-6,1,0,0 um=0x0 onalt=false fds=[0:/fuse]
+> fsrv 0
+= drv read -11
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x10a00 h=10 si=10,-6,1,0,0 um=0x0 onalt=false fds=[0:/fuse]
+> sigreturn 2
+= 2 -2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fcfg hold 1
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fstat 2 /mnt/q
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fsrv 0
+= drv req op=LOOKUP u=190 n=1 uid=0 gid=0 pid=2 body=7100
+= drv held
+= drv read -11
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> kill 1 2 9
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x100 es=0x9
+> wait 1 2 0x0
+= 1 2 status=0x9 event=1 uid=0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> frel 0
+= drv rel op=LOOKUP u=190 n=1 uid=0 gid=0 pid=2 body=7100
+= drv reply u=190 err=-2 len=16 payload= -> 16 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse]
+> fopen 1 /fuse 0x2 0
+= 1 1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fclone 1 1 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fclone 1 1 0
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fclone 1 0 1
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fpoll 1 1
+= 1 260
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fstat 1 /mnt/none2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fsrv 1
+= drv req op=LOOKUP u=192 n=1 uid=0 gid=0 pid=1 body=6e6f6e653200
+= drv reply u=192 err=-2 len=16 payload= -> 16 0
+= drv read -11
+= 1 -2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fork 1
+= 1 3
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fopen 1 /fuse 0x2 0
+= 1 2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fmount 1 /m2 2 fd=FD,user_id=5,group_id=5,rootmode=40755
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fsrv 2
+= drv req op=INIT u=2 n=0 uid=0 gid=0 pid=1 body=070000001f0000000000020028004000
+= drv reply u=2 err=0 len=80 payload=070000001f0000000000020028004000000000000000010001000000200000000000000000000000000000000000000000000000000000000000000000000000 -> 80 0
+= drv read -11
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fstat 1 /m2
+= 1 -13
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fstatfs 1 /m2
+= 1 0 type=0x65735546 bsize=0 blocks=0 bfree=0 bavail=0 files=0 ffree=0 namelen=0 frsize=0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fopen 1 /m2/x 0x0 0
+= 1 -13
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fopen 1 /fuse 0x2 0
+= 1 3
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fcfg init_minor 12
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fcfg init_len 24
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fmount 1 /m3 3 fd=FD,user_id=0,group_id=0,rootmode=40000,max_read=100,default_permissions,allow_other
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fsrv 3
+= drv req op=INIT u=2 n=0 uid=0 gid=0 pid=1 body=070000001f0000000000020028004000
+= drv reply u=2 err=0 len=40 payload=070000000c00000000000200280040000000000000000100 -> 40 0
+= drv read -11
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fcfg init_minor 31
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fcfg init_len 64
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fopen 1 /m3/w 0xc2 0644
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fsrv 3
+= drv req op=GETATTR u=4 n=1 uid=0 gid=0 pid=1 body=00000000000000000000000000000000
+= drv reply u=4 err=0 len=120 payload=len=104,fnv=4531f944 -> 120 0
+= drv req op=LOOKUP u=6 n=1 uid=0 gid=0 pid=1 body=7700
+= drv reply u=6 err=-2 len=16 payload= -> 16 0
+= drv req op=CREATE u=8 n=1 uid=0 gid=0 pid=1 body=c2000000a481000000000000000000007700
+= drv reply u=8 err=0 len=160 payload=len=144,fnv=b6aa2977 -> 160 0
+= drv read -11
+= 1 4
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse 4:/m3/w]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fwrite 1 4 r10000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse 4:/m3/w]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fsrv 3
+= drv req op=WRITE u=10 n=10 uid=0 gid=0 pid=1 body=len=4136,fnv=368a1e1d
+= drv reply u=10 err=0 len=24 payload=0010000000000000 -> 24 0
+= drv req op=WRITE u=12 n=10 uid=0 gid=0 pid=1 body=len=4136,fnv=1b7cb3cd
+= drv reply u=12 err=0 len=24 payload=0010000000000000 -> 24 0
+= drv req op=WRITE u=14 n=10 uid=0 gid=0 pid=1 body=len=1848,fnv=66d4ffcc
+= drv reply u=14 err=0 len=24 payload=1007000000000000 -> 24 0
+= drv read -11
+= 1 10000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse 4:/m3/w]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fpread 1 4 10000 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse 4:/m3/w]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fsrv 3
+= drv req op=READ u=16 n=10 uid=0 gid=0 pid=1 body=6a000000000000000000000000000000001000000000000000000000000000000200000000000000
+= drv reply u=16 err=0 len=4112 payload=len=4096,fnv=afc57dc5 -> 4112 0
+= drv req op=READ u=18 n=10 uid=0 gid=0 pid=1 body=6a000000000000000010000000000000001000000000000000000000000000000200000000000000
+= drv reply u=18 err=0 len=4112 payload=len=4096,fnv=afc57dc5 -> 4112 0
+= drv req op=READ u=20 n=10 uid=0 gid=0 pid=1 body=6a000000000000000020000000000000001000000000000000000000000000000200000000000000
+= drv reply u=20 err=0 len=1824 payload=len=1808,fnv=bd8d0d45 -> 1824 0
+= drv read -11
+= 1 10000 len=10000 fnv=c3cecd45
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse 4:/m3/w]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fclose 1 4
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fsrv 3
+= drv req op=FLUSH u=22 n=10 uid=0 gid=0 pid=1 body=6a0000000000000000000000000000000000000000000000
+= drv reply u=22 err=0 len=16 payload= -> 16 0
+= drv req op=RELEASE u=24 n=10 uid=0 gid=0 pid=1 body=6a0000000000000002000000000000000000000000000000
+= drv reply u=24 err=0 len=16 payload= -> 16 0
+= drv read -11
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fopen 1 /fuse 0x2 0
+= 1 4
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse 4:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fcfg init_major 8
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse 4:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fmount 1 /m4 4
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse 4:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fsrv 4
+= drv req op=INIT u=2 n=0 uid=0 gid=0 pid=1 body=070000001f0000000000020028004000
+= drv reply u=2 err=0 len=80 payload=080000001f0000000000020028004000000000000000010001000000200000000000000000000000000000000000000000000000000000000000000000000000 -> 80 0
+= drv read -11
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse 4:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fcfg init_major 7
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse 4:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fstat 1 /m4
+= 1 -111
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse 4:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fopen 1 /init 0x0 0
+= 1 5
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse 4:/fuse 5:/init]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fmount 1 /m5 4 fd=FD,user_id=0,group_id=0
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse 4:/fuse 5:/init]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fmount 1 /m5 4 fd=FD,user_id=0,group_id=0,rootmode=40000,bogus
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse 4:/fuse 5:/init]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fmount 1 /m5 4 fd=FD,user_id=x,group_id=0,rootmode=40000
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse 4:/fuse 5:/init]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fmount 1 /m5 5 fd=FD,user_id=0,group_id=0,rootmode=40000
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse 4:/fuse 5:/init]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fmount 1 /m5 99 fd=FD,user_id=0,group_id=0,rootmode=40000
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse 4:/fuse 5:/init]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fclose 1 5
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse 4:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fcfg hold 1
+= drv ok
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse 4:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fstat 3 /m3/w2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse 4:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fsrv 3
+= drv req op=LOOKUP u=26 n=1 uid=0 gid=0 pid=3 body=773200
+= drv held
+= drv read -11
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 3:/fuse 4:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fclose 1 3
+= 1 0
+= 3 -103
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 4:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fstat 1 /m3/zz
+= 1 -107
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 4:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fumount 1 /m3
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 4:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fumount 1 /m2
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 4:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fumount 1 /m4
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 4:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fumount 1 /mnt
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 4:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fpoll 1 0
+= 1 260
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse 2:/fuse 4:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fclose 1 1
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 2:/fuse 4:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fpoll 1 0
+= 1 260
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 2:/fuse 4:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> fclose 1 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[2:/fuse 4:/fuse]
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:/fuse 1:/fuse]
+> killall 0

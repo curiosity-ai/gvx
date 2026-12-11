@@ -1,0 +1,46 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Gvx.Interop/Gvx.Interop.csproj" />
+    <Project Path="src/Gvx.Base/Gvx.Base.csproj" />
+    <Project Path="src/Gvx.Abi/Gvx.Abi.csproj" />
+    <Project Path="src/Gvx.Buffer/Gvx.Buffer.csproj" />
+    <Project Path="src/Gvx.Wireguard/Gvx.Wireguard.csproj" />
+    <Project Path="src/Gvx.Tcpip/Gvx.Tcpip.csproj" />
+    <Project Path="src/Gvx.Netbackend/Gvx.Netbackend.csproj" />
+    <Project Path="src/Gvx.Erofs/Gvx.Erofs.csproj" />
+    <Project Path="src/Gvx.Memory/Gvx.Memory.csproj" />
+    <Project Path="src/Gvx.Oci/Gvx.Oci.csproj" />
+    <Project Path="src/Gvx.Platform/Gvx.Platform.csproj" />
+    <Project Path="src/Gvx.Proto/Gvx.Proto.csproj" />
+    <Project Path="src/Gvx.Metric/Gvx.Metric.csproj" />
+    <Project Path="src/Gvx.Gofer/Gvx.Gofer.csproj" />
+    <Project Path="src/Gvx.Prometheus/Gvx.Prometheus.csproj" />
+    <Project Path="src/Gvx.Sentry/Gvx.Sentry.csproj" />
+    <Project Path="src/Gvx.Shim/Gvx.Shim.csproj" />
+    <Project Path="src/Gvx.Urpc/Gvx.Urpc.csproj" />
+    <Project Path="src/Gvx.Control/Gvx.Control.csproj" />
+    <Project Path="src/Gvx.Runsc/Gvx.Runsc.csproj" />
+    <Project Path="src/Gvx.State/Gvx.State.csproj" />
+    <Project Path="src/Gvx.State.Generators/Gvx.State.Generators.csproj" />
+    <Project Path="src/Gvx.Host/Gvx.Host.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Gvx.Tests/Gvx.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Gvx.Runsc.Cli/Gvx.Runsc.Cli.csproj" />
+    <Project Path="tools/Gvx.Sentry.Cli/Gvx.Sentry.Cli.csproj" />
+    <Project Path="tools/Gvx.MetricServer.Cli/Gvx.MetricServer.Cli.csproj" />
+    <Project Path="tools/Gvx.Webhook.Cli/Gvx.Webhook.Cli.csproj" />
+    <Project Path="tools/Gvx.Netgofer.Cli/Gvx.Netgofer.Cli.csproj" />
+    <Project Path="tools/Gvx.CheckpointGofer.Cli/Gvx.CheckpointGofer.Cli.csproj" />
+    <Project Path="tools/Gvx.Gvxshim.Cli/Gvx.Gvxshim.Cli.csproj" />
+    <Project Path="tools/Gvx.ShimRunsc.Cli/Gvx.ShimRunsc.Cli.csproj" />
+    <Project Path="tools/Gvx.SdkBoot.Cli/Gvx.SdkBoot.Cli.csproj" />
+    <Project Path="tools/Gvx.Rungvx.Cli/Gvx.Rungvx.Cli.csproj" />
+    <Project Path="tools/Gvx.SafecopyProbe.Cli/Gvx.SafecopyProbe.Cli.csproj" />
+  </Folder>
+  <Folder Name="/bench/">
+    <Project Path="bench/Gvx.Benchmarks/Gvx.Benchmarks.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,14 @@
+load "" => err unmarshaling RDMA sysfs snapshot "$ROOT/load0.json": unexpected end of JSON input
+load "{" => err unmarshaling RDMA sysfs snapshot "$ROOT/load1.json": unexpected end of JSON input
+load "null" => ok {"verbs_abi_version":"","pci_nodes":null,"devices":null}
+load "{}" => ok {"verbs_abi_version":"","pci_nodes":null,"devices":null}
+load "[1," => err unmarshaling RDMA sysfs snapshot "$ROOT/load4.json": unexpected end of JSON input
+load "{\"verbs_abi_version\":\"1\\n\"}" => ok {"verbs_abi_version":"1\n","pci_nodes":null,"devices":null}
+load "{\"VERBS_ABI_VERSION\":\"2\",\"Devices\":null}" => ok {"verbs_abi_version":"2","pci_nodes":null,"devices":null}
+load "{\"pci_nodes\":[{\"path\":\"devices/pci0000:07\",\"attrs\":{\"b\":\"2\",\"a\":\"1\"},\"config\":\"AAEC\"}]}" => ok {"verbs_abi_version":"","pci_nodes":[{"path":"devices/pci0000:07","attrs":{"a":"1","b":"2"},"config":"AAEC"}],"devices":null}
+load "{\"devices\":[{\"uverbs\":\"uverbs0\",\"driver_id\":17,\"ports\":{\"1\":{\"gid_names\":[\"0\",\"1\"],\"pkey_names\":null}},\"netdevs\":[{\"name\":\"eth0\",\"attrs\":{},\"err_attrs\":{\"speed\":22}}]}],\"numa\":{\"aggregate\":{\"online\":\"0\\n\"}}}" => ok {"verbs_abi_version":"","pci_nodes":null,"devices":[{"uverbs":"uverbs0","ibdev":"","leaf_pci":"","dev":"","abi_version":"","driver_id":17,"ib_attrs":null,"ports":{"1":{"static_attrs":null,"live_attrs":null,"gid_names":["0","1"],"pkey_names":null,"counter_names":null,"hw_counter_names":null}},"netdevs":[{"name":"eth0","attrs":{},"err_attrs":{"speed":22}}]}],"numa":{"aggregate":{"online":"0\n"}}}
+load "{\"numa\":null,\"unknown\":[1,2,{\"x\":true}]}" => ok {"verbs_abi_version":"","pci_nodes":null,"devices":null}
+load "{\"verbs_abi_version\":\"<&\\ud800\"}" => ok {"verbs_abi_version":"\u003c\u0026�","pci_nodes":null,"devices":null}
+load "{\"a\":1}x" => err unmarshaling RDMA sysfs snapshot "$ROOT/load11.json": invalid character 'x' after top-level value
+load "{\"devices\":[{\"ports\":{\"1\":{}}}]}" => ok {"verbs_abi_version":"","pci_nodes":null,"devices":[{"uverbs":"","ibdev":"","leaf_pci":"","dev":"","abi_version":"","driver_id":0,"ib_attrs":null,"ports":{"1":{"static_attrs":null,"live_attrs":null,"gid_names":null,"pkey_names":null,"counter_names":null,"hw_counter_names":null}},"netdevs":null}]}
+missing => true <nil>

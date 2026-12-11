@@ -1,0 +1,382 @@
+<pre><a name="g0t1">g0t1</a><a href="#g0t1">&#9875;</a> = type statefixture.Root {
+	0: First,
+	1: A,
+	2: B,
+	3: Nodes,
+	4: Bytes,
+	5: Leaves,
+	6: Shared,
+	7: Alias,
+	8: Empty1,
+	9: Empty2,
+	10: Maps,
+	11: Maps2,
+	12: Iface,
+	13: W1,
+	14: X,
+}
+<a name="g0t2">g0t2</a><a href="#g0t2">&#9875;</a> = type statefixture.Node {
+	0: Meta,
+	1: Name,
+	2: Next,
+	3: Leaf,
+	4: Kids,
+	5: Vals,
+	6: Arr,
+	7: Pts,
+	8: Inner,
+	9: InnerPtr,
+	10: Any,
+	11: Shape,
+	12: M,
+	13: MP,
+	14: WaitLeaf,
+	15: Empty,
+	16: items,
+}
+<a name="g0t3">g0t3</a><a href="#g0t3">&#9875;</a> = type statefixture.Meta {
+	0: A,
+	1: B,
+}
+<a name="g0t4">g0t4</a><a href="#g0t4">&#9875;</a> = type statefixture.Inner {
+	0: X,
+	1: Self,
+}
+<a name="g0t5">g0t5</a><a href="#g0t5">&#9875;</a> = type statefixture.Leaf {
+	0: Int,
+	1: I8,
+	2: I16,
+	3: I32,
+	4: I64,
+	5: U,
+	6: U8,
+	7: U16,
+	8: U32,
+	9: U64,
+	10: Uptr,
+	11: F32,
+	12: F64,
+	13: B,
+	14: S,
+	15: C128,
+}
+<a name="g0t6">g0t6</a><a href="#g0t6">&#9875;</a> = type statefixture.Square {
+	0: Side,
+}
+<a name="g0t7">g0t7</a><a href="#g0t7">&#9875;</a> = type statefixture.Circle {
+	0: R,
+}
+<a name="g0t8">g0t8</a><a href="#g0t8">&#9875;</a> = type int {
+}
+<a name="g0t9">g0t9</a><a href="#g0t9">&#9875;</a> = type string {
+}
+<a name="g0t10">g0t10</a><a href="#g0t10">&#9875;</a> = type int64 {
+}
+<a name="g0t11">g0t11</a><a href="#g0t11">&#9875;</a> = type uint8 {
+}
+<a name="g0t12">g0t12</a><a href="#g0t12">&#9875;</a> = type float64 {
+}
+<a name="g0t13">g0t13</a><a href="#g0t13">&#9875;</a> = type bool {
+}
+<a name="g0t14">g0t14</a><a href="#g0t14">&#9875;</a> = type uint32 {
+}
+<a name="g0r1">g0r1</a><a href="#g0r1">&#9875;</a> = struct[<a href="#g0t1">g0t1=statefixture.Root</a>]{
+	First: nil,
+	A: <a href="#g0r2">g0r2</a>,
+	B: <a href="#g0r3">g0r3</a>,
+	Nodes: nil,
+	Bytes: nil,
+	Leaves: nil,
+	Shared: nil,
+	Alias: nil,
+	Empty1: nil,
+	Empty2: nil,
+	Maps: nil,
+	Maps2: nil,
+	Iface: <a href="#g0r4">g0r4</a>{len:14,cap:14},
+	W1: nil,
+	X: nil,
+}
+<a name="g0r2">g0r2</a><a href="#g0r2">&#9875;</a> = struct[<a href="#g0t2">g0t2=statefixture.Node</a>]{
+	Meta: struct[<a href="#g0t3">g0t3=statefixture.Meta</a>]{
+		A: nil,
+		B: nil,
+	},
+	Name: &#34;a&#34;,
+	Next: nil,
+	Leaf: nil,
+	Kids: nil,
+	Vals: nil,
+	Arr: nil,
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[<a href="#g0t4">g0t4=statefixture.Inner</a>]{
+		X: nil,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*<a href="#g0t5">g0t5=statefixture.Leaf</a>)]{<a href="#g0r5">g0r5</a>},
+	Shape: interface[(*<a href="#g0t6">g0t6=statefixture.Square</a>)]{<a href="#g0r6">g0r6</a>},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+<a name="g0r3">g0r3</a><a href="#g0r3">&#9875;</a> = struct[<a href="#g0t2">g0t2=statefixture.Node</a>]{
+	Meta: struct[<a href="#g0t3">g0t3=statefixture.Meta</a>]{
+		A: nil,
+		B: nil,
+	},
+	Name: &#34;b&#34;,
+	Next: nil,
+	Leaf: nil,
+	Kids: nil,
+	Vals: nil,
+	Arr: nil,
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[<a href="#g0t4">g0t4=statefixture.Inner</a>]{
+		X: nil,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*<a href="#g0t2">g0t2=statefixture.Node</a>)]{<a href="#g0r2">g0r2</a>},
+	Shape: interface[<a href="#g0t7">g0t7=statefixture.Circle</a>]{struct[<a href="#g0t7">g0t7=statefixture.Circle</a>]{
+			R: 2,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+<a name="g0r4">g0r4</a><a href="#g0r4">&#9875;</a> = [
+	interface[(*<a href="#g0t5">g0t5=statefixture.Leaf</a>)]{<a href="#g0r5">g0r5</a>},
+	interface[<a href="#g0t7">g0t7=statefixture.Circle</a>]{struct[<a href="#g0t7">g0t7=statefixture.Circle</a>]{
+			R: 5,
+		}},
+	interface[(*<a href="#g0t6">g0t6=statefixture.Square</a>)]{<a href="#g0r7">g0r7</a>},
+	interface[<a href="#g0t8">g0t8=int</a>]{5},
+	interface[<a href="#g0t9">g0t9=string</a>]{&#34;str&#34;},
+	interface[]{nil},
+	interface[<a href="#g0t10">g0t10=int64</a>]{-7},
+	interface[<a href="#g0t11">g0t11=uint8</a>]{9},
+	interface[<a href="#g0t12">g0t12=float64</a>]{1.5},
+	interface[<a href="#g0t13">g0t13=bool</a>]{true},
+	interface[(*<a href="#g0t5">g0t5=statefixture.Leaf</a>)]{<a href="#g0r5">g0r5</a>},
+	interface[<a href="#g0t7">g0t7=statefixture.Circle</a>]{struct[<a href="#g0t7">g0t7=statefixture.Circle</a>]{
+			R: nil,
+		}},
+	interface[<a href="#g0t14">g0t14=uint32</a>]{0},
+	interface[<a href="#g0t8">g0t8=int</a>]{0},
+]
+<a name="g0r5">g0r5</a><a href="#g0r5">&#9875;</a> = struct[<a href="#g0t5">g0t5=statefixture.Leaf</a>]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: &#34;i&#34;,
+	C128: 1.500000+-2.000000i,
+}
+<a name="g0r6">g0r6</a><a href="#g0r6">&#9875;</a> = struct[<a href="#g0t6">g0t6=statefixture.Square</a>]{
+	Side: 3,
+}
+<a name="g0r7">g0r7</a><a href="#g0r7">&#9875;</a> = struct[<a href="#g0t6">g0t6=statefixture.Square</a>]{
+	Side: 6,
+}
+(5 bytes non-object data)
+<a name="g2t1">g2t1</a><a href="#g2t1">&#9875;</a> = type statefixture.Root {
+	0: First,
+	1: A,
+	2: B,
+	3: Nodes,
+	4: Bytes,
+	5: Leaves,
+	6: Shared,
+	7: Alias,
+	8: Empty1,
+	9: Empty2,
+	10: Maps,
+	11: Maps2,
+	12: Iface,
+	13: W1,
+	14: X,
+}
+<a name="g2t2">g2t2</a><a href="#g2t2">&#9875;</a> = type statefixture.Node {
+	0: Meta,
+	1: Name,
+	2: Next,
+	3: Leaf,
+	4: Kids,
+	5: Vals,
+	6: Arr,
+	7: Pts,
+	8: Inner,
+	9: InnerPtr,
+	10: Any,
+	11: Shape,
+	12: M,
+	13: MP,
+	14: WaitLeaf,
+	15: Empty,
+	16: items,
+}
+<a name="g2t3">g2t3</a><a href="#g2t3">&#9875;</a> = type statefixture.Meta {
+	0: A,
+	1: B,
+}
+<a name="g2t4">g2t4</a><a href="#g2t4">&#9875;</a> = type statefixture.Inner {
+	0: X,
+	1: Self,
+}
+<a name="g2t5">g2t5</a><a href="#g2t5">&#9875;</a> = type statefixture.Waiter {
+	0: Name,
+	1: Other,
+}
+<a name="g2t6">g2t6</a><a href="#g2t6">&#9875;</a> = type statefixture.Leaf {
+	0: Int,
+	1: I8,
+	2: I16,
+	3: I32,
+	4: I64,
+	5: U,
+	6: U8,
+	7: U16,
+	8: U32,
+	9: U64,
+	10: Uptr,
+	11: F32,
+	12: F64,
+	13: B,
+	14: S,
+	15: C128,
+}
+<a name="g2r1">g2r1</a><a href="#g2r1">&#9875;</a> = struct[<a href="#g2t1">g2t1=statefixture.Root</a>]{
+	First: nil,
+	A: <a href="#g2r2">g2r2</a>,
+	B: <a href="#g2r3">g2r3</a>,
+	Nodes: nil,
+	Bytes: nil,
+	Leaves: nil,
+	Shared: nil,
+	Alias: nil,
+	Empty1: nil,
+	Empty2: nil,
+	Maps: nil,
+	Maps2: nil,
+	Iface: nil,
+	W1: <a href="#g2r4">g2r4</a>,
+	X: nil,
+}
+<a name="g2r2">g2r2</a><a href="#g2r2">&#9875;</a> = struct[<a href="#g2t2">g2t2=statefixture.Node</a>]{
+	Meta: struct[<a href="#g2t3">g2t3=statefixture.Meta</a>]{
+		A: nil,
+		B: nil,
+	},
+	Name: &#34;b&#34;,
+	Next: <a href="#g2r3">g2r3</a>,
+	Leaf: nil,
+	Kids: nil,
+	Vals: nil,
+	Arr: nil,
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[<a href="#g2t4">g2t4=statefixture.Inner</a>]{
+		X: nil,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: <a href="#g2r5">g2r5</a>,
+	Empty: nil,
+	items: &#34;z&#34;,
+}
+<a name="g2r3">g2r3</a><a href="#g2r3">&#9875;</a> = struct[<a href="#g2t2">g2t2=statefixture.Node</a>]{
+	Meta: struct[<a href="#g2t3">g2t3=statefixture.Meta</a>]{
+		A: nil,
+		B: nil,
+	},
+	Name: &#34;a&#34;,
+	Next: nil,
+	Leaf: <a href="#g2r5">g2r5</a>,
+	Kids: nil,
+	Vals: nil,
+	Arr: nil,
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[<a href="#g2t4">g2t4=statefixture.Inner</a>]{
+		X: nil,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: <a href="#g2r6">g2r6</a>,
+	Empty: nil,
+	items: &#34;x,y&#34;,
+}
+<a name="g2r4">g2r4</a><a href="#g2r4">&#9875;</a> = struct[<a href="#g2t5">g2t5=statefixture.Waiter</a>]{
+	Name: &#34;w1&#34;,
+	Other: <a href="#g2r7">g2r7</a>,
+}
+<a name="g2r5">g2r5</a><a href="#g2r5">&#9875;</a> = struct[<a href="#g2t6">g2t6=statefixture.Leaf</a>]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: &#34;w2&#34;,
+	C128: 1.500000+-2.000000i,
+}
+<a name="g2r6">g2r6</a><a href="#g2r6">&#9875;</a> = struct[<a href="#g2t6">g2t6=statefixture.Leaf</a>]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: &#34;w1&#34;,
+	C128: 1.500000+-2.000000i,
+}
+<a name="g2r7">g2r7</a><a href="#g2r7">&#9875;</a> = struct[<a href="#g2t5">g2t5=statefixture.Waiter</a>]{
+	Name: &#34;w2&#34;,
+	Other: nil,
+}
+</pre>

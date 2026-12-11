@@ -1,0 +1,6 @@
+{"op":"platformdesc.List","out":"kvm ptrace systrap"}
+{"op":"platformdesc.Lookup","args":["kvm"],"out":"\"/dev/kvm\" false false"}
+{"op":"platformdesc.Lookup","args":["ptrace"],"out":"\"\" true false"}
+{"op":"platformdesc.Lookup","args":["systrap"],"out":"\"\" true true"}
+{"op":"platformdesc.Lookup","args":["slimvm"],"out":"\"\" false false","err":"unknown platform: slimvm"}
+{"op":"platformdesc.Lookup","args":["bogus"],"out":"\"\" false false","err":"unknown platform: bogus"}

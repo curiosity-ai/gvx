@@ -1,0 +1,36 @@
+struct Msg 88 Self:0:8 RetAddr:8:8 Syshandler:16:8 SyshandlerStack:24:8 AppStack:32:8 interrupt:40:4 State:44:4 Context:48:8 FaultJump:56:4 Err:60:4 ErrAdditional:64:4 Line:68:4 Debug:72:8 ThreadID:80:4
+struct ThreadContext 4016 FPState:0:3584 FPStateChanged:3584:8 Regs:3592:216 SignalInfo:3808:128 Signo:3936:8 State:3944:4 Interrupt:3948:4 ThreadID:3952:4 LastThreadID:3956:4 SentryFastPath:3960:4 AckedTime:3968:8 StateChangedTime:3976:8 TLS:3984:8 GsUsedByApp:3992:8 Debug:4000:8 SigError:4008:8
+const 3584 4096 32768 4096 4096 8192 16384 16384 12288 4096
+addr 7f0000103000 7f0000103000 7f0000103000
+states 0 1 2 3 4 5
+cstates 0 1 2 3 4 5 6
+archstate 12 sysmsg.ArchState{ xsaveMode 0 fsgsbase 0 fpLen 0 }
+err 195887104 7f0000106000 7ffd00001234 -6 0 3 0 100 57005 1
+msg systrap stub thread failure: sysmsg->self did not match sysmsg during sig/sys-handler (failed on line 100; sysmsg.Msg{msg: 7f0000106000 state 0 err bad0000 line 100 debug dead app stack 7ffd00001234 context 0 ThreadID 3})
+err 195887105 7f0000106001 7ffd00001234 -5 1000 4 1 101 57005 1
+msg systrap stub thread failure: sysmsg->state was invalid during sys-handler (failed on line 101; sysmsg.Msg{msg: 7f0000106001 state 1 err bad0001 line 101 debug dead app stack 7ffd00001234 context 1000 ThreadID 4})
+err 195887106 7f0000106002 7ffd00001234 -4 2000 5 2 102 57005 1
+msg systrap stub thread failure: imbalanced use of spinning queue (failed on line 102; sysmsg.Msg{msg: 7f0000106002 state 2 err bad0002 line 102 debug dead app stack 7ffd00001234 context 2000 ThreadID 5})
+err 195887107 7f0000106003 7ffd00001234 -3 3000 6 3 103 57005 1
+msg systrap stub thread failure: arch_prctl error=0x-3 (failed on line 103; sysmsg.Msg{msg: 7f0000106003 state 3 err bad0003 line 103 debug dead app stack 7ffd00001234 context 3000 ThreadID 6})
+err 195887108 7f0000106004 7ffd00001234 -2 4000 7 4 104 57005 1
+msg systrap stub thread failure: futex error=0x-2 (failed on line 104; sysmsg.Msg{msg: 7f0000106004 state 4 err bad0004 line 104 debug dead app stack 7ffd00001234 context 4000 ThreadID 7})
+err 195887109 7f0000106005 7ffd00001234 -1 5000 8 5 105 57005 1
+msg systrap stub thread failure: unexpected context ID (-1) from context queue (failed on line 105; sysmsg.Msg{msg: 7f0000106005 state 5 err bad0005 line 105 debug dead app stack 7ffd00001234 context 5000 ThreadID 8})
+err 195887110 7f0000106006 7ffd00001234 0 6000 9 0 106 57005 1
+msg systrap stub thread failure: FP state context magic header (0) does not match expected FPSIMD_MAGIC (failed on line 106; sysmsg.Msg{msg: 7f0000106006 state 0 err bad0006 line 106 debug dead app stack 7ffd00001234 context 6000 ThreadID 9})
+err 0 7f0000106007 7ffd00001234 1 7000 10 1 107 57005 1
+msg systrap stub thread failure: unknown reason (0x0) (possible shared memory corruption) (failed on line 107; sysmsg.Msg{msg: 7f0000106007 state 1 err 0 line 107 debug dead app stack 7ffd00001234 context 7000 ThreadID 10})
+err 7 7f0000106008 7ffd00001234 2 8000 11 2 108 57005 1
+msg systrap stub thread failure: unknown reason (0x7) (possible shared memory corruption) (failed on line 108; sysmsg.Msg{msg: 7f0000106008 state 2 err 7 line 108 debug dead app stack 7ffd00001234 context 8000 ThreadID 11})
+err -5 7f0000106009 7ffd00001234 3 9000 12 3 109 57005 1
+msg systrap stub thread failure: unknown reason (0x-5) (possible shared memory corruption) (failed on line 109; sysmsg.Msg{msg: 7f0000106009 state 3 err -5 line 109 debug dead app stack 7ffd00001234 context 9000 ThreadID 12})
+err 195887111 7f000010600a 7ffd00001234 4 a000 13 4 110 57005 1
+msg systrap stub thread failure: unknown reason (0xbad0007) (possible shared memory corruption) (failed on line 110; sysmsg.Msg{msg: 7f000010600a state 4 err bad0007 line 110 debug dead app stack 7ffd00001234 context a000 ThreadID 13})
+err -2147483648 7f000010600b 7ffd00001234 5 b000 14 5 111 57005 1
+msg systrap stub thread failure: unknown reason (0x-80000000) (possible shared memory corruption) (failed on line 111; sysmsg.Msg{msg: 7f000010600b state 5 err -80000000 line 111 debug dead app stack 7ffd00001234 context b000 ThreadID 14})
+init 0 0 -1 9 0
+cinit 1 0 0 5
+blob 5824 584d215cc9062556b176429f2f5c32c3cc38628dda4eff05b822b8615cc00265
+blobarm64 2944 5790228f9261dba342ecf4f12292155c1be4972fa60830f3ee632b63959cd221
+offsets 1690 16b0 16a8 16b8 1680 0 100 16a0 1688 d98

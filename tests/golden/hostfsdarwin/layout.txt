@@ -1,0 +1,264 @@
+field amd64 darwinRawStat_t Dev 0 4
+field amd64 darwinRawStat_t Mode 4 2
+field amd64 darwinRawStat_t Nlink 6 2
+field amd64 darwinRawStat_t Ino 8 8
+field amd64 darwinRawStat_t Uid 16 4
+field amd64 darwinRawStat_t Gid 20 4
+field amd64 darwinRawStat_t Rdev 24 4
+field amd64 darwinRawStat_t Atim 32 16
+field amd64 darwinRawStat_t Mtim 48 16
+field amd64 darwinRawStat_t Ctim 64 16
+field amd64 darwinRawStat_t Btim 80 16
+field amd64 darwinRawStat_t Size 96 8
+field amd64 darwinRawStat_t Blocks 104 8
+field amd64 darwinRawStat_t Blksize 112 4
+field amd64 darwinRawStat_t Flags 116 4
+field amd64 darwinRawStat_t Gen 120 4
+field amd64 darwinRawStat_t Lspare 124 4
+field amd64 darwinRawStat_t Qspare 128 16
+size amd64 darwinRawStat_t 144
+field amd64 Statfs_t Bsize 0 4
+field amd64 Statfs_t Iosize 4 4
+field amd64 Statfs_t Blocks 8 8
+field amd64 Statfs_t Bfree 16 8
+field amd64 Statfs_t Bavail 24 8
+field amd64 Statfs_t Files 32 8
+field amd64 Statfs_t Ffree 40 8
+field amd64 Statfs_t Fsid 48 8
+field amd64 Statfs_t Owner 56 4
+field amd64 Statfs_t Type 60 4
+field amd64 Statfs_t Flags 64 4
+field amd64 Statfs_t Fssubtype 68 4
+field amd64 Statfs_t Fstypename 72 16
+field amd64 Statfs_t Mntonname 88 1024
+field amd64 Statfs_t Mntfromname 1112 1024
+field amd64 Statfs_t Flags_ext 2136 4
+field amd64 Statfs_t Reserved 2140 28
+size amd64 Statfs_t 2168
+field amd64 Dirent Ino 0 8
+field amd64 Dirent Off 8 8
+field amd64 Dirent Reclen 16 2
+field amd64 Dirent Namlen 18 2
+field amd64 Dirent Type 20 1
+field amd64 Dirent Name 21 1024
+field amd64 Dirent _ 1045 3
+size amd64 Dirent 1048
+field amd64 Fstore_t Flags 0 4
+field amd64 Fstore_t Posmode 4 4
+field amd64 Fstore_t Offset 8 8
+field amd64 Fstore_t Length 16 8
+field amd64 Fstore_t Bytesalloc 24 8
+size amd64 Fstore_t 32
+field amd64 Timespec Sec 0 8
+field amd64 Timespec Nsec 8 8
+size amd64 Timespec 16
+field amd64 Kevent_t Ident 0 8
+field amd64 Kevent_t Filter 8 2
+field amd64 Kevent_t Flags 10 2
+field amd64 Kevent_t Fflags 12 4
+field amd64 Kevent_t Data 16 8
+field amd64 Kevent_t Udata 24 8
+size amd64 Kevent_t 32
+const amd64 O_RDONLY 0
+const amd64 O_WRONLY 1
+const amd64 O_RDWR 2
+const amd64 O_ACCMODE 3
+const amd64 O_NONBLOCK 4
+const amd64 O_APPEND 8
+const amd64 O_CREAT 512
+const amd64 O_TRUNC 1024
+const amd64 O_EXCL 2048
+const amd64 O_NOFOLLOW 256
+const amd64 O_DIRECTORY 1048576
+const amd64 O_CLOEXEC 16777216
+const amd64 O_SYMLINK 2097152
+const amd64 O_EVTONLY 32768
+const amd64 AT_FDCWD -2
+const amd64 AT_SYMLINK_NOFOLLOW 32
+const amd64 AT_REMOVEDIR 128
+const amd64 UTIME_OMIT -2
+const amd64 RENAME_SWAP 2
+const amd64 RENAME_EXCL 4
+const amd64 F_SETFL 4
+const amd64 F_FULLFSYNC 51
+const amd64 F_PREALLOCATE 42
+const amd64 F_ALLOCATECONTIG 2
+const amd64 F_ALLOCATEALL 4
+const amd64 F_PEOFPOSMODE 3
+const amd64 F_PUNCHHOLE 99
+const amd64 RLIMIT_NOFILE 8
+const amd64 LOCK_SH 1
+const amd64 LOCK_EX 2
+const amd64 LOCK_NB 4
+const amd64 LOCK_UN 8
+const amd64 DT_UNKNOWN 0
+const amd64 DT_REG 8
+const amd64 DT_DIR 4
+const amd64 DT_LNK 10
+const amd64 S_IFMT 61440
+const amd64 S_IFREG 32768
+const amd64 S_IFDIR 16384
+const amd64 S_IFLNK 40960
+const amd64 EINTR 4
+const amd64 ENOTSUP 45
+const amd64 EOPNOTSUPP 102
+const amd64 ELOOP 62
+const amd64 ENOTDIR 20
+const amd64 EINVAL 22
+const amd64 EVFILT_VNODE -4
+const amd64 EVFILT_USER -10
+const amd64 EV_ADD 1
+const amd64 EV_ENABLE 4
+const amd64 EV_CLEAR 32
+const amd64 NOTE_TRIGGER 16777216
+const amd64 NOTE_DELETE 1
+const amd64 NOTE_WRITE 2
+const amd64 NOTE_EXTEND 4
+const amd64 NOTE_ATTRIB 8
+const amd64 NOTE_LINK 16
+const amd64 NOTE_RENAME 32
+const amd64 NOTE_REVOKE 64
+const amd64 F_SETFD 2
+const amd64 FD_CLOEXEC 1
+const amd64 hostfs.pcCaseSensitive 11
+const amd64 hostfs.darwinMaxSymlinkTargetLen 1023
+const amd64 hostfs.direntBufferSize 65536
+const amd64 hostfs.keysCarryBirthTime false
+const amd64 hostfs.tmpfileUnlinkAtOnce false
+const amd64 hostfs.kqueueMaxChildren 256
+const amd64 hostfs.kqueueMaxRegistrations 4096
+const amd64 hostfs.watchBackendDescriptors 4096
+const amd64 hostfs.vnodeNotes 127
+const amd64 hostfs.wakeIdent 1
+field arm64 darwinRawStat_t Dev 0 4
+field arm64 darwinRawStat_t Mode 4 2
+field arm64 darwinRawStat_t Nlink 6 2
+field arm64 darwinRawStat_t Ino 8 8
+field arm64 darwinRawStat_t Uid 16 4
+field arm64 darwinRawStat_t Gid 20 4
+field arm64 darwinRawStat_t Rdev 24 4
+field arm64 darwinRawStat_t Atim 32 16
+field arm64 darwinRawStat_t Mtim 48 16
+field arm64 darwinRawStat_t Ctim 64 16
+field arm64 darwinRawStat_t Btim 80 16
+field arm64 darwinRawStat_t Size 96 8
+field arm64 darwinRawStat_t Blocks 104 8
+field arm64 darwinRawStat_t Blksize 112 4
+field arm64 darwinRawStat_t Flags 116 4
+field arm64 darwinRawStat_t Gen 120 4
+field arm64 darwinRawStat_t Lspare 124 4
+field arm64 darwinRawStat_t Qspare 128 16
+size arm64 darwinRawStat_t 144
+field arm64 Statfs_t Bsize 0 4
+field arm64 Statfs_t Iosize 4 4
+field arm64 Statfs_t Blocks 8 8
+field arm64 Statfs_t Bfree 16 8
+field arm64 Statfs_t Bavail 24 8
+field arm64 Statfs_t Files 32 8
+field arm64 Statfs_t Ffree 40 8
+field arm64 Statfs_t Fsid 48 8
+field arm64 Statfs_t Owner 56 4
+field arm64 Statfs_t Type 60 4
+field arm64 Statfs_t Flags 64 4
+field arm64 Statfs_t Fssubtype 68 4
+field arm64 Statfs_t Fstypename 72 16
+field arm64 Statfs_t Mntonname 88 1024
+field arm64 Statfs_t Mntfromname 1112 1024
+field arm64 Statfs_t Flags_ext 2136 4
+field arm64 Statfs_t Reserved 2140 28
+size arm64 Statfs_t 2168
+field arm64 Dirent Ino 0 8
+field arm64 Dirent Off 8 8
+field arm64 Dirent Reclen 16 2
+field arm64 Dirent Namlen 18 2
+field arm64 Dirent Type 20 1
+field arm64 Dirent Name 21 1024
+field arm64 Dirent _ 1045 3
+size arm64 Dirent 1048
+field arm64 Fstore_t Flags 0 4
+field arm64 Fstore_t Posmode 4 4
+field arm64 Fstore_t Offset 8 8
+field arm64 Fstore_t Length 16 8
+field arm64 Fstore_t Bytesalloc 24 8
+size arm64 Fstore_t 32
+field arm64 Timespec Sec 0 8
+field arm64 Timespec Nsec 8 8
+size arm64 Timespec 16
+field arm64 Kevent_t Ident 0 8
+field arm64 Kevent_t Filter 8 2
+field arm64 Kevent_t Flags 10 2
+field arm64 Kevent_t Fflags 12 4
+field arm64 Kevent_t Data 16 8
+field arm64 Kevent_t Udata 24 8
+size arm64 Kevent_t 32
+const arm64 O_RDONLY 0
+const arm64 O_WRONLY 1
+const arm64 O_RDWR 2
+const arm64 O_ACCMODE 3
+const arm64 O_NONBLOCK 4
+const arm64 O_APPEND 8
+const arm64 O_CREAT 512
+const arm64 O_TRUNC 1024
+const arm64 O_EXCL 2048
+const arm64 O_NOFOLLOW 256
+const arm64 O_DIRECTORY 1048576
+const arm64 O_CLOEXEC 16777216
+const arm64 O_SYMLINK 2097152
+const arm64 O_EVTONLY 32768
+const arm64 AT_FDCWD -2
+const arm64 AT_SYMLINK_NOFOLLOW 32
+const arm64 AT_REMOVEDIR 128
+const arm64 UTIME_OMIT -2
+const arm64 RENAME_SWAP 2
+const arm64 RENAME_EXCL 4
+const arm64 F_SETFL 4
+const arm64 F_FULLFSYNC 51
+const arm64 F_PREALLOCATE 42
+const arm64 F_ALLOCATECONTIG 2
+const arm64 F_ALLOCATEALL 4
+const arm64 F_PEOFPOSMODE 3
+const arm64 F_PUNCHHOLE 99
+const arm64 RLIMIT_NOFILE 8
+const arm64 LOCK_SH 1
+const arm64 LOCK_EX 2
+const arm64 LOCK_NB 4
+const arm64 LOCK_UN 8
+const arm64 DT_UNKNOWN 0
+const arm64 DT_REG 8
+const arm64 DT_DIR 4
+const arm64 DT_LNK 10
+const arm64 S_IFMT 61440
+const arm64 S_IFREG 32768
+const arm64 S_IFDIR 16384
+const arm64 S_IFLNK 40960
+const arm64 EINTR 4
+const arm64 ENOTSUP 45
+const arm64 EOPNOTSUPP 102
+const arm64 ELOOP 62
+const arm64 ENOTDIR 20
+const arm64 EINVAL 22
+const arm64 EVFILT_VNODE -4
+const arm64 EVFILT_USER -10
+const arm64 EV_ADD 1
+const arm64 EV_ENABLE 4
+const arm64 EV_CLEAR 32
+const arm64 NOTE_TRIGGER 16777216
+const arm64 NOTE_DELETE 1
+const arm64 NOTE_WRITE 2
+const arm64 NOTE_EXTEND 4
+const arm64 NOTE_ATTRIB 8
+const arm64 NOTE_LINK 16
+const arm64 NOTE_RENAME 32
+const arm64 NOTE_REVOKE 64
+const arm64 F_SETFD 2
+const arm64 FD_CLOEXEC 1
+const arm64 hostfs.pcCaseSensitive 11
+const arm64 hostfs.darwinMaxSymlinkTargetLen 1023
+const arm64 hostfs.direntBufferSize 65536
+const arm64 hostfs.keysCarryBirthTime false
+const arm64 hostfs.tmpfileUnlinkAtOnce false
+const arm64 hostfs.kqueueMaxChildren 256
+const arm64 hostfs.kqueueMaxRegistrations 4096
+const arm64 hostfs.watchBackendDescriptors 4096
+const arm64 hostfs.vnodeNotes 127
+const arm64 hostfs.wakeIdent 1

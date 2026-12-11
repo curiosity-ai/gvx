@@ -1,0 +1,88 @@
+embedder volumes hostdirs=false
+syscall 72: ((arg[1] == 0x2 && arg[2] == 0x1) || arg[1] == 0x406)
+syscall 73: (arg[0] is non-negative FD && arg[1] == 0x8)
+syscall 204: true
+embedder volumes hostdirs=true
+syscall 72: ((arg[1] == 0x2 && arg[2] == 0x1) || arg[1] == 0x406)
+syscall 73: (((((arg[0] is non-negative FD && arg[1] == 0x1) || (arg[0] is non-negative FD && arg[1] == 0x2)) || (arg[0] is non-negative FD && arg[1] == 0x5)) || (arg[0] is non-negative FD && arg[1] == 0x6)) || (arg[0] is non-negative FD && arg[1] == 0x8))
+syscall 204: true
+syscall 264: (arg[0] is non-negative FD && arg[2] is non-negative FD)
+syscall 265: (arg[0] is non-negative FD && arg[2] is non-negative FD && arg[4] == 0)
+syscall 280: (arg[0] is non-negative FD && arg[3] == 0x100)
+syscall 285: (arg[0] is non-negative FD && arg[1] == 0x1)
+syscall 332: (arg[0] is non-negative FD && arg[2] == 0x4900 && arg[3] == 0xfff)
+syscall 437: (arg[0] is non-negative FD && arg[3] == 0x18)
+syscall 452: (arg[0] is non-negative FD && arg[2] & 0x800 == 0x0 && arg[3] == 0x100)
+dir "" "$T/vols": $T/vols ok
+dir "" "  $T/vols ": $T/vols ok
+dir "$T/cache" "": $T/cache/volumes ok
+dir "$T/cache" "$T/explicit": $T/explicit ok
+list missing: nil=true count=0
+usage missing: total=0 active=0 bytes-positive=false reclaimable-positive=false
+create alpha: name=alpha driver=ext4lite mountpoint=$T/vols/alpha.ext4 size=16777216 alloc=positive inuse=false lock="none"
+create alpha again: name=alpha driver=ext4lite mountpoint=$T/vols/alpha.ext4 size=16777216 alloc=positive inuse=false lock="none"
+create beta: name=beta driver=hostfs mountpoint=$T/vols/beta size=0 alloc=zero inuse=false lock="none"
+inspect beta: name=beta driver=hostfs mountpoint=$T/vols/beta size=150 alloc=positive inuse=false lock="none"
+create alpha hostfs: gvx: invalid configuration: volume "alpha" already exists with driver "ext4lite" notfound=false inuse=false invalid=true
+create beta ext4lite: gvx: invalid configuration: volume "beta" already exists with driver "hostfs" notfound=false inuse=false invalid=true
+create bad name: gvx: invalid configuration: invalid volume name "bad name!" notfound=false inuse=false invalid=true
+create bogus driver: gvx: invalid configuration: unsupported volume driver "bogus" (want ext4lite or hostfs) notfound=false inuse=false invalid=true
+create gamma over a directory: gvx: volume "gamma" path "$T/vols/gamma.ext4" is not a regular file notfound=false inuse=false invalid=false
+create random: len=64 hex=true driver=ext4lite
+list: nil=false count=3
+  name=alpha driver=ext4lite mountpoint=$T/vols/alpha.ext4 size=16777216 alloc=positive inuse=false lock="none"
+  name=beta driver=hostfs mountpoint=$T/vols/beta size=150 alloc=positive inuse=false lock="none"
+  name=gamma.ext4 driver=hostfs mountpoint=$T/vols/gamma.ext4 size=0 alloc=zero inuse=false lock="none"
+inspect missing: gvx: volume not found: missing notfound=true inuse=false invalid=false
+inspect bad name: gvx: volume not found: bad/name notfound=true inuse=false invalid=false
+usage: total=3 active=0 bytes-positive=true reclaimable-positive=true
+held read-only=false
+  inspect alpha: name=alpha driver=ext4lite mountpoint=$T/vols/alpha.ext4 size=16777216 alloc=positive inuse=true lock="exclusive"
+  remove alpha: gvx: volume "alpha" is in use: ext4lite: the volume file is in use by another sandbox notfound=false inuse=true invalid=false
+  compact alpha: gvx: volume "alpha" is in use: ext4lite: the volume file is in use by another sandbox notfound=false inuse=true invalid=false
+  usage: total=3 active=1 bytes-positive=true reclaimable-positive=true
+  prune: deleted=[beta gamma.ext4] reclaimed-positive=true ok
+held read-only=true
+  inspect alpha: name=alpha driver=ext4lite mountpoint=$T/vols/alpha.ext4 size=16777216 alloc=positive inuse=true lock="shared"
+  remove alpha: gvx: volume "alpha" is in use: ext4lite: the volume file is in use by another sandbox notfound=false inuse=true invalid=false
+  compact alpha: gvx: volume "alpha" is in use: ext4lite: the volume file is in use by another sandbox notfound=false inuse=true invalid=false
+  usage: total=1 active=1 bytes-positive=true reclaimable-positive=false
+  prune: deleted=[] reclaimed-positive=false ok
+list after prune: nil=false count=1
+  name=alpha driver=ext4lite mountpoint=$T/vols/alpha.ext4 size=16777216 alloc=positive inuse=false lock="none"
+create alpha after prune: name=alpha driver=ext4lite mountpoint=$T/vols/alpha.ext4 size=16777216 alloc=positive inuse=false lock="none"
+compact alpha: name=alpha driver=ext4lite mountpoint=$T/vols/alpha.ext4 size=16777216 alloc=positive inuse=false lock="none"
+compact beta: gvx: invalid configuration: volume "beta" uses driver "hostfs" (compact requires "ext4lite") notfound=false inuse=false invalid=true
+compact missing: gvx: volume not found: missing notfound=true inuse=false invalid=false
+remove alpha: ok
+inspect alpha: gvx: volume not found: alpha notfound=true inuse=false invalid=false
+remove alpha again: gvx: volume not found: alpha notfound=true inuse=false invalid=false
+remove beta: ok
+list end: nil=true count=0
+CreateVolume: name=omega driver=ext4lite mountpoint=$T/cache/volumes/omega.ext4 size=16777216 alloc=positive inuse=false lock="none"
+VolumeDir: $T/cache/volumes ok
+ListVolumes: 1 ok
+InspectVolume: name=omega driver=ext4lite mountpoint=$T/cache/volumes/omega.ext4 size=16777216 alloc=positive inuse=false lock="none"
+CompactVolume: name=omega driver=ext4lite mountpoint=$T/cache/volumes/omega.ext4 size=16777216 alloc=positive inuse=false lock="none"
+ComputeVolumeDiskUsage: total=1 active=0 ok
+PruneVolumes: [omega] ok
+RemoveVolume: gvx: volume not found: omega notfound=true inuse=false invalid=false
+ephemeral root "" "$T/vols": $T/vols/.ephemeral-volumes ok
+ephemeral root "$T/cache" "": $T/cache/ephemeral-volumes ok
+ephemeral root "$T/cache" " $T/v2": $T/v2/.ephemeral-volumes ok
+ephemeral root env: $T/envdir/.ephemeral-volumes ok
+staging name "ephemeral-": false
+staging name "ephemeral-.ext4.staging": false
+staging name "ephemeral-x.ext4.staging": true
+staging name "ephemeral-x.ext4": false
+staging name "x-ephemeral-y.ext4.staging": false
+ephemeral file fallback=false: size=0 entries= open=ok
+  max=33554432 close=ok entries=
+ephemeral file fallback=true: size=0 entries=.lock,ephemeral-keep.txt open=ok
+  max=33554432 close=ok entries=.lock,ephemeral-keep.txt
+lockdown profile windows: restricted-token+job-object+file-broker
+lockdown profile darwin: seatbelt
+lockdown profile linux: landlock+seccomp
+lockdown profile android: selinux+seccomp
+lockdown profile freebsd: none
+system info: os=linux lockdown=landlock+seccomp cache=$T/cache volumes-dir=$T/vols images=0 volumes=0 default-set=true

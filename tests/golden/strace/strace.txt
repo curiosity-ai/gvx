@@ -1,0 +1,461 @@
+# log
+> strace log all
+> sys 1 39
+= 1 1
+L [   1:   1] init E getpid()
+L [   1:   1] init X getpid() = 1 (0x1) (0s)
+> str 1 0x10000000 /init
+> sys 1 257 -100 0x10000000 0 0
+= 1 3
+L [   1:   1] init E openat(AT_FDCWD /, 0x10000000 /init, O_RDONLY|0x0, 0o0)
+L [   1:   1] init X openat(AT_FDCWD /, 0x10000000 /init, O_RDONLY|0x0, 0o0) = 3 (0x3) (0s)
+> sys 1 0 3 0x10001000 16
+= 1 16
+L [   1:   1] init E read(0x3 /init, 0x10001000, 0x10)
+L [   1:   1] init X read(0x3 /init, 0x10001000 "\x7fELF\x02\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00", 0x10) = 16 (0x10) (0s)
+> sys 1 5 3 0x10002000
+= 1 0
+L [   1:   1] init E fstat(0x3 /init, 0x10002000)
+L [   1:   1] init X fstat(0x3 /init, 0x10002000 {dev=9, ino=2, mode=S_IFREG|0o755, nlink=1, uid=0, gid=0, rdev=0, size=120, blksize=4096, blocks=1, atime=2000-01-01 00:00:00 +0000 UTC, mtime=2000-01-01 00:00:00 +0000 UTC, ctime=2000-01-01 00:00:00 +0000 UTC}) = 0 (0x0) (0s)
+> sys 1 4 0x10000000 0x10002000
+= 1 0
+L [   1:   1] init E stat(0x10000000 /init, 0x10002000)
+L [   1:   1] init X stat(0x10000000 /init, 0x10002000 {dev=9, ino=2, mode=S_IFREG|0o755, nlink=1, uid=0, gid=0, rdev=0, size=120, blksize=4096, blocks=1, atime=2000-01-01 00:00:00 +0000 UTC, mtime=2000-01-01 00:00:00 +0000 UTC, ctime=2000-01-01 00:00:00 +0000 UTC}) = 0 (0x0) (0s)
+> sys 1 6 0 0x10002000
+= 1 -14
+L [   1:   1] init E lstat(<null>, 0x10002000)
+L [   1:   1] init X lstat(<null>, 0x10002000) = -1 errno=14 (bad address) (0s)
+> sys 1 1 1 0x10000000 5
+= 1 -9
+L [   1:   1] init E write(0x1 /, 0x10000000 "/init", 0x5)
+L [   1:   1] init X write(0x1 /, 0x10000000 "/init", 0x5) = -1 errno=9 (bad file number) (0s)
+> sys 1 3 99
+= 1 -9
+L [   1:   1] init E close(0x63 (bad FD))
+L [   1:   1] init X close(0x63 (bad FD)) = -1 errno=9 (bad file number) (0s)
+> u64 1 0x10003000 0x10001000 4 0x10001100 0 0x10001200 8
+> sys 1 8 3 0 0
+= 1 0
+L [   1:   1] init E lseek(0x3, 0x0, 0x0)
+L [   1:   1] init X lseek(0x3, 0x0, 0x0) = 0 (0x0) (0s)
+> sys 1 19 3 0x10003000 3
+= 1 12
+L [   1:   1] init E readv(0x3 /init, 0x10003000 {base=0x10001000, len=4}, {base=0x10001100, len=0}, {base=0x10001200, len=8}, 0x3)
+L [   1:   1] init X readv(0x3 /init, 0x10003000 {base=0x10001000, len=4, "\x7fELF"}, {base=0x10001100, len=0}, {base=0x10001200, len=8, "\x02\x01\x01\x00\x00\x00\x00\x00"}, 0x3) = 12 (0xc) (0s)
+> sys 1 20 3 0x10003000 3
+= 1 -9
+L [   1:   1] init E writev(0x3 /init, 0x10003000 {base=0x10001000, len=4, "\x7fELF"}, {base=0x10001100, len=0}, {base=0x10001200, len=8, "\x02\x01\x01\x00\x00\x00\x00\x00"}, 0x3)
+L [   1:   1] init X writev(0x3 /init, 0x10003000 {base=0x10001000, len=4, "\x7fELF"}, {base=0x10001100, len=0}, {base=0x10001200, len=8, "\x02\x01\x01\x00\x00\x00\x00\x00"}, 0x3) = -1 errno=9 (bad file number) (0s)
+> sys 1 19 3 0x10003000 2000
+= 1 -22
+L [   1:   1] init E readv(0x3 /init, 0x10003000 (error decoding iovecs: invalid iovcnt), 0x7d0)
+L [   1:   1] init X readv(0x3 /init, 0x10003000 (error decoding iovecs: invalid iovcnt), 0x7d0) = -1 errno=22 (invalid argument) (0s)
+> sys 1 22 0x10004000
+= 1 0
+L [   1:   1] init E pipe(0x10004000)
+L [   1:   1] init X pipe(0x10004000 [4 5]) = 0 (0x0) (0s)
+> str 1 0x10000100 hello pipe
+> sys 1 1 5 0x10000100 10
+= 1 10
+L [   1:   1] init E write(0x5 pipe:[1], 0x10000100 "hello pipe", 0xa)
+L [   1:   1] init X write(0x5 pipe:[1], ..., 0xa) = 10 (0xa) (0s)
+> sys 1 0 4 0x10001000 64
+= 1 10
+L [   1:   1] init E read(0x4 pipe:[1], 0x10001000, 0x40)
+L [   1:   1] init X read(0x4 pipe:[1], 0x10001000 "hello pipe", 0x40) = 10 (0xa) (0s)
+> sys 1 63 0x10005000
+= 1 0
+L [   1:   1] init E uname(0x10005000)
+L [   1:   1] init X uname(0x10005000 {Sysname: Linux, Nodename: host, Release: 4.19.0-gvisor, Version: #1 SMP Sun Jan 10 15:06:54 PST 2016, Machine: x86_64, Domainname: domain}) = 0 (0x0) (0s)
+> u64 1 0x10006000 0x1234 0x4000004 0x5678 0x8003
+> sys 1 13 10 0x10006000 0x10006100 8
+= 1 0
+L [   1:   1] init E rt_sigaction(SIGUSR1, 0x10006000 {Handler: 0x1234, Flags: SA_SIGINFO|SA_RESTORER, Restorer: 0x5678, Mask: [SIGHUP SIGINT SIGSTKFLT]}, 0x10006100, 0x8)
+L [   1:   1] init X rt_sigaction(SIGUSR1, 0x10006000 {Handler: 0x1234, Flags: SA_SIGINFO|SA_RESTORER, Restorer: 0x5678, Mask: [SIGHUP SIGINT SIGSTKFLT]}, 0x10006100 {Handler: SIG_DFL, Flags: 0x0, Restorer: 0x0, Mask: []}, 0x8) = 0 (0x0) (0s)
+> sys 1 13 10 0 0x10006100 8
+= 1 0
+L [   1:   1] init E rt_sigaction(SIGUSR1, null, 0x10006100, 0x8)
+L [   1:   1] init X rt_sigaction(SIGUSR1, null, 0x10006100 {Handler: 0x1234, Flags: SA_SIGINFO|SA_RESTORER, Restorer: 0x5678, Mask: [SIGHUP SIGINT SIGSTKFLT]}, 0x8) = 0 (0x0) (0s)
+> sys 1 13 64 0 0 8
+= 1 0
+L [   1:   1] init E rt_sigaction(64, null, 0x0, 0x8)
+L [   1:   1] init X rt_sigaction(64, null, null, 0x8) = 0 (0x0) (0s)
+> u64 1 0x10006200 0x10001
+> sys 1 14 0 0x10006200 0x10006300 8
+= 1 0
+L [   1:   1] init E rt_sigprocmask(SIG_BLOCK, 0x10006200 [SIGHUP SIGCHLD], 0x10006300, 0x8)
+L [   1:   1] init X rt_sigprocmask(SIG_BLOCK, 0x10006200 [SIGHUP SIGCHLD], 0x10006300 [], 0x8) = 0 (0x0) (0s)
+> sys 1 14 2 0x10006300 0 8
+= 1 0
+L [   1:   1] init E rt_sigprocmask(SIG_SETMASK, 0x10006300 [], 0x0, 0x8)
+L [   1:   1] init X rt_sigprocmask(SIG_SETMASK, 0x10006300 [], null, 0x8) = 0 (0x0) (0s)
+> sys 1 14 7 0 0 8
+= 1 0
+L [   1:   1] init E rt_sigprocmask(0x7, null, 0x0, 0x8)
+L [   1:   1] init X rt_sigprocmask(0x7, null, null, 0x8) = 0 (0x0) (0s)
+> sys 1 62 1 0
+= 1 0
+L [   1:   1] init E kill(0x1, 0)
+L [   1:   1] init X kill(0x1, 0) = 0 (0x0) (0s)
+> sys 1 228 0 0x1000a000
+= 1 0
+L [   1:   1] init E clock_gettime(0x0, 0x1000a000)
+L [   1:   1] init X clock_gettime(0x0, 0x1000a000 {sec=946684800 nsec=0}) = 0 (0x0) (0s)
+> sys 1 228 1 0x1000a000
+= 1 0
+L [   1:   1] init E clock_gettime(0x1, 0x1000a000)
+L [   1:   1] init X clock_gettime(0x1, 0x1000a000 {sec=0 nsec=0}) = 0 (0x0) (0s)
+> sys 1 36 0 0x1000a100
+= 1 0
+L [   1:   1] init E getitimer(ITIMER_REAL, 0x1000a100)
+L [   1:   1] init X getitimer(ITIMER_REAL, 0x1000a100 {interval=0x1000a100 {sec=0 usec=0}, value=0x1000a110 {sec=0 usec=0}}) = 0 (0x0) (0s)
+> u64 1 0x1000a800 0 0 0 0
+> sys 1 38 1 0x1000a800 0x1000a900
+= 1 0
+L [   1:   1] init E setitimer(ITIMER_VIRTUAL, 0x1000a800 {interval=0x1000a800 {sec=0 usec=0}, value=0x1000a810 {sec=0 usec=0}}, 0x1000a900)
+L [   1:   1] init X setitimer(ITIMER_VIRTUAL, 0x1000a800 {interval=0x1000a800 {sec=0 usec=0}, value=0x1000a810 {sec=0 usec=0}}, 0x1000a900 {interval=0x1000a900 {sec=0 usec=0}, value=0x1000a910 {sec=0 usec=0}}) = 0 (0x0) (0s)
+> u32 1 0x1000a200 0x20080522 0
+> sys 1 125 0x1000a200 0x1000a300
+= 1 0
+L [   1:   1] init E capget(0x1000a200 {Version: 3, Pid: 0}, 0x1000a300)
+L [   1:   1] init X capget(0x1000a200 {Version: 3, Pid: 0}, 0x1000a300 {Permitted: CAP_CHOWN|CAP_DAC_OVERRIDE|CAP_DAC_READ_SEARCH|CAP_FOWNER|CAP_FSETID|CAP_KILL|CAP_SETGID|CAP_SETUID|CAP_SETPCAP|CAP_LINUX_IMMUTABLE|CAP_NET_BIND_SERVICE|CAP_NET_BROADCAST|CAP_NET_ADMIN|CAP_NET_RAW|CAP_IPC_LOCK|CAP_IPC_OWNER|CAP_SYS_MODULE|CAP_SYS_RAWIO|CAP_SYS_CHROOT|CAP_SYS_PTRACE|CAP_SYS_PACCT|CAP_SYS_ADMIN|CAP_SYS_BOOT|CAP_SYS_NICE|CAP_SYS_RESOURCE|CAP_SYS_TIME|CAP_SYS_TTY_CONFIG|CAP_MKNOD|CAP_LEASE|CAP_AUDIT_WRITE|CAP_AUDIT_CONTROL|CAP_SETFCAP|CAP_MAC_OVERRIDE|CAP_MAC_ADMIN|CAP_SYSLOG|CAP_WAKE_ALARM|CAP_BLOCK_SUSPEND|CAP_AUDIT_READ|0x1c000000000, Inheritable: 0x0, Effective: CAP_CHOWN|CAP_DAC_OVERRIDE|CAP_DAC_READ_SEARCH|CAP_FOWNER|CAP_FSETID|CAP_KILL|CAP_SETGID|CAP_SETUID|CAP_SETPCAP|CAP_LINUX_IMMUTABLE|CAP_NET_BIND_SERVICE|CAP_NET_BROADCAST|CAP_NET_ADMIN|CAP_NET_RAW|CAP_IPC_LOCK|CAP_IPC_OWNER|CAP_SYS_MODULE|CAP_SYS_RAWIO|CAP_SYS_CHROOT|CAP_SYS_PTRACE|CAP_SYS_PACCT|CAP_SYS_ADMIN|CAP_SYS_BOOT|CAP_SYS_NICE|CAP_SYS_RESOURCE|CAP_SYS_TIME|CAP_SYS_TTY_CONFIG|CAP_MKNOD|CAP_LEASE|CAP_AUDIT_WRITE|CAP_AUDIT_CONTROL|CAP_SETFCAP|CAP_MAC_OVERRIDE|CAP_MAC_ADMIN|CAP_SYSLOG|CAP_WAKE_ALARM|CAP_BLOCK_SUSPEND|CAP_AUDIT_READ|0x1c000000000}) = 0 (0x0) (0s)
+> sys 1 126 0x1000a200 0x1000a300
+= 1 0
+L [   1:   1] init E capset(0x1000a200 {Version: 3, Pid: 0}, 0x1000a300 {Permitted: CAP_CHOWN|CAP_DAC_OVERRIDE|CAP_DAC_READ_SEARCH|CAP_FOWNER|CAP_FSETID|CAP_KILL|CAP_SETGID|CAP_SETUID|CAP_SETPCAP|CAP_LINUX_IMMUTABLE|CAP_NET_BIND_SERVICE|CAP_NET_BROADCAST|CAP_NET_ADMIN|CAP_NET_RAW|CAP_IPC_LOCK|CAP_IPC_OWNER|CAP_SYS_MODULE|CAP_SYS_RAWIO|CAP_SYS_CHROOT|CAP_SYS_PTRACE|CAP_SYS_PACCT|CAP_SYS_ADMIN|CAP_SYS_BOOT|CAP_SYS_NICE|CAP_SYS_RESOURCE|CAP_SYS_TIME|CAP_SYS_TTY_CONFIG|CAP_MKNOD|CAP_LEASE|CAP_AUDIT_WRITE|CAP_AUDIT_CONTROL|CAP_SETFCAP|CAP_MAC_OVERRIDE|CAP_MAC_ADMIN|CAP_SYSLOG|CAP_WAKE_ALARM|CAP_BLOCK_SUSPEND|CAP_AUDIT_READ|0x1c000000000, Inheritable: 0x0, Effective: CAP_CHOWN|CAP_DAC_OVERRIDE|CAP_DAC_READ_SEARCH|CAP_FOWNER|CAP_FSETID|CAP_KILL|CAP_SETGID|CAP_SETUID|CAP_SETPCAP|CAP_LINUX_IMMUTABLE|CAP_NET_BIND_SERVICE|CAP_NET_BROADCAST|CAP_NET_ADMIN|CAP_NET_RAW|CAP_IPC_LOCK|CAP_IPC_OWNER|CAP_SYS_MODULE|CAP_SYS_RAWIO|CAP_SYS_CHROOT|CAP_SYS_PTRACE|CAP_SYS_PACCT|CAP_SYS_ADMIN|CAP_SYS_BOOT|CAP_SYS_NICE|CAP_SYS_RESOURCE|CAP_SYS_TIME|CAP_SYS_TTY_CONFIG|CAP_MKNOD|CAP_LEASE|CAP_AUDIT_WRITE|CAP_AUDIT_CONTROL|CAP_SETFCAP|CAP_MAC_OVERRIDE|CAP_MAC_ADMIN|CAP_SYSLOG|CAP_WAKE_ALARM|CAP_BLOCK_SUSPEND|CAP_AUDIT_READ|0x1c000000000})
+L [   1:   1] init X capset(0x1000a200 {Version: 3, Pid: 0}, 0x1000a300 {Permitted: CAP_CHOWN|CAP_DAC_OVERRIDE|CAP_DAC_READ_SEARCH|CAP_FOWNER|CAP_FSETID|CAP_KILL|CAP_SETGID|CAP_SETUID|CAP_SETPCAP|CAP_LINUX_IMMUTABLE|CAP_NET_BIND_SERVICE|CAP_NET_BROADCAST|CAP_NET_ADMIN|CAP_NET_RAW|CAP_IPC_LOCK|CAP_IPC_OWNER|CAP_SYS_MODULE|CAP_SYS_RAWIO|CAP_SYS_CHROOT|CAP_SYS_PTRACE|CAP_SYS_PACCT|CAP_SYS_ADMIN|CAP_SYS_BOOT|CAP_SYS_NICE|CAP_SYS_RESOURCE|CAP_SYS_TIME|CAP_SYS_TTY_CONFIG|CAP_MKNOD|CAP_LEASE|CAP_AUDIT_WRITE|CAP_AUDIT_CONTROL|CAP_SETFCAP|CAP_MAC_OVERRIDE|CAP_MAC_ADMIN|CAP_SYSLOG|CAP_WAKE_ALARM|CAP_BLOCK_SUSPEND|CAP_AUDIT_READ|0x1c000000000, Inheritable: 0x0, Effective: CAP_CHOWN|CAP_DAC_OVERRIDE|CAP_DAC_READ_SEARCH|CAP_FOWNER|CAP_FSETID|CAP_KILL|CAP_SETGID|CAP_SETUID|CAP_SETPCAP|CAP_LINUX_IMMUTABLE|CAP_NET_BIND_SERVICE|CAP_NET_BROADCAST|CAP_NET_ADMIN|CAP_NET_RAW|CAP_IPC_LOCK|CAP_IPC_OWNER|CAP_SYS_MODULE|CAP_SYS_RAWIO|CAP_SYS_CHROOT|CAP_SYS_PTRACE|CAP_SYS_PACCT|CAP_SYS_ADMIN|CAP_SYS_BOOT|CAP_SYS_NICE|CAP_SYS_RESOURCE|CAP_SYS_TIME|CAP_SYS_TTY_CONFIG|CAP_MKNOD|CAP_LEASE|CAP_AUDIT_WRITE|CAP_AUDIT_CONTROL|CAP_SETFCAP|CAP_MAC_OVERRIDE|CAP_MAC_ADMIN|CAP_SYSLOG|CAP_WAKE_ALARM|CAP_BLOCK_SUSPEND|CAP_AUDIT_READ|0x1c000000000}) = 0 (0x0) (0s)
+> u32 1 0x1000a400 0x19980330 0
+> sys 1 125 0x1000a400 0x1000a300
+= 1 0
+L [   1:   1] init E capget(0x1000a400 {Version: 1, Pid: 0}, 0x1000a300)
+L [   1:   1] init X capget(0x1000a400 {Version: 1, Pid: 0}, 0x1000a300 {Permitted: CAP_CHOWN|CAP_DAC_OVERRIDE|CAP_DAC_READ_SEARCH|CAP_FOWNER|CAP_FSETID|CAP_KILL|CAP_SETGID|CAP_SETUID|CAP_SETPCAP|CAP_LINUX_IMMUTABLE|CAP_NET_BIND_SERVICE|CAP_NET_BROADCAST|CAP_NET_ADMIN|CAP_NET_RAW|CAP_IPC_LOCK|CAP_IPC_OWNER|CAP_SYS_MODULE|CAP_SYS_RAWIO|CAP_SYS_CHROOT|CAP_SYS_PTRACE|CAP_SYS_PACCT|CAP_SYS_ADMIN|CAP_SYS_BOOT|CAP_SYS_NICE|CAP_SYS_RESOURCE|CAP_SYS_TIME|CAP_SYS_TTY_CONFIG|CAP_MKNOD|CAP_LEASE|CAP_AUDIT_WRITE|CAP_AUDIT_CONTROL|CAP_SETFCAP, Inheritable: 0x0, Effective: CAP_CHOWN|CAP_DAC_OVERRIDE|CAP_DAC_READ_SEARCH|CAP_FOWNER|CAP_FSETID|CAP_KILL|CAP_SETGID|CAP_SETUID|CAP_SETPCAP|CAP_LINUX_IMMUTABLE|CAP_NET_BIND_SERVICE|CAP_NET_BROADCAST|CAP_NET_ADMIN|CAP_NET_RAW|CAP_IPC_LOCK|CAP_IPC_OWNER|CAP_SYS_MODULE|CAP_SYS_RAWIO|CAP_SYS_CHROOT|CAP_SYS_PTRACE|CAP_SYS_PACCT|CAP_SYS_ADMIN|CAP_SYS_BOOT|CAP_SYS_NICE|CAP_SYS_RESOURCE|CAP_SYS_TIME|CAP_SYS_TTY_CONFIG|CAP_MKNOD|CAP_LEASE|CAP_AUDIT_WRITE|CAP_AUDIT_CONTROL|CAP_SETFCAP}) = 0 (0x0) (0s)
+> u32 1 0x1000a500 0x12345678 0
+> sys 1 125 0x1000a500 0x1000a300
+= 1 -22
+L [   1:   1] init E capget(0x1000a500 {Version: 12345678, Pid: 0}, 0x1000a300)
+L [   1:   1] init X capget(0x1000a500 {Version: 12345678, Pid: 0}, 0x1000a300) = -1 errno=22 (invalid argument) (0s)
+> sys 1 125 0x1000a200 0
+= 1 0
+L [   1:   1] init E capget(0x1000a200 {Version: 3, Pid: 0}, 0x0)
+L [   1:   1] init X capget(0x1000a200 {Version: 3, Pid: 0}, null) = 0 (0x0) (0s)
+> sys 1 21 0x10000000 4
+= 1 0
+L [   1:   1] init E access(0x10000000 /init, 0o4)
+L [   1:   1] init X access(0x10000000 /init, 0o4) = 0 (0x0) (0s)
+> sys 1 41 1 0x80001 0
+= 1 6
+L [   1:   1] init E socket(AF_UNIX, SOCK_STREAM|SOCK_CLOEXEC, 0x0)
+L [   1:   1] init X socket(AF_UNIX, SOCK_STREAM|SOCK_CLOEXEC, 0x0) = 6 (0x6) (0s)
+> sys 1 41 2 2 17
+= 1 -97
+L [   1:   1] init E socket(AF_INET, SOCK_DGRAM|0x0, IPPROTO_UDP)
+L [   1:   1] init X socket(AF_INET, SOCK_DGRAM|0x0, IPPROTO_UDP) = -1 errno=97 (address family not supported by protocol) (0s)
+> sys 1 41 16 3 0
+= 1 7
+L [   1:   1] init E socket(AF_NETLINK, SOCK_RAW|0x0, NETLINK_ROUTE)
+L [   1:   1] init X socket(AF_NETLINK, SOCK_RAW|0x0, NETLINK_ROUTE) = 7 (0x7) (0s)
+> sys 1 41 99 0x805 5
+= 1 -97
+L [   1:   1] init E socket(0x63, SOCK_SEQPACKET|SOCK_NONBLOCK, 0x5)
+L [   1:   1] init X socket(0x63, SOCK_SEQPACKET|SOCK_NONBLOCK, 0x5) = -1 errno=97 (address family not supported by protocol) (0s)
+> poke 1 0x10007000 01002f736f636b00
+> sys 1 49 6 0x10007000 8
+= 1 0
+L [   1:   1] init E bind(0x6 socket:[1], 0x10007000 {Family: AF_UNIX, Addr: "/sock"}, 0x8)
+L [   1:   1] init X bind(0x6 socket:[1], 0x10007000 {Family: AF_UNIX, Addr: "/sock"}, 0x8) = 0 (0x0) (0s)
+> u32 1 0x10007100 110
+> sys 1 51 6 0x10007200 0x10007100
+= 1 0
+L [   1:   1] init E getsockname(0x6 socket:[1], 0x10007200, 0x10007100 {length=110})
+L [   1:   1] init X getsockname(0x6 socket:[1], 0x10007200 {Family: AF_UNIX, Addr: "/sock"}, 0x10007100 {length=8}) = 0 (0x0) (0s)
+> sys 1 51 6 0x10007200 0
+= 1 -14
+L [   1:   1] init E getsockname(0x6 socket:[1], 0x10007200, null)
+L [   1:   1] init X getsockname(0x6 socket:[1], 0x10007200, null) = -1 errno=14 (bad address) (0s)
+> poke 1 0x10007300 02000050010203040000000000000000
+> sys 1 42 99 0x10007300 16
+= 1 -9
+L [   1:   1] init E connect(0x63 (bad FD), 0x10007300 {Family: AF_INET, Addr: 1.2.3.4, Port: 80}, 0x10)
+L [   1:   1] init X connect(0x63 (bad FD), 0x10007300 {Family: AF_INET, Addr: 1.2.3.4, Port: 80}, 0x10) = -1 errno=9 (bad file number) (0s)
+> poke 1 0x10007400 0a00005000000000000000000000000000000000000000010000000000000000
+> sys 1 42 99 0x10007400 28
+= 1 -9
+L [   1:   1] init E connect(0x63 (bad FD), 0x10007400 {Family: AF_INET6, Addr: ::1, Port: 80}, 0x1c)
+L [   1:   1] init X connect(0x63 (bad FD), 0x10007400 {Family: AF_INET6, Addr: ::1, Port: 80}, 0x1c) = -1 errno=9 (bad file number) (0s)
+> poke 1 0x10007500 100000000700000003000000
+> sys 1 44 99 0x10000100 4 0 0x10007500 12
+= 1 -9
+L [   1:   1] init E sendto(0x63 (bad FD), 0x10000100, 0x4, 0x0, 0x10007500 {Family: AF_NETLINK, PortID: 7, Groups: 3}, 0xc)
+L [   1:   1] init X sendto(0x63 (bad FD), 0x10000100, 0x4, 0x0, 0x10007500 {Family: AF_NETLINK, PortID: 7, Groups: 3}, 0xc) = -1 errno=9 (bad file number) (0s)
+> poke 1 0x10007600 2a00
+> sys 1 42 99 0x10007600 2
+= 1 -9
+L [   1:   1] init E connect(0x63 (bad FD), 0x10007600 {Family: 0x2a, family addr format unknown}, 0x2)
+L [   1:   1] init X connect(0x63 (bad FD), 0x10007600 {Family: 0x2a, family addr format unknown}, 0x2) = -1 errno=9 (bad file number) (0s)
+> sys 1 42 99 0x10007600 1
+= 1 -9
+L [   1:   1] init E connect(0x63 (bad FD), 0x10007600 {address too short: 1 bytes}, 0x1)
+L [   1:   1] init X connect(0x63 (bad FD), 0x10007600 {address too short: 1 bytes}, 0x1) = -1 errno=9 (bad file number) (0s)
+> sys 1 42 99 0x10007600 300
+= 1 -9
+L [   1:   1] init E connect(0x63 (bad FD), 0x10007600 {error reading address: invalid argument}, 0x12c)
+L [   1:   1] init X connect(0x63 (bad FD), 0x10007600 {error reading address: invalid argument}, 0x12c) = -1 errno=9 (bad file number) (0s)
+> u32 1 0x10007700 1
+> sys 1 54 6 1 16 0x10007700 4
+= 1 0
+L [   1:   1] init E setsockopt(0x6 socket:[1], SOL_SOCKET, SO_PASSCRED, 0x10007700 {value=1}, 0x4)
+L [   1:   1] init X setsockopt(0x6 socket:[1], SOL_SOCKET, SO_PASSCRED, 0x10007700, 0x4) = 0 (0x0) (0s)
+> u32 1 0x10007800 4
+> sys 1 55 6 1 3 0x10007900 0x10007800
+= 1 0
+L [   1:   1] init E getsockopt(0x6 socket:[1], SOL_SOCKET, 0x3, 0x10007900, 0x10007800 {length=4})
+L [   1:   1] init X getsockopt(0x6 socket:[1], SOL_SOCKET, 0x3, 0x10007900 {value=1}, 0x10007800 {length=4}) = 0 (0x0) (0s)
+> sys 1 54 99 0 1 0x10007700 4
+= 1 -9
+L [   1:   1] init E setsockopt(0x63 (bad FD), SOL_IP, IP_TOS, 0x10007700 {value=1}, 0x4)
+L [   1:   1] init X setsockopt(0x63 (bad FD), SOL_IP, IP_TOS, 0x10007700 {value=1}, 0x4) = -1 errno=9 (bad file number) (0s)
+> sys 1 54 99 6 1 0x10007700 2
+= 1 -9
+L [   1:   1] init E setsockopt(0x63 (bad FD), SOL_TCP, TCP_NODELAY, 0x10007700 {value=1}, 0x2)
+L [   1:   1] init X setsockopt(0x63 (bad FD), SOL_TCP, TCP_NODELAY, 0x10007700 {value=1}, 0x2) = -1 errno=9 (bad file number) (0s)
+> sys 1 54 99 255 1 0x10007700 1
+= 1 -9
+L [   1:   1] init E setsockopt(0x63 (bad FD), SOL_RAW, 0x1, 0x10007700 {value=1}, 0x1)
+L [   1:   1] init X setsockopt(0x63 (bad FD), SOL_RAW, 0x1, 0x10007700 {value=1}, 0x1) = -1 errno=9 (bad file number) (0s)
+> sys 1 54 99 1 2 0x10000100 7
+= 1 -9
+L [   1:   1] init E setsockopt(0x63 (bad FD), SOL_SOCKET, SO_REUSEADDR, 0x10000100 "hello p", 0x7)
+L [   1:   1] init X setsockopt(0x63 (bad FD), SOL_SOCKET, SO_REUSEADDR, 0x10000100 "hello p", 0x7) = -1 errno=9 (bad file number) (0s)
+> sys 1 43 99 0x10007200 0x10007100
+= 1 -9
+L [   1:   1] init E accept(0x63 (bad FD), 0x10007200, 0x10007100 {length=8})
+L [   1:   1] init X accept(0x63 (bad FD), 0x10007200, 0x10007100 {length=8}) = -1 errno=9 (bad file number) (0s)
+> sys 1 45 99 0x10001000 8 0 0x10007200 0x10007100
+= 1 -9
+L [   1:   1] init E recvfrom(0x63 (bad FD), 0x10001000, 0x8, 0x0, 0x10007200, 0x10007100 {length=8})
+L [   1:   1] init X recvfrom(0x63 (bad FD), 0x10001000, 0x8, 0x0, 0x10007200, 0x10007100 {length=8}) = -1 errno=9 (bad file number) (0s)
+> u64 1 0x10008000 0 0 0x10003000 2 0x10008100 24 0
+> u64 1 0x10008100 20 0x100000001 3
+> sys 1 46 99 0x10008000 0
+= 1 -9
+L [   1:   1] init E sendmsg(0x63 (bad FD), 0x10008000 {name=0x0, namelen=0, iovecs=0x10003000 {base=0x10001000, len=4, "hell"}, {base=0x10001100, len=0}, control={0x10008100 {level=SOL_SOCKET, type=SCM_RIGHTS, length=20, content: 3}}, flags=0}, 0x0)
+L [   1:   1] init X sendmsg(0x63 (bad FD), 0x10008000 {name=0x0, namelen=0, iovecs=0x10003000 {base=0x10001000, len=4, "hell"}, {base=0x10001100, len=0}, control={0x10008100 {level=SOL_SOCKET, type=SCM_RIGHTS, length=20, content: 3}}, flags=0}, 0x0) = -1 errno=9 (bad file number) (0s)
+> sys 1 47 99 0x10008000 0
+= 1 -9
+L [   1:   1] init E recvmsg(0x63 (bad FD), 0x10008000 {name=0x0, namelen=0, iovecs=0x10003000 {base=0x10001000, len=4}, {base=0x10001100, len=0}, control=0x10008100, control_len=24, flags=0}, 0x0)
+L [   1:   1] init X recvmsg(0x63 (bad FD), 0x10008000 {name=0x0, namelen=0, iovecs=0x10003000 {base=0x10001000, len=4}, {base=0x10001100, len=0}, control=0x10008100, control_len=24, flags=0}, 0x0) = -1 errno=9 (bad file number) (0s)
+> u64 1 0x10008200 18 0x200000001 0x700000006 8
+> u64 1 0x10008000 0 0 0x10003000 2 0x10008200 32 0
+> sys 1 46 99 0x10008000 0
+= 1 -9
+L [   1:   1] init E sendmsg(0x63 (bad FD), 0x10008000 {name=0x0, namelen=0, iovecs=0x10003000 {base=0x10001000, len=4, "hell"}, {base=0x10001100, len=0}, control={0x10008200 {level=SOL_SOCKET, type=SCM_CREDENTIALS, length=18, content too short}, {invalid control message (too short)}}, flags=0}, 0x0)
+L [   1:   1] init X sendmsg(0x63 (bad FD), 0x10008000 {name=0x0, namelen=0, iovecs=0x10003000 {base=0x10001000, len=4, "hell"}, {base=0x10001100, len=0}, control={0x10008200 {level=SOL_SOCKET, type=SCM_CREDENTIALS, length=18, content too short}, {invalid control message (too short)}}, flags=0}, 0x0) = -1 errno=9 (bad file number) (0s)
+> u32 1 0x10009000 3 1 99 4
+> sys 1 7 0x10009000 2 0
+= 1 2
+L [   1:   1] init E poll(0x10009000 [{FD: 0x3 /init, Events: POLLIN, REvents: ...}, {FD: 0x63 (bad FD), Events: POLLOUT, REvents: ...}], 0x2, 0x0)
+L [   1:   1] init X poll(0x10009000 [{FD: 0x3 /init, Events: POLLIN, REvents: POLLIN}, {FD: 0x63 (bad FD), Events: POLLOUT, REvents: POLLNVAL}], 0x2, 0x0) = 2 (0x2) (0s)
+> u64 1 0x10009100 0x18
+> u64 1 0x10009200 0 0
+> sys 1 23 6 0x10009100 0 0 0x10009200
+= 1 1
+L [   1:   1] init E select(0x6, 0x10009100 [3 4], null, null, 0x10009200 {sec=0 usec=0})
+L [   1:   1] init X select(0x6, 0x10009100 [3 4], null, null, 0x10009200 {sec=0 usec=0}) = 1 (0x1) (0s)
+> sys 1 291 0
+= 1 8
+L [   1:   1] init E epoll_create1(0x0)
+L [   1:   1] init X epoll_create1(0x0) = 8 (0x8) (0s)
+> u32 1 0x10009300 4 0x1234 0xffffffff
+> sys 1 233 7 1 5 0x10009300
+= 1 -22
+L [   1:   1] init E epoll_ctl(0x7 socket:[2], EPOLL_CTL_ADD, 0x5 pipe:[1], 0x10009300 {events=EPOLLOUT data=[0x1234, -0x1]})
+L [   1:   1] init X epoll_ctl(0x7 socket:[2], EPOLL_CTL_ADD, 0x5 pipe:[1], 0x10009300 {events=EPOLLOUT data=[0x1234, -0x1]}) = -1 errno=22 (invalid argument) (0s)
+> sys 1 232 7 0x10009400 4 0
+= 1 -22
+L [   1:   1] init E epoll_wait(0x7 socket:[2], 0x10009400 {}, 0x4, 0x0)
+L [   1:   1] init X epoll_wait(0x7 socket:[2], 0x10009400 {}, 0x4, 0x0) = -1 errno=22 (invalid argument) (0s)
+> sys 1 233 7 9 5 0x10009300
+= 1 -22
+L [   1:   1] init E epoll_ctl(0x7 socket:[2], 0x9, 0x5 pipe:[1], 0x10009300 {events=EPOLLOUT data=[0x1234, -0x1]})
+L [   1:   1] init X epoll_ctl(0x7 socket:[2], 0x9, 0x5 pipe:[1], 0x10009300 {events=EPOLLOUT data=[0x1234, -0x1]}) = -1 errno=22 (invalid argument) (0s)
+> sys 1 202 0x1000a600 129 1
+= 1 0
+L [   1:   1] init E futex(0x1000a600, FUTEX_WAKE|FUTEX_PRIVATE_FLAG, 0x1, null, 0x0, 0x0)
+L [   1:   1] init X futex(0x1000a600, FUTEX_WAKE|FUTEX_PRIVATE_FLAG, 0x1, null, 0x0, 0x0) = 0 (0x0) (0s)
+> sys 1 202 0x1000a600 266 1 0 0 0xffffffff
+= 1 0
+L [   1:   1] init E futex(0x1000a600, FUTEX_WAKE_BITSET|FUTEX_CLOCK_REALTIME, 0x1, null, 0x0, 0xffffffff)
+L [   1:   1] init X futex(0x1000a600, FUTEX_WAKE_BITSET|FUTEX_CLOCK_REALTIME, 0x1, null, 0x0, 0xffffffff) = 0 (0x0) (0s)
+> sys 1 9 0x20000000 4096 3 0x22 -1 0
+= 1 536870912
+L [   1:   1] init E mmap(0x20000000, 0x1000, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, 0xffffffffffffffff (bad FD), 0x0)
+L [   1:   1] init X mmap(0x20000000, 0x1000, PROT_READ|PROT_WRITE, MAP_PRIVATE|MAP_ANONYMOUS, 0xffffffffffffffff (bad FD), 0x0) = 536870912 (0x20000000) (0s)
+> sys 1 9 0x20100000 4096 0x17 0x20022 -1 0
+= 1 537919488
+L [   1:   1] init E mmap(0x20100000, 0x1000, PROT_READ|PROT_WRITE|PROT_EXEC|0x10, MAP_PRIVATE|MAP_ANONYMOUS|MAP_STACK, 0xffffffffffffffff (bad FD), 0x0)
+L [   1:   1] init X mmap(0x20100000, 0x1000, PROT_READ|PROT_WRITE|PROT_EXEC|0x10, MAP_PRIVATE|MAP_ANONYMOUS|MAP_STACK, 0xffffffffffffffff (bad FD), 0x0) = 537919488 (0x20100000) (0s)
+> sys 1 56 0x811 0 0 0 0
+= 1 -22
+L [   1:   1] init E clone(CLONE_SIGHAND|0x11, 0x0, 0x0, 0x0, 0x0)
+L [   1:   1] init X clone(CLONE_SIGHAND|0x11, 0x0, 0x0, 0x0, 0x0) = -1 errno=22 (invalid argument) (0s)
+> sys 1 436 50 60 4
+= 1 0
+L [   1:   1] init E close_range(0x32 (bad FD), 0x3c (bad FD), CLOSE_RANGE_CLOEXEC)
+L [   1:   1] init X close_range(0x32 (bad FD), 0x3c (bad FD), CLOSE_RANGE_CLOEXEC) = 0 (0x0) (0s)
+> sys 1 101 2 999 0 0
+= 1 -3
+L [   1:   1] init E ptrace(PTRACE_PEEKDATA, 0x3e7, 0x0, 0x0)
+L [   1:   1] init X ptrace(PTRACE_PEEKDATA, 0x3e7, 0x0, 0x0) = -1 errno=3 (no such process) (0s)
+> sys 1 98 -1 0x1000a700
+= 1 0
+L [   1:   1] init E getrusage(0xffffffffffffffff, 0x1000a700)
+L [   1:   1] init X getrusage(0xffffffffffffffff, 0x1000a700 {_:{_:{}} UTime:{_:{_:{}} Sec:0 Usec:0} STime:{_:{_:{}} Sec:0 Usec:0} MaxRSS:0 IXRSS:0 IDRSS:0 ISRSS:0 MinFlt:0 MajFlt:0 NSwap:0 InBlock:0 OuBlock:0 MsgSnd:0 MsgRcv:0 NSignals:0 NVCSw:0 NIvCSw:0}) = 0 (0x0) (0s)
+> str 1 0x1000b000 /nonexist
+> u64 1 0x1000b100 0x1000b000 0x10000100 0
+> sys 1 59 0x1000b000 0x1000b100 0x1000b100
+= 1 -2
+L [   1:   1] init E execve(0x1000b000 /nonexist, 0x1000b100 ["/nonexist", "hello pipe"], 0x1000b100 ["/nonexist", "hello pipe"])
+L [   1:   1] init X execve(0x1000b000 /nonexist, 0x1000b100 ["/nonexist", "hello pipe"], 0x1000b100 ["/nonexist", "hello pipe"]) = 0 (0x0) (0s)
+> u64 1 0x1000b200 0x80000 0 4
+> sys 1 437 -100 0x10000000 0x1000b200 24
+= 1 9
+L [   1:   1] init E openat2(AT_FDCWD /, 0x10000000 /init, 0x1000b200 flags O_RDONLY|O_CLOEXEC mode 0o0 resolve RESOLVE_NO_SYMLINKS, 0x18)
+L [   1:   1] init X openat2(AT_FDCWD /, 0x10000000 /init, 0x1000b200 flags O_RDONLY|O_CLOEXEC mode 0o0 resolve RESOLVE_NO_SYMLINKS, 0x18) = 9 (0x9) (0s)
+> sys 1 437 -100 0x10000000 0 24
+= 1 -14
+L [   1:   1] init E openat2(AT_FDCWD /, 0x10000000 /init, <null>, 0x18)
+L [   1:   1] init X openat2(AT_FDCWD /, 0x10000000 /init, <null>, 0x18) = -1 errno=14 (bad address) (0s)
+> u64 1 0x1000b300 0 0x3fffffff 5 0x3ffffffe
+> sys 1 280 -100 0x10000000 0x1000b300 0
+= 1 0
+L [   1:   1] init E utimensat(AT_FDCWD /, 0x10000000 /init, 0x1000b300 {sec=0 nsec=UTIME_NOW}, 0x0)
+L [   1:   1] init X utimensat(AT_FDCWD /, 0x10000000 /init, 0x1000b300 {sec=0 nsec=UTIME_NOW}, 0x0) = 0 (0x0) (0s)
+> u64 1 0x1000b400 10 20
+> sys 1 132 0x10000000 0x1000b400
+= 1 0
+L [   1:   1] init E utime(0x10000000 /init, 0x1000b400 {actime=10, modtime=20})
+L [   1:   1] init X utime(0x10000000 /init, 0x1000b400 {actime=10, modtime=20}) = 0 (0x0) (0s)
+> str 1 0x1000b500 /d
+> sys 1 83 0x1000b500 0x1ed
+= 1 0
+L [   1:   1] init E mkdir(0x1000b500 /d, 0o755)
+L [   1:   1] init X mkdir(0x1000b500 /d, 0o755) = 0 (0x0) (0s)
+> sys 1 90 0x1000b500 0x9ed
+= 1 0
+L [   1:   1] init E chmod(0x1000b500 /d, S_ISUID|0o755)
+L [   1:   1] init X chmod(0x1000b500 /d, S_ISUID|0o755) = 0 (0x0) (0s)
+> sys 1 5 3 0x10002000
+= 1 0
+L [   1:   1] init E fstat(0x3 /init, 0x10002000)
+L [   1:   1] init X fstat(0x3 /init, 0x10002000 {dev=9, ino=2, mode=S_IFREG|0o755, nlink=1, uid=0, gid=0, rdev=0, size=120, blksize=4096, blocks=1, atime=1970-01-01 00:00:10 +0000 UTC, mtime=1970-01-01 00:00:20 +0000 UTC, ctime=2000-01-01 00:00:00 +0000 UTC}) = 0 (0x0) (0s)
+> sys 1 452 1 2 3
+= 1 -38
+L [   1:   1] init E sys_452(0x1, 0x2, 0x3, 0x0, 0x0, 0x0)
+L [   1:   1] init X sys_452(0x1, 0x2, 0x3, 0x0, 0x0, 0x0) = -1 errno=38 (invalid system call number) (0s)
+> str 1 0x1000b600 worker
+> sys 1 157 15 0x1000b600
+= 1 0
+L [   1:   1] init E prctl(0xf, 0x1000b600, 0x0, 0x0, 0x0)
+L [   1:   1] worker X prctl(0xf, 0x1000b600, 0x0, 0x0, 0x0) = 0 (0x0) (0s)
+> sys 1 39
+= 1 1
+L [   1:   1] worker E getpid()
+L [   1:   1] worker X getpid() = 1 (0x1) (0s)
+> strace log off
+> sys 1 39
+= 1 1
+> strace log getpid,close
+> sys 1 39
+= 1 1
+L [   1:   1] worker E getpid()
+L [   1:   1] worker X getpid() = 1 (0x1) (0s)
+> sys 1 3 98
+= 1 -9
+L [   1:   1] worker E close(0x62 (bad FD))
+L [   1:   1] worker X close(0x62 (bad FD)) = -1 errno=9 (bad file number) (0s)
+> sys 1 257 -100 0x10000000 0 0
+= 1 10
+> strace log bogus
+err syscall "bogus" not found
+> strace log all
+> sys 1 8 3 0 0
+= 1 0
+L [   1:   1] worker E lseek(0x3, 0x0, 0x0)
+L [   1:   1] worker X lseek(0x3, 0x0, 0x0) = 0 (0x0) (0s)
+> logsize 4
+> sys 1 0 3 0x10001000 16
+= 1 16
+L [   1:   1] worker E read(0x3 /init, 0x10001000, 0x10)
+L [   1:   1] worker X read(0x3 /init, 0x10001000 "\x7fELF"..., 0x10) = 16 (0x10) (0s)
+> sys 1 1 5 0x10000100 10
+= 1 10
+L [   1:   1] worker E write(0x5 pipe:[1], 0x10000100 "hell"..., 0xa)
+L [   1:   1] worker X write(0x5 pipe:[1], ..., 0xa) = 10 (0xa) (0s)
+> sys 1 19 4 0x10003000 3
+= 1 10
+L [   1:   1] worker E readv(0x4 pipe:[1], 0x10003000 {base=0x10001000, len=4}, {base=0x10001100, len=0}, {base=0x10001200, len=8}, 0x3)
+L [   1:   1] worker X readv(0x4 pipe:[1], 0x10003000 {base=0x10001000, len=4, "hell"}, {base=0x10001100, len=0}, {base=0x10001200, len=8, ""...}, 0x3) = 10 (0xa) (0s)
+> logsize 1024
+> appdata 0
+> sys 1 1 5 0x10000100 10
+= 1 10
+L [   1:   1] worker E write(0x5 pipe:[1], {base=0x10000100, len=10}, 0xa)
+L [   1:   1] worker X write(0x5 pipe:[1], ..., 0xa) = 10 (0xa) (0s)
+> sys 1 0 4 0x10001000 64
+= 1 10
+L [   1:   1] worker E read(0x4 pipe:[1], 0x10001000, 0x40)
+L [   1:   1] worker X read(0x4 pipe:[1], {base=0x10001000, len=10}, 0x40) = 10 (0xa) (0s)
+> appdata 1
+> strace log off
+# event
+> strace event openat,read,getpid,pipe,fstat,write
+> sys 1 39
+= 1 1
+E enter "init" "getpid" 1 []
+E exit "init" "getpid" 1 [] ret="0x1" elapsed=0 err="" errno=0
+> str 1 0x10000000 /init
+> sys 1 257 -100 0x10000000 0 0
+= 1 3
+E enter "init" "openat" 1 ["AT_FDCWD /" "0x10000000 /init" "O_RDONLY|0x0" "0o0"]
+E exit "init" "openat" 1 ["AT_FDCWD /" "0x10000000 /init" "O_RDONLY|0x0" "0o0"] ret="0x3" elapsed=0 err="" errno=0
+> sys 1 0 3 0x10001000 16
+= 1 16
+E enter "init" "read" 1 ["0x3 /init" "0x10001000" "0x10"]
+E exit "init" "read" 1 ["0x3 /init" "" "0x10"] ret="0x10" elapsed=0 err="" errno=0
+> sys 1 5 3 0x10002000
+= 1 0
+E enter "init" "fstat" 1 ["0x3 /init" "0x10002000"]
+E exit "init" "fstat" 1 ["0x3 /init" "0x10002000 {dev=9, ino=2, mode=S_IFREG|0o755, nlink=1, uid=0, gid=0, rdev=0, size=120, blksize=4096, blocks=1, atime=2000-01-01 00:00:00 +0000 UTC, mtime=2000-01-01 00:00:00 +0000 UTC, ctime=2000-01-01 00:00:00 +0000 UTC}"] ret="0x0" elapsed=0 err="" errno=0
+> sys 1 3 3
+= 1 0
+> sys 1 22 0x10004000
+= 1 0
+E enter "init" "pipe" 1 ["0x10004000"]
+E exit "init" "pipe" 1 ["0x10004000 [3 4]"] ret="0x0" elapsed=0 err="" errno=0
+> sys 1 1 99 0x10000000 4
+= 1 -9
+E enter "init" "write" 1 ["0x63 (bad FD)" "" "0x4"]
+E exit "init" "write" 1 ["0x63 (bad FD)" "" "0x4"] ret="0x0" elapsed=0 err="bad file number" errno=9
+> eventsize 8
+> sys 1 257 -100 0x10000000 0 0
+= 1 5
+E enter "init" "openat" 1 ["AT_FDCWD /" "0x10000000 /init" "O_RDONLY|0x0" "0o0"]
+E exit "init" "openat" 1 ["AT_FDCWD /" "0x10000000 /init" "O_RDONLY|0x0" "0o0"] ret="0x5" elapsed=0 err="" errno=0
+> sys 1 0 5 0x10001000 16
+= 1 16
+E enter "init" "read" 1 ["0x5 /init" "0x10001000" "0x10"]
+E exit "init" "read" 1 ["0x5 /init" "0x10001000 \"\\x7fELF\\x02\\x01\\x01\\x00\"..." "0x10"] ret="0x10" elapsed=0 err="" errno=0
+> strace log getpid
+> sys 1 39
+= 1 1
+L [   1:   1] init E getpid()
+E enter "init" "getpid" 1 []
+L [   1:   1] init X getpid() = 1 (0x1) (0s)
+E exit "init" "getpid" 1 [] ret="0x1" elapsed=0 err="" errno=0
+> strace event off
+> sys 1 39
+= 1 1
+L [   1:   1] init E getpid()
+L [   1:   1] init X getpid() = 1 (0x1) (0s)
+> strace log off
+> sys 1 39
+= 1 1

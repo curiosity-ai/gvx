@@ -1,0 +1,545 @@
+newkt => ok
+mkdir /k 0755 => ok
+mount kt0 /k type=ktfs => ok
+kdump 0 => cached=0 lru=[] destroyed=0 tree=/{2 i1}
+stat /k => ok ino=16 mode=40555 nlink=5 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=2000/2000 mask=11ff
+stat /k/static => ok ino=5 mode=40755 nlink=3 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+stat /k/static/a => ok ino=3 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+stat /k/static/sub/deep => ok ino=1 mode=100400 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+kdump 0 => cached=0 lru=[] destroyed=0 tree=/{2 i1}
+stat /k/nope => err=2
+stat /k/static/a/x => err=20
+stat /k/static/a/ => err=20
+stat /k/static/./sub/../a => ok ino=3 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+stat /k/.. => ok ino=1 mode=40755 nlink=3 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=2000/2000 mask=131f
+stat /k/link => ok ino=3 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+stat /k/link nofollow => ok ino=9 mode=120777 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+stat /k/link/ => err=20
+readlink /k/link => ok static/a
+readlink /k/static => err=22
+readlink /k/pids/self => ok 1
+stat /k/abs => ok ino=2 mode=40700 nlink=2 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+stat /k/abs/deep => ok ino=1 mode=100400 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+stat /k/abs/deep nosym => err=40
+stat /k/loop => err=40
+stat /k/magic => ok ino=16 mode=40555 nlink=5 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=2000/2000 mask=11ff
+stat /k/magic nofollow => ok ino=12 mode=120777 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+stat /k/magic/static => ok ino=5 mode=40755 nlink=3 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+readlink /k/magic => ok magic-root
+get /k/magic/static/sub => ok mnt=3 kino=2 path=/k/static/sub
+get /k/magic nofollow => ok mnt=3 kino=12 path=/k/magic
+get /k/magic nomagic => err=40
+get /k/magic/static beneath => err=18
+kdump 0 => cached=0 lru=[] destroyed=0 tree=/{2 i1}
+get /k/static search => ok mnt=3 kino=5 path=/k/static
+get /k/static/a search => err=20
+cd /k/static => ok mnt=3 kino=5 path=/k/static
+stat a => ok ino=3 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+stat ../link => ok ino=3 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+stat ../.. => ok ino=1 mode=40755 nlink=3 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=2000/2000 mask=131f
+cd / => ok mnt=2 ino=1 path=/
+access /k/static/a 4 => ok
+access /k/static/a 2 => ok
+access /k/static/sub/deep 4 => ok
+statfs /k => err=38
+statfs /k/static => err=38
+xattr /k/static/a => get=err=95 list=ok/0 set=err=95 rm=err=95 acl=ok/true bep=err=111
+xattr /k/nope => get=err=2 list=err=2/0 set=err=2 rm=err=2 acl=err=2/true bep=err=2
+pathname /k/static/sub/deep => wd=/k/static/sub/deep/ok r=/k/static/sub/deep/ok cwd=/k/static/sub/deep/ok fs=/static/sub/deep/ok
+pathname /k/magic/static => wd=/k/static/ok r=/k/static/ok cwd=/k/static/ok fs=/static/ok
+kpath 0 /static/sub/deep => ok /static/sub/deep
+kpath 0 static/../static/./a => ok /static/a
+kpath 0 /.. => ok /
+kpath 0 /nope => err=2
+kdump 0 => cached=0 lru=[] destroyed=0 tree=/{3 i1}[static{1 i2}]
+as user => ok
+stat /k/static/sub/deep => err=13
+access /k/static/sub 1 => err=13
+get /k/static/sub search => err=13
+open f /k/static/sub/deep rdonly 0 => err=13 follow=true
+as root => ok
+numfiles => ok 0
+umount /k => err=16
+kdump 0 => cached=0 lru=[] destroyed=0 tree=/{3 i1}[static{1 i2}]
+stat /k => ok ino=16 mode=40555 nlink=5 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=2000/2000 mask=11ff
+newkt => ok
+mkdir /k 0755 => ok
+mount kt0 /k type=ktfs => ok
+open d /k rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=3 kino=16 path=/k
+dirents d => ok .:4:16:1,..:4:16:2,static:4:5:3,dyn:8:6:4,poll:8:7:5,prov:8:8:6,link:10:9:7,abs:10:10:8,loop:10:11:9,magic:10:12:10,w:4:13:11,pids:4:15:12
+dirents d => ok 
+seek d 0 0 => ok off=0
+dirents d 3 => err=22 .:4:16:1,..:4:16:2,static:4:5:3
+dirents d => ok static:4:5:3,dyn:8:6:4,poll:8:7:5,prov:8:8:6,link:10:9:7,abs:10:10:8,loop:10:11:9,magic:10:12:10,w:4:13:11,pids:4:15:12
+seek d 4 0 => ok off=4
+dirents d => ok poll:8:7:5,prov:8:8:6,link:10:9:7,abs:10:10:8,loop:10:11:9,magic:10:12:10,w:4:13:11,pids:4:15:12
+seek d 0 2 => ok off=12
+seek d -3 2 => ok off=9
+dirents d => ok magic:10:12:10,w:4:13:11,pids:4:15:12
+seek d 1 1 => ok off=13
+seek d -100 1 => err=22 off=0
+seek d 0 9 => err=22 off=0
+seek d 100 0 => ok off=100
+dirents d => ok 
+fstat d => ok ino=16 mode=40555 nlink=5 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=2000/2000 mask=11ff
+fstatfs d => err=38 type=0
+read d 4 => err=21 n=0 data=-
+pread d 0 4 => err=21 n=0 data=-
+write d x => err=9 n=0
+fdops d 0 => alloc=err=9 sync=err=22 syncdata=err=22 list=ok get=err=95 set=err=95 rm=err=95 ioctl=err=25 acl=ok/true syncfs=ok epollable=false locks=true dev=3 ino=16
+mappedname d => /k
+close d => ok
+open d /k rdwr 0 => err=21 follow=true
+open d /k wronly|directory 0 => err=21 follow=true
+open d /k creat|rdonly 0644 => err=21 follow=true
+open d /k/static/sub rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 kino=2 path=/k/static/sub
+dirents d => ok .:4:2:1,..:4:5:2,deep:8:1:3
+close d => ok
+open d /k/static rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 kino=5 path=/k/static
+seek d 0 2 => ok off=5
+dirents d 1 => ok 
+kdump 0 => cached=0 lru=[] destroyed=0 tree=/{3 i1}[static{1 i2}]
+dirents d => ok 
+close d => ok
+kpid 0 add 3 => ok
+kpid 0 add 12 => ok
+kpid 0 add 7 => ok
+open d /k/pids rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=3 kino=15 path=/k/pids
+dirents d => ok .:4:15:1,..:4:16:2,self:10:14:3,3:8:1003:4,7:8:1007:5,12:8:1012:6
+seek d 0 2 => ok off=0
+dirents d => ok .:4:15:1,..:4:16:2,self:10:14:3,3:8:1003:4,7:8:1007:5,12:8:1012:6
+seek d 4 0 => ok off=4
+dirents d => ok 7:8:1007:5,12:8:1012:6
+seek d 2 0 => ok off=2
+dirents d 2 => err=22 self:10:14:3,3:8:1003:4
+kpid 0 del 7 => ok
+dirents d => ok 3:8:1003:4,12:8:1012:5
+fstat d => ok ino=15 mode=40555 nlink=2 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+close d => ok
+open d /k/w rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 kino=13 path=/k/w
+dirents d => ok .:4:13:1,..:4:16:2
+mkdir /k/w/x 0755 => ok
+mknod /k/w/y 0100644 => err=1
+dirents d => ok x:4:17:3
+seek d 0 0 => ok off=0
+dirents d => ok .:4:13:1,..:4:16:2,x:4:17:3
+seek d -1 2 => err=22 off=0
+seek d 5 2 => ok off=5
+close d => ok
+kdump 0 => cached=0 lru=[] destroyed=0 tree=/{3 i1}[w{2 i2}[x{1 i1}]]
+numfiles => ok 0
+newkt => ok
+mkdir /k 0755 => ok
+mount kt0 /k type=ktfs => ok
+open f /k/static/a rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 kino=3 path=/k/static/a
+read f 3 => ok n=3 data=616c70
+read f 100 => ok n=3 data=68610a
+read f 100 => EOF n=0 data=-
+fstat f => ok ino=3 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+fchmod f 0600 => err=1
+fstat f => ok ino=3 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+write f x => err=9 n=0
+pwrite f 0 x => err=9 n=0
+seek f 0 0 => ok off=0
+seek f 2 1 => ok off=2
+seek f 0 2 => err=22 off=0
+read f 100 => ok n=4 data=7068610a
+fdops f 0 => alloc=err=9 sync=err=22 syncdata=err=22 list=ok get=err=95 set=err=95 rm=err=95 ioctl=err=25 acl=ok/true syncfs=ok epollable=false locks=true dev=3 ino=3
+fstatfs f => err=38 type=0
+mappedname f => /k/static/a
+readiness f 0xff => ok 145
+close f => ok
+open f /k/dyn rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 kino=6 path=/k/dyn
+read f 100 => ok n=6 data=67656e20310a
+pread f 0 100 => ok n=6 data=67656e20320a
+pread f 2 100 => ok n=4 data=6e20330a
+pread f 2 100 => ok n=4 data=6e20340a
+seek f 0 0 => ok off=0
+read f 100 => ok n=6 data=67656e20350a
+seek f 0 1 => ok off=6
+read f 100 => EOF n=0 data=-
+close f => ok
+open f /k/dyn rdwr 0 => ok created=false r=true w=true flags=2 mnt=3 kino=6 path=/k/dyn
+open f /k/static/a wronly 0 => ok created=false r=false w=true flags=1 mnt=3 kino=3 path=/k/static/a
+open f /k/static/b rdwr 0 => ok created=false r=true w=true flags=2 mnt=3 kino=4 path=/k/static/b
+read f 100 => ok n=5 data=626574610a
+write f more => ok n=4
+pread f 0 100 => ok n=9 data=626574610a6d6f7265
+write f 0123456789012345678901234567890123456789012345678901234567890123456789 => ok n=55
+pread f 0 100 => ok n=64 data=626574610a6d6f726530313233343536373839303132333435363738393031323334353637383930313233343536373839303132333435363738393031323334
+fchmod f 0600 => err=1
+fstat f => ok ino=4 mode=100644 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+close f => ok
+open f /k/static/a rdonly|exec 0 => err=13 follow=true
+open f /k/static rdonly|exec 0 => err=13 follow=true
+open f /k/link rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 kino=3 path=/k/static/a
+read f 100 => ok n=6 data=616c7068610a
+close f => ok
+open f /k/link path|nofollow 0 => ok created=false r=true w=false flags=220000 mnt=3 kino=9 path=/k/link
+fstat f => ok ino=9 mode=120777 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+close f => ok
+open f /k/loop rdonly 0 => err=40 follow=true
+open f /k/loop rdonly|nofollow 0 => err=40 follow=false
+open f /k/magic rdonly|directory 0 => ok created=false r=true w=false flags=10000 mnt=3 kino=16 path=/k
+dirents f 2 => err=22 .:4:16:1,..:4:16:2
+close f => ok
+open f /k/poll rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 kino=7 path=/k/poll
+fdops f 0 => alloc=err=9 sync=err=22 syncdata=err=22 list=ok get=err=95 set=err=95 rm=err=95 ioctl=err=25 acl=ok/true syncfs=ok epollable=true locks=true dev=3 ino=7
+read f 100 => ok n=6 data=73657120300a
+readiness f 0xff => ok 45
+readiness f 0xff => ok 45
+kpoll 0 => ok
+readiness f 0x41 => ok 41
+readiness f 0xff => ok 45
+seek f 0 0 => ok off=0
+read f 100 => ok n=6 data=73657120310a
+epoll e => ok mnt=1 anon path=anon_inode:[eventpoll]
+ectl e add f 1 0x1 7 => ok
+ewait e 10 => ok 1 [1/7/8]
+kpoll 0 => ok
+ewait e 10 => ok 1 [9/7/8]
+close e => ok
+close f => ok
+open f /k/prov rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 kino=8 path=/k/prov
+read f 100 => ok n=7 data=70726f7620310a
+close f => ok
+open f /k/prov rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 kino=8 path=/k/prov
+read f 100 => ok n=7 data=70726f7620320a
+pread f 0 100 => ok n=7 data=70726f7620320a
+close f => ok
+numfiles => ok 2
+newkt => ok
+mkdir /k 0755 => ok
+mount kt0 /k type=ktfs => ok
+mkdir /k/x 0755 => err=1
+mkdir /k/static 0755 => err=1
+mkdir /k/. 0755 => err=17
+mkdir /k/.. 0755 => err=17
+mknod /k/n 0100644 => err=1
+symlink t /k/s => err=1
+link /k/static/a /k/l => err=1
+unlink /k/static/a => err=1
+unlink /k/static => err=21
+unlink /k/nope => err=2
+rmdir /k/static/sub => err=39
+rmdir /k/static/a => err=20
+rmdir /k/static/sub/. => err=22
+rmdir /k/static/sub/.. => err=39
+rename /k/static/a /k/static/z => err=1
+rename /k/static/a /k/static/b => err=1
+rename /k/static/a /k/static/a => ok
+rename /k/static/a /k/static/. => err=16
+rename /k/static/a /k/static/b noreplace => err=1
+open f /k/new creat|rdwr 0644 => err=1 follow=true
+open f /k/static creat|rdonly 0644 => err=21 follow=true
+open f /k/static/ creat|rdonly 0644 => err=21 follow=true
+open f /k/static/a creat|excl|rdonly 0644 => err=17 follow=true
+open f /k/static/a creat|rdonly 0644 => ok created=false r=true w=false flags=0 mnt=3 kino=3 path=/k/static/a
+close f => ok
+open f /k/link creat|rdonly 0644 => ok created=false r=true w=false flags=0 mnt=3 kino=3 path=/k/static/a
+read f 100 => ok n=6 data=616c7068610a
+close f => ok
+open f /k/link creat|excl|rdonly 0644 => err=17 follow=true
+open f /k/static/sub/new creat|rdonly 0644 => err=1 follow=true
+open f /k/static/sub/. creat|rdonly 0644 => err=21 follow=true
+kdump 0 => cached=0 lru=[] destroyed=0 tree=/{2 i1}
+mkdir /k/w/d 0755 => ok
+mkdir /k/w/d 0755 => err=17
+mknod /k/w/n 0100644 => err=1
+open f /k/w/f creat|rdwr 0640 => ok created=true r=true w=true flags=2 mnt=3 kino=18 path=/k/w/f
+fstat f => ok ino=18 mode=100640 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+write f hello => ok n=5
+pread f 0 100 => ok n=5 data=68656c6c6f
+close f => ok
+open f /k/w/f creat|excl|rdwr 0640 => err=17 follow=true
+open f /k/w/f creat|rdwr 0640 => ok created=false r=true w=true flags=2 mnt=3 kino=18 path=/k/w/f
+read f 100 => ok n=5 data=68656c6c6f
+close f => ok
+symlink f /k/w/s => ok
+symlink f /k/w/s => err=17
+link /k/w/f /k/w/h => ok
+link /k/w/d /k/w/dl => err=1
+link /k/static/a /k/w/xa => ok
+stat /k/w/f => ok ino=18 mode=100640 nlink=2 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+stat /k/w/h => ok ino=18 mode=100640 nlink=2 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+stat /k/w/s => ok ino=18 mode=100640 nlink=2 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+stat /k/w => ok ino=13 mode=41777 nlink=3 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+readlink /k/w/s => ok f
+kdump 0 => cached=0 lru=[] destroyed=0 tree=/{3 i1}[w{6 i2}[d{1 i1} f{1} h{1} s{1} xa{1}]]
+rename /k/w/f /k/w/d/g => ok
+rename /k/w/h /k/w/d/g => err=17
+rename /k/w/h /k/w/d/g noreplace => err=17
+rename /k/w/d /k/w/d2 => ok
+rename /k/w/d2 /k/static/d => err=1
+rename /k/w/s /k/pids/s => err=1
+rename /k/w/s /k/w/s => ok
+rename /k/w/s /k/w/s noreplace => err=17
+rename /k/w/d2 /k/w/d2/sub => ok
+rename /k/w/nope /k/w/x => err=2
+rename /k/w/s /k/w/t => ok
+stat /k/w/d2/g => err=2
+stat /k/w => ok ino=13 mode=41777 nlink=3 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+kdump 0 => cached=0 lru=[] destroyed=0 tree=/{3 i1}[w{4 i2}[h{1} t{1} xa{1}]]
+unlink /k/w/d2/g => err=2
+rmdir /k/w/d2 => err=2
+rmdir /k/w/h => err=20
+unlink /k/w/d2 => err=2
+stat /k/w/h => ok ino=18 mode=100640 nlink=2 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+kdump 0 => cached=0 lru=[] destroyed=0 tree=/{3 i1}[w{4 i2}[h{1} t{1} xa{1}]]
+mkdir /k/w/e 0700 => ok
+mkdir /k/w/e/f 0700 => ok
+rmdir /k/w/e => err=39
+as user => ok
+mkdir /k/w/u 0700 => ok
+unlink /k/w/h => err=1
+rmdir /k/w/e/f => err=13
+open f /k/w/uf creat|rdwr 0600 => ok created=true r=true w=true flags=2 mnt=3 kino=23 path=/k/w/uf
+close f => ok
+rename /k/w/uf /k/w/u/uf => ok
+stat /k/w/u/uf => ok ino=23 mode=100600 nlink=1 uid=1000 gid=1000 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+as root => ok
+stat /k/w => ok ino=13 mode=41777 nlink=5 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+kdump 0 => cached=0 lru=[] destroyed=0 tree=/{3 i1}[w{6 i2}[e{2 i1}[f{1 i1}] h{1} t{1} u{2 i1}[uf{1}] xa{1}]]
+umount /k => ok
+kdump 0 => cached=0 lru=[] destroyed=2 tree=/{1 i1}[w{4 i2}[h{1} t{1} u{1 i1}[uf{1}] xa{1}]]
+newkt => ok
+mkdir /k 0755 => ok
+mount kt0 /k type=ktfs => ok
+ktimes /k => ok atime=1000000000 mtime=1000000000 ctime=1000000000 blksize=4096 mask=1ff
+ktimes /k/static/b => ok atime=1000000000 mtime=1000000000 ctime=1000000000 blksize=4096 mask=1ff
+tick 1000 => ok
+chmod /k/static 0777 => err=1
+chmod /k/static/a 0600 => err=1
+chmod /k/static/b 0600 => ok
+stat /k/static/b => ok ino=4 mode=100600 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+ktimes /k/static/b => ok atime=1000000000 mtime=1000000000 ctime=1000000000 blksize=4096 mask=1ff
+chown /k/static/b 5 6 => ok
+stat /k/static/b => ok ino=4 mode=100600 nlink=1 uid=5 gid=6 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+kutime /k/static/b 7 8 => ok
+ktimes /k/static/b => ok atime=7 mtime=8 ctime=1000000000 blksize=4096 mask=1ff
+tick 50 => ok
+kutime /k/static/b now 9 => ok
+ktimes /k/static/b => ok atime=1000001050 mtime=9 ctime=1000000000 blksize=4096 mask=1ff
+kutime /k/static/b 10 now => ok
+ktimes /k/static/b => ok atime=10 mtime=1000001050 ctime=1000000000 blksize=4096 mask=1ff
+ksetmask /k/static/b 0 => ok
+ksetmask /k/static/b 0x100 => err=1
+ksetmask /k/static/b 0x80 => err=1
+ksize /k/static/b 0 => ok
+ksize /k/w 0 => err=21
+chmod /k/w 0755 => ok
+stat /k/w => ok ino=13 mode=40755 nlink=2 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+chmod /k/pids 0700 => ok
+stat /k/pids => ok ino=15 mode=40700 nlink=2 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+chmod /k/link 0600 => err=1
+chmod /k/static/b 04755 => ok
+stat /k/static/b => ok ino=4 mode=104755 nlink=1 uid=5 gid=6 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+as user => ok
+chmod /k/static/b 0644 => err=1
+chown /k/w 1000 1000 => err=1
+access /k/static/b 2 => err=13
+access /k/static/b 4 => ok
+open f /k/static/b rdwr 0 => err=13 follow=true
+open f /k/static/b rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 kino=4 path=/k/static/b
+fchmod f 0600 => err=1
+close f => ok
+stat /k/pids => ok ino=15 mode=40700 nlink=2 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+open f /k/pids rdonly 0 => err=13 follow=true
+as root => ok
+chown /k/static/b 1000 1000 => ok
+as user => ok
+chmod /k/static/b 06755 => ok
+stat /k/static/b => ok ino=4 mode=106755 nlink=1 uid=1000 gid=1000 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+as root => ok
+tick 7 => ok
+mkdir /k/w/t 0755 => ok
+ktimes /k/w => ok atime=1000000000 mtime=1000001057 ctime=1000001057 blksize=4096 mask=1ff
+open f /k/w/nf creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 kino=18 path=/k/w/nf
+ktimes /k/w/nf => ok atime=1000001057 mtime=1000001057 ctime=1000001057 blksize=4096 mask=1ff
+close f => ok
+open f /k/w/nf rdonly|noatime 0 => ok created=false r=true w=false flags=40000 mnt=3 kino=18 path=/k/w/nf
+close f => ok
+newkt => ok
+mkdir /k 0755 => ok
+mount kt0 /k type=ktfs => ok
+kpid 0 add 3 => ok
+kpid 0 add 12 => ok
+stat /k/pids/3 => ok ino=1003 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+stat /k/pids/12 => ok ino=1012 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+stat /k/pids/4 => err=2
+stat /k/pids/03 => err=2
+stat /k/pids/self => err=2
+stat /k/pids/self nofollow => ok ino=14 mode=120777 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+kdump 0 => cached=0 lru=[] destroyed=0 tree=/{2 i1}
+kpid 0 add 1 => ok
+stat /k/pids/self => ok ino=1001 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+open p /k/pids/3 rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 kino=1003 path=/k/pids/3
+read p 100 => ok n=6 data=70696420330a
+kdump 0 => cached=0 lru=[] destroyed=0 tree=/{3 i1}[pids{1 i2}[3{1}]]
+kpid 0 del 3 => ok
+stat /k/pids/3 => err=2
+kdump 0 => cached=0 lru=[] destroyed=0 tree=/{3 i1}[pids{1 i2}]
+read p 100 => EOF n=0 data=-
+fstat p => ok ino=1003 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+close p => ok
+kdump 0 => cached=0 lru=[] destroyed=0 tree=/{2 i1}
+kpid 0 add 3 => ok
+open p /k/pids/3 rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 kino=1003 path=/k/pids/3
+cd /k/pids => ok mnt=3 kino=15 path=/k/pids
+stat 3 => ok ino=1003 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+kinval 0 /pids/3 => ok
+kdump 0 => cached=0 lru=[] destroyed=0 tree=/{3 i1}[pids{2 i2}]
+stat 3 => ok ino=1003 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+close p => ok
+kdump 0 => cached=0 lru=[] destroyed=0 tree=/{3 i1}[pids{1 i2}]
+cd / => ok mnt=2 ino=1 path=/
+mkdir /k/w/a 0755 => ok
+mkdir /k/w/a/b 0755 => ok
+open q /k/w/a/b rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 kino=18 path=/k/w/a/b
+kdump 0 => cached=0 lru=[] destroyed=0 tree=/{4 i1}[pids{1 i2} w{2 i2}[a{2 i1}[b{2 i1}]]]
+kinvchild 0 /w a => ok
+kdump 0 => cached=0 lru=[] destroyed=0 tree=/{4 i1}[pids{1 i2} w{2 i2}]
+stat /k/w/a => ok ino=17 mode=40755 nlink=3 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+fstat q => ok ino=18 mode=40755 nlink=2 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+pathname /k/w => wd=/k/w/ok r=/k/w/ok cwd=/k/w/ok fs=/w/ok
+close q => ok
+kdump 0 => cached=0 lru=[] destroyed=1 tree=/{4 i1}[pids{1 i2} w{2 i2}[a{1 i1}]]
+kinvchild 0 /w nope => ok
+kinval 0 / => ok
+kremove 0 dyn => ok
+kremove 0 dyn => err=2
+stat /k/dyn => err=2
+kdump 0 => cached=0 lru=[] destroyed=1 tree=/{4 i1}[pids{1 i2} w{2 i2}[a{1 i1}]]
+umount /k => err=16
+kdump 0 => cached=0 lru=[] destroyed=1 tree=/{4 i1}[pids{1 i2} w{2 i2}[a{1 i1}]]
+newkt => ok
+mkdir /c 0755 => ok
+mount kt0 /c type=ktfs data=cache=3 => ok
+kpid 0 add 5 => ok
+stat /c/static/a => ok ino=3 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+kdump 0 => cached=1 lru=[/static/a] destroyed=0 tree=/{3 i1}[static{1 i2}[a{0 c}]]
+stat /c/static/b => ok ino=4 mode=100644 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+stat /c/dyn => ok ino=6 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+kdump 0 => cached=3 lru=[/dyn /static/b /static/a] destroyed=0 tree=/{4 i1}[dyn{0 c} static{2 i2}[a{0 c} b{0 c}]]
+stat /c/static/sub/deep => ok ino=1 mode=100400 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+kdump 0 => cached=3 lru=[/static/sub/deep /dyn /static/b] destroyed=0 tree=/{4 i1}[dyn{0 c} static{2 i2}[b{0 c} sub{1 i2}[deep{0 c}]]]
+stat /c/static/a => ok ino=3 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+kdump 0 => cached=3 lru=[/static/a /static/sub/deep /dyn] destroyed=0 tree=/{4 i1}[dyn{0 c} static{2 i2}[a{0 c} sub{1 i2}[deep{0 c}]]]
+stat /c/pids/5 => ok ino=1005 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+kdump 0 => cached=3 lru=[/pids/5 /static/a /static/sub/deep] destroyed=0 tree=/{4 i1}[pids{1 i2}[5{0 c}] static{2 i2}[a{0 c} sub{1 i2}[deep{0 c}]]]
+kpid 0 del 5 => ok
+stat /c/pids/5 => err=2
+kdump 0 => cached=3 lru=[/pids /static/a /static/sub/deep] destroyed=0 tree=/{4 i1}[pids{0 i2 c} static{2 i2}[a{0 c} sub{1 i2}[deep{0 c}]]]
+open f /c/static/b rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 kino=4 path=/c/static/b
+kdump 0 => cached=3 lru=[/pids /static/a /static/sub/deep] destroyed=0 tree=/{4 i1}[pids{0 i2 c} static{3 i2}[a{0 c} b{1} sub{1 i2}[deep{0 c}]]]
+kevict 0 => ok
+kdump 0 => cached=0 lru=[] destroyed=0 tree=/{3 i1}[static{1 i2}[b{1}]]
+inotify i => ok mnt=1 anon path=anon_inode:[inotifyfd:1]
+iwatch i /c/static/a 0xfff => ok wd=1
+kevict 0 => ok
+kdump 0 => cached=1 lru=[/static/a] destroyed=0 tree=/{3 i1}[static{2 i2}[a{0 c} b{1}]]
+close f => ok
+kdump 0 => cached=2 lru=[/static/b /static/a] destroyed=0 tree=/{3 i1}[static{2 i2}[a{0 c} b{0 c}]]
+mkdir /c/w/x 0755 => ok
+stat /c/w/x => ok ino=17 mode=40755 nlink=2 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+kdump 0 => cached=2 lru=[/static/b /static/a] destroyed=0 tree=/{4 i1}[static{2 i2}[a{0 c} b{0 c}] w{2 i2}[x{1 i1}]]
+kevict 0 => ok
+kdump 0 => cached=1 lru=[/static/a] destroyed=0 tree=/{4 i1}[static{1 i2}[a{0 c}] w{2 i2}[x{1 i1}]]
+open g /c/w/x rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 kino=17 path=/c/w/x
+umount /c => err=16
+umount /c detach => ok
+kdump 0 => cached=1 lru=[/static/a] destroyed=0 tree=/{4 i1}[static{1 i2}[a{0 c}] w{2 i2}[x{2 i1}]]
+close g => ok
+kdump 0 => cached=0 lru=[] destroyed=2 tree=/{-1 i0 dead}
+close i => ok
+numfiles => ok 0
+newkt => ok
+mkdir /n 0755 => ok
+mount kt0 /n type=ktfs data=noneg => ok
+mkdir /n/static/x 0755 => err=2
+mkdir /n/static/a 0755 => err=17
+mkdir /n/w/x 0755 => err=2
+mknod /n/w/y 0100644 => err=2
+symlink t /n/w/z => err=2
+link /n/static/a /n/w/l => err=2
+link /n/static/a /n/static/b => err=17
+open f /n/w/new creat|rdwr 0644 => err=2 follow=true
+open f /n/static/a creat|rdonly 0644 => ok created=false r=true w=false flags=0 mnt=3 kino=3 path=/n/static/a
+close f => ok
+rename /n/static/a /n/static/b => err=1
+rename /n/static/a /n/static/a => ok
+rename /n/static/a /n/static/x => err=2
+rename /n/static/nope /n/static/x => err=2
+rename /n/static/a /n/w/a => err=2
+kdump 0 => cached=0 lru=[] destroyed=0 tree=/{3 i1}[w{1 i2}]
+synthmp /n/static/mp => ok
+stat /n/static/mp => ok ino=0 mode=40777 nlink=2 uid=0 gid=0 size=0 mnt=3 dev=0:0 attr=0/2000 mask=11ff
+open d /n/static/mp rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 kino=0 path=/n/static/mp
+dirents d => ok .:4:0:1,..:4:5:2
+close d => ok
+mkdir /n/static/mp/sub 0755 => err=2
+synthmp /n/static/mp/a/b => ok
+stat /n/static/mp/a/b => ok ino=0 mode=40777 nlink=2 uid=0 gid=0 size=0 mnt=3 dev=0:0 attr=0/2000 mask=11ff
+mount kt1 /n/static/mp/a/b type=ktfs => ok
+stat /n/static/mp/a/b/static/a => ok ino=3 mode=100444 nlink=1 uid=0 gid=0 size=0 mnt=4 dev=0:4 attr=0/2000 mask=11ff
+rmdir /n/static/mp/a/b => err=16
+umount /n/static/mp/a/b => ok
+rmdir /n/static/mp/a/b => ok
+rmdir /n/static/mp/a => ok
+kdump 0 => cached=0 lru=[] destroyed=0 tree=/{4 i1}[static{1 i2}[mp{1 i1}] w{1 i2}]
+mkdir /k 0755 => ok
+mount kt2 /k type=ktfs => ok
+mkdir /k/static/x 0755 => err=1
+synthmp /k/static/sp => ok
+stat /k/static/sp => ok ino=0 mode=40777 nlink=2 uid=0 gid=0 size=0 mnt=5 dev=0:0 attr=0/2000 mask=11ff
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /k [] 0:4 / rw ktfs none rw ; 2 0 /n [] 0:3 / rw ktfs none rw,noneg
+umount /k => ok
+umount /n => ok
+kdump 0 => cached=0 lru=[] destroyed=1 tree=/{-1 i0 dead}
+kdump 1 => cached=0 lru=[] destroyed=1 tree=/{-1 i0 dead}
+kdump 2 => cached=0 lru=[] destroyed=1 tree=/{-1 i0 dead}
+newkt => ok
+mkdir /k 0755 => ok
+mount kt0 /k type=ktfs => ok
+inotify i => ok mnt=1 anon path=anon_inode:[inotifyfd:1]
+iwatch i /k/w 0xfff => ok wd=1
+iwatch i /k/static/b 0xfff => ok wd=2
+mkdir /k/w/d 0755 => ok
+iwatch i /k/w/d 0xfff => ok wd=3
+open f /k/w/f creat|rdwr 0644 => ok created=true r=true w=true flags=2 mnt=3 kino=18 path=/k/w/f
+write f hi => ok n=2
+close f => ok
+iread i 4096 => ok n=160 data=01000000000100400000000010000000640000000000000000000000000000000100000000010000000000001000000066000000000000000000000000000000010000002000000000000000100000006600000000000000000000000000000001000000020000000000000010000000660000000000000000000000000000000100000008000000000000001000000066000000000000000000000000000000
+chmod /k/static/b 0600 => ok
+kutime /k/static/b 1 2 => ok
+open f /k/static/b rdonly 0 => ok created=false r=true w=false flags=0 mnt=3 kino=4 path=/k/static/b
+read f 100 => ok n=5 data=626574610a
+close f => ok
+iread i 4096 => ok n=64 data=02000000040000000000000000000000020000002000000000000000000000000200000001000000000000000000000002000000100000000000000000000000
+rename /k/w/f /k/w/d/g => ok
+symlink g /k/w/s => ok
+link /k/w/d/g /k/w/h => ok
+unlink /k/w/s => ok
+iread i 4096 => ok n=160 data=01000000400000000100000010000000660000000000000000000000000000000300000080000000010000001000000067000000000000000000000000000000010000000001000000000000100000007300000000000000000000000000000001000000000100000000000010000000680000000000000000000000000000000100000000020000000000001000000073000000000000000000000000000000
+rmdir /k/w/d => err=39
+unlink /k/w/d/g => ok
+rmdir /k/w/d => ok
+iread i 4096 => ok n=96 data=030000000002000000000000100000006700000000000000000000000000000003000000000400000000000000000000030000000080000000000000000000000100000000020040000000001000000064000000000000000000000000000000
+close i => ok
+kdump 0 => cached=0 lru=[] destroyed=1 tree=/{3 i1}[w{2 i2}[h{1}]]
+mkdir /b 0755 => ok
+bind /k/static /b => ok
+stat /b/sub => ok ino=2 mode=40700 nlink=2 uid=0 gid=0 size=0 mnt=4 dev=0:3 attr=0/2000 mask=11ff
+stat /b/sub/.. => ok ino=5 mode=40755 nlink=3 uid=0 gid=0 size=0 mnt=4 dev=0:3 attr=2000/2000 mask=11ff
+stat /b/.. => ok ino=1 mode=40755 nlink=4 uid=0 gid=0 size=0 mnt=2 dev=0:2 attr=2000/2000 mask=131f
+pathname /b/sub/deep => wd=/b/sub/deep/ok r=/b/sub/deep/ok cwd=/b/sub/deep/ok fs=/static/sub/deep/ok
+get /b/sub/.. beneath => ok mnt=4 kino=5 path=/b
+cd /b => ok mnt=4 kino=5 path=/b
+get .. beneath => err=18
+get sub/../a beneath => ok mnt=4 kino=3 path=/b/a
+get /k/magic => ok mnt=3 kino=16 path=/k
+cd / => ok mnt=2 ino=1 path=/
+mountinfo => 0 - / [] 0:2 / rw vtfs rootfs rw ; 1 0 /b [] 0:3 /static rw ktfs none rw ; 2 0 /k [] 0:3 / rw ktfs none rw
+umount /b => err=16
+numfiles => ok 0
+kdump 0 => cached=0 lru=[] destroyed=1 tree=/{4 i1}[static{2 i2} w{2 i2}[h{1}]]

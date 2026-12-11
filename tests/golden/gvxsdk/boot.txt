@@ -1,0 +1,115 @@
+tmpfsdata 0 "mode=1777"
+tmpfsdata 1 "size=1,mode=1777"
+tmpfsdata 16777216 "size=16777216,mode=1777"
+pathcand "" "ls" "ls"
+pathcand "/bin" "ls" "/bin/ls"
+pathcand "/bin/" "ls" "/bin/ls"
+pathcand "../x" "ls" "../x/ls"
+pathcand "." "a/b" "./a/b"
+pubsock "~/a.sock" "/w" "/h" false "/h/a.sock" ok
+pubsock "~/a.sock" "/w" "" false "" gvx: resolve ~ in the published socket "~/a.sock": home directory unavailable under host lockdown
+pubsock "rel/a.sock" "/w" "/h" false "/w/rel/a.sock" ok
+pubsock "rel/a.sock" "" "/h" false "" gvx: resolve relative published socket "rel/a.sock": working directory unavailable under host lockdown
+pubsock "/abs//a.sock" "" "" false "/abs/a.sock" ok
+pubsock "/abs/../b.sock" "/w" "/h" true "/b.sock" ok
+pubsock "~x/a.sock" "/w" "/h" false "/w/~x/a.sock" ok
+pfrule "" "127.0.0.1" 8080 "10.0.2.15" 80 "" "" ok
+pfrule "udp" "0.0.0.0" 53 "10.0.2.15" 53 "" "" ok
+pfrule "unix" "127.0.0.1" 0 "" 0 "/tmp/h.sock" "/run/app.sock" ok
+pfrule "unix" "::1" 0 "" 0 "" "/run/app.sock" ok
+pfrule "tcp" "127.0.0.1" 0 "10.0.2.15" 22 "/tmp/ssh.sock" "" ok
+reboot 0x1234567 1 true
+reboot 0xcdef0123 0 true
+reboot 0x89abcdef 0 false
+reboot 0x0 0 false
+reboot 0x4321fedc 0 true
+reboot 0xa1b2c3d4 1 true
+reboot 0x7 0 false
+covered "/data" true
+covered "/data/x" true
+covered "/datax" false
+covered "/a/b" true
+covered "/a/b/c" true
+covered "/a" false
+covered "/etc/ssl/certs" true
+covered "/etc/sslx" false
+covered "/data/../etc" false
+imagevol "/var/lib/docker" true
+imagevol "/" false
+imagevol "" false
+imagevol "relative" false
+imagevol "/dev/shm" false
+imagevol "/dev/shm/x" false
+imagevol "/proc/x" false
+imagevol "/a/../b" false
+imagevol "/a\x00b" false
+imagevol "/data" true
+imagevol "/dev/shmx" false
+onlcr "" ""
+onlcr "abc" "abc"
+onlcr "a\nb\n" "a\r\nb\r\n"
+onlcr "\n\n" "\r\n\r\n"
+onlcr "\r\n" "\r\r\n"
+rejected
+syscall 41: true
+syscall 56: true
+syscall 59: true
+syscall 257: true
+syscall 322: true
+embedder none
+syscall 72: ((arg[1] == 0x2 && arg[2] == 0x1) || arg[1] == 0x406)
+syscall 204: true
+embedder hostdirs
+syscall 72: ((arg[1] == 0x2 && arg[2] == 0x1) || arg[1] == 0x406)
+syscall 73: (((((arg[0] is non-negative FD && arg[1] == 0x1) || (arg[0] is non-negative FD && arg[1] == 0x2)) || (arg[0] is non-negative FD && arg[1] == 0x5)) || (arg[0] is non-negative FD && arg[1] == 0x6)) || (arg[0] is non-negative FD && arg[1] == 0x8))
+syscall 204: true
+syscall 264: (arg[0] is non-negative FD && arg[2] is non-negative FD)
+syscall 265: (arg[0] is non-negative FD && arg[2] is non-negative FD && arg[4] == 0)
+syscall 280: (arg[0] is non-negative FD && arg[3] == 0x100)
+syscall 285: (arg[0] is non-negative FD && arg[1] == 0x1)
+syscall 332: (arg[0] is non-negative FD && arg[2] == 0x4900 && arg[3] == 0xfff)
+syscall 437: (arg[0] is non-negative FD && arg[3] == 0x18)
+syscall 452: (arg[0] is non-negative FD && arg[2] & 0x800 == 0x0 && arg[3] == 0x100)
+embedder nat-forwards
+syscall 41: ((((arg[0] == 0x2 && arg[1] == 0x80801 && arg[2] == 0) || (arg[0] == 0x2 && arg[1] == 0x80802 && arg[2] == 0)) || (arg[0] == 0xa && arg[1] == 0x80801 && arg[2] == 0)) || (arg[0] == 0xa && arg[1] == 0x80802 && arg[2] == 0))
+syscall 51: true
+syscall 52: true
+syscall 54: ((arg[0] is non-negative FD && arg[1] == 0x1 && arg[2] == 0x9) || (arg[0] is non-negative FD && arg[1] == 0x6 && arg[2] == 0x1) || (arg[0] is non-negative FD && arg[1] == 0x6 && arg[2] == 0x4) || (arg[0] is non-negative FD && arg[1] == 0x6 && arg[2] == 0x5) || (arg[0] is non-negative FD && arg[1] == 0x6 && arg[2] == 0x6))
+syscall 72: ((arg[1] == 0x2 && arg[2] == 0x1) || arg[1] == 0x406)
+syscall 204: true
+syscall 288: true
+embedder udp-forward
+syscall 41: ((((arg[0] == 0x2 && arg[1] == 0x80801 && arg[2] == 0) || (arg[0] == 0x2 && arg[1] == 0x80802 && arg[2] == 0)) || (arg[0] == 0xa && arg[1] == 0x80801 && arg[2] == 0)) || (arg[0] == 0xa && arg[1] == 0x80802 && arg[2] == 0))
+syscall 72: ((arg[1] == 0x2 && arg[2] == 0x1) || arg[1] == 0x406)
+syscall 73: (((((arg[0] is non-negative FD && arg[1] == 0x1) || (arg[0] is non-negative FD && arg[1] == 0x2)) || (arg[0] is non-negative FD && arg[1] == 0x5)) || (arg[0] is non-negative FD && arg[1] == 0x6)) || (arg[0] is non-negative FD && arg[1] == 0x8))
+syscall 204: true
+syscall 264: (arg[0] is non-negative FD && arg[2] is non-negative FD)
+syscall 265: (arg[0] is non-negative FD && arg[2] is non-negative FD && arg[4] == 0)
+syscall 280: (arg[0] is non-negative FD && arg[3] == 0x100)
+syscall 285: (arg[0] is non-negative FD && arg[1] == 0x1)
+syscall 332: (arg[0] is non-negative FD && arg[2] == 0x4900 && arg[3] == 0xfff)
+syscall 437: (arg[0] is non-negative FD && arg[3] == 0x18)
+syscall 452: (arg[0] is non-negative FD && arg[2] & 0x800 == 0x0 && arg[3] == 0x100)
+embedder link
+syscall 51: true
+syscall 52: true
+syscall 54: ((arg[0] is non-negative FD && arg[1] == 0x1 && arg[2] == 0x9) || (arg[0] is non-negative FD && arg[1] == 0x6 && arg[2] == 0x1) || (arg[0] is non-negative FD && arg[1] == 0x6 && arg[2] == 0x4) || (arg[0] is non-negative FD && arg[1] == 0x6 && arg[2] == 0x5) || (arg[0] is non-negative FD && arg[1] == 0x6 && arg[2] == 0x6))
+syscall 72: ((arg[1] == 0x2 && arg[2] == 0x1) || arg[1] == 0x406)
+syscall 204: true
+syscall 288: true
+tty erase in="ab\x7fc\n" keep=true echo="ab\b \bc\r\n" read=["ac\n" ok]["" EWOULDBLOCK]
+tty backspace in="ab\bc\r" keep=true echo="ab\b \bc\r\n" read=["ac\n" ok]["" EWOULDBLOCK]
+tty werase in="hello wor_ld\x17x\n" keep=true echo="hello wor_ld\b \b\b \b\b \b\b \b\b \b\b \bx\r\n" read=["hello x\n" ok]["" EWOULDBLOCK]
+tty kill in="abc\x15def\n" keep=true echo="abc\b \b\b \b\b \bdef\r\n" read=["def\n" ok]["" EWOULDBLOCK]
+tty eof-empty in="\x04" keep=true echo="" read=["" EOF]
+tty eof-line in="xy\x04" keep=true echo="xy" read=["xy" ok]["" EWOULDBLOCK]
+tty intr in="ab\x03" keep=true echo="ab^C\r\n" in="c\n" keep=true echo="c\r\n" read=["c\n" ok]["" EWOULDBLOCK]
+tty quit-susp in="\x1c\x1a\n" keep=true echo="^\\\r\n^Z\r\n\r\n" read=["\n" ok]["" EWOULDBLOCK]
+tty control-echo in="a\x01\t\x7f\x7f\n" keep=true echo="a^A\t\b \b\b \b\b \b\r\n" read=["a\n" ok]["" EWOULDBLOCK]
+tty utf8-erase in="xé\x7f\n" keep=true echo="xé\b \b\r\n" read=["x\xc3\n" ok]["" EWOULDBLOCK]
+tty noutf8-erase in="xé\x7f\n" keep=true echo="xé\b \b\r\n" read=["x\xc3\n" ok]["" EWOULDBLOCK]
+tty noncanon in="ab\x7f" keep=true echo="ab^?" in="\n" keep=true echo="\r\n" read=["ab\x7f\n" ok]["" EWOULDBLOCK]
+tty noecho in="secret\n" keep=true echo="\r\n" read=["secret\n" ok]["" EWOULDBLOCK]
+tty strip in="AB\xe1\r\n" keep=true echo="aba\r\n" read=["aba\n" ok]["" EWOULDBLOCK]
+tty partial-line in="pending" keep=true echo="pending" read=["" EWOULDBLOCK]
+tty cooked-host in="ab\x7fc\n\x03" keep=true echo="" read=["ab\x7fc\n\x03" ok]["" EWOULDBLOCK]

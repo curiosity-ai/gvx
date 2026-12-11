@@ -1,0 +1,14 @@
+{"fn":"FixConfig","spec":"{}","out":"--root=/run/user/4242/runsc"}
+{"fn":"FixConfig","spec":"{\"dev.gvisor.flag.debug\":\"true\"}","out":"--debug=true --root=/run/user/4242/runsc"}
+{"fn":"FixConfig","spec":"{\"dev.gvisor.flag.debug\":\"maybe\"}","out":"","err":"error setting flag debug=\"maybe\": parse error"}
+{"fn":"FixConfig","spec":"{\"dev.gvisor.flag.root\":\"/x\"}","out":"","err":"error setting flag root=\"/x\": flag override disabled, use --allow-flag-override to enable it"}
+{"fn":"FixConfig","spec":"{\"dev.gvisor.flag.root\":\"/x\"}","conf":["--allow-flag-override"],"out":"--allow-flag-override=true --root=/x"}
+{"fn":"FixConfig","spec":"{\"dev.gvisor.flag.nonexistent\":\"1\"}","out":"","err":"flag \"nonexistent\" not found. Cannot set it to \"1\""}
+{"fn":"FixConfig","spec":"{\"dev.gvisor.bundle.experimental-runtime-performance\":\"true\"}","out":"--root=/run/user/4242/runsc"}
+{"fn":"FixConfig","spec":"{\"dev.gvisor.bundle.nonexistent\":\"true\"}","out":"--root=/run/user/4242/runsc"}
+{"fn":"FixConfig","spec":"{\"dev.gvisor.bundle.experimental-runtime-performance\":\"yes\"}","out":"","err":"invalid value \"yes\" for annotation \"dev.gvisor.bundle.experimental-runtime-performance\" (must be set to 'true' or removed entirely)"}
+{"fn":"FixConfig","spec":"{\"dev.gvisor.flag.oci-seccomp\":\"true\",\"other\":\"x\"}","out":"--root=/run/user/4242/runsc"}
+{"fn":"FixConfig","spec":"{\"dev.gvisor.flag.oci-seccomp\":\"false\"}","out":"","err":"error setting flag oci-seccomp=\"false\": disabling \"oci-seccomp\" requires flag \"allow-flag-override\" to be enabled"}
+{"fn":"FixConfig","spec":"{\"dev.gvisor.flag.qdisc\":\"tbf\"}","out":"","err":"qdisc=tbf requires setting qdisc-tbf-rate"}
+{"fn":"FixConfig","spec":"{\"dev.gvisor.flag.overlay2\":\"root:self\"}","out":"--root=/run/user/4242/runsc"}
+{"fn":"FixConfig","spec":"{\"dev.gvisor.flag.profile-heap\":\"/h\"}","out":"","err":"error setting flag profile-heap=\"/h\": flag override disabled, use --allow-flag-override to enable it"}

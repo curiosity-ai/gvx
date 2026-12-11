@@ -1,0 +1,230 @@
+// Port of pkg/gvx/system_info.go.
+//
+// GoVersion reports the .NET runtime description, since there is no Go
+// runtime (docs/port/divergences.md). The kvm backend is not part of the
+// port, so its probe reports it unavailable as an unregistered platform.
+
+using System.Runtime.InteropServices;
+using System.Text.Json.Serialization;
+using Gvx.Errors;
+using Gvx.Oci;
+using TuningValues = Gvx.Tuning.Values;
+
+namespace Gvx.Sdk;
+
+/// <summary>The host, its execution backends, and the local gvx stores (Go: SystemInfo).</summary>
+public sealed class SystemInfo
+{
+    [JsonPropertyName("OS")]
+    public string OS { get; set; } = "";
+
+    [JsonPropertyName("Architecture")]
+    public string Architecture { get; set; } = "";
+
+    [JsonPropertyName("GoVersion")]
+    public string GoVersion { get; set; } = "";
+
+    [JsonPropertyName("NumCPU")]
+    public long NumCPU { get; set; }
+
+    [JsonPropertyName("PageSize")]
+    public long PageSize { get; set; }
+
+    [JsonPropertyName("DefaultBackend")]
+    public string DefaultBackend { get; set; } = "";
+
+    [JsonPropertyName("AvailableBackends")]
+    public List<string> AvailableBackends { get; set; } = [];
+
+    [JsonPropertyName("BackendWarnings")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? BackendWarnings { get; set; }
+
+    [JsonPropertyName("HostLockdown")]
+    public string HostLockdown { get; set; } = "";
+
+    [JsonPropertyName("LayerCacheDir")]
+    public string LayerCacheDir { get; set; } = "";
+
+    [JsonPropertyName("VolumeDir")]
+    public string VolumeDir { get; set; } = "";
+
+    [JsonPropertyName("Images")]
+    public long Images { get; set; }
+
+    [JsonPropertyName("Volumes")]
+    public long Volumes { get; set; }
+
+    [JsonPropertyName("BackendDetails")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, string>? BackendDetails { get; set; }
+}
+
+/// <summary>The options of ProbeSystemInfoWithOptions (Go: SystemInfoOptions).</summary>
+public readonly record struct SystemInfoOptions(string CacheDir = "", string VolumeDir = "", TuningValues Tuning = default);
+
+public static partial class GvxSdk
+{
+    /// <summary>
+    /// Inspects the execution backends, the lockdown profile, and the local
+    /// image and volume stores without applying the host lockdown (Go:
+    /// ProbeSystemInfo).
+    /// </summary>
+    public static SystemInfo ProbeSystemInfo(string cacheDir, TuningValues tuned) =>
+        ProbeSystemInfoWithOptions(new SystemInfoOptions(CacheDir: cacheDir, Tuning: tuned));
+
+    /// <summary>ProbeSystemInfo with an optional VolumeDir (Go: ProbeSystemInfoWithOptions).</summary>
+    public static SystemInfo ProbeSystemInfoWithOptions(SystemInfoOptions opts) =>
+        ProbeSystemInfoWithOptions(opts, ProbeExecutionBackends);
+
+    internal static SystemInfo ProbeSystemInfoWithOptions(SystemInfoOptions opts, Action<SystemInfo> probeBackends)
+    {
+        string cacheDir = GoText.TrimSpace(opts.CacheDir ?? "");
+        string resolvedCacheDir = cacheDir.Length != 0 ? cacheDir : LayerCache.DefaultCacheDir();
+        var store = new VolumeStore(OCICacheDir: cacheDir, VolumeDir: opts.VolumeDir ?? "");
+        string volDir = store.Dir();
+
+        var info = new SystemInfo
+        {
+            OS = HostFiles.Goos,
+            Architecture = HostFiles.Goarch,
+            GoVersion = RuntimeInformation.FrameworkDescription,
+            NumCPU = Environment.ProcessorCount,
+            PageSize = Environment.SystemPageSize,
+            HostLockdown = HostLockdownProfileName(HostFiles.Goos),
+            LayerCacheDir = resolvedCacheDir,
+            VolumeDir = volDir,
+            AvailableBackends = [],
+        };
+
+        probeBackends(info);
+
+        if (HostFiles.TryStat(resolvedCacheDir, out HostStat st) == Errno.NOERRNO && st.IsDir)
+        {
+            try
+            {
+                LayerCache cache = NewLayerCacheWithTuning(resolvedCacheDir, opts.Tuning);
+                info.Images = cache.DiskUsage().TotalImages;
+            }
+            catch (Exception e) when (e is not OperationCanceledException)
+            {
+            }
+        }
+        try
+        {
+            info.Volumes = store.DiskUsage().Total;
+        }
+        catch (Exception e) when (e is GvxException or IOException)
+        {
+        }
+        return info;
+    }
+
+    /// <summary>The host lockdown profile of goos (Go: hostLockdownProfileName).</summary>
+    internal static string HostLockdownProfileName(string goos) => goos switch
+    {
+        "windows" => "restricted-token+job-object+file-broker",
+        "darwin" => "seatbelt",
+        "linux" => "landlock+seccomp",
+        "android" => "selinux+seccomp",
+        _ => "none",
+    };
+
+    // The hardware branch of probeExecutionBackends.
+    private static void ProbeHardware(SystemInfo info, string goos, string name, Exception? err, object? plat, IBackendHost host)
+    {
+        if (err is null)
+        {
+            host.Close(plat!);
+            info.AvailableBackends.Add(name);
+            info.DefaultBackend = name;
+            info.BackendDetails![name] = "available";
+            return;
+        }
+        info.BackendDetails![name] = err.Message;
+        if (host.Hint(goos, err) is { Length: > 0 } hint)
+        {
+            (info.BackendWarnings ??= []).Add(hint);
+        }
+    }
+
+    // The systrap branch of probeExecutionBackends on Linux and other hosts.
+    private static void ProbeSystrapDefault(SystemInfo info, string goos, IBackendHost host)
+    {
+        Exception? err = host.ProbeStub();
+        if (err is null)
+        {
+            info.AvailableBackends.Add(PlatformType.Systrap);
+            info.DefaultBackend = PlatformType.Systrap;
+            info.BackendDetails![PlatformType.Systrap] = "available";
+            return;
+        }
+        info.BackendDetails![PlatformType.Systrap] = err.Message;
+        if (host.Hint(goos, err) is { Length: > 0 } hint)
+        {
+            (info.BackendWarnings ??= []).Add(hint);
+        }
+    }
+
+    // Go: probeExecutionBackends.
+    internal static void ProbeExecutionBackends(SystemInfo info) => ProbeExecutionBackends(info, HostFiles.Goos, BackendHost.Real);
+
+    /// <summary>probeExecutionBackends for goos over host (tests: golden gvxhost).</summary>
+    internal static void ProbeExecutionBackends(SystemInfo info, string goos, IBackendHost host)
+    {
+        info.BackendDetails = [];
+        switch (goos)
+        {
+            case "windows":
+                {
+                    Exception? err = host.NewWHPX(false, out object? p);
+                    ProbeHardware(info, goos, BackendHost.WHPXName, err, p, host);
+                    Exception? serr = host.ProbeStub();
+                    if (serr is null)
+                    {
+                        info.AvailableBackends.Add(PlatformType.Systrap);
+                        info.BackendDetails[PlatformType.Systrap] = "available (usermode-patch)";
+                    }
+                    else
+                    {
+                        info.BackendDetails[PlatformType.Systrap] = serr.Message;
+                    }
+                    break;
+                }
+            case "darwin":
+                {
+                    Exception? err = host.NewHVF(out object? p);
+                    ProbeHardware(info, goos, BackendHost.HVFName, err, p, host);
+                    break;
+                }
+            case "linux":
+                {
+                    ProbeSystrapDefault(info, goos, host);
+                    (bool kvmAvail, string kvmDetail) = host.ProbeKVM();
+                    if (kvmAvail)
+                    {
+                        info.AvailableBackends.Add(PlatformType.KVM);
+                    }
+                    info.BackendDetails[PlatformType.KVM] = kvmDetail;
+                    break;
+                }
+            default:
+                ProbeSystrapDefault(info, goos, host);
+                break;
+        }
+        if (info.DefaultBackend.Length == 0)
+        {
+            info.DefaultBackend = "unavailable";
+        }
+        if (info.BackendDetails.Count == 0)
+        {
+            info.BackendDetails = null;
+        }
+    }
+
+    /// <summary>
+    /// Go: probeKVMInfo. The kvm backend is not ported (docs/port/divergences.md),
+    /// so it reports the error of a lookup of an unregistered platform.
+    /// </summary>
+    internal static (bool Available, string Detail) ProbeKVMInfo() => (false, $"unknown platform: {PlatformType.KVM}");
+}

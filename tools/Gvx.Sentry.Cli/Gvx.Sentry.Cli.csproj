@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The gvisor_sentry sidecar executable (Go: runsc/cmd/sentry/sentry_main.go). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>gvisor_sentry</AssemblyName>
+    <RootNamespace>Gvx.Runsc.SentryMain</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Gvx.Runsc\Gvx.Runsc.csproj" />
+  </ItemGroup>
+
+  <!--
+    Thread pool workers spin before they sleep. The Sentry queues little pool
+    work (timer ticks, page evictions), so the spin found no work and took 4.5%
+    of the container's CPU in a fork and exec loop. Go's idle Ms park almost
+    at once; extra CPU time also lowers the sandbox's fair share on a loaded host.
+  -->
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.Threading.ThreadPool.UnfairSemaphoreSpinLimit" Value="0" />
+  </ItemGroup>
+
+</Project>

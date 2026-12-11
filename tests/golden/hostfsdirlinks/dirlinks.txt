@@ -1,0 +1,24 @@
+stat . 0x4 nlink=4 hasnlink=true
+stat a 0x4 nlink=4 hasnlink=true
+stat a/b 0x4 nlink=2 hasnlink=true
+stat a/c 0x4 nlink=2 hasnlink=true
+stat a/f 0x4 nlink=1 hasnlink=true
+stat d 0x4 nlink=2 hasnlink=true
+stat . 0x0 nlink=4 hasnlink=false
+stat a 0x0 nlink=4 hasnlink=false
+mkdir a/e ok
+stat a 0x4 nlink=5 hasnlink=true
+stat a/e 0x4 nlink=2 hasnlink=true
+mkdir a/e/g ok
+stat a/e 0x4 nlink=3 hasnlink=true
+stat a 0x4 nlink=5 hasnlink=true
+stat d 0x4 nlink=2 hasnlink=true
+stat d/h 0x4 nlink=2 hasnlink=true
+rmdir a/b ok
+stat a 0x4 nlink=4 hasnlink=true
+fdstat a full nlink=4 hasnlink=true
+fdstat a nonlink nlink=4 hasnlink=false
+rmdir a/c ok
+fdstat removed nlink=2 hasnlink=true
+stat a 0x4 nlink=3 hasnlink=true
+stat . 0x4 nlink=4 hasnlink=true

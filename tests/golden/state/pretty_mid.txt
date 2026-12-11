@@ -1,0 +1,9351 @@
+g0t1 = type statefixture.Root {
+	0: First,
+	1: A,
+	2: B,
+	3: Nodes,
+	4: Bytes,
+	5: Leaves,
+	6: Shared,
+	7: Alias,
+	8: Empty1,
+	9: Empty2,
+	10: Maps,
+	11: Maps2,
+	12: Iface,
+	13: W1,
+	14: X,
+}
+g0t2 = type statefixture.Node {
+	0: Meta,
+	1: Name,
+	2: Next,
+	3: Leaf,
+	4: Kids,
+	5: Vals,
+	6: Arr,
+	7: Pts,
+	8: Inner,
+	9: InnerPtr,
+	10: Any,
+	11: Shape,
+	12: M,
+	13: MP,
+	14: WaitLeaf,
+	15: Empty,
+	16: items,
+}
+g0t3 = type statefixture.Meta {
+	0: A,
+	1: B,
+}
+g0t4 = type statefixture.Inner {
+	0: X,
+	1: Self,
+}
+g0t5 = type statefixture.Leaf {
+	0: Int,
+	1: I8,
+	2: I16,
+	3: I32,
+	4: I64,
+	5: U,
+	6: U8,
+	7: U16,
+	8: U32,
+	9: U64,
+	10: Uptr,
+	11: F32,
+	12: F64,
+	13: B,
+	14: S,
+	15: C128,
+}
+g0t6 = type statefixture.Circle {
+	0: R,
+}
+g0r1 = struct[g0t1=statefixture.Root]{
+	First: nil,
+	A: g0r2,
+	B: nil,
+	Nodes: g0r3{len:200,cap:200},
+	Bytes: nil,
+	Leaves: nil,
+	Shared: nil,
+	Alias: nil,
+	Empty1: nil,
+	Empty2: nil,
+	Maps: nil,
+	Maps2: nil,
+	Iface: nil,
+	W1: nil,
+	X: nil,
+}
+g0r2 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: nil,
+		B: "meta",
+	},
+	Name: "n0",
+	Next: g0r4,
+	Leaf: g0r5,
+	Kids: g0r6{len:2,cap:2},
+	Vals: g0r7{len:3,cap:3},
+	Arr: [
+		0,
+		3369092613,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: nil,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r8).Inner,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r9},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: nil,
+		}},
+	M: g0r10,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r3 = [
+	g0r2,
+	g0r4,
+	g0r11,
+	g0r12,
+	g0r13,
+	g0r14,
+	g0r15,
+	g0r16,
+	g0r17,
+	g0r18,
+	g0r19,
+	g0r20,
+	g0r21,
+	g0r22,
+	g0r23,
+	g0r24,
+	g0r25,
+	g0r26,
+	g0r27,
+	g0r28,
+	g0r29,
+	g0r30,
+	g0r31,
+	g0r32,
+	g0r33,
+	g0r34,
+	g0r35,
+	g0r36,
+	g0r37,
+	g0r38,
+	g0r39,
+	g0r40,
+	g0r41,
+	g0r42,
+	g0r43,
+	g0r44,
+	g0r45,
+	g0r46,
+	g0r47,
+	g0r48,
+	g0r49,
+	g0r50,
+	g0r51,
+	g0r52,
+	g0r53,
+	g0r54,
+	g0r55,
+	g0r56,
+	g0r57,
+	g0r58,
+	g0r59,
+	g0r60,
+	g0r61,
+	g0r62,
+	g0r63,
+	g0r64,
+	g0r65,
+	g0r66,
+	g0r67,
+	g0r68,
+	g0r69,
+	g0r70,
+	g0r71,
+	g0r72,
+	g0r73,
+	g0r74,
+	g0r75,
+	g0r76,
+	g0r77,
+	g0r78,
+	g0r79,
+	g0r80,
+	g0r81,
+	g0r82,
+	g0r83,
+	g0r84,
+	g0r85,
+	g0r86,
+	g0r87,
+	g0r88,
+	g0r89,
+	g0r90,
+	g0r91,
+	g0r92,
+	g0r93,
+	g0r94,
+	g0r95,
+	g0r96,
+	g0r97,
+	g0r98,
+	g0r99,
+	g0r100,
+	g0r101,
+	g0r102,
+	g0r103,
+	g0r104,
+	g0r105,
+	g0r106,
+	g0r107,
+	g0r108,
+	g0r109,
+	g0r110,
+	g0r111,
+	g0r112,
+	g0r113,
+	g0r114,
+	g0r115,
+	g0r116,
+	g0r117,
+	g0r118,
+	g0r119,
+	g0r120,
+	g0r121,
+	g0r122,
+	g0r123,
+	g0r124,
+	g0r125,
+	g0r126,
+	g0r127,
+	g0r128,
+	g0r129,
+	g0r130,
+	g0r131,
+	g0r132,
+	g0r133,
+	g0r134,
+	g0r135,
+	g0r136,
+	g0r137,
+	g0r138,
+	g0r139,
+	g0r140,
+	g0r141,
+	g0r142,
+	g0r143,
+	g0r144,
+	g0r145,
+	g0r146,
+	g0r147,
+	g0r148,
+	g0r149,
+	g0r150,
+	g0r151,
+	g0r152,
+	g0r153,
+	g0r154,
+	g0r155,
+	g0r156,
+	g0r157,
+	g0r158,
+	g0r159,
+	g0r160,
+	g0r161,
+	g0r162,
+	g0r163,
+	g0r164,
+	g0r165,
+	g0r166,
+	g0r167,
+	g0r8,
+	g0r168,
+	g0r169,
+	g0r170,
+	g0r171,
+	g0r172,
+	g0r173,
+	g0r174,
+	g0r175,
+	g0r176,
+	g0r177,
+	g0r178,
+	g0r179,
+	g0r180,
+	g0r181,
+	g0r182,
+	g0r183,
+	g0r184,
+	g0r185,
+	g0r186,
+	g0r187,
+	g0r188,
+	g0r189,
+	g0r190,
+	g0r191,
+	g0r192,
+	g0r193,
+	g0r194,
+	g0r195,
+	g0r196,
+	g0r197,
+	g0r198,
+	g0r199,
+	g0r200,
+	g0r201,
+	g0r202,
+	g0r203,
+	g0r204,
+	g0r205,
+	g0r206,
+	g0r207,
+]
+g0r4 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 1,
+		B: "meta",
+	},
+	Name: "n1",
+	Next: g0r11,
+	Leaf: g0r208,
+	Kids: g0r209{len:2,cap:2},
+	Vals: g0r210{len:3,cap:3},
+	Arr: [
+		1,
+		789119393,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 1,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r5 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l38",
+	C128: 1.500000+-2.000000i,
+}
+g0r6 = [
+	g0r17,
+	g0r108,
+]
+g0r7 = [
+	0,
+	2647573421,
+	0,
+]
+g0r8 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 159,
+		B: "meta",
+	},
+	Name: "n159",
+	Next: g0r168,
+	Leaf: g0r214,
+	Kids: g0r593{len:2,cap:2},
+	Vals: g0r594{len:3,cap:3},
+	Arr: [
+		159,
+		3893565024,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 159,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r155).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r9 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l11",
+	C128: 1.500000+-2.000000i,
+}
+g0r10 = map{
+	"k": 0,
+}
+g0r11 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 2,
+		B: "meta",
+	},
+	Name: "n2",
+	Next: g0r12,
+	Leaf: g0r211,
+	Kids: g0r212{len:2,cap:2},
+	Vals: g0r213{len:3,cap:3},
+	Arr: [
+		2,
+		1702253018,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 2,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r12 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 3,
+		B: "meta",
+	},
+	Name: "n3",
+	Next: g0r13,
+	Leaf: g0r214,
+	Kids: g0r215{len:2,cap:2},
+	Vals: g0r216{len:3,cap:3},
+	Arr: [
+		3,
+		1418758728,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 3,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r18).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r13 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 4,
+		B: "meta",
+	},
+	Name: "n4",
+	Next: g0r14,
+	Leaf: g0r217,
+	Kids: g0r218{len:2,cap:2},
+	Vals: g0r219{len:3,cap:3},
+	Arr: [
+		4,
+		3035431232,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 4,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r14 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 5,
+		B: "meta",
+	},
+	Name: "n5",
+	Next: g0r15,
+	Leaf: g0r211,
+	Kids: g0r220{len:2,cap:2},
+	Vals: g0r221{len:3,cap:3},
+	Arr: [
+		5,
+		2541836346,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 5,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r222},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 5,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r15 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 6,
+		B: "meta",
+	},
+	Name: "n6",
+	Next: g0r16,
+	Leaf: g0r223,
+	Kids: g0r224{len:2,cap:2},
+	Vals: g0r225{len:3,cap:3},
+	Arr: [
+		6,
+		3002598411,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 6,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r29).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r16 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 7,
+		B: "meta",
+	},
+	Name: "n7",
+	Next: g0r17,
+	Leaf: g0r226,
+	Kids: g0r227{len:2,cap:2},
+	Vals: g0r228{len:3,cap:3},
+	Arr: [
+		7,
+		3001720650,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 7,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: g0r229,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r17 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 8,
+		B: "meta",
+	},
+	Name: "n8",
+	Next: g0r18,
+	Leaf: g0r230,
+	Kids: g0r231{len:2,cap:2},
+	Vals: g0r232{len:3,cap:3},
+	Arr: [
+		8,
+		2402524890,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 8,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r18 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 9,
+		B: "meta",
+	},
+	Name: "n9",
+	Next: g0r19,
+	Leaf: g0r233,
+	Kids: g0r234{len:2,cap:2},
+	Vals: g0r235{len:3,cap:3},
+	Arr: [
+		9,
+		2796431018,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 9,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r67).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r19 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 10,
+		B: "meta",
+	},
+	Name: "n10",
+	Next: g0r20,
+	Leaf: g0r236,
+	Kids: g0r237{len:2,cap:2},
+	Vals: g0r238{len:3,cap:3},
+	Arr: [
+		10,
+		4162483228,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 10,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r239},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 10,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r20 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 11,
+		B: "meta",
+	},
+	Name: "n11",
+	Next: g0r21,
+	Leaf: g0r240,
+	Kids: g0r241{len:2,cap:2},
+	Vals: g0r242{len:3,cap:3},
+	Arr: [
+		11,
+		532305227,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 11,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r21 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 12,
+		B: "meta",
+	},
+	Name: "n12",
+	Next: g0r22,
+	Leaf: g0r243,
+	Kids: g0r244{len:2,cap:2},
+	Vals: g0r245{len:3,cap:3},
+	Arr: [
+		12,
+		3511289474,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 12,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r164).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r22 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 13,
+		B: "meta",
+	},
+	Name: "n13",
+	Next: g0r23,
+	Leaf: g0r240,
+	Kids: g0r246{len:2,cap:2},
+	Vals: g0r247{len:3,cap:3},
+	Arr: [
+		13,
+		2547991968,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 13,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r23 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 14,
+		B: "meta",
+	},
+	Name: "n14",
+	Next: g0r24,
+	Leaf: g0r248,
+	Kids: g0r249{len:2,cap:2},
+	Vals: g0r250{len:3,cap:3},
+	Arr: [
+		14,
+		467454171,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 14,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: g0r251,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r24 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 15,
+		B: "meta",
+	},
+	Name: "n15",
+	Next: g0r25,
+	Leaf: g0r226,
+	Kids: g0r252{len:2,cap:2},
+	Vals: g0r253{len:3,cap:3},
+	Arr: [
+		15,
+		2402969639,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 15,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r66).Inner,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r254},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 15,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r25 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 16,
+		B: "meta",
+	},
+	Name: "n16",
+	Next: g0r26,
+	Leaf: g0r255,
+	Kids: g0r256{len:2,cap:2},
+	Vals: g0r257{len:3,cap:3},
+	Arr: [
+		16,
+		4266975672,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 16,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r26 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 17,
+		B: "meta",
+	},
+	Name: "n17",
+	Next: g0r27,
+	Leaf: g0r258,
+	Kids: g0r259{len:2,cap:2},
+	Vals: g0r260{len:3,cap:3},
+	Arr: [
+		17,
+		3242003983,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 17,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r27 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 18,
+		B: "meta",
+	},
+	Name: "n18",
+	Next: g0r28,
+	Leaf: g0r261,
+	Kids: g0r262{len:2,cap:2},
+	Vals: g0r263{len:3,cap:3},
+	Arr: [
+		18,
+		55421258,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 18,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r59).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r28 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 19,
+		B: "meta",
+	},
+	Name: "n19",
+	Next: g0r29,
+	Leaf: g0r264,
+	Kids: g0r265{len:2,cap:2},
+	Vals: g0r266{len:3,cap:3},
+	Arr: [
+		19,
+		3181607335,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 19,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r29 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 20,
+		B: "meta",
+	},
+	Name: "n20",
+	Next: g0r30,
+	Leaf: g0r267,
+	Kids: g0r268{len:2,cap:2},
+	Vals: g0r269{len:3,cap:3},
+	Arr: [
+		20,
+		3367489661,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 20,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r270},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 20,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r30 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 21,
+		B: "meta",
+	},
+	Name: "n21",
+	Next: g0r31,
+	Leaf: g0r217,
+	Kids: g0r271{len:2,cap:2},
+	Vals: g0r272{len:3,cap:3},
+	Arr: [
+		21,
+		4270682513,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 21,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r152).Inner,
+	Any: nil,
+	Shape: nil,
+	M: g0r273,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r31 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 22,
+		B: "meta",
+	},
+	Name: "n22",
+	Next: g0r32,
+	Leaf: g0r274,
+	Kids: g0r275{len:2,cap:2},
+	Vals: g0r276{len:3,cap:3},
+	Arr: [
+		22,
+		3519852369,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 22,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r32 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 23,
+		B: "meta",
+	},
+	Name: "n23",
+	Next: g0r33,
+	Leaf: g0r211,
+	Kids: g0r277{len:2,cap:2},
+	Vals: g0r278{len:3,cap:3},
+	Arr: [
+		23,
+		2692909950,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 23,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r33 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 24,
+		B: "meta",
+	},
+	Name: "n24",
+	Next: g0r34,
+	Leaf: g0r279,
+	Kids: g0r280{len:2,cap:2},
+	Vals: g0r281{len:3,cap:3},
+	Arr: [
+		24,
+		1188741533,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 24,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r116).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r34 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 25,
+		B: "meta",
+	},
+	Name: "n25",
+	Next: g0r35,
+	Leaf: g0r270,
+	Kids: g0r282{len:2,cap:2},
+	Vals: g0r283{len:3,cap:3},
+	Arr: [
+		25,
+		3015941077,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 25,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r284},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 25,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r35 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 26,
+		B: "meta",
+	},
+	Name: "n26",
+	Next: g0r36,
+	Leaf: g0r285,
+	Kids: g0r286{len:2,cap:2},
+	Vals: g0r287{len:3,cap:3},
+	Arr: [
+		26,
+		3755843449,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 26,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r36 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 27,
+		B: "meta",
+	},
+	Name: "n27",
+	Next: g0r37,
+	Leaf: g0r285,
+	Kids: g0r288{len:2,cap:2},
+	Vals: g0r289{len:3,cap:3},
+	Arr: [
+		27,
+		1771675785,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 27,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r187).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r37 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 28,
+		B: "meta",
+	},
+	Name: "n28",
+	Next: g0r38,
+	Leaf: g0r290,
+	Kids: g0r291{len:2,cap:2},
+	Vals: g0r292{len:3,cap:3},
+	Arr: [
+		28,
+		969765511,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 28,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: g0r293,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r38 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 29,
+		B: "meta",
+	},
+	Name: "n29",
+	Next: g0r39,
+	Leaf: g0r214,
+	Kids: g0r294{len:2,cap:2},
+	Vals: g0r295{len:3,cap:3},
+	Arr: [
+		29,
+		1896920577,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 29,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r39 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 30,
+		B: "meta",
+	},
+	Name: "n30",
+	Next: g0r40,
+	Leaf: g0r233,
+	Kids: g0r296{len:2,cap:2},
+	Vals: g0r297{len:3,cap:3},
+	Arr: [
+		30,
+		1786460093,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 30,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r185).Inner,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r258},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 30,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r40 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 31,
+		B: "meta",
+	},
+	Name: "n31",
+	Next: g0r41,
+	Leaf: g0r298,
+	Kids: g0r299{len:2,cap:2},
+	Vals: g0r300{len:3,cap:3},
+	Arr: [
+		31,
+		3228286921,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 31,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r41 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 32,
+		B: "meta",
+	},
+	Name: "n32",
+	Next: g0r42,
+	Leaf: g0r217,
+	Kids: g0r301{len:2,cap:2},
+	Vals: g0r302{len:3,cap:3},
+	Arr: [
+		32,
+		423092932,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 32,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r42 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 33,
+		B: "meta",
+	},
+	Name: "n33",
+	Next: g0r43,
+	Leaf: g0r303,
+	Kids: g0r304{len:2,cap:2},
+	Vals: g0r305{len:3,cap:3},
+	Arr: [
+		33,
+		2148620211,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 33,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r102).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r43 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 34,
+		B: "meta",
+	},
+	Name: "n34",
+	Next: g0r44,
+	Leaf: g0r306,
+	Kids: g0r307{len:2,cap:2},
+	Vals: g0r308{len:3,cap:3},
+	Arr: [
+		34,
+		1739898268,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 34,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r44 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 35,
+		B: "meta",
+	},
+	Name: "n35",
+	Next: g0r45,
+	Leaf: g0r309,
+	Kids: g0r310{len:2,cap:2},
+	Vals: g0r311{len:3,cap:3},
+	Arr: [
+		35,
+		3830139614,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 35,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r312},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 35,
+		}},
+	M: g0r313,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r45 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 36,
+		B: "meta",
+	},
+	Name: "n36",
+	Next: g0r46,
+	Leaf: g0r230,
+	Kids: g0r314{len:2,cap:2},
+	Vals: g0r315{len:3,cap:3},
+	Arr: [
+		36,
+		435259872,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 36,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r59).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r46 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 37,
+		B: "meta",
+	},
+	Name: "n37",
+	Next: g0r47,
+	Leaf: g0r316,
+	Kids: g0r317{len:2,cap:2},
+	Vals: g0r318{len:3,cap:3},
+	Arr: [
+		37,
+		4103091623,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 37,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r47 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 38,
+		B: "meta",
+	},
+	Name: "n38",
+	Next: g0r48,
+	Leaf: g0r274,
+	Kids: g0r319{len:2,cap:2},
+	Vals: g0r320{len:3,cap:3},
+	Arr: [
+		38,
+		3125799693,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 38,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r48 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 39,
+		B: "meta",
+	},
+	Name: "n39",
+	Next: g0r49,
+	Leaf: g0r214,
+	Kids: g0r321{len:2,cap:2},
+	Vals: g0r322{len:3,cap:3},
+	Arr: [
+		39,
+		1843391782,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 39,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r114).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r49 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 40,
+		B: "meta",
+	},
+	Name: "n40",
+	Next: g0r50,
+	Leaf: g0r240,
+	Kids: g0r323{len:2,cap:2},
+	Vals: g0r324{len:3,cap:3},
+	Arr: [
+		40,
+		2754300990,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 40,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r325},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 40,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r50 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 41,
+		B: "meta",
+	},
+	Name: "n41",
+	Next: g0r51,
+	Leaf: g0r326,
+	Kids: g0r327{len:2,cap:2},
+	Vals: g0r328{len:3,cap:3},
+	Arr: [
+		41,
+		631928547,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 41,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r51 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 42,
+		B: "meta",
+	},
+	Name: "n42",
+	Next: g0r52,
+	Leaf: g0r329,
+	Kids: g0r330{len:2,cap:2},
+	Vals: g0r331{len:3,cap:3},
+	Arr: [
+		42,
+		3132297411,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 42,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r69).Inner,
+	Any: nil,
+	Shape: nil,
+	M: g0r332,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r52 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 43,
+		B: "meta",
+	},
+	Name: "n43",
+	Next: g0r53,
+	Leaf: g0r284,
+	Kids: g0r333{len:2,cap:2},
+	Vals: g0r334{len:3,cap:3},
+	Arr: [
+		43,
+		1679988370,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 43,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r53 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 44,
+		B: "meta",
+	},
+	Name: "n44",
+	Next: g0r54,
+	Leaf: g0r335,
+	Kids: g0r336{len:2,cap:2},
+	Vals: g0r337{len:3,cap:3},
+	Arr: [
+		44,
+		2173350260,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 44,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r54 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 45,
+		B: "meta",
+	},
+	Name: "n45",
+	Next: g0r55,
+	Leaf: g0r274,
+	Kids: g0r338{len:2,cap:2},
+	Vals: g0r339{len:3,cap:3},
+	Arr: [
+		45,
+		667913707,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 45,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r8).Inner,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r9},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 45,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r55 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 46,
+		B: "meta",
+	},
+	Name: "n46",
+	Next: g0r56,
+	Leaf: g0r261,
+	Kids: g0r340{len:2,cap:2},
+	Vals: g0r341{len:3,cap:3},
+	Arr: [
+		46,
+		1948572220,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 46,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r56 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 47,
+		B: "meta",
+	},
+	Name: "n47",
+	Next: g0r57,
+	Leaf: g0r342,
+	Kids: g0r343{len:2,cap:2},
+	Vals: g0r344{len:3,cap:3},
+	Arr: [
+		47,
+		3655441970,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 47,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r57 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 48,
+		B: "meta",
+	},
+	Name: "n48",
+	Next: g0r58,
+	Leaf: g0r274,
+	Kids: g0r345{len:2,cap:2},
+	Vals: g0r346{len:3,cap:3},
+	Arr: [
+		48,
+		538357090,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 48,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r207).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r58 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 49,
+		B: "meta",
+	},
+	Name: "n49",
+	Next: g0r59,
+	Leaf: g0r274,
+	Kids: g0r347{len:2,cap:2},
+	Vals: g0r348{len:3,cap:3},
+	Arr: [
+		49,
+		1082828039,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 49,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: g0r349,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r59 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 50,
+		B: "meta",
+	},
+	Name: "n50",
+	Next: g0r60,
+	Leaf: g0r5,
+	Kids: g0r350{len:2,cap:2},
+	Vals: g0r351{len:3,cap:3},
+	Arr: [
+		50,
+		3536217590,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 50,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r214},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 50,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r60 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 51,
+		B: "meta",
+	},
+	Name: "n51",
+	Next: g0r61,
+	Leaf: g0r284,
+	Kids: g0r352{len:2,cap:2},
+	Vals: g0r353{len:3,cap:3},
+	Arr: [
+		51,
+		320330921,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 51,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r102).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r61 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 52,
+		B: "meta",
+	},
+	Name: "n52",
+	Next: g0r62,
+	Leaf: g0r243,
+	Kids: g0r354{len:2,cap:2},
+	Vals: g0r355{len:3,cap:3},
+	Arr: [
+		52,
+		1138163651,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 52,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r62 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 53,
+		B: "meta",
+	},
+	Name: "n53",
+	Next: g0r63,
+	Leaf: g0r342,
+	Kids: g0r356{len:2,cap:2},
+	Vals: g0r357{len:3,cap:3},
+	Arr: [
+		53,
+		48962329,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 53,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r63 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 54,
+		B: "meta",
+	},
+	Name: "n54",
+	Next: g0r64,
+	Leaf: g0r358,
+	Kids: g0r359{len:2,cap:2},
+	Vals: g0r360{len:3,cap:3},
+	Arr: [
+		54,
+		1165766457,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 54,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r24).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r64 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 55,
+		B: "meta",
+	},
+	Name: "n55",
+	Next: g0r65,
+	Leaf: g0r285,
+	Kids: g0r361{len:2,cap:2},
+	Vals: g0r362{len:3,cap:3},
+	Arr: [
+		55,
+		3682265470,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 55,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r226},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 55,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r65 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 56,
+		B: "meta",
+	},
+	Name: "n56",
+	Next: g0r66,
+	Leaf: g0r358,
+	Kids: g0r363{len:2,cap:2},
+	Vals: g0r364{len:3,cap:3},
+	Arr: [
+		56,
+		2830732393,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 56,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: g0r365,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r66 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 57,
+		B: "meta",
+	},
+	Name: "n57",
+	Next: g0r67,
+	Leaf: g0r366,
+	Kids: g0r367{len:2,cap:2},
+	Vals: g0r368{len:3,cap:3},
+	Arr: [
+		57,
+		1097576883,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 57,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r184).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r67 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 58,
+		B: "meta",
+	},
+	Name: "n58",
+	Next: g0r68,
+	Leaf: g0r223,
+	Kids: g0r369{len:2,cap:2},
+	Vals: g0r370{len:3,cap:3},
+	Arr: [
+		58,
+		1299791474,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 58,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r68 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 59,
+		B: "meta",
+	},
+	Name: "n59",
+	Next: g0r69,
+	Leaf: g0r236,
+	Kids: g0r371{len:2,cap:2},
+	Vals: g0r372{len:3,cap:3},
+	Arr: [
+		59,
+		1807719145,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 59,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r69 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 60,
+		B: "meta",
+	},
+	Name: "n60",
+	Next: g0r70,
+	Leaf: g0r223,
+	Kids: g0r373{len:2,cap:2},
+	Vals: g0r374{len:3,cap:3},
+	Arr: [
+		60,
+		2547658127,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 60,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r117).Inner,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r290},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 60,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r70 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 61,
+		B: "meta",
+	},
+	Name: "n61",
+	Next: g0r71,
+	Leaf: g0r375,
+	Kids: g0r376{len:2,cap:2},
+	Vals: g0r377{len:3,cap:3},
+	Arr: [
+		61,
+		3698727890,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 61,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r71 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 62,
+		B: "meta",
+	},
+	Name: "n62",
+	Next: g0r72,
+	Leaf: g0r208,
+	Kids: g0r378{len:2,cap:2},
+	Vals: g0r379{len:3,cap:3},
+	Arr: [
+		62,
+		3729219246,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 62,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r72 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 63,
+		B: "meta",
+	},
+	Name: "n63",
+	Next: g0r73,
+	Leaf: g0r380,
+	Kids: g0r381{len:2,cap:2},
+	Vals: g0r382{len:3,cap:3},
+	Arr: [
+		63,
+		1866683711,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 63,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r20).Inner,
+	Any: nil,
+	Shape: nil,
+	M: g0r383,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r73 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 64,
+		B: "meta",
+	},
+	Name: "n64",
+	Next: g0r74,
+	Leaf: g0r285,
+	Kids: g0r384{len:2,cap:2},
+	Vals: g0r385{len:3,cap:3},
+	Arr: [
+		64,
+		2472456875,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 64,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r74 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 65,
+		B: "meta",
+	},
+	Name: "n65",
+	Next: g0r75,
+	Leaf: g0r316,
+	Kids: g0r386{len:2,cap:2},
+	Vals: g0r387{len:3,cap:3},
+	Arr: [
+		65,
+		3971339925,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 65,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r326},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 65,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r75 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 66,
+		B: "meta",
+	},
+	Name: "n66",
+	Next: g0r76,
+	Leaf: g0r388,
+	Kids: g0r389{len:2,cap:2},
+	Vals: g0r390{len:3,cap:3},
+	Arr: [
+		66,
+		1294410354,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 66,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r158).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r76 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 67,
+		B: "meta",
+	},
+	Name: "n67",
+	Next: g0r77,
+	Leaf: g0r236,
+	Kids: g0r391{len:2,cap:2},
+	Vals: g0r392{len:3,cap:3},
+	Arr: [
+		67,
+		2220889178,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 67,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r77 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 68,
+		B: "meta",
+	},
+	Name: "n68",
+	Next: g0r78,
+	Leaf: g0r393,
+	Kids: g0r394{len:2,cap:2},
+	Vals: g0r395{len:3,cap:3},
+	Arr: [
+		68,
+		3928063571,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 68,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r78 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 69,
+		B: "meta",
+	},
+	Name: "n69",
+	Next: g0r79,
+	Leaf: g0r270,
+	Kids: g0r396{len:2,cap:2},
+	Vals: g0r397{len:3,cap:3},
+	Arr: [
+		69,
+		712110920,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 69,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r48).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r79 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 70,
+		B: "meta",
+	},
+	Name: "n70",
+	Next: g0r80,
+	Leaf: g0r366,
+	Kids: g0r398{len:2,cap:2},
+	Vals: g0r399{len:3,cap:3},
+	Arr: [
+		70,
+		2640132002,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 70,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r325},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 70,
+		}},
+	M: g0r400,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r80 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 71,
+		B: "meta",
+	},
+	Name: "n71",
+	Next: g0r81,
+	Leaf: g0r316,
+	Kids: g0r401{len:2,cap:2},
+	Vals: g0r402{len:3,cap:3},
+	Arr: [
+		71,
+		4037949610,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 71,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r81 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 72,
+		B: "meta",
+	},
+	Name: "n72",
+	Next: g0r82,
+	Leaf: g0r388,
+	Kids: g0r403{len:2,cap:2},
+	Vals: g0r404{len:3,cap:3},
+	Arr: [
+		72,
+		1588668579,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 72,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r118).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r82 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 73,
+		B: "meta",
+	},
+	Name: "n73",
+	Next: g0r83,
+	Leaf: g0r261,
+	Kids: g0r405{len:2,cap:2},
+	Vals: g0r406{len:3,cap:3},
+	Arr: [
+		73,
+		723857578,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 73,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r83 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 74,
+		B: "meta",
+	},
+	Name: "n74",
+	Next: g0r84,
+	Leaf: g0r211,
+	Kids: g0r407{len:2,cap:2},
+	Vals: g0r408{len:3,cap:3},
+	Arr: [
+		74,
+		902435701,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 74,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r84 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 75,
+		B: "meta",
+	},
+	Name: "n75",
+	Next: g0r85,
+	Leaf: g0r326,
+	Kids: g0r409{len:2,cap:2},
+	Vals: g0r410{len:3,cap:3},
+	Arr: [
+		75,
+		3542678986,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 75,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r75).Inner,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r239},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 75,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r85 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 76,
+		B: "meta",
+	},
+	Name: "n76",
+	Next: g0r86,
+	Leaf: g0r248,
+	Kids: g0r411{len:2,cap:2},
+	Vals: g0r412{len:3,cap:3},
+	Arr: [
+		76,
+		3842787586,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 76,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r86 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 77,
+		B: "meta",
+	},
+	Name: "n77",
+	Next: g0r87,
+	Leaf: g0r239,
+	Kids: g0r413{len:2,cap:2},
+	Vals: g0r414{len:3,cap:3},
+	Arr: [
+		77,
+		58436476,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 77,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: g0r415,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r87 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 78,
+		B: "meta",
+	},
+	Name: "n78",
+	Next: g0r88,
+	Leaf: g0r375,
+	Kids: g0r416{len:2,cap:2},
+	Vals: g0r417{len:3,cap:3},
+	Arr: [
+		78,
+		4162959391,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 78,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r19).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r88 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 79,
+		B: "meta",
+	},
+	Name: "n79",
+	Next: g0r89,
+	Leaf: g0r418,
+	Kids: g0r419{len:2,cap:2},
+	Vals: g0r420{len:3,cap:3},
+	Arr: [
+		79,
+		1460577518,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 79,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r89 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 80,
+		B: "meta",
+	},
+	Name: "n80",
+	Next: g0r90,
+	Leaf: g0r388,
+	Kids: g0r421{len:2,cap:2},
+	Vals: g0r422{len:3,cap:3},
+	Arr: [
+		80,
+		2330915091,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 80,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r342},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 80,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r90 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 81,
+		B: "meta",
+	},
+	Name: "n81",
+	Next: g0r91,
+	Leaf: g0r298,
+	Kids: g0r423{len:2,cap:2},
+	Vals: g0r424{len:3,cap:3},
+	Arr: [
+		81,
+		776108830,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 81,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r19).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r91 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 82,
+		B: "meta",
+	},
+	Name: "n82",
+	Next: g0r92,
+	Leaf: g0r425,
+	Kids: g0r426{len:2,cap:2},
+	Vals: g0r427{len:3,cap:3},
+	Arr: [
+		82,
+		212313044,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 82,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r92 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 83,
+		B: "meta",
+	},
+	Name: "n83",
+	Next: g0r93,
+	Leaf: g0r208,
+	Kids: g0r428{len:2,cap:2},
+	Vals: g0r429{len:3,cap:3},
+	Arr: [
+		83,
+		1995322471,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 83,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r93 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 84,
+		B: "meta",
+	},
+	Name: "n84",
+	Next: g0r94,
+	Leaf: g0r284,
+	Kids: g0r430{len:2,cap:2},
+	Vals: g0r431{len:3,cap:3},
+	Arr: [
+		84,
+		4193113567,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 84,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r15).Inner,
+	Any: nil,
+	Shape: nil,
+	M: g0r432,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r94 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 85,
+		B: "meta",
+	},
+	Name: "n85",
+	Next: g0r95,
+	Leaf: g0r236,
+	Kids: g0r433{len:2,cap:2},
+	Vals: g0r434{len:3,cap:3},
+	Arr: [
+		85,
+		1147356889,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 85,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r270},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 85,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r95 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 86,
+		B: "meta",
+	},
+	Name: "n86",
+	Next: g0r96,
+	Leaf: g0r316,
+	Kids: g0r435{len:2,cap:2},
+	Vals: g0r436{len:3,cap:3},
+	Arr: [
+		86,
+		431795809,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 86,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r96 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 87,
+		B: "meta",
+	},
+	Name: "n87",
+	Next: g0r97,
+	Leaf: g0r5,
+	Kids: g0r437{len:2,cap:2},
+	Vals: g0r438{len:3,cap:3},
+	Arr: [
+		87,
+		2797325350,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 87,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r173).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r97 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 88,
+		B: "meta",
+	},
+	Name: "n88",
+	Next: g0r98,
+	Leaf: g0r366,
+	Kids: g0r439{len:2,cap:2},
+	Vals: g0r440{len:3,cap:3},
+	Arr: [
+		88,
+		2059161142,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 88,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r98 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 89,
+		B: "meta",
+	},
+	Name: "n89",
+	Next: g0r99,
+	Leaf: g0r258,
+	Kids: g0r441{len:2,cap:2},
+	Vals: g0r442{len:3,cap:3},
+	Arr: [
+		89,
+		1834498202,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 89,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r99 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 90,
+		B: "meta",
+	},
+	Name: "n90",
+	Next: g0r100,
+	Leaf: g0r443,
+	Kids: g0r444{len:2,cap:2},
+	Vals: g0r445{len:3,cap:3},
+	Arr: [
+		90,
+		2147309615,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 90,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r68).Inner,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r222},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 90,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r100 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 91,
+		B: "meta",
+	},
+	Name: "n91",
+	Next: g0r101,
+	Leaf: g0r243,
+	Kids: g0r446{len:2,cap:2},
+	Vals: g0r447{len:3,cap:3},
+	Arr: [
+		91,
+		3867630274,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 91,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: g0r448,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r101 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 92,
+		B: "meta",
+	},
+	Name: "n92",
+	Next: g0r102,
+	Leaf: g0r388,
+	Kids: g0r449{len:2,cap:2},
+	Vals: g0r450{len:3,cap:3},
+	Arr: [
+		92,
+		3877450573,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 92,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r102 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 93,
+		B: "meta",
+	},
+	Name: "n93",
+	Next: g0r103,
+	Leaf: g0r223,
+	Kids: g0r451{len:2,cap:2},
+	Vals: g0r452{len:3,cap:3},
+	Arr: [
+		93,
+		3058434634,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 93,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r204).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r103 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 94,
+		B: "meta",
+	},
+	Name: "n94",
+	Next: g0r104,
+	Leaf: g0r255,
+	Kids: g0r453{len:2,cap:2},
+	Vals: g0r454{len:3,cap:3},
+	Arr: [
+		94,
+		3186052129,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 94,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r104 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 95,
+		B: "meta",
+	},
+	Name: "n95",
+	Next: g0r105,
+	Leaf: g0r443,
+	Kids: g0r455{len:2,cap:2},
+	Vals: g0r456{len:3,cap:3},
+	Arr: [
+		95,
+		1706183586,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 95,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r230},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 95,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r105 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 96,
+		B: "meta",
+	},
+	Name: "n96",
+	Next: g0r106,
+	Leaf: g0r274,
+	Kids: g0r457{len:2,cap:2},
+	Vals: g0r458{len:3,cap:3},
+	Arr: [
+		96,
+		3619302352,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 96,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r91).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r106 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 97,
+		B: "meta",
+	},
+	Name: "n97",
+	Next: g0r107,
+	Leaf: g0r284,
+	Kids: g0r459{len:2,cap:2},
+	Vals: g0r460{len:3,cap:3},
+	Arr: [
+		97,
+		1608954413,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 97,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r107 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 98,
+		B: "meta",
+	},
+	Name: "n98",
+	Next: g0r108,
+	Leaf: g0r255,
+	Kids: g0r461{len:2,cap:2},
+	Vals: g0r462{len:3,cap:3},
+	Arr: [
+		98,
+		2361049906,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 98,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: g0r463,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r108 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 99,
+		B: "meta",
+	},
+	Name: "n99",
+	Next: g0r109,
+	Leaf: g0r230,
+	Kids: g0r464{len:2,cap:2},
+	Vals: g0r465{len:3,cap:3},
+	Arr: [
+		99,
+		3766912297,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 99,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r168).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r109 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 100,
+		B: "meta",
+	},
+	Name: "n100",
+	Next: g0r110,
+	Leaf: g0r258,
+	Kids: g0r466{len:2,cap:2},
+	Vals: g0r467{len:3,cap:3},
+	Arr: [
+		100,
+		1508177268,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 100,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r258},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 100,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r110 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 101,
+		B: "meta",
+	},
+	Name: "n101",
+	Next: g0r111,
+	Leaf: g0r298,
+	Kids: g0r468{len:2,cap:2},
+	Vals: g0r469{len:3,cap:3},
+	Arr: [
+		101,
+		677690551,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 101,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r111 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 102,
+		B: "meta",
+	},
+	Name: "n102",
+	Next: g0r112,
+	Leaf: g0r274,
+	Kids: g0r470{len:2,cap:2},
+	Vals: g0r471{len:3,cap:3},
+	Arr: [
+		102,
+		2256532984,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 102,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r141).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r112 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 103,
+		B: "meta",
+	},
+	Name: "n103",
+	Next: g0r113,
+	Leaf: g0r258,
+	Kids: g0r472{len:2,cap:2},
+	Vals: g0r473{len:3,cap:3},
+	Arr: [
+		103,
+		1848459728,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 103,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r113 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 104,
+		B: "meta",
+	},
+	Name: "n104",
+	Next: g0r114,
+	Leaf: g0r240,
+	Kids: g0r474{len:2,cap:2},
+	Vals: g0r475{len:3,cap:3},
+	Arr: [
+		104,
+		2694974254,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 104,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r114 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 105,
+		B: "meta",
+	},
+	Name: "n105",
+	Next: g0r115,
+	Leaf: g0r270,
+	Kids: g0r476{len:2,cap:2},
+	Vals: g0r477{len:3,cap:3},
+	Arr: [
+		105,
+		4116248413,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 105,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r97).Inner,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r5},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 105,
+		}},
+	M: g0r478,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r115 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 106,
+		B: "meta",
+	},
+	Name: "n106",
+	Next: g0r116,
+	Leaf: g0r233,
+	Kids: g0r479{len:2,cap:2},
+	Vals: g0r480{len:3,cap:3},
+	Arr: [
+		106,
+		2636390224,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 106,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r116 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 107,
+		B: "meta",
+	},
+	Name: "n107",
+	Next: g0r117,
+	Leaf: g0r222,
+	Kids: g0r481{len:2,cap:2},
+	Vals: g0r482{len:3,cap:3},
+	Arr: [
+		107,
+		2451245301,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 107,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r117 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 108,
+		B: "meta",
+	},
+	Name: "n108",
+	Next: g0r118,
+	Leaf: g0r342,
+	Kids: g0r483{len:2,cap:2},
+	Vals: g0r484{len:3,cap:3},
+	Arr: [
+		108,
+		140622278,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 108,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r75).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r118 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 109,
+		B: "meta",
+	},
+	Name: "n109",
+	Next: g0r119,
+	Leaf: g0r217,
+	Kids: g0r485{len:2,cap:2},
+	Vals: g0r486{len:3,cap:3},
+	Arr: [
+		109,
+		3195234445,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 109,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r119 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 110,
+		B: "meta",
+	},
+	Name: "n110",
+	Next: g0r120,
+	Leaf: g0r258,
+	Kids: g0r487{len:2,cap:2},
+	Vals: g0r488{len:3,cap:3},
+	Arr: [
+		110,
+		1747208334,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 110,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r306},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 110,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r120 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 111,
+		B: "meta",
+	},
+	Name: "n111",
+	Next: g0r121,
+	Leaf: g0r285,
+	Kids: g0r489{len:2,cap:2},
+	Vals: g0r490{len:3,cap:3},
+	Arr: [
+		111,
+		3372367908,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 111,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r205).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r121 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 112,
+		B: "meta",
+	},
+	Name: "n112",
+	Next: g0r122,
+	Leaf: g0r358,
+	Kids: g0r491{len:2,cap:2},
+	Vals: g0r492{len:3,cap:3},
+	Arr: [
+		112,
+		734179953,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 112,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: g0r493,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r122 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 113,
+		B: "meta",
+	},
+	Name: "n113",
+	Next: g0r123,
+	Leaf: g0r255,
+	Kids: g0r494{len:2,cap:2},
+	Vals: g0r495{len:3,cap:3},
+	Arr: [
+		113,
+		4143948357,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 113,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r123 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 114,
+		B: "meta",
+	},
+	Name: "n114",
+	Next: g0r124,
+	Leaf: g0r243,
+	Kids: g0r496{len:2,cap:2},
+	Vals: g0r497{len:3,cap:3},
+	Arr: [
+		114,
+		2209089880,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 114,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r56).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r124 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 115,
+		B: "meta",
+	},
+	Name: "n115",
+	Next: g0r125,
+	Leaf: g0r222,
+	Kids: g0r498{len:2,cap:2},
+	Vals: g0r499{len:3,cap:3},
+	Arr: [
+		115,
+		1603349785,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 115,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r335},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 115,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r125 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 116,
+		B: "meta",
+	},
+	Name: "n116",
+	Next: g0r126,
+	Leaf: g0r214,
+	Kids: g0r500{len:2,cap:2},
+	Vals: g0r501{len:3,cap:3},
+	Arr: [
+		116,
+		719731864,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 116,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r126 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 117,
+		B: "meta",
+	},
+	Name: "n117",
+	Next: g0r127,
+	Leaf: g0r329,
+	Kids: g0r502{len:2,cap:2},
+	Vals: g0r503{len:3,cap:3},
+	Arr: [
+		117,
+		1948775496,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 117,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r180).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r127 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 118,
+		B: "meta",
+	},
+	Name: "n118",
+	Next: g0r128,
+	Leaf: g0r222,
+	Kids: g0r504{len:2,cap:2},
+	Vals: g0r505{len:3,cap:3},
+	Arr: [
+		118,
+		796220790,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 118,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r128 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 119,
+		B: "meta",
+	},
+	Name: "n119",
+	Next: g0r129,
+	Leaf: g0r393,
+	Kids: g0r506{len:2,cap:2},
+	Vals: g0r507{len:3,cap:3},
+	Arr: [
+		119,
+		4085889292,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 119,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: g0r508,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r129 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 120,
+		B: "meta",
+	},
+	Name: "n120",
+	Next: g0r130,
+	Leaf: g0r243,
+	Kids: g0r509{len:2,cap:2},
+	Vals: g0r510{len:3,cap:3},
+	Arr: [
+		120,
+		2209778287,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 120,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r199).Inner,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r240},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 120,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r130 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 121,
+		B: "meta",
+	},
+	Name: "n121",
+	Next: g0r131,
+	Leaf: g0r254,
+	Kids: g0r511{len:2,cap:2},
+	Vals: g0r512{len:3,cap:3},
+	Arr: [
+		121,
+		3921345121,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 121,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r131 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 122,
+		B: "meta",
+	},
+	Name: "n122",
+	Next: g0r132,
+	Leaf: g0r226,
+	Kids: g0r513{len:2,cap:2},
+	Vals: g0r514{len:3,cap:3},
+	Arr: [
+		122,
+		568183443,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 122,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r132 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 123,
+		B: "meta",
+	},
+	Name: "n123",
+	Next: g0r133,
+	Leaf: g0r223,
+	Kids: g0r515{len:2,cap:2},
+	Vals: g0r516{len:3,cap:3},
+	Arr: [
+		123,
+		2203031477,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 123,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r105).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r133 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 124,
+		B: "meta",
+	},
+	Name: "n124",
+	Next: g0r134,
+	Leaf: g0r325,
+	Kids: g0r517{len:2,cap:2},
+	Vals: g0r518{len:3,cap:3},
+	Arr: [
+		124,
+		676088003,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 124,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r134 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 125,
+		B: "meta",
+	},
+	Name: "n125",
+	Next: g0r135,
+	Leaf: g0r222,
+	Kids: g0r519{len:2,cap:2},
+	Vals: g0r520{len:3,cap:3},
+	Arr: [
+		125,
+		2691497562,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 125,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r243},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 125,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r135 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 126,
+		B: "meta",
+	},
+	Name: "n126",
+	Next: g0r136,
+	Leaf: g0r303,
+	Kids: g0r521{len:2,cap:2},
+	Vals: g0r522{len:3,cap:3},
+	Arr: [
+		126,
+		2554974142,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 126,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r73).Inner,
+	Any: nil,
+	Shape: nil,
+	M: g0r523,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r136 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 127,
+		B: "meta",
+	},
+	Name: "n127",
+	Next: g0r137,
+	Leaf: g0r325,
+	Kids: g0r524{len:2,cap:2},
+	Vals: g0r525{len:3,cap:3},
+	Arr: [
+		127,
+		3448230257,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 127,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r137 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 128,
+		B: "meta",
+	},
+	Name: "n128",
+	Next: g0r138,
+	Leaf: g0r443,
+	Kids: g0r526{len:2,cap:2},
+	Vals: g0r527{len:3,cap:3},
+	Arr: [
+		128,
+		3604418655,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 128,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r138 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 129,
+		B: "meta",
+	},
+	Name: "n129",
+	Next: g0r139,
+	Leaf: g0r326,
+	Kids: g0r528{len:2,cap:2},
+	Vals: g0r529{len:3,cap:3},
+	Arr: [
+		129,
+		3908355285,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 129,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r112).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r139 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 130,
+		B: "meta",
+	},
+	Name: "n130",
+	Next: g0r140,
+	Leaf: g0r208,
+	Kids: g0r530{len:2,cap:2},
+	Vals: g0r531{len:3,cap:3},
+	Arr: [
+		130,
+		704155717,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 130,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r329},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 130,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r140 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 131,
+		B: "meta",
+	},
+	Name: "n131",
+	Next: g0r141,
+	Leaf: g0r239,
+	Kids: g0r532{len:2,cap:2},
+	Vals: g0r533{len:3,cap:3},
+	Arr: [
+		131,
+		3031177517,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 131,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r141 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 132,
+		B: "meta",
+	},
+	Name: "n132",
+	Next: g0r142,
+	Leaf: g0r214,
+	Kids: g0r534{len:2,cap:2},
+	Vals: g0r535{len:3,cap:3},
+	Arr: [
+		132,
+		409577642,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 132,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r139).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r142 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 133,
+		B: "meta",
+	},
+	Name: "n133",
+	Next: g0r143,
+	Leaf: g0r316,
+	Kids: g0r536{len:2,cap:2},
+	Vals: g0r537{len:3,cap:3},
+	Arr: [
+		133,
+		3931327798,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 133,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: g0r538,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r143 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 134,
+		B: "meta",
+	},
+	Name: "n134",
+	Next: g0r144,
+	Leaf: g0r539,
+	Kids: g0r540{len:2,cap:2},
+	Vals: g0r541{len:3,cap:3},
+	Arr: [
+		134,
+		2926456462,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 134,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r144 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 135,
+		B: "meta",
+	},
+	Name: "n135",
+	Next: g0r145,
+	Leaf: g0r380,
+	Kids: g0r542{len:2,cap:2},
+	Vals: g0r543{len:3,cap:3},
+	Arr: [
+		135,
+		3081141899,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 135,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r23).Inner,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r274},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 135,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r145 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 136,
+		B: "meta",
+	},
+	Name: "n136",
+	Next: g0r146,
+	Leaf: g0r335,
+	Kids: g0r544{len:2,cap:2},
+	Vals: g0r545{len:3,cap:3},
+	Arr: [
+		136,
+		3154091319,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 136,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r146 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 137,
+		B: "meta",
+	},
+	Name: "n137",
+	Next: g0r147,
+	Leaf: g0r325,
+	Kids: g0r546{len:2,cap:2},
+	Vals: g0r547{len:3,cap:3},
+	Arr: [
+		137,
+		6521212,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 137,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r147 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 138,
+		B: "meta",
+	},
+	Name: "n138",
+	Next: g0r148,
+	Leaf: g0r239,
+	Kids: g0r548{len:2,cap:2},
+	Vals: g0r549{len:3,cap:3},
+	Arr: [
+		138,
+		3651264447,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 138,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r50).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r148 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 139,
+		B: "meta",
+	},
+	Name: "n139",
+	Next: g0r149,
+	Leaf: g0r240,
+	Kids: g0r550{len:2,cap:2},
+	Vals: g0r551{len:3,cap:3},
+	Arr: [
+		139,
+		1686310099,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 139,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r149 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 140,
+		B: "meta",
+	},
+	Name: "n140",
+	Next: g0r150,
+	Leaf: g0r9,
+	Kids: g0r552{len:2,cap:2},
+	Vals: g0r553{len:3,cap:3},
+	Arr: [
+		140,
+		1042341602,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 140,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r264},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 140,
+		}},
+	M: g0r554,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r150 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 141,
+		B: "meta",
+	},
+	Name: "n141",
+	Next: g0r151,
+	Leaf: g0r298,
+	Kids: g0r555{len:2,cap:2},
+	Vals: g0r556{len:3,cap:3},
+	Arr: [
+		141,
+		541356572,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 141,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r111).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r151 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 142,
+		B: "meta",
+	},
+	Name: "n142",
+	Next: g0r152,
+	Leaf: g0r255,
+	Kids: g0r557{len:2,cap:2},
+	Vals: g0r558{len:3,cap:3},
+	Arr: [
+		142,
+		3172075072,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 142,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r152 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 143,
+		B: "meta",
+	},
+	Name: "n143",
+	Next: g0r153,
+	Leaf: g0r443,
+	Kids: g0r559{len:2,cap:2},
+	Vals: g0r560{len:3,cap:3},
+	Arr: [
+		143,
+		979005787,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 143,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r153 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 144,
+		B: "meta",
+	},
+	Name: "n144",
+	Next: g0r154,
+	Leaf: g0r214,
+	Kids: g0r561{len:2,cap:2},
+	Vals: g0r562{len:3,cap:3},
+	Arr: [
+		144,
+		3473225046,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 144,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r141).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r154 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 145,
+		B: "meta",
+	},
+	Name: "n145",
+	Next: g0r155,
+	Leaf: g0r236,
+	Kids: g0r563{len:2,cap:2},
+	Vals: g0r564{len:3,cap:3},
+	Arr: [
+		145,
+		1795966721,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 145,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r254},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 145,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r155 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 146,
+		B: "meta",
+	},
+	Name: "n146",
+	Next: g0r156,
+	Leaf: g0r208,
+	Kids: g0r565{len:2,cap:2},
+	Vals: g0r566{len:3,cap:3},
+	Arr: [
+		146,
+		3337962770,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 146,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r156 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 147,
+		B: "meta",
+	},
+	Name: "n147",
+	Next: g0r157,
+	Leaf: g0r393,
+	Kids: g0r567{len:2,cap:2},
+	Vals: g0r568{len:3,cap:3},
+	Arr: [
+		147,
+		2156780062,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 147,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r93).Inner,
+	Any: nil,
+	Shape: nil,
+	M: g0r569,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r157 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 148,
+		B: "meta",
+	},
+	Name: "n148",
+	Next: g0r158,
+	Leaf: g0r285,
+	Kids: g0r570{len:2,cap:2},
+	Vals: g0r571{len:3,cap:3},
+	Arr: [
+		148,
+		312357464,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 148,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r158 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 149,
+		B: "meta",
+	},
+	Name: "n149",
+	Next: g0r159,
+	Leaf: g0r230,
+	Kids: g0r572{len:2,cap:2},
+	Vals: g0r573{len:3,cap:3},
+	Arr: [
+		149,
+		2821325619,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 149,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r159 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 150,
+		B: "meta",
+	},
+	Name: "n150",
+	Next: g0r160,
+	Leaf: g0r233,
+	Kids: g0r574{len:2,cap:2},
+	Vals: g0r575{len:3,cap:3},
+	Arr: [
+		150,
+		1748339158,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 150,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r192).Inner,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r326},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 150,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r160 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 151,
+		B: "meta",
+	},
+	Name: "n151",
+	Next: g0r161,
+	Leaf: g0r329,
+	Kids: g0r576{len:2,cap:2},
+	Vals: g0r577{len:3,cap:3},
+	Arr: [
+		151,
+		817923364,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 151,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r161 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 152,
+		B: "meta",
+	},
+	Name: "n152",
+	Next: g0r162,
+	Leaf: g0r298,
+	Kids: g0r578{len:2,cap:2},
+	Vals: g0r579{len:3,cap:3},
+	Arr: [
+		152,
+		463706835,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 152,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r162 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 153,
+		B: "meta",
+	},
+	Name: "n153",
+	Next: g0r163,
+	Leaf: g0r375,
+	Kids: g0r580{len:2,cap:2},
+	Vals: g0r581{len:3,cap:3},
+	Arr: [
+		153,
+		3035683909,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 153,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r178).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r163 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 154,
+		B: "meta",
+	},
+	Name: "n154",
+	Next: g0r164,
+	Leaf: g0r388,
+	Kids: g0r582{len:2,cap:2},
+	Vals: g0r583{len:3,cap:3},
+	Arr: [
+		154,
+		1908925594,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 154,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: g0r584,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r164 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 155,
+		B: "meta",
+	},
+	Name: "n155",
+	Next: g0r165,
+	Leaf: g0r358,
+	Kids: g0r585{len:2,cap:2},
+	Vals: g0r586{len:3,cap:3},
+	Arr: [
+		155,
+		3138832714,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 155,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r329},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 155,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r165 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 156,
+		B: "meta",
+	},
+	Name: "n156",
+	Next: g0r166,
+	Leaf: g0r279,
+	Kids: g0r587{len:2,cap:2},
+	Vals: g0r588{len:3,cap:3},
+	Arr: [
+		156,
+		3637670624,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 156,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r106).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r166 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 157,
+		B: "meta",
+	},
+	Name: "n157",
+	Next: g0r167,
+	Leaf: g0r366,
+	Kids: g0r589{len:2,cap:2},
+	Vals: g0r590{len:3,cap:3},
+	Arr: [
+		157,
+		4034736354,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 157,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r167 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 158,
+		B: "meta",
+	},
+	Name: "n158",
+	Next: g0r8,
+	Leaf: g0r425,
+	Kids: g0r591{len:2,cap:2},
+	Vals: g0r592{len:3,cap:3},
+	Arr: [
+		158,
+		3669315100,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 158,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r168 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 160,
+		B: "meta",
+	},
+	Name: "n160",
+	Next: g0r169,
+	Leaf: g0r303,
+	Kids: g0r595{len:2,cap:2},
+	Vals: g0r596{len:3,cap:3},
+	Arr: [
+		160,
+		3643453210,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 160,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r358},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 160,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r169 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 161,
+		B: "meta",
+	},
+	Name: "n161",
+	Next: g0r170,
+	Leaf: g0r380,
+	Kids: g0r597{len:2,cap:2},
+	Vals: g0r598{len:3,cap:3},
+	Arr: [
+		161,
+		91704080,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 161,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: g0r599,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r170 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 162,
+		B: "meta",
+	},
+	Name: "n162",
+	Next: g0r171,
+	Leaf: g0r248,
+	Kids: g0r600{len:2,cap:2},
+	Vals: g0r601{len:3,cap:3},
+	Arr: [
+		162,
+		3275467727,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 162,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r93).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r171 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 163,
+		B: "meta",
+	},
+	Name: "n163",
+	Next: g0r172,
+	Leaf: g0r380,
+	Kids: g0r602{len:2,cap:2},
+	Vals: g0r603{len:3,cap:3},
+	Arr: [
+		163,
+		4209895551,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 163,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r172 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 164,
+		B: "meta",
+	},
+	Name: "n164",
+	Next: g0r173,
+	Leaf: g0r284,
+	Kids: g0r604{len:2,cap:2},
+	Vals: g0r605{len:3,cap:3},
+	Arr: [
+		164,
+		1996942027,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 164,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r173 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 165,
+		B: "meta",
+	},
+	Name: "n165",
+	Next: g0r174,
+	Leaf: g0r255,
+	Kids: g0r606{len:2,cap:2},
+	Vals: g0r607{len:3,cap:3},
+	Arr: [
+		165,
+		2780750222,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 165,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r53).Inner,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r222},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 165,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r174 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 166,
+		B: "meta",
+	},
+	Name: "n166",
+	Next: g0r175,
+	Leaf: g0r255,
+	Kids: g0r608{len:2,cap:2},
+	Vals: g0r609{len:3,cap:3},
+	Arr: [
+		166,
+		1830173112,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 166,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r175 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 167,
+		B: "meta",
+	},
+	Name: "n167",
+	Next: g0r176,
+	Leaf: g0r316,
+	Kids: g0r610{len:2,cap:2},
+	Vals: g0r611{len:3,cap:3},
+	Arr: [
+		167,
+		1086986687,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 167,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r176 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 168,
+		B: "meta",
+	},
+	Name: "n168",
+	Next: g0r177,
+	Leaf: g0r5,
+	Kids: g0r612{len:2,cap:2},
+	Vals: g0r613{len:3,cap:3},
+	Arr: [
+		168,
+		3389923341,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 168,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r154).Inner,
+	Any: nil,
+	Shape: nil,
+	M: g0r614,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r177 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 169,
+		B: "meta",
+	},
+	Name: "n169",
+	Next: g0r178,
+	Leaf: g0r418,
+	Kids: g0r615{len:2,cap:2},
+	Vals: g0r616{len:3,cap:3},
+	Arr: [
+		169,
+		757079322,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 169,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r178 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 170,
+		B: "meta",
+	},
+	Name: "n170",
+	Next: g0r179,
+	Leaf: g0r279,
+	Kids: g0r617{len:2,cap:2},
+	Vals: g0r618{len:3,cap:3},
+	Arr: [
+		170,
+		4255805455,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 170,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r248},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 170,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r179 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 171,
+		B: "meta",
+	},
+	Name: "n171",
+	Next: g0r180,
+	Leaf: g0r306,
+	Kids: g0r619{len:2,cap:2},
+	Vals: g0r620{len:3,cap:3},
+	Arr: [
+		171,
+		3793239753,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 171,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r94).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r180 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 172,
+		B: "meta",
+	},
+	Name: "n172",
+	Next: g0r181,
+	Leaf: g0r240,
+	Kids: g0r621{len:2,cap:2},
+	Vals: g0r622{len:3,cap:3},
+	Arr: [
+		172,
+		2328268971,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 172,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r181 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 173,
+		B: "meta",
+	},
+	Name: "n173",
+	Next: g0r182,
+	Leaf: g0r230,
+	Kids: g0r623{len:2,cap:2},
+	Vals: g0r624{len:3,cap:3},
+	Arr: [
+		173,
+		4209188199,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 173,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r182 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 174,
+		B: "meta",
+	},
+	Name: "n174",
+	Next: g0r183,
+	Leaf: g0r312,
+	Kids: g0r625{len:2,cap:2},
+	Vals: g0r626{len:3,cap:3},
+	Arr: [
+		174,
+		3468580700,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 174,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r127).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r183 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 175,
+		B: "meta",
+	},
+	Name: "n175",
+	Next: g0r184,
+	Leaf: g0r285,
+	Kids: g0r627{len:2,cap:2},
+	Vals: g0r628{len:3,cap:3},
+	Arr: [
+		175,
+		1460111333,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 175,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r285},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 175,
+		}},
+	M: g0r629,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r184 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 176,
+		B: "meta",
+	},
+	Name: "n176",
+	Next: g0r185,
+	Leaf: g0r267,
+	Kids: g0r630{len:2,cap:2},
+	Vals: g0r631{len:3,cap:3},
+	Arr: [
+		176,
+		431659986,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 176,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r185 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 177,
+		B: "meta",
+	},
+	Name: "n177",
+	Next: g0r186,
+	Leaf: g0r325,
+	Kids: g0r632{len:2,cap:2},
+	Vals: g0r633{len:3,cap:3},
+	Arr: [
+		177,
+		2961485985,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 177,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r12).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r186 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 178,
+		B: "meta",
+	},
+	Name: "n178",
+	Next: g0r187,
+	Leaf: g0r312,
+	Kids: g0r634{len:2,cap:2},
+	Vals: g0r635{len:3,cap:3},
+	Arr: [
+		178,
+		2635387343,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 178,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r187 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 179,
+		B: "meta",
+	},
+	Name: "n179",
+	Next: g0r188,
+	Leaf: g0r303,
+	Kids: g0r636{len:2,cap:2},
+	Vals: g0r637{len:3,cap:3},
+	Arr: [
+		179,
+		3603202182,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 179,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r188 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 180,
+		B: "meta",
+	},
+	Name: "n180",
+	Next: g0r189,
+	Leaf: g0r342,
+	Kids: g0r638{len:2,cap:2},
+	Vals: g0r639{len:3,cap:3},
+	Arr: [
+		180,
+		588112129,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 180,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r152).Inner,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r214},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 180,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r189 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 181,
+		B: "meta",
+	},
+	Name: "n181",
+	Next: g0r190,
+	Leaf: g0r325,
+	Kids: g0r640{len:2,cap:2},
+	Vals: g0r641{len:3,cap:3},
+	Arr: [
+		181,
+		2130936794,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 181,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r190 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 182,
+		B: "meta",
+	},
+	Name: "n182",
+	Next: g0r191,
+	Leaf: g0r388,
+	Kids: g0r642{len:2,cap:2},
+	Vals: g0r643{len:3,cap:3},
+	Arr: [
+		182,
+		3558723096,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 182,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: g0r644,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r191 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 183,
+		B: "meta",
+	},
+	Name: "n183",
+	Next: g0r192,
+	Leaf: g0r284,
+	Kids: g0r645{len:2,cap:2},
+	Vals: g0r646{len:3,cap:3},
+	Arr: [
+		183,
+		477189385,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 183,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r89).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r192 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 184,
+		B: "meta",
+	},
+	Name: "n184",
+	Next: g0r193,
+	Leaf: g0r647,
+	Kids: g0r648{len:2,cap:2},
+	Vals: g0r649{len:3,cap:3},
+	Arr: [
+		184,
+		970751530,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 184,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r193 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 185,
+		B: "meta",
+	},
+	Name: "n185",
+	Next: g0r194,
+	Leaf: g0r236,
+	Kids: g0r650{len:2,cap:2},
+	Vals: g0r651{len:3,cap:3},
+	Arr: [
+		185,
+		1722723019,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 185,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r279},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 185,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r194 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 186,
+		B: "meta",
+	},
+	Name: "n186",
+	Next: g0r195,
+	Leaf: g0r326,
+	Kids: g0r652{len:2,cap:2},
+	Vals: g0r653{len:3,cap:3},
+	Arr: [
+		186,
+		4217081031,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 186,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r204).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r195 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 187,
+		B: "meta",
+	},
+	Name: "n187",
+	Next: g0r196,
+	Leaf: g0r329,
+	Kids: g0r654{len:2,cap:2},
+	Vals: g0r655{len:3,cap:3},
+	Arr: [
+		187,
+		3152269914,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 187,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r196 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 188,
+		B: "meta",
+	},
+	Name: "n188",
+	Next: g0r197,
+	Leaf: g0r329,
+	Kids: g0r656{len:2,cap:2},
+	Vals: g0r657{len:3,cap:3},
+	Arr: [
+		188,
+		3639138066,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 188,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r197 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 189,
+		B: "meta",
+	},
+	Name: "n189",
+	Next: g0r198,
+	Leaf: g0r325,
+	Kids: g0r658{len:2,cap:2},
+	Vals: g0r659{len:3,cap:3},
+	Arr: [
+		189,
+		486672984,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 189,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r78).Inner,
+	Any: nil,
+	Shape: nil,
+	M: g0r660,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r198 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 190,
+		B: "meta",
+	},
+	Name: "n190",
+	Next: g0r199,
+	Leaf: g0r270,
+	Kids: g0r661{len:2,cap:2},
+	Vals: g0r662{len:3,cap:3},
+	Arr: [
+		190,
+		2943672993,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 190,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r255},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 190,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r199 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 191,
+		B: "meta",
+	},
+	Name: "n191",
+	Next: g0r200,
+	Leaf: g0r366,
+	Kids: g0r663{len:2,cap:2},
+	Vals: g0r664{len:3,cap:3},
+	Arr: [
+		191,
+		687935132,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 191,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r200 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 192,
+		B: "meta",
+	},
+	Name: "n192",
+	Next: g0r201,
+	Leaf: g0r279,
+	Kids: g0r665{len:2,cap:2},
+	Vals: g0r666{len:3,cap:3},
+	Arr: [
+		192,
+		41165276,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 192,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r184).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r201 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 193,
+		B: "meta",
+	},
+	Name: "n193",
+	Next: g0r202,
+	Leaf: g0r329,
+	Kids: g0r667{len:2,cap:2},
+	Vals: g0r668{len:3,cap:3},
+	Arr: [
+		193,
+		1583901210,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 193,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r202 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 194,
+		B: "meta",
+	},
+	Name: "n194",
+	Next: g0r203,
+	Leaf: g0r306,
+	Kids: g0r669{len:2,cap:2},
+	Vals: g0r670{len:3,cap:3},
+	Arr: [
+		194,
+		2014103908,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 194,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r203 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 195,
+		B: "meta",
+	},
+	Name: "n195",
+	Next: g0r204,
+	Leaf: g0r248,
+	Kids: g0r671{len:2,cap:2},
+	Vals: g0r672{len:3,cap:3},
+	Arr: [
+		195,
+		2674611115,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 195,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r93).Inner,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r358},
+	Shape: interface[g0t6=statefixture.Circle]{struct[g0t6=statefixture.Circle]{
+			R: 195,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r204 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 196,
+		B: "meta",
+	},
+	Name: "n196",
+	Next: g0r205,
+	Leaf: g0r226,
+	Kids: g0r673{len:2,cap:2},
+	Vals: g0r674{len:3,cap:3},
+	Arr: [
+		196,
+		985838341,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 196,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: g0r675,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r205 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 197,
+		B: "meta",
+	},
+	Name: "n197",
+	Next: g0r206,
+	Leaf: g0r366,
+	Kids: g0r676{len:2,cap:2},
+	Vals: g0r677{len:3,cap:3},
+	Arr: [
+		197,
+		234854659,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 197,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r206 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 198,
+		B: "meta",
+	},
+	Name: "n198",
+	Next: g0r207,
+	Leaf: g0r366,
+	Kids: g0r678{len:2,cap:2},
+	Vals: g0r679{len:3,cap:3},
+	Arr: [
+		198,
+		3064896388,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 198,
+		Self: nil,
+	},
+	InnerPtr: (*g0t2=statefixture.Node)(g0r22).Inner,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r207 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: 199,
+		B: "meta",
+	},
+	Name: "n199",
+	Next: g0r2,
+	Leaf: g0r267,
+	Kids: g0r680{len:2,cap:2},
+	Vals: g0r681{len:3,cap:3},
+	Arr: [
+		199,
+		3177779311,
+		7,
+	],
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: 199,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: nil,
+	Shape: nil,
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r208 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l22",
+	C128: 1.500000+-2.000000i,
+}
+g0r209 = [
+	g0r141,
+	g0r97,
+]
+g0r210 = [
+	1,
+	570368816,
+	-1,
+]
+g0r211 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l47",
+	C128: 1.500000+-2.000000i,
+}
+g0r212 = [
+	g0r165,
+	g0r155,
+]
+g0r213 = [
+	2,
+	521617046,
+	-2,
+]
+g0r214 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l25",
+	C128: 1.500000+-2.000000i,
+}
+g0r215 = [
+	g0r137,
+	g0r50,
+]
+g0r216 = [
+	3,
+	314478343,
+	-3,
+]
+g0r217 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l1",
+	C128: 1.500000+-2.000000i,
+}
+g0r218 = [
+	g0r156,
+	g0r172,
+]
+g0r219 = [
+	4,
+	1433953210,
+	-4,
+]
+g0r220 = [
+	g0r109,
+	g0r4,
+]
+g0r221 = [
+	5,
+	1978998645,
+	-5,
+]
+g0r222 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l33",
+	C128: 1.500000+-2.000000i,
+}
+g0r223 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l30",
+	C128: 1.500000+-2.000000i,
+}
+g0r224 = [
+	g0r84,
+	g0r188,
+]
+g0r225 = [
+	6,
+	4068226746,
+	-6,
+]
+g0r226 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l42",
+	C128: 1.500000+-2.000000i,
+}
+g0r227 = [
+	g0r19,
+	g0r135,
+]
+g0r228 = [
+	7,
+	1659973128,
+	-7,
+]
+g0r229 = map{
+	"k": 7,
+}
+g0r230 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l21",
+	C128: 1.500000+-2.000000i,
+}
+g0r231 = [
+	g0r186,
+	g0r172,
+]
+g0r232 = [
+	8,
+	4052286596,
+	-8,
+]
+g0r233 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l41",
+	C128: 1.500000+-2.000000i,
+}
+g0r234 = [
+	g0r36,
+	g0r126,
+]
+g0r235 = [
+	9,
+	3833624633,
+	-9,
+]
+g0r236 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l48",
+	C128: 1.500000+-2.000000i,
+}
+g0r237 = [
+	g0r118,
+	g0r90,
+]
+g0r238 = [
+	10,
+	3581900425,
+	-10,
+]
+g0r239 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l23",
+	C128: 1.500000+-2.000000i,
+}
+g0r240 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l36",
+	C128: 1.500000+-2.000000i,
+}
+g0r241 = [
+	g0r55,
+	g0r172,
+]
+g0r242 = [
+	11,
+	3363243507,
+	-11,
+]
+g0r243 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l27",
+	C128: 1.500000+-2.000000i,
+}
+g0r244 = [
+	g0r179,
+	g0r77,
+]
+g0r245 = [
+	12,
+	3154108127,
+	-12,
+]
+g0r246 = [
+	g0r77,
+	g0r41,
+]
+g0r247 = [
+	13,
+	376750696,
+	-13,
+]
+g0r248 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l14",
+	C128: 1.500000+-2.000000i,
+}
+g0r249 = [
+	g0r91,
+	g0r135,
+]
+g0r250 = [
+	14,
+	994265031,
+	-14,
+]
+g0r251 = map{
+	"k": 14,
+}
+g0r252 = [
+	g0r64,
+	g0r73,
+]
+g0r253 = [
+	15,
+	760409010,
+	-15,
+]
+g0r254 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l10",
+	C128: 1.500000+-2.000000i,
+}
+g0r255 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l26",
+	C128: 1.500000+-2.000000i,
+}
+g0r256 = [
+	g0r202,
+	g0r69,
+]
+g0r257 = [
+	16,
+	2599158306,
+	-16,
+]
+g0r258 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l19",
+	C128: 1.500000+-2.000000i,
+}
+g0r259 = [
+	g0r154,
+	g0r188,
+]
+g0r260 = [
+	17,
+	3564550364,
+	-17,
+]
+g0r261 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l20",
+	C128: 1.500000+-2.000000i,
+}
+g0r262 = [
+	g0r165,
+	g0r72,
+]
+g0r263 = [
+	18,
+	770085244,
+	-18,
+]
+g0r264 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l5",
+	C128: 1.500000+-2.000000i,
+}
+g0r265 = [
+	g0r182,
+	g0r92,
+]
+g0r266 = [
+	19,
+	2141262303,
+	-19,
+]
+g0r267 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l24",
+	C128: 1.500000+-2.000000i,
+}
+g0r268 = [
+	g0r118,
+	g0r27,
+]
+g0r269 = [
+	20,
+	4026651310,
+	-20,
+]
+g0r270 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l28",
+	C128: 1.500000+-2.000000i,
+}
+g0r271 = [
+	g0r107,
+	g0r153,
+]
+g0r272 = [
+	21,
+	1346453576,
+	-21,
+]
+g0r273 = map{
+	"k": 21,
+}
+g0r274 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l2",
+	C128: 1.500000+-2.000000i,
+}
+g0r275 = [
+	g0r196,
+	g0r45,
+]
+g0r276 = [
+	22,
+	3514234043,
+	-22,
+]
+g0r277 = [
+	g0r100,
+	g0r195,
+]
+g0r278 = [
+	23,
+	2863608117,
+	-23,
+]
+g0r279 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l3",
+	C128: 1.500000+-2.000000i,
+}
+g0r280 = [
+	g0r178,
+	g0r135,
+]
+g0r281 = [
+	24,
+	2959006556,
+	-24,
+]
+g0r282 = [
+	g0r93,
+	g0r96,
+]
+g0r283 = [
+	25,
+	519868773,
+	-25,
+]
+g0r284 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l45",
+	C128: 1.500000+-2.000000i,
+}
+g0r285 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l37",
+	C128: 1.500000+-2.000000i,
+}
+g0r286 = [
+	g0r150,
+	g0r55,
+]
+g0r287 = [
+	26,
+	4055108847,
+	-26,
+]
+g0r288 = [
+	g0r185,
+	g0r171,
+]
+g0r289 = [
+	27,
+	672485556,
+	-27,
+]
+g0r290 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l8",
+	C128: 1.500000+-2.000000i,
+}
+g0r291 = [
+	g0r64,
+	g0r78,
+]
+g0r292 = [
+	28,
+	1230111791,
+	-28,
+]
+g0r293 = map{
+	"k": 28,
+}
+g0r294 = [
+	g0r16,
+	g0r197,
+]
+g0r295 = [
+	29,
+	571189644,
+	-29,
+]
+g0r296 = [
+	g0r134,
+	g0r90,
+]
+g0r297 = [
+	30,
+	132599969,
+	-30,
+]
+g0r298 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l17",
+	C128: 1.500000+-2.000000i,
+}
+g0r299 = [
+	g0r181,
+	g0r164,
+]
+g0r300 = [
+	31,
+	2248146049,
+	-31,
+]
+g0r301 = [
+	g0r113,
+	g0r136,
+]
+g0r302 = [
+	32,
+	4214451997,
+	-32,
+]
+g0r303 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l40",
+	C128: 1.500000+-2.000000i,
+}
+g0r304 = [
+	g0r157,
+	g0r50,
+]
+g0r305 = [
+	33,
+	1757623697,
+	-33,
+]
+g0r306 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l0",
+	C128: 1.500000+-2.000000i,
+}
+g0r307 = [
+	g0r31,
+	g0r88,
+]
+g0r308 = [
+	34,
+	2398879297,
+	-34,
+]
+g0r309 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l12",
+	C128: 1.500000+-2.000000i,
+}
+g0r310 = [
+	g0r37,
+	g0r54,
+]
+g0r311 = [
+	35,
+	1827230775,
+	-35,
+]
+g0r312 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l31",
+	C128: 1.500000+-2.000000i,
+}
+g0r313 = map{
+	"k": 35,
+}
+g0r314 = [
+	g0r116,
+	g0r28,
+]
+g0r315 = [
+	36,
+	303887013,
+	-36,
+]
+g0r316 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l49",
+	C128: 1.500000+-2.000000i,
+}
+g0r317 = [
+	g0r138,
+	g0r205,
+]
+g0r318 = [
+	37,
+	2986682976,
+	-37,
+]
+g0r319 = [
+	g0r49,
+	g0r202,
+]
+g0r320 = [
+	38,
+	738680682,
+	-38,
+]
+g0r321 = [
+	g0r171,
+	g0r59,
+]
+g0r322 = [
+	39,
+	885060858,
+	-39,
+]
+g0r323 = [
+	g0r171,
+	g0r18,
+]
+g0r324 = [
+	40,
+	1346831915,
+	-40,
+]
+g0r325 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l46",
+	C128: 1.500000+-2.000000i,
+}
+g0r326 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l6",
+	C128: 1.500000+-2.000000i,
+}
+g0r327 = [
+	g0r61,
+	g0r81,
+]
+g0r328 = [
+	41,
+	273063780,
+	-41,
+]
+g0r329 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l4",
+	C128: 1.500000+-2.000000i,
+}
+g0r330 = [
+	g0r154,
+	g0r149,
+]
+g0r331 = [
+	42,
+	4276803677,
+	-42,
+]
+g0r332 = map{
+	"k": 42,
+}
+g0r333 = [
+	g0r21,
+	g0r70,
+]
+g0r334 = [
+	43,
+	683048053,
+	-43,
+]
+g0r335 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l16",
+	C128: 1.500000+-2.000000i,
+}
+g0r336 = [
+	g0r166,
+	g0r126,
+]
+g0r337 = [
+	44,
+	182808107,
+	-44,
+]
+g0r338 = [
+	g0r190,
+	g0r140,
+]
+g0r339 = [
+	45,
+	3159654332,
+	-45,
+]
+g0r340 = [
+	g0r177,
+	g0r60,
+]
+g0r341 = [
+	46,
+	2503438671,
+	-46,
+]
+g0r342 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l35",
+	C128: 1.500000+-2.000000i,
+}
+g0r343 = [
+	g0r137,
+	g0r49,
+]
+g0r344 = [
+	47,
+	3812846640,
+	-47,
+]
+g0r345 = [
+	g0r32,
+	g0r22,
+]
+g0r346 = [
+	48,
+	2024652830,
+	-48,
+]
+g0r347 = [
+	g0r82,
+	g0r177,
+]
+g0r348 = [
+	49,
+	3601446030,
+	-49,
+]
+g0r349 = map{
+	"k": 49,
+}
+g0r350 = [
+	g0r57,
+	g0r106,
+]
+g0r351 = [
+	50,
+	2301543924,
+	-50,
+]
+g0r352 = [
+	g0r49,
+	g0r79,
+]
+g0r353 = [
+	51,
+	1226524907,
+	-51,
+]
+g0r354 = [
+	g0r141,
+	g0r20,
+]
+g0r355 = [
+	52,
+	3162125029,
+	-52,
+]
+g0r356 = [
+	g0r64,
+	g0r157,
+]
+g0r357 = [
+	53,
+	4200897534,
+	-53,
+]
+g0r358 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l18",
+	C128: 1.500000+-2.000000i,
+}
+g0r359 = [
+	g0r125,
+	g0r203,
+]
+g0r360 = [
+	54,
+	599033075,
+	-54,
+]
+g0r361 = [
+	g0r155,
+	g0r129,
+]
+g0r362 = [
+	55,
+	4084595269,
+	-55,
+]
+g0r363 = [
+	g0r125,
+	g0r185,
+]
+g0r364 = [
+	56,
+	727685232,
+	-56,
+]
+g0r365 = map{
+	"k": 56,
+}
+g0r366 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l39",
+	C128: 1.500000+-2.000000i,
+}
+g0r367 = [
+	g0r123,
+	g0r139,
+]
+g0r368 = [
+	57,
+	2020455061,
+	-57,
+]
+g0r369 = [
+	g0r119,
+	g0r34,
+]
+g0r370 = [
+	58,
+	1779273494,
+	-58,
+]
+g0r371 = [
+	g0r156,
+	g0r203,
+]
+g0r372 = [
+	59,
+	785499682,
+	-59,
+]
+g0r373 = [
+	g0r118,
+	g0r75,
+]
+g0r374 = [
+	60,
+	467178686,
+	-60,
+]
+g0r375 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l43",
+	C128: 1.500000+-2.000000i,
+}
+g0r376 = [
+	g0r150,
+	g0r14,
+]
+g0r377 = [
+	61,
+	2053169032,
+	-61,
+]
+g0r378 = [
+	g0r82,
+	g0r17,
+]
+g0r379 = [
+	62,
+	1705397765,
+	-62,
+]
+g0r380 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l9",
+	C128: 1.500000+-2.000000i,
+}
+g0r381 = [
+	g0r176,
+	g0r18,
+]
+g0r382 = [
+	63,
+	2521733750,
+	-63,
+]
+g0r383 = map{
+	"k": 63,
+}
+g0r384 = [
+	g0r177,
+	g0r42,
+]
+g0r385 = [
+	64,
+	1359517268,
+	-64,
+]
+g0r386 = [
+	g0r160,
+	g0r140,
+]
+g0r387 = [
+	65,
+	515111065,
+	-65,
+]
+g0r388 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l7",
+	C128: 1.500000+-2.000000i,
+}
+g0r389 = [
+	g0r108,
+	g0r88,
+]
+g0r390 = [
+	66,
+	359999079,
+	-66,
+]
+g0r391 = [
+	g0r29,
+	g0r17,
+]
+g0r392 = [
+	67,
+	2443518593,
+	-67,
+]
+g0r393 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l32",
+	C128: 1.500000+-2.000000i,
+}
+g0r394 = [
+	g0r155,
+	g0r90,
+]
+g0r395 = [
+	68,
+	3950242393,
+	-68,
+]
+g0r396 = [
+	g0r108,
+	g0r58,
+]
+g0r397 = [
+	69,
+	2070288241,
+	-69,
+]
+g0r398 = [
+	g0r189,
+	g0r107,
+]
+g0r399 = [
+	70,
+	1654523872,
+	-70,
+]
+g0r400 = map{
+	"k": 70,
+}
+g0r401 = [
+	g0r143,
+	g0r179,
+]
+g0r402 = [
+	71,
+	1916607229,
+	-71,
+]
+g0r403 = [
+	g0r112,
+	g0r22,
+]
+g0r404 = [
+	72,
+	140046544,
+	-72,
+]
+g0r405 = [
+	g0r43,
+	g0r151,
+]
+g0r406 = [
+	73,
+	87755055,
+	-73,
+]
+g0r407 = [
+	g0r203,
+	g0r44,
+]
+g0r408 = [
+	74,
+	1040446878,
+	-74,
+]
+g0r409 = [
+	g0r170,
+	g0r135,
+]
+g0r410 = [
+	75,
+	3907086546,
+	-75,
+]
+g0r411 = [
+	g0r174,
+	g0r157,
+]
+g0r412 = [
+	76,
+	2654036898,
+	-76,
+]
+g0r413 = [
+	g0r64,
+	g0r17,
+]
+g0r414 = [
+	77,
+	1939242709,
+	-77,
+]
+g0r415 = map{
+	"k": 77,
+}
+g0r416 = [
+	g0r43,
+	g0r100,
+]
+g0r417 = [
+	78,
+	3013543674,
+	-78,
+]
+g0r418 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l44",
+	C128: 1.500000+-2.000000i,
+}
+g0r419 = [
+	g0r160,
+	g0r46,
+]
+g0r420 = [
+	79,
+	1310320586,
+	-79,
+]
+g0r421 = [
+	g0r197,
+	g0r53,
+]
+g0r422 = [
+	80,
+	1994987080,
+	-80,
+]
+g0r423 = [
+	g0r197,
+	g0r2,
+]
+g0r424 = [
+	81,
+	3790884883,
+	-81,
+]
+g0r425 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l34",
+	C128: 1.500000+-2.000000i,
+}
+g0r426 = [
+	g0r2,
+	g0r139,
+]
+g0r427 = [
+	82,
+	1887319644,
+	-82,
+]
+g0r428 = [
+	g0r112,
+	g0r147,
+]
+g0r429 = [
+	83,
+	4007045091,
+	-83,
+]
+g0r430 = [
+	g0r148,
+	g0r14,
+]
+g0r431 = [
+	84,
+	1563115742,
+	-84,
+]
+g0r432 = map{
+	"k": 84,
+}
+g0r433 = [
+	g0r121,
+	g0r77,
+]
+g0r434 = [
+	85,
+	4181252702,
+	-85,
+]
+g0r435 = [
+	g0r2,
+	g0r26,
+]
+g0r436 = [
+	86,
+	3479824453,
+	-86,
+]
+g0r437 = [
+	g0r135,
+	g0r165,
+]
+g0r438 = [
+	87,
+	837914080,
+	-87,
+]
+g0r439 = [
+	g0r123,
+	g0r162,
+]
+g0r440 = [
+	88,
+	3471104194,
+	-88,
+]
+g0r441 = [
+	g0r138,
+	g0r151,
+]
+g0r442 = [
+	89,
+	329410601,
+	-89,
+]
+g0r443 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l15",
+	C128: 1.500000+-2.000000i,
+}
+g0r444 = [
+	g0r58,
+	g0r90,
+]
+g0r445 = [
+	90,
+	807274862,
+	-90,
+]
+g0r446 = [
+	g0r201,
+	g0r107,
+]
+g0r447 = [
+	91,
+	3089455140,
+	-91,
+]
+g0r448 = map{
+	"k": 91,
+}
+g0r449 = [
+	g0r91,
+	g0r21,
+]
+g0r450 = [
+	92,
+	851908545,
+	-92,
+]
+g0r451 = [
+	g0r38,
+	g0r129,
+]
+g0r452 = [
+	93,
+	1188101442,
+	-93,
+]
+g0r453 = [
+	g0r108,
+	g0r39,
+]
+g0r454 = [
+	94,
+	2458083952,
+	-94,
+]
+g0r455 = [
+	g0r85,
+	g0r39,
+]
+g0r456 = [
+	95,
+	2923860816,
+	-95,
+]
+g0r457 = [
+	g0r65,
+	g0r67,
+]
+g0r458 = [
+	96,
+	1388216609,
+	-96,
+]
+g0r459 = [
+	g0r49,
+	g0r26,
+]
+g0r460 = [
+	97,
+	31759407,
+	-97,
+]
+g0r461 = [
+	g0r67,
+	g0r152,
+]
+g0r462 = [
+	98,
+	1618217471,
+	-98,
+]
+g0r463 = map{
+	"k": 98,
+}
+g0r464 = [
+	g0r4,
+	g0r70,
+]
+g0r465 = [
+	99,
+	1977496654,
+	-99,
+]
+g0r466 = [
+	g0r48,
+	g0r163,
+]
+g0r467 = [
+	100,
+	1773697611,
+	-100,
+]
+g0r468 = [
+	g0r60,
+	g0r81,
+]
+g0r469 = [
+	101,
+	2275667592,
+	-101,
+]
+g0r470 = [
+	g0r129,
+	g0r61,
+]
+g0r471 = [
+	102,
+	244482417,
+	-102,
+]
+g0r472 = [
+	g0r171,
+	g0r59,
+]
+g0r473 = [
+	103,
+	654695972,
+	-103,
+]
+g0r474 = [
+	g0r159,
+	g0r141,
+]
+g0r475 = [
+	104,
+	1971260578,
+	-104,
+]
+g0r476 = [
+	g0r128,
+	g0r163,
+]
+g0r477 = [
+	105,
+	1223078788,
+	-105,
+]
+g0r478 = map{
+	"k": 105,
+}
+g0r479 = [
+	g0r49,
+	g0r102,
+]
+g0r480 = [
+	106,
+	2938780515,
+	-106,
+]
+g0r481 = [
+	g0r190,
+	g0r71,
+]
+g0r482 = [
+	107,
+	1513193344,
+	-107,
+]
+g0r483 = [
+	g0r106,
+	g0r207,
+]
+g0r484 = [
+	108,
+	3225354530,
+	-108,
+]
+g0r485 = [
+	g0r35,
+	g0r32,
+]
+g0r486 = [
+	109,
+	2166106759,
+	-109,
+]
+g0r487 = [
+	g0r161,
+	g0r145,
+]
+g0r488 = [
+	110,
+	1257058778,
+	-110,
+]
+g0r489 = [
+	g0r8,
+	g0r193,
+]
+g0r490 = [
+	111,
+	1297698368,
+	-111,
+]
+g0r491 = [
+	g0r64,
+	g0r177,
+]
+g0r492 = [
+	112,
+	699357635,
+	-112,
+]
+g0r493 = map{
+	"k": 112,
+}
+g0r494 = [
+	g0r203,
+	g0r204,
+]
+g0r495 = [
+	113,
+	3978007295,
+	-113,
+]
+g0r496 = [
+	g0r104,
+	g0r4,
+]
+g0r497 = [
+	114,
+	4242013848,
+	-114,
+]
+g0r498 = [
+	g0r163,
+	g0r144,
+]
+g0r499 = [
+	115,
+	915894543,
+	-115,
+]
+g0r500 = [
+	g0r139,
+	g0r181,
+]
+g0r501 = [
+	116,
+	944771883,
+	-116,
+]
+g0r502 = [
+	g0r62,
+	g0r42,
+]
+g0r503 = [
+	117,
+	1952796022,
+	-117,
+]
+g0r504 = [
+	g0r115,
+	g0r29,
+]
+g0r505 = [
+	118,
+	2967863006,
+	-118,
+]
+g0r506 = [
+	g0r151,
+	g0r161,
+]
+g0r507 = [
+	119,
+	3480187603,
+	-119,
+]
+g0r508 = map{
+	"k": 119,
+}
+g0r509 = [
+	g0r17,
+	g0r82,
+]
+g0r510 = [
+	120,
+	2716675790,
+	-120,
+]
+g0r511 = [
+	g0r122,
+	g0r126,
+]
+g0r512 = [
+	121,
+	351836631,
+	-121,
+]
+g0r513 = [
+	g0r40,
+	g0r201,
+]
+g0r514 = [
+	122,
+	2273862382,
+	-122,
+]
+g0r515 = [
+	g0r97,
+	g0r190,
+]
+g0r516 = [
+	123,
+	2050538753,
+	-123,
+]
+g0r517 = [
+	g0r186,
+	g0r15,
+]
+g0r518 = [
+	124,
+	2687886153,
+	-124,
+]
+g0r519 = [
+	g0r196,
+	g0r51,
+]
+g0r520 = [
+	125,
+	171695711,
+	-125,
+]
+g0r521 = [
+	g0r80,
+	g0r120,
+]
+g0r522 = [
+	126,
+	1735839778,
+	-126,
+]
+g0r523 = map{
+	"k": 126,
+}
+g0r524 = [
+	g0r189,
+	g0r43,
+]
+g0r525 = [
+	127,
+	750463551,
+	-127,
+]
+g0r526 = [
+	g0r17,
+	g0r30,
+]
+g0r527 = [
+	128,
+	500075568,
+	-128,
+]
+g0r528 = [
+	g0r120,
+	g0r156,
+]
+g0r529 = [
+	129,
+	3828678408,
+	-129,
+]
+g0r530 = [
+	g0r71,
+	g0r80,
+]
+g0r531 = [
+	130,
+	1753142265,
+	-130,
+]
+g0r532 = [
+	g0r70,
+	g0r101,
+]
+g0r533 = [
+	131,
+	2042142935,
+	-131,
+]
+g0r534 = [
+	g0r117,
+	g0r156,
+]
+g0r535 = [
+	132,
+	4257843014,
+	-132,
+]
+g0r536 = [
+	g0r206,
+	g0r186,
+]
+g0r537 = [
+	133,
+	435834081,
+	-133,
+]
+g0r538 = map{
+	"k": 133,
+}
+g0r539 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l29",
+	C128: 1.500000+-2.000000i,
+}
+g0r540 = [
+	g0r149,
+	g0r17,
+]
+g0r541 = [
+	134,
+	2739829731,
+	-134,
+]
+g0r542 = [
+	g0r69,
+	g0r126,
+]
+g0r543 = [
+	135,
+	1796420954,
+	-135,
+]
+g0r544 = [
+	g0r77,
+	g0r166,
+]
+g0r545 = [
+	136,
+	3630555239,
+	-136,
+]
+g0r546 = [
+	g0r204,
+	g0r193,
+]
+g0r547 = [
+	137,
+	4076604226,
+	-137,
+]
+g0r548 = [
+	g0r46,
+	g0r159,
+]
+g0r549 = [
+	138,
+	135229807,
+	-138,
+]
+g0r550 = [
+	g0r31,
+	g0r126,
+]
+g0r551 = [
+	139,
+	2392821711,
+	-139,
+]
+g0r552 = [
+	g0r171,
+	g0r36,
+]
+g0r553 = [
+	140,
+	3681776470,
+	-140,
+]
+g0r554 = map{
+	"k": 140,
+}
+g0r555 = [
+	g0r173,
+	g0r49,
+]
+g0r556 = [
+	141,
+	1297411957,
+	-141,
+]
+g0r557 = [
+	g0r121,
+	g0r54,
+]
+g0r558 = [
+	142,
+	742018878,
+	-142,
+]
+g0r559 = [
+	g0r76,
+	g0r137,
+]
+g0r560 = [
+	143,
+	2685718936,
+	-143,
+]
+g0r561 = [
+	g0r186,
+	g0r97,
+]
+g0r562 = [
+	144,
+	1670014937,
+	-144,
+]
+g0r563 = [
+	g0r94,
+	g0r140,
+]
+g0r564 = [
+	145,
+	3724915074,
+	-145,
+]
+g0r565 = [
+	g0r22,
+	g0r163,
+]
+g0r566 = [
+	146,
+	4105331549,
+	-146,
+]
+g0r567 = [
+	g0r133,
+	g0r118,
+]
+g0r568 = [
+	147,
+	3461237986,
+	-147,
+]
+g0r569 = map{
+	"k": 147,
+}
+g0r570 = [
+	g0r150,
+	g0r191,
+]
+g0r571 = [
+	148,
+	3309370855,
+	-148,
+]
+g0r572 = [
+	g0r103,
+	g0r185,
+]
+g0r573 = [
+	149,
+	827768667,
+	-149,
+]
+g0r574 = [
+	g0r161,
+	g0r50,
+]
+g0r575 = [
+	150,
+	4135532058,
+	-150,
+]
+g0r576 = [
+	g0r54,
+	g0r103,
+]
+g0r577 = [
+	151,
+	3500681564,
+	-151,
+]
+g0r578 = [
+	g0r34,
+	g0r130,
+]
+g0r579 = [
+	152,
+	3347834051,
+	-152,
+]
+g0r580 = [
+	g0r162,
+	g0r175,
+]
+g0r581 = [
+	153,
+	872153066,
+	-153,
+]
+g0r582 = [
+	g0r48,
+	g0r108,
+]
+g0r583 = [
+	154,
+	4047085567,
+	-154,
+]
+g0r584 = map{
+	"k": 154,
+}
+g0r585 = [
+	g0r11,
+	g0r4,
+]
+g0r586 = [
+	155,
+	308965543,
+	-155,
+]
+g0r587 = [
+	g0r50,
+	g0r15,
+]
+g0r588 = [
+	156,
+	1318590357,
+	-156,
+]
+g0r589 = [
+	g0r4,
+	g0r162,
+]
+g0r590 = [
+	157,
+	1579466665,
+	-157,
+]
+g0r591 = [
+	g0r53,
+	g0r49,
+]
+g0r592 = [
+	158,
+	2439066243,
+	-158,
+]
+g0r593 = [
+	g0r16,
+	g0r192,
+]
+g0r594 = [
+	159,
+	136221975,
+	-159,
+]
+g0r595 = [
+	g0r13,
+	g0r168,
+]
+g0r596 = [
+	160,
+	3701231683,
+	-160,
+]
+g0r597 = [
+	g0r200,
+	g0r88,
+]
+g0r598 = [
+	161,
+	493813399,
+	-161,
+]
+g0r599 = map{
+	"k": 161,
+}
+g0r600 = [
+	g0r90,
+	g0r45,
+]
+g0r601 = [
+	162,
+	3043634389,
+	-162,
+]
+g0r602 = [
+	g0r112,
+	g0r179,
+]
+g0r603 = [
+	163,
+	2196466212,
+	-163,
+]
+g0r604 = [
+	g0r48,
+	g0r55,
+]
+g0r605 = [
+	164,
+	2148141302,
+	-164,
+]
+g0r606 = [
+	g0r182,
+	g0r162,
+]
+g0r607 = [
+	165,
+	3770169238,
+	-165,
+]
+g0r608 = [
+	g0r113,
+	g0r47,
+]
+g0r609 = [
+	166,
+	1709629514,
+	-166,
+]
+g0r610 = [
+	g0r202,
+	g0r12,
+]
+g0r611 = [
+	167,
+	706946926,
+	-167,
+]
+g0r612 = [
+	g0r45,
+	g0r77,
+]
+g0r613 = [
+	168,
+	2524240001,
+	-168,
+]
+g0r614 = map{
+	"k": 168,
+}
+g0r615 = [
+	g0r198,
+	g0r161,
+]
+g0r616 = [
+	169,
+	483274027,
+	-169,
+]
+g0r617 = [
+	g0r72,
+	g0r28,
+]
+g0r618 = [
+	170,
+	2257976725,
+	-170,
+]
+g0r619 = [
+	g0r75,
+	g0r133,
+]
+g0r620 = [
+	171,
+	1698430296,
+	-171,
+]
+g0r621 = [
+	g0r54,
+	g0r193,
+]
+g0r622 = [
+	172,
+	1069559676,
+	-172,
+]
+g0r623 = [
+	g0r119,
+	g0r82,
+]
+g0r624 = [
+	173,
+	1504235474,
+	-173,
+]
+g0r625 = [
+	g0r127,
+	g0r182,
+]
+g0r626 = [
+	174,
+	2735524860,
+	-174,
+]
+g0r627 = [
+	g0r84,
+	g0r105,
+]
+g0r628 = [
+	175,
+	2590343061,
+	-175,
+]
+g0r629 = map{
+	"k": 175,
+}
+g0r630 = [
+	g0r204,
+	g0r178,
+]
+g0r631 = [
+	176,
+	1810896799,
+	-176,
+]
+g0r632 = [
+	g0r8,
+	g0r175,
+]
+g0r633 = [
+	177,
+	3171798707,
+	-177,
+]
+g0r634 = [
+	g0r17,
+	g0r136,
+]
+g0r635 = [
+	178,
+	560135796,
+	-178,
+]
+g0r636 = [
+	g0r207,
+	g0r37,
+]
+g0r637 = [
+	179,
+	699857337,
+	-179,
+]
+g0r638 = [
+	g0r130,
+	g0r96,
+]
+g0r639 = [
+	180,
+	756335424,
+	-180,
+]
+g0r640 = [
+	g0r203,
+	g0r128,
+]
+g0r641 = [
+	181,
+	3552870419,
+	-181,
+]
+g0r642 = [
+	g0r53,
+	g0r142,
+]
+g0r643 = [
+	182,
+	471879625,
+	-182,
+]
+g0r644 = map{
+	"k": 182,
+}
+g0r645 = [
+	g0r50,
+	g0r195,
+]
+g0r646 = [
+	183,
+	1533557156,
+	-183,
+]
+g0r647 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "l13",
+	C128: 1.500000+-2.000000i,
+}
+g0r648 = [
+	g0r51,
+	g0r52,
+]
+g0r649 = [
+	184,
+	1993562856,
+	-184,
+]
+g0r650 = [
+	g0r76,
+	g0r36,
+]
+g0r651 = [
+	185,
+	841022427,
+	-185,
+]
+g0r652 = [
+	g0r86,
+	g0r119,
+]
+g0r653 = [
+	186,
+	402278819,
+	-186,
+]
+g0r654 = [
+	g0r162,
+	g0r59,
+]
+g0r655 = [
+	187,
+	2073753765,
+	-187,
+]
+g0r656 = [
+	g0r68,
+	g0r176,
+]
+g0r657 = [
+	188,
+	945026511,
+	-188,
+]
+g0r658 = [
+	g0r16,
+	g0r163,
+]
+g0r659 = [
+	189,
+	2181938976,
+	-189,
+]
+g0r660 = map{
+	"k": 189,
+}
+g0r661 = [
+	g0r187,
+	g0r127,
+]
+g0r662 = [
+	190,
+	4163234075,
+	-190,
+]
+g0r663 = [
+	g0r144,
+	g0r182,
+]
+g0r664 = [
+	191,
+	326091061,
+	-191,
+]
+g0r665 = [
+	g0r35,
+	g0r170,
+]
+g0r666 = [
+	192,
+	36364378,
+	-192,
+]
+g0r667 = [
+	g0r201,
+	g0r24,
+]
+g0r668 = [
+	193,
+	2205940473,
+	-193,
+]
+g0r669 = [
+	g0r72,
+	g0r113,
+]
+g0r670 = [
+	194,
+	3747405096,
+	-194,
+]
+g0r671 = [
+	g0r2,
+	g0r37,
+]
+g0r672 = [
+	195,
+	2294578163,
+	-195,
+]
+g0r673 = [
+	g0r189,
+	g0r152,
+]
+g0r674 = [
+	196,
+	4133371409,
+	-196,
+]
+g0r675 = map{
+	"k": 196,
+}
+g0r676 = [
+	g0r142,
+	g0r188,
+]
+g0r677 = [
+	197,
+	739820690,
+	-197,
+]
+g0r678 = [
+	g0r98,
+	g0r147,
+]
+g0r679 = [
+	198,
+	3177234419,
+	-198,
+]
+g0r680 = [
+	g0r136,
+	g0r34,
+]
+g0r681 = [
+	199,
+	1671986803,
+	-199,
+]

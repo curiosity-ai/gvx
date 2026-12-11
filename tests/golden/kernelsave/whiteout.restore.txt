@@ -1,0 +1,9 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?]
+> fs stat 0 wh1
+= mode=020000 nlink=3 uid=0 gid=0 ino=9 size=0 rdev=0:0 dev=0:10
+> fs mknodat 0 wh3 0o20000 0 0
+= 0
+> fs stat 0 wh2
+= mode=020000 nlink=4 uid=0 gid=0 ino=9 size=0 rdev=0:0 dev=0:10
+> fs stat 0 wh3
+= mode=020000 nlink=4 uid=0 gid=0 ino=9 size=0 rdev=0:0 dev=0:10

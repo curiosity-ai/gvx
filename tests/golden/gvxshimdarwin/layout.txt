@@ -1,0 +1,114 @@
+field amd64 syscall.Stat_t Dev 0 4
+field amd64 syscall.Stat_t Mode 4 2
+field amd64 syscall.Stat_t Nlink 6 2
+field amd64 syscall.Stat_t Ino 8 8
+field amd64 syscall.Stat_t Uid 16 4
+field amd64 syscall.Stat_t Gid 20 4
+field amd64 syscall.Stat_t Rdev 24 4
+field amd64 syscall.Stat_t Pad_cgo_0 28 4
+field amd64 syscall.Stat_t Atimespec 32 16
+field amd64 syscall.Stat_t Mtimespec 48 16
+field amd64 syscall.Stat_t Ctimespec 64 16
+field amd64 syscall.Stat_t Birthtimespec 80 16
+field amd64 syscall.Stat_t Size 96 8
+field amd64 syscall.Stat_t Blocks 104 8
+field amd64 syscall.Stat_t Blksize 112 4
+field amd64 syscall.Stat_t Flags 116 4
+field amd64 syscall.Stat_t Gen 120 4
+field amd64 syscall.Stat_t Lspare 124 4
+field amd64 syscall.Stat_t Qspare 128 16
+size amd64 syscall.Stat_t 144
+const amd64 syscall.O_RDONLY 0
+const amd64 syscall.O_WRONLY 1
+const amd64 syscall.O_RDWR 2
+const amd64 syscall.O_CREAT 512
+const amd64 syscall.O_EXCL 2048
+const amd64 syscall.O_TRUNC 1024
+const amd64 syscall.O_APPEND 8
+const amd64 syscall.O_NONBLOCK 4
+const amd64 syscall.O_CLOEXEC 16777216
+const amd64 syscall.O_NOFOLLOW 256
+const amd64 syscall.O_DIRECTORY 1048576
+field amd64 unix.Xucred Version 0 4
+field amd64 unix.Xucred Uid 4 4
+field amd64 unix.Xucred Ngroups 8 2
+field amd64 unix.Xucred Groups 12 64
+size amd64 unix.Xucred 76
+const amd64 unix.AT_FDCWD -2
+const amd64 unix.AT_REMOVEDIR 128
+const amd64 unix.AT_SYMLINK_NOFOLLOW 32
+const amd64 unix.F_DUPFD_CLOEXEC 67
+const amd64 unix.F_GETFL 3
+const amd64 unix.F_SETFL 4
+const amd64 unix.LOCAL_PEERCRED 1
+const amd64 unix.LOCK_EX 2
+const amd64 unix.LOCK_NB 4
+const amd64 unix.LOCK_UN 8
+const amd64 unix.SOL_LOCAL 0
+const amd64 unix.SOL_SOCKET 65535
+const amd64 unix.SOCK_STREAM 1
+const amd64 unix.S_IFMT 61440
+const amd64 unix.S_IFSOCK 49152
+const amd64 unix.S_IFDIR 16384
+const amd64 unix.S_IFREG 32768
+const amd64 unix.S_IFLNK 40960
+const amd64 unix.S_IFIFO 4096
+const amd64 unix.EWOULDBLOCK 35
+const amd64 unix.EINTR 4
+field arm64 syscall.Stat_t Dev 0 4
+field arm64 syscall.Stat_t Mode 4 2
+field arm64 syscall.Stat_t Nlink 6 2
+field arm64 syscall.Stat_t Ino 8 8
+field arm64 syscall.Stat_t Uid 16 4
+field arm64 syscall.Stat_t Gid 20 4
+field arm64 syscall.Stat_t Rdev 24 4
+field arm64 syscall.Stat_t Pad_cgo_0 28 4
+field arm64 syscall.Stat_t Atimespec 32 16
+field arm64 syscall.Stat_t Mtimespec 48 16
+field arm64 syscall.Stat_t Ctimespec 64 16
+field arm64 syscall.Stat_t Birthtimespec 80 16
+field arm64 syscall.Stat_t Size 96 8
+field arm64 syscall.Stat_t Blocks 104 8
+field arm64 syscall.Stat_t Blksize 112 4
+field arm64 syscall.Stat_t Flags 116 4
+field arm64 syscall.Stat_t Gen 120 4
+field arm64 syscall.Stat_t Lspare 124 4
+field arm64 syscall.Stat_t Qspare 128 16
+size arm64 syscall.Stat_t 144
+const arm64 syscall.O_RDONLY 0
+const arm64 syscall.O_WRONLY 1
+const arm64 syscall.O_RDWR 2
+const arm64 syscall.O_CREAT 512
+const arm64 syscall.O_EXCL 2048
+const arm64 syscall.O_TRUNC 1024
+const arm64 syscall.O_APPEND 8
+const arm64 syscall.O_NONBLOCK 4
+const arm64 syscall.O_CLOEXEC 16777216
+const arm64 syscall.O_NOFOLLOW 256
+const arm64 syscall.O_DIRECTORY 1048576
+field arm64 unix.Xucred Version 0 4
+field arm64 unix.Xucred Uid 4 4
+field arm64 unix.Xucred Ngroups 8 2
+field arm64 unix.Xucred Groups 12 64
+size arm64 unix.Xucred 76
+const arm64 unix.AT_FDCWD -2
+const arm64 unix.AT_REMOVEDIR 128
+const arm64 unix.AT_SYMLINK_NOFOLLOW 32
+const arm64 unix.F_DUPFD_CLOEXEC 67
+const arm64 unix.F_GETFL 3
+const arm64 unix.F_SETFL 4
+const arm64 unix.LOCAL_PEERCRED 1
+const arm64 unix.LOCK_EX 2
+const arm64 unix.LOCK_NB 4
+const arm64 unix.LOCK_UN 8
+const arm64 unix.SOL_LOCAL 0
+const arm64 unix.SOL_SOCKET 65535
+const arm64 unix.SOCK_STREAM 1
+const arm64 unix.S_IFMT 61440
+const arm64 unix.S_IFSOCK 49152
+const arm64 unix.S_IFDIR 16384
+const arm64 unix.S_IFREG 32768
+const arm64 unix.S_IFLNK 40960
+const arm64 unix.S_IFIFO 4096
+const arm64 unix.EWOULDBLOCK 35
+const arm64 unix.EINTR 4

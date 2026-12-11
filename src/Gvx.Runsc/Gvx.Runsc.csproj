@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Gvx.Base\Gvx.Base.csproj" />
+    <ProjectReference Include="..\Gvx.Abi\Gvx.Abi.csproj" />
+    <ProjectReference Include="..\Gvx.Tcpip\Gvx.Tcpip.csproj" />
+    <ProjectReference Include="..\Gvx.Sentry\Gvx.Sentry.csproj" />
+    <ProjectReference Include="..\Gvx.Gofer\Gvx.Gofer.csproj" />
+    <ProjectReference Include="..\Gvx.Urpc\Gvx.Urpc.csproj" />
+    <ProjectReference Include="..\Gvx.State\Gvx.State.csproj" />
+    <ProjectReference Include="..\Gvx.Control\Gvx.Control.csproj" />
+    <ProjectReference Include="..\Gvx.Platform\Gvx.Platform.csproj" />
+    <ProjectReference Include="..\Gvx.Netbackend\Gvx.Netbackend.csproj" />
+    <ProjectReference Include="..\Gvx.Oci\Gvx.Oci.csproj" />
+    <!-- SpecGenerator emits the Go type model of the spec classes (Specs/GoReflect.cs). -->
+    <ProjectReference Include="..\Gvx.State.Generators\Gvx.State.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Go: runsc/sandbox/bpf embeds these prebuilt eBPF objects. -->
+    <EmbeddedResource Include="..\..\.references\runsc\sandbox\bpf\af_xdp_ebpf.o" LogicalName="af_xdp_ebpf.o" />
+    <EmbeddedResource Include="..\..\.references\runsc\sandbox\bpf\tunnel_veth_ebpf.o" LogicalName="tunnel_veth_ebpf.o" />
+    <!-- Go: tools/xdp/cmd embeds these prebuilt eBPF objects. -->
+    <EmbeddedResource Include="..\..\.references\tools\xdp\cmd\bpf\drop_ebpf.o" LogicalName="xdpcmd/drop_ebpf.o" />
+    <EmbeddedResource Include="..\..\.references\tools\xdp\cmd\bpf\pass_ebpf.o" LogicalName="xdpcmd/pass_ebpf.o" />
+    <EmbeddedResource Include="..\..\.references\tools\xdp\cmd\bpf\redirect_host_ebpf.o" LogicalName="xdpcmd/redirect_host_ebpf.o" />
+    <EmbeddedResource Include="..\..\.references\tools\xdp\cmd\bpf\tcpdump_ebpf.o" LogicalName="xdpcmd/tcpdump_ebpf.o" />
+    <EmbeddedResource Include="..\..\.references\tools\xdp\cmd\bpf\tunnel_host_ebpf.o" LogicalName="xdpcmd/tunnel_host_ebpf.o" />
+    <!-- Go: pkg/rungvx embeds licenses/THIRD_PARTY_LICENSES.txt for `rungvx license`. -->
+    <EmbeddedResource Include="..\..\.references\pkg\rungvx\licenses\THIRD_PARTY_LICENSES.txt" LogicalName="THIRD_PARTY_LICENSES.txt" />
+  </ItemGroup>
+
+</Project>

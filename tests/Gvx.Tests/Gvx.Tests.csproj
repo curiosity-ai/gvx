@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <!-- Allocation tests measure bytes allocated on the current thread. Tiered
+         recompilation can allocate during a measured loop on a loaded machine,
+         so tests JIT each method once at full optimization. -->
+    <TieredCompilation>false</TieredCompilation>
+    <!-- A background GC voids every thread's allocation context at the end
+         of its mark phase without crediting the unused remainder, so
+         GC.GetAllocatedBytesForCurrentThread jumps by up to one allocation
+         quantum (about 8 KB) on threads that allocated nothing. Blocking GCs
+         account for the remainder, so allocation tests run without them. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Gvx.Base\Gvx.Base.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Abi\Gvx.Abi.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Interop\Gvx.Interop.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Buffer\Gvx.Buffer.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Wireguard\Gvx.Wireguard.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Tcpip\Gvx.Tcpip.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Erofs\Gvx.Erofs.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Memory\Gvx.Memory.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Oci\Gvx.Oci.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Proto\Gvx.Proto.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Platform\Gvx.Platform.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Metric\Gvx.Metric.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Gofer\Gvx.Gofer.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Prometheus\Gvx.Prometheus.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Sentry\Gvx.Sentry.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Shim\Gvx.Shim.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Urpc\Gvx.Urpc.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Control\Gvx.Control.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Runsc\Gvx.Runsc.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Netbackend\Gvx.Netbackend.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.State\Gvx.State.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.State.Generators\Gvx.State.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Gvx.Host\Gvx.Host.csproj" />
+    <!-- GvxshimProcGoldenTests runs the shim executable. -->
+    <ProjectReference Include="..\..\tools\Gvx.Gvxshim.Cli\Gvx.Gvxshim.Cli.csproj" ReferenceOutputAssembly="false" />
+    <!-- MetricserverGoldenTests runs the metric server executable. -->
+    <ProjectReference Include="..\..\tools\Gvx.MetricServer.Cli\Gvx.MetricServer.Cli.csproj" ReferenceOutputAssembly="false" />
+    <!-- WebhookGoldenTests runs the admission webhook executable. -->
+    <ProjectReference Include="..\..\tools\Gvx.Webhook.Cli\Gvx.Webhook.Cli.csproj" ReferenceOutputAssembly="false" />
+    <!-- ShimV1GoldenTests runs the runsc shim executable. -->
+    <ProjectReference Include="..\..\tools\Gvx.ShimRunsc.Cli\Gvx.ShimRunsc.Cli.csproj" ReferenceOutputAssembly="false" />
+    <!-- SafecopyProbeTests runs the safecopy probe executable. -->
+    <ProjectReference Include="..\..\tools\Gvx.SafecopyProbe.Cli\Gvx.SafecopyProbe.Cli.csproj" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

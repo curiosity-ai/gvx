@@ -1,0 +1,1134 @@
+case proc basic
+flags null
+spec {"process":{"user":{"uid":1000,"gid":1001,"additionalGids":[5,6]},"args":["/bin/sh","-c","exit 3"],"env":["A=1","PATH=/bin:/usr/bin"],"cwd":"","noNewPrivileges":true,"capabilities":{"bounding":["CAP_CHOWN","CAP_NET_RAW"],"effective":["CAP_CHOWN","CAP_NET_RAW"],"permitted":["CAP_CHOWN"]},"rlimits":[{"type":"RLIMIT_NOFILE","hard":2048,"soft":1024},{"type":"RLIMIT_FSIZE","hard":18446744073709551615,"soft":18446744073709551615}]},"root":{"path":"/"}}
+creds uid=1000 gid=1001 extra=[5 6] p=0x1 i=0x0 e=0x1 b=0x1 a=0x0
+args argv=["/bin/sh","-c","exit 3"] envv=["A=1","PATH=/bin:/usr/bin"] wd="/" umask=022 nnp=true symlinks=40 cid="cid-basic"
+lim RLIMIT_AS 18446744073709551615 18446744073709551615
+lim RLIMIT_CORE 18446744073709551615 18446744073709551615
+lim RLIMIT_CPU 18446744073709551615 18446744073709551615
+lim RLIMIT_DATA 18446744073709551615 18446744073709551615
+lim RLIMIT_FSIZE 18446744073709551615 18446744073709551615
+lim RLIMIT_LOCKS 18446744073709551615 18446744073709551615
+lim RLIMIT_MEMLOCK 65536 65536
+lim RLIMIT_MSGQUEUE 819200 819200
+lim RLIMIT_NICE 0 0
+lim RLIMIT_NOFILE 1024 2048
+lim RLIMIT_NPROC 18446744073709551615 18446744073709551615
+lim RLIMIT_RSS 18446744073709551615 18446744073709551615
+lim RLIMIT_RTPRIO 0 0
+lim RLIMIT_RTTIME 18446744073709551615 18446744073709551615
+lim RLIMIT_SIGPENDING 0 0
+lim RLIMIT_STACK 8388608 18446744073709551615
+case proc umask-raw
+flags ["-net-raw"]
+spec {"process":{"user":{"uid":0,"gid":0,"umask":511},"args":["init"],"env":["X=y"],"cwd":"/work","capabilities":{"bounding":["CAP_NET_RAW","CAP_SYS_ADMIN"],"ambient":["CAP_NET_RAW"]},"rlimits":[{"type":"RLIMIT_NOFILE","hard":64,"soft":32},{"type":"RLIMIT_FSIZE","hard":4096,"soft":1024},{"type":"RLIMIT_STACK","hard":1048576,"soft":65536},{"type":"RLIMIT_NPROC","hard":100,"soft":50}]},"root":{"path":"/"}}
+creds uid=0 gid=0 extra=[] p=0x0 i=0x0 e=0x0 b=0x202000 a=0x2000
+args argv=["init"] envv=["X=y"] wd="/work" umask=0777 nnp=false symlinks=40 cid="cid-umask-raw"
+lim RLIMIT_AS 18446744073709551615 18446744073709551615
+lim RLIMIT_CORE 18446744073709551615 18446744073709551615
+lim RLIMIT_CPU 18446744073709551615 18446744073709551615
+lim RLIMIT_DATA 18446744073709551615 18446744073709551615
+lim RLIMIT_FSIZE 1024 4096
+lim RLIMIT_LOCKS 18446744073709551615 18446744073709551615
+lim RLIMIT_MEMLOCK 65536 65536
+lim RLIMIT_MSGQUEUE 819200 819200
+lim RLIMIT_NICE 0 0
+lim RLIMIT_NOFILE 32 64
+lim RLIMIT_NPROC 50 100
+lim RLIMIT_RSS 18446744073709551615 18446744073709551615
+lim RLIMIT_RTPRIO 0 0
+lim RLIMIT_RTTIME 18446744073709551615 18446744073709551615
+lim RLIMIT_SIGPENDING 0 0
+lim RLIMIT_STACK 65536 1048576
+case proc tpu-memlock
+flags ["-tpuproxy"]
+spec {"process":{"user":{"uid":1,"gid":1},"args":["/a"],"cwd":"/","rlimits":[{"type":"RLIMIT_NOFILE","hard":10,"soft":10},{"type":"RLIMIT_FSIZE","hard":10,"soft":10}]},"root":{"path":"/"},"linux":{"devices":[{"path":"/dev/accel0","type":"c","major":120,"minor":0}]}}
+creds uid=1 gid=1 extra=[] p=0x0 i=0x0 e=0x0 b=0x0 a=0x0
+args argv=["/a"] envv=null wd="/" umask=022 nnp=false symlinks=40 cid="cid-tpu-memlock"
+lim RLIMIT_AS 18446744073709551615 18446744073709551615
+lim RLIMIT_CORE 18446744073709551615 18446744073709551615
+lim RLIMIT_CPU 18446744073709551615 18446744073709551615
+lim RLIMIT_DATA 18446744073709551615 18446744073709551615
+lim RLIMIT_FSIZE 10 10
+lim RLIMIT_LOCKS 18446744073709551615 18446744073709551615
+lim RLIMIT_MEMLOCK 18446744073709551615 18446744073709551615
+lim RLIMIT_MSGQUEUE 819200 819200
+lim RLIMIT_NICE 0 0
+lim RLIMIT_NOFILE 10 10
+lim RLIMIT_NPROC 18446744073709551615 18446744073709551615
+lim RLIMIT_RSS 18446744073709551615 18446744073709551615
+lim RLIMIT_RTPRIO 0 0
+lim RLIMIT_RTTIME 18446744073709551615 18446744073709551615
+lim RLIMIT_SIGPENDING 0 0
+lim RLIMIT_STACK 8388608 18446744073709551615
+case proc bad-rlimit
+flags null
+spec {"process":{"user":{"uid":0,"gid":0},"args":["/a"],"cwd":"/","rlimits":[{"type":"RLIMIT_BOGUS","hard":1,"soft":1}]},"root":{"path":"/"}}
+creds uid=0 gid=0 extra=[] p=0x0 i=0x0 e=0x0 b=0x0 a=0x0
+err creating limits: unknown resource "RLIMIT_BOGUS"
+case proc bad-env
+flags null
+spec {"process":{"user":{"uid":0,"gid":0},"args":["/a"],"env":["NOEQUALS"],"cwd":"/","rlimits":[{"type":"RLIMIT_NOFILE","hard":10,"soft":10},{"type":"RLIMIT_FSIZE","hard":10,"soft":10}]},"root":{"path":"/"}}
+creds uid=0 gid=0 extra=[] p=0x0 i=0x0 e=0x0 b=0x0 a=0x0
+err resolving env: invalid variable: NOEQUALS
+case proc bad-cap
+flags null
+spec {"process":{"user":{"uid":0,"gid":0},"args":["/a"],"cwd":"/","capabilities":{"bounding":["CAP_BOGUS"]}},"root":{"path":"/"}}
+creds nil
+case mount defaults
+flags null
+spec {"process":{"user":{"uid":0,"gid":0},"args":["/a"],"cwd":"/"},"root":{"path":"/","readonly":true},"mounts":[{"destination":"/tmp","type":"tmpfs","source":"tmpfs","options":["rw","nosuid","size=65536k","mode=755"]},{"destination":"/data","type":"bind","source":"/host/data","options":["rbind","ro","noexec"]},{"destination":"/img","type":"erofs","source":"/host/img.erofs","options":["ro"]},{"destination":"/proc","type":"proc","source":"proc"},{"destination":"/x/none","type":"none","source":"none"},{"destination":"/weird","type":"weirdfs","source":"w"}]}
+confs lisafs:self,lisafs:none,erofs:none
+hostfs readwrite err=""
+compiled /sys sysfs  []
+compiled /dev dev  []
+compiled /dev/pts devpts  []
+compiled /tmp tmpfs tmpfs [rw nosuid size=65536k mode=755]
+compiled /data bind /host/data [rbind ro noexec]
+compiled /img erofs /host/img.erofs [ro]
+compiled /proc proc proc []
+compiled /x/none none none []
+compiled /weird weirdfs w []
+rootfd 100
+prepared /sys sysfs  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts sysfs ro=false noatime=false noexec=false nosuid=false data="" internal=true sys{product="prod" tpu=false}
+prepared /dev dev  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts dev ro=false noatime=false noexec=false nosuid=false data="" internal=true nil
+prepared /tmp tmpfs tmpfs [rw nosuid size=65536k mode=755] fd=-1 filestore=-1 hint="" conf=none:none
+opts tmpfs ro=false noatime=false noexec=false nosuid=true data="size=65536k,mode=755" internal=true nil
+prepared /img erofs /host/img.erofs [ro] fd=102 filestore=-1 hint="" conf=erofs:none
+opts erofs ro=true noatime=false noexec=false nosuid=false data="ifd=102" internal=true erofs{cname:/img}
+prepared /data bind /host/data [rbind ro noexec] fd=101 filestore=-1 hint="" conf=lisafs:none
+opts 9p ro=true noatime=false noexec=true nosuid=false data="trans=fd,rfdno=101,wfdno=101,cache=remote_revalidating,directfs,disable_fifo_open" internal=true gofer{/data}
+prepared /proc proc proc [] fd=-1 filestore=-1 hint="" conf=none:none
+opts proc ro=false noatime=false noexec=false nosuid=false data="" internal=true proc{marker=false overrides=[] save=false fscp=false name="cname" uid=0 gid=0}
+prepared /weird weirdfs w [] fd=-1 filestore=-1 hint="" conf=none:none
+opts skip
+prepared /x/none none none [] fd=-1 filestore=-1 hint="" conf=none:none
+opts sysfs ro=false noatime=false noexec=false nosuid=false data="" internal=true nil
+prepared /dev/pts devpts  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts devpts ro=false noatime=false noexec=false nosuid=false data="newinstance,ptmxmode=0666" internal=true nil
+case mount tmpfs-conf
+flags ["-file-access-mounts=shared","-host-fifo=open","-character-device-policy=passthrough","-inode-numbers=virtual","-gvisor-marker-file"]
+spec {"process":{"user":{"uid":7,"gid":8},"args":["/a"],"cwd":"/"},"root":{"path":"/"},"mounts":[{"destination":"/dev","type":"tmpfs","source":"dev"},{"destination":"/dev/pts","type":"devpts","source":"devpts","options":["newinstance"]},{"destination":"/sys","type":"sysfs","source":"sysfs","options":["ro","noatime"]},{"destination":"/vol","type":"bind","source":"/host/vol","options":["rw","dcache=100"]},{"destination":"/sys/fs/cgroup","type":"cgroup","source":"cgroup","options":["ro","cpu"]},{"destination":"/a/b/c","type":"bind","source":"/host/abc"}]}
+confs erofs:none,none:memory,lisafs:anon
+hostfs readonly err=""
+compiled /proc proc  []
+compiled /dev dev dev []
+compiled /dev/pts devpts devpts [newinstance]
+compiled /sys sysfs sysfs [ro noatime]
+compiled /vol bind /host/vol [rw dcache=100]
+compiled /sys/fs/cgroup cgroup cgroup [ro cpu]
+compiled /a/b/c bind /host/abc []
+rootfd 100
+prepared /dev dev dev [] fd=-1 filestore=-1 hint="" conf=none:none
+opts dev ro=false noatime=false noexec=false nosuid=false data="" internal=true nil
+prepared /sys sysfs sysfs [ro noatime] fd=-1 filestore=-1 hint="" conf=none:none
+opts sysfs ro=true noatime=true noexec=false nosuid=false data="" internal=true sys{product="prod" tpu=false}
+prepared /vol tmpfs /host/vol [rw dcache=100] fd=-1 filestore=-1 hint="" conf=none:memory
+opts tmpfs ro=false noatime=false noexec=false nosuid=false data="" internal=true nil
+prepared /proc proc  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts proc ro=false noatime=false noexec=false nosuid=false data="" internal=true proc{marker=true overrides=[] save=false fscp=false name="cname" uid=7 gid=8}
+prepared /a/b/c bind /host/abc [] fd=101 filestore=200 hint="" conf=lisafs:anon
+opts 9p ro=false noatime=false noexec=false nosuid=false data="trans=fd,rfdno=101,wfdno=101,cache=remote_revalidating,directfs,char_device_policy=passthrough,virtual_inode_numbers" internal=true gofer{/a/b/c}
+prepared /dev/pts devpts devpts [newinstance] fd=-1 filestore=-1 hint="" conf=none:none
+opts devpts ro=false noatime=false noexec=false nosuid=false data="newinstance,ptmxmode=0666" internal=true nil
+prepared /sys/fs/cgroup cgroup cgroup [ro cpu] fd=-1 filestore=-1 hint="" conf=none:none
+opts cgroup ro=true noatime=false noexec=false nosuid=false data="cpu" internal=true nil
+case mount hints
+flags null
+spec {"process":{"user":{"uid":0,"gid":0},"args":["/a"],"cwd":"/"},"root":{"path":"/"},"annotations":{"dev.gvisor.spec.mount.shm.share":"pod","dev.gvisor.spec.mount.shm.type":"tmpfs","dev.gvisor.spec.mount.shm.source":"/shared/shm","dev.gvisor.spec.mount.shm.options":"rw,noexec"},"mounts":[{"destination":"/dev/shm","type":"bind","source":"/shared/shm","options":["rw","noexec"]}]}
+confs lisafs:self,none:memory
+hostfs readonly err=""
+compiled /proc proc  []
+compiled /sys sysfs  []
+compiled /dev dev  []
+compiled /dev/pts devpts  []
+compiled /dev/shm bind /shared/shm [rw noexec]
+rootfd 100
+prepared /sys sysfs  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts sysfs ro=false noatime=false noexec=false nosuid=false data="" internal=true sys{product="prod" tpu=false}
+prepared /dev dev  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts dev ro=false noatime=false noexec=false nosuid=false data="" internal=true nil
+prepared /proc proc  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts proc ro=false noatime=false noexec=false nosuid=false data="" internal=true proc{marker=false overrides=[] save=false fscp=false name="cname" uid=0 gid=0}
+prepared /dev/pts devpts  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts devpts ro=false noatime=false noexec=false nosuid=false data="newinstance,ptmxmode=0666" internal=true nil
+prepared /dev/shm tmpfs /shared/shm [rw noexec] fd=-1 filestore=-1 hint="shm" conf=none:memory
+shared compat=""
+case mount missing-conf
+flags null
+spec {"process":{"user":{"uid":0,"gid":0},"args":["/a"],"cwd":"/"},"root":{"path":"/"},"mounts":[{"destination":"/v","type":"bind","source":"/host/v"}]}
+confs lisafs:none
+hostfs readwrite err=""
+compiled /proc proc  []
+compiled /sys sysfs  []
+compiled /dev dev  []
+compiled /dev/pts devpts  []
+compiled /v bind /host/v []
+rootfd 100
+err prepare missing gofer mount config for mount "/host/v" (dest: "/v")
+case mount mismatch
+flags null
+spec {"process":{"user":{"uid":0,"gid":0},"args":["/a"],"cwd":"/"},"root":{"path":"/"},"mounts":[{"destination":"/v","type":"bind","source":"/host/v"}]}
+confs lisafs:none,erofs:none
+hostfs readwrite err=""
+compiled /proc proc  []
+compiled /sys sysfs  []
+compiled /dev dev  []
+compiled /dev/pts devpts  []
+compiled /v bind /host/v []
+rootfd 100
+err prepare mount "/host/v" (dest: "/v", type: "bind") does not match gofer mount config erofs:none
+case mount extra-fd
+flags null
+spec {"process":{"user":{"uid":0,"gid":0},"args":["/a"],"cwd":"/"},"root":{"path":"/"},"mounts":[]}
+confs erofs:none,lisafs:none
+hostfs readwrite err=""
+compiled /proc proc  []
+compiled /sys sysfs  []
+compiled /dev dev  []
+compiled /dev/pts devpts  []
+rootfd 100
+err prepare not all gofer FDs were consumed, remaining: {[0xADDR 0xADDR]}
+case mount directfs
+flags ["-directfs"]
+spec {"process":{"user":{"uid":0,"gid":0},"args":["/a"],"cwd":"/"},"root":{"path":"/"},"mounts":[{"destination":"/v","type":"bind","source":"/host/v"},{"destination":"/w","type":"bind","source":"/host/w"}]}
+confs lisafs:self,lisafs:self,lisafs:none
+hostfs readwrite err=""
+compiled /proc proc  []
+compiled /sys sysfs  []
+compiled /dev dev  []
+compiled /dev/pts devpts  []
+compiled /v bind /host/v []
+compiled /w bind /host/w []
+rootfd 100
+prepared /v bind /host/v [] fd=101 filestore=200 hint="" conf=lisafs:self
+opts 9p ro=false noatime=false noexec=false nosuid=false data="trans=fd,rfdno=101,wfdno=101,cache=remote_revalidating,directfs,disable_fifo_open" internal=true gofer{/v}
+prepared /w bind /host/w [] fd=102 filestore=-1 hint="" conf=lisafs:none
+opts 9p ro=false noatime=false noexec=false nosuid=false data="trans=fd,rfdno=102,wfdno=102,cache=remote_revalidating,directfs,disable_fifo_open" internal=true gofer{/w}
+prepared /sys sysfs  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts sysfs ro=false noatime=false noexec=false nosuid=false data="" internal=true sys{product="prod" tpu=false}
+prepared /dev dev  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts dev ro=false noatime=false noexec=false nosuid=false data="" internal=true nil
+prepared /proc proc  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts proc ro=false noatime=false noexec=false nosuid=false data="" internal=true proc{marker=false overrides=[] save=false fscp=false name="cname" uid=0 gid=0}
+prepared /dev/pts devpts  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts devpts ro=false noatime=false noexec=false nosuid=false data="newinstance,ptmxmode=0666" internal=true nil
+case mount directfs-ro
+flags ["-directfs"]
+spec {"process":{"user":{"uid":0,"gid":0},"args":["/a"],"cwd":"/"},"root":{"path":"/"},"mounts":[{"destination":"/v","type":"bind","source":"/host/v"}]}
+confs lisafs:self,lisafs:self
+hostfs readonly err=""
+compiled /proc proc  []
+compiled /sys sysfs  []
+compiled /dev dev  []
+compiled /dev/pts devpts  []
+compiled /v bind /host/v []
+rootfd 100
+prepared /v bind /host/v [] fd=101 filestore=200 hint="" conf=lisafs:self
+opts 9p ro=false noatime=false noexec=false nosuid=false data="trans=fd,rfdno=101,wfdno=101,cache=remote_revalidating,directfs,disable_fifo_open" internal=true gofer{/v}
+prepared /sys sysfs  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts sysfs ro=false noatime=false noexec=false nosuid=false data="" internal=true sys{product="prod" tpu=false}
+prepared /dev dev  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts dev ro=false noatime=false noexec=false nosuid=false data="" internal=true nil
+prepared /proc proc  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts proc ro=false noatime=false noexec=false nosuid=false data="" internal=true proc{marker=false overrides=[] save=false fscp=false name="cname" uid=0 gid=0}
+prepared /dev/pts devpts  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts devpts ro=false noatime=false noexec=false nosuid=false data="newinstance,ptmxmode=0666" internal=true nil
+case mount cgroupv2
+flags ["-in-sandbox-cgroup=v2"]
+spec {"process":{"user":{"uid":0,"gid":0},"args":["/a"],"cwd":"/"},"root":{"path":"/"},"mounts":[{"destination":"/sys/fs/cgroup","type":"cgroup","source":"cgroup"},{"destination":"/sys/fs/cgroup/cpu","type":"cgroup","source":"cgroup","options":["cpu"]},{"destination":"/sys","type":"sysfs","source":"sysfs"}]}
+confs erofs:none
+hostfs none err=""
+compiled /proc proc  []
+compiled /dev dev  []
+compiled /dev/pts devpts  []
+compiled /sys/fs/cgroup cgroup cgroup []
+compiled /sys sysfs sysfs []
+rootfd 100
+prepared /dev dev  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts dev ro=false noatime=false noexec=false nosuid=false data="" internal=true nil
+prepared /sys sysfs sysfs [] fd=-1 filestore=-1 hint="" conf=none:none
+opts sysfs ro=false noatime=false noexec=false nosuid=false data="" internal=true sys{product="prod" tpu=false}
+prepared /proc proc  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts proc ro=false noatime=false noexec=false nosuid=false data="" internal=true proc{marker=false overrides=[] save=false fscp=false name="cname" uid=0 gid=0}
+prepared /dev/pts devpts  [] fd=-1 filestore=-1 hint="" conf=none:none
+opts devpts ro=false noatime=false noexec=false nosuid=false data="newinstance,ptmxmode=0666" internal=true nil
+prepared /sys/fs/cgroup cgroup cgroup [] fd=-1 filestore=-1 hint="" conf=none:none
+opts cgroup ro=false noatime=false noexec=false nosuid=false data="" internal=true nil
+parseopts null ro=false noatime=false noexec=false nosuid=false data="" internal=true
+parseopts ["ro"] ro=true noatime=false noexec=false nosuid=false data="" internal=true
+parseopts ["rro","noatime","noexec","nosuid"] ro=true noatime=true noexec=true nosuid=true data="" internal=true
+parseopts ["rw","atime","exec","bind","rbind","bogus"] ro=false noatime=false noexec=false nosuid=false data="" internal=true
+consume ["size=1k","mode=0700","ro","nosuid"] rem=["ro","nosuid"] out=["size=1k","mode=0700"] err=""
+consume ["uid=1","a=b=c"] rem=null out=null err="invalid option \"a=b=c\""
+consume ["mode=1,2"] rem=null out=null err="invalid option \"mode=1,2\": contains ','"
+consume ["huge=always","gid=3"] rem=null out=["huge=always","gid=3"] err=""
+cpudefaults 0 0 quota=-1 period=100000
+cpudefaults -1 -1 quota=-1 period=100000
+cpudefaults 50000 100000 quota=50000 period=100000
+cpudefaults 200000 0 quota=200000 period=100000
+memdefaults 0 map[]
+memdefaults 1073741824 map[memory.limit_in_bytes:1073741824]
+unnamed "__no_name_0" 0 true
+unnamed "__no_name_17" 17 true
+unnamed "__no_name_x" 0 false
+unnamed "name" 0 false
+unnamed "__no_name_" 0 false
+goferdata ["trans=fd","rfdno=7","wfdno=7","cache=remote_revalidating","directfs","char_device_policy=passthrough","virtual_inode_numbers"]
+goferdata ["trans=fd","rfdno=8","wfdno=8","char_device_policy=passthrough","virtual_inode_numbers"]
+goferdata ["trans=fd","rfdno=9","wfdno=9","directfs","disable_fifo_open"]
+state 0 created
+state 1 started
+state 2 restoringUnstarted
+state 3 restoringStarted
+state 4 restoreFailed
+state 5 restored
+state 6 unknown(6)
+case net 0
+netargs {"LoopbackLinks":[{"Name":"lo","Addresses":[{"Address":"127.0.0.1","PrefixLen":8},{"Address":"::1","PrefixLen":128}],"Routes":[{"Destination":{"IP":"127.0.0.0","Mask":"/wAAAA=="},"Gateway":null,"MTU":0},{"Destination":{"IP":"::1","Mask":"/////////////////////w=="},"Gateway":null,"MTU":0}]}],"Defaultv4Gateway":{"Route":{"Destination":{"IP":"0.0.0.0","Mask":"AAAAAA=="},"Gateway":"127.0.0.1","MTU":1400},"Name":"lo"}}
+result ""
+nic 1 "lo" up=true loopback=true multicast=false mtu=65536 addrs=[2048:7f000001/8 34525:00000000000000000000000000000001/128]
+route dst=00000000000000000000000000000001/128 gw= nic=1 mtu=0
+route dst=7f000000/8 gw= nic=1 mtu=0
+route dst=00000000/0 gw=7f000001 nic=1 mtu=1400
+case net 1
+netargs {"LoopbackLinks":[{"Name":"lo0","Multicast":true,"Addresses":[{"Address":"10.1.2.3","PrefixLen":24}]},{"Name":"lo1","Addresses":[{"Address":"fd00::5","PrefixLen":64}],"Routes":[{"Destination":{"IP":"fd00::","Mask":"//////////8AAAAAAAAAAA=="}}]}],"Defaultv6Gateway":{"Route":{"Destination":{"IP":"::","Mask":"AAAAAAAAAAAAAAAAAAAAAA=="},"Gateway":"fd00::1"},"Name":"lo1"}}
+result ""
+nic 1 "lo0" up=true loopback=true multicast=true mtu=65536 addrs=[2048:0a010203/24]
+nic 2 "lo1" up=true loopback=true multicast=false mtu=65536 addrs=[34525:fd000000000000000000000000000005/64]
+route dst=fd000000000000000000000000000000/64 gw= nic=2 mtu=0
+route dst=00000000000000000000000000000000/0 gw=fd000000000000000000000000000001 nic=2 mtu=0
+case net 2
+netargs {"LoopbackLinks":[{"Name":"lo"}],"Defaultv4Gateway":{"Route":{"Destination":{"IP":"0.0.0.0","Mask":"AAAAAA=="},"Gateway":"10.0.0.1"},"Name":"eth9"}}
+result "invalid interface name \"eth9\" for default route"
+nic 1 "lo" up=true loopback=true multicast=false mtu=65536 addrs=[]
+case net 3
+netargs {"LoopbackLinks":[{"Name":"lo"}],"PCAP":true}
+result "args.FilePayload.Files has 0 FDs but we need 1 entries based on FDBasedLinks, XDPLinks, and PCAP"
+case net 4
+netargs {"XDPLinks":[{"Name":"x","Bind":7}]}
+result "unknown bind value: 7"
+case loopback false
+nic 1 "lo" up=false loopback=true multicast=false mtu=65536 addrs=[]
+case loopback true
+nic 1 "lo" up=true loopback=true multicast=false mtu=65536 addrs=[2048:7f000001/8 34525:00000000000000000000000000000001/128]
+case ckp tsc 1000 1000000000 5000000000 900 6000000000
+tsc offset=1000000100 ok=true
+case ckp tsc 1099511627776 3000000000 100 2199023255552 50
+tsc offset=18446742974197923840 ok=true
+case ckp tsc 0 2500000000 0 7 9223372036854775807
+tsc offset=0 ok=false
+case ckp tsc 12345 1 0 0 999999999
+tsc offset=12345 ok=true
+case ckp tsc 5 4000000000 1000 10 3600000001000
+tsc offset=14399999999995 ok=true
+case ckp hostfs null
+hostfs none err="missing \"host_fs\" checkpoint metadata"
+case ckp hostfs {"host_fs":"none"}
+hostfs none err=""
+case ckp hostfs {"host_fs":"readonly"}
+hostfs readonly err=""
+case ckp hostfs {"host_fs":"readwriteexistingfiles"}
+hostfs readwriteexistingfiles err=""
+case ckp hostfs {"host_fs":"readwrite"}
+hostfs readwrite err=""
+case ckp hostfs {"host_fs":"bogus"}
+hostfs none err="invalid \"host_fs\" checkpoint metadata value \"bogus\""
+case ckp saveopts null 1 false
+saveopts files=1 {"key":null,"metadata":{"compression":"none"},"app_mf_exclude_committed_zero_pages":false,"have_pages_file":false,"Resume":false,"ExecOpts":{"Argv":"","Timeout":0,"ContainerID":""},"use_checkpoint_gofer":false,"cuda_checkpoint_path":"","cuda_checkpoint_sequential":false,"split_fs_checkpoint_paths":null,"runsc_version":"","validate_metadata":false}
+case ckp saveopts {"dev.gvisor.internal.checkpoint.exclude-committed-zero-pages":"true","dev.gvisor.internal.checkpoint.resume":"true"} 3 false
+saveopts files=3 {"key":null,"metadata":{"compression":"none"},"app_mf_exclude_committed_zero_pages":true,"have_pages_file":true,"Resume":true,"ExecOpts":{"Argv":"","Timeout":0,"ContainerID":""},"use_checkpoint_gofer":false,"cuda_checkpoint_path":"","cuda_checkpoint_sequential":false,"split_fs_checkpoint_paths":null,"runsc_version":"","validate_metadata":false}
+case ckp saveopts {"dev.gvisor.internal.checkpoint.compression":"flate-best-speed","dev.gvisor.internal.checkpoint.cuda-checkpoint-path":"/cuda","dev.gvisor.internal.checkpoint.cuda-checkpoint-sequential":"true"} 1 true
+saveopts files=1 {"key":null,"metadata":{"compression":"flate-best-speed"},"app_mf_exclude_committed_zero_pages":false,"have_pages_file":false,"Resume":false,"ExecOpts":{"Argv":"","Timeout":0,"ContainerID":""},"use_checkpoint_gofer":true,"cuda_checkpoint_path":"/cuda","cuda_checkpoint_sequential":true,"split_fs_checkpoint_paths":null,"runsc_version":"","validate_metadata":false}
+case ckp saveopts {"dev.gvisor.internal.checkpoint.compression":"none"} 1 true
+saveopts files=1 {"key":null,"metadata":{"compression":"none"},"app_mf_exclude_committed_zero_pages":false,"have_pages_file":true,"Resume":false,"ExecOpts":{"Argv":"","Timeout":0,"ContainerID":""},"use_checkpoint_gofer":true,"cuda_checkpoint_path":"","cuda_checkpoint_sequential":false,"split_fs_checkpoint_paths":null,"runsc_version":"","validate_metadata":false}
+case ckp saveopts {"dev.gvisor.internal.checkpoint.compression":"zip"} 1 false
+saveopts err="flags set is invalid"
+case ckp saveopts {"dev.gvisor.internal.checkpoint.save-restore-exec-argv":"/bin/hook a b"} 1 false
+saveopts files=1 {"key":null,"metadata":{"compression":"none"},"app_mf_exclude_committed_zero_pages":false,"have_pages_file":false,"Resume":false,"ExecOpts":{"Argv":"/bin/hook a b","Timeout":600000000000,"ContainerID":""},"use_checkpoint_gofer":false,"cuda_checkpoint_path":"","cuda_checkpoint_sequential":false,"split_fs_checkpoint_paths":null,"runsc_version":"","validate_metadata":false}
+case ckp saveopts {"dev.gvisor.internal.checkpoint.save-restore-exec-argv":"/bin/hook","dev.gvisor.internal.checkpoint.save-restore-exec-timeout":"90s"} 1 false
+saveopts files=1 {"key":null,"metadata":{"compression":"none"},"app_mf_exclude_committed_zero_pages":false,"have_pages_file":false,"Resume":false,"ExecOpts":{"Argv":"/bin/hook","Timeout":90000000000,"ContainerID":""},"use_checkpoint_gofer":false,"cuda_checkpoint_path":"","cuda_checkpoint_sequential":false,"split_fs_checkpoint_paths":null,"runsc_version":"","validate_metadata":false}
+case ckp saveopts {"dev.gvisor.internal.checkpoint.save-restore-exec-argv":"/bin/hook","dev.gvisor.internal.checkpoint.save-restore-exec-timeout":"soon"} 1 false
+saveopts err="failed to parse save-restore-exec-timeout: time: invalid duration \"soon\""
+case ckp nvjson null
+nvjson n=0 [] null
+case ckp nvjson []
+nvjson n=0 [] []
+case ckp nvjson [{"minor":0,"pci_vendor_id":4318,"pci_device_id":8737,"gpu_id":256,"device_instance":0,"subdevice_instance":0,"uuid":"GPU-1"},{"minor":3,"pci_vendor_id":65535,"pci_device_id":1,"gpu_id":4294967295,"device_instance":7,"subdevice_instance":2,"uuid":"GPU-<a&b>é "}]
+nvjson n=2 [0/4318/8737/256/0/0/"GPU-1" 3/65535/1/4294967295/7/2/"GPU-<a&b>é\u2028"] [{"minor":0,"pci_vendor_id":4318,"pci_device_id":8737,"gpu_id":256,"device_instance":0,"subdevice_instance":0,"uuid":"GPU-1"},{"minor":3,"pci_vendor_id":65535,"pci_device_id":1,"gpu_id":4294967295,"device_instance":7,"subdevice_instance":2,"uuid":"GPU-\u003ca\u0026b\u003eé\u2028"}]
+case ckp nvjson [{"MINOR":5,"Uuid":"x","extra":[1,{"a":2}],"gpu_id":null},null]
+nvjson n=2 [5/0/0/0/0/0/"x" 0/0/0/0/0/0/""] [{"minor":5,"pci_vendor_id":0,"pci_device_id":0,"gpu_id":0,"device_instance":0,"subdevice_instance":0,"uuid":"x"},{"minor":0,"pci_vendor_id":0,"pci_device_id":0,"gpu_id":0,"device_instance":0,"subdevice_instance":0,"uuid":""}]
+case ckp nvjson {"minor":1}
+nvjson err="json: cannot unmarshal object into Go value of type []nvproxy.DeviceRemapID"
+case ckp nvjson [1]
+nvjson err="json: cannot unmarshal number into .0 of type nvproxy.DeviceRemapID"
+case ckp nvjson ["s"]
+nvjson err="json: cannot unmarshal string into .0 of type nvproxy.DeviceRemapID"
+case ckp nvjson [{"minor":-1}]
+nvjson err="json: cannot unmarshal number -1 into Go struct field .0.minor of type uint32"
+case ckp nvjson [{"minor":4294967296}]
+nvjson err="json: cannot unmarshal number 4294967296 into Go struct field .0.minor of type uint32"
+case ckp nvjson [{"pci_vendor_id":65536}]
+nvjson err="json: cannot unmarshal number 65536 into Go struct field .0.pci_vendor_id of type uint16"
+case ckp nvjson [{"pci_device_id":1.5}]
+nvjson err="json: cannot unmarshal number 1.5 into Go struct field .0.pci_device_id of type uint16"
+case ckp nvjson [{"uuid":7}]
+nvjson err="json: cannot unmarshal number into Go struct field .0.uuid of type string"
+case ckp nvjson [{"minor":"1"}]
+nvjson err="json: cannot unmarshal string into Go struct field .0.minor of type uint32"
+case ckp nvjson [{"device_instance":true}]
+nvjson err="json: cannot unmarshal bool into Go struct field .0.device_instance of type uint32"
+case ckp nvjson [{"subdevice_instance":[]}]
+nvjson err="json: cannot unmarshal array into Go struct field .0.subdevice_instance of type uint32"
+case ckp nvjson [{"gpu_id":{}}]
+nvjson err="json: cannot unmarshal object into Go struct field .0.gpu_id of type uint32"
+case ckp nvjson [{"minor":1},{"MINOR":"x"}]
+nvjson err="json: cannot unmarshal string into Go struct field .1.MINOR of type uint32"
+case ckp nvjson [{},{},"s"]
+nvjson err="json: cannot unmarshal string into .2 of type nvproxy.DeviceRemapID"
+case ckp nvjson [{"Minor":1e2}]
+nvjson err="json: cannot unmarshal number 1e2 into Go struct field .0.Minor of type uint32"
+case ckp tpujson null
+tpujson n=0 [] null
+case ckp tpujson []
+tpujson n=0 [] []
+case ckp tpujson [{"bdf":"0000:00:04.0","group_num":4},{"BDF":"<0000:00:05.0>","GROUP_NUM":5}]
+tpujson n=2 ["0000:00:04.0"/4 "<0000:00:05.0>"/5] [{"bdf":"0000:00:04.0","group_num":4},{"bdf":"\u003c0000:00:05.0\u003e","group_num":5}]
+case ckp tpujson [null,{"bdf":"x"}]
+tpujson n=2 [""/0 "x"/0] [{"bdf":"","group_num":0},{"bdf":"x","group_num":0}]
+case ckp tpujson [{"group_num":-3}]
+tpujson err="json: cannot unmarshal number -3 into Go struct field .0.group_num of type uint32"
+case ckp tpujson [{"bdf":1}]
+tpujson err="json: cannot unmarshal number into Go struct field .0.bdf of type string"
+case ckp tpujson [{"group_num":"2"}]
+tpujson err="json: cannot unmarshal string into Go struct field .0.group_num of type uint32"
+case ckp tpujson "x"
+tpujson err="json: cannot unmarshal string into Go value of type []vfio.TPUDeviceRemapID"
+case ckp tpuremap [] | []
+tpuremap bdf=map[] group=map[] groupbybdf=map[]
+case ckp tpuremap [{"bdf":"a","group_num":1}] | []
+tpuremap err="can't remap 1 saved TPU devices to 0 restored TPU devices"
+case ckp tpuremap [{"bdf":"a","group_num":1},{"bdf":"b","group_num":1}] | [{"bdf":"x","group_num":7},{"bdf":"y","group_num":7},{"bdf":"z","group_num":8}]
+tpuremap bdf=map[a:x b:y] group=map[1:7] groupbybdf=map[x:7 y:7]
+case ckp tpuremap [{"bdf":"a","group_num":1},{"bdf":"b","group_num":1}] | [{"bdf":"x","group_num":7},{"bdf":"y","group_num":8}]
+tpuremap err="old group 1 was split into multiple new groups (7 and 8)"
+case ckp tpuremap [{"bdf":"a","group_num":1},{"bdf":"b","group_num":2}] | [{"bdf":"x","group_num":7},{"bdf":"y","group_num":7}]
+tpuremap err="multiple old groups (1 and 2) were merged into new group 7"
+case ckp tpuremap [{"bdf":"a","group_num":1},{"bdf":"b","group_num":2}] | [{"bdf":"b","group_num":2},{"bdf":"a","group_num":1}]
+tpuremap bdf=map[a:b b:a] group=map[1:2 2:1] groupbybdf=map[a:1 b:2]
+case ckp nvcollect {}
+nvcollect got=false minors=[] err=""
+case ckp nvcollect {"linux":{}}
+nvcollect got=false minors=[] err=""
+case ckp nvcollect {"linux":{"devices":[{"path":"/dev/nvidia0","type":"c","major":195,"minor":0},{"path":"/dev/nvidia3","type":"c","major":195,"minor":3},{"path":"/dev/nvidiactl","type":"c","major":195,"minor":255},{"path":"/dev/nvidia9","type":"b","major":195,"minor":9},{"path":"/dev/x","type":"c","major":10,"minor":1},{"path":"/dev/nvidia247","type":"c","major":195,"minor":247},{"path":"/dev/nvidia248","type":"c","major":195,"minor":248}]}}
+nvcollect got=true minors=[0 3 247] err=""
+case ckp fsr {"b":[{"v":1,"ps":4096,"e":"little","mfs":[["c1","/",0,10,0],["c1","/tmp",10,30,8192]],"tmpfs":[["c1","/",0,100],["c1","/tmp",100,300]],"pm":30,"tar":300}],"ops":[["mf","c1","/","c1"],["tar","c1","/","c1"],["mf","c1","/tmp","c1"],["tar","c1","/tmp","c1"],["mf","c1","/x","c1"],["tar","c2","/","c2"],["done","c1",""],["done","c1",""],["wait","c1"],["wait","c3"]]}
+fsr mf n=10 first=0 off=0 pf=true | tar n=100 first=0 | mf n=20 first=10 off=8192 pf=true | tar n=200 first=100 | mf none | tar none | done | done | wait err="" | wait err="no filesystems restored for container c3"
+case ckp fsr {"b":[{"v":1,"ps":4096,"e":"little","mfs":[["","/",0,5,0]],"tmpfs":[["","/",0,7]],"pm":5,"tar":7}],"ops":[["mf","app","/","app"],["tar","app","/","app"],["done","app","boom"],["wait","app"]]}
+fsr mf n=5 first=0 off=0 pf=true | tar n=7 first=0 | done | wait err="boom"
+case ckp fsr {"b":[{"v":1,"ps":4096,"e":"little","mfs":[["a","/d",0,5,0],["b","/d",5,9,4096]],"pm":9,"tar":0}],"ops":[["mf","","/d","x"],["wait","x"],["mf","a","/d","a"],["mf","c","/d","c"]]}
+fsr mf err="ambiguous MemoryFile match for ResourceID /d (matches both ...)" | wait err="ambiguous MemoryFile match for ResourceID /d (matches both ...)" | mf n=5 first=0 off=0 pf=true | mf none
+case ckp fsr {"b":[{"v":1,"ps":4096,"e":"little","mfs":[["c","/",5,4,0],["c","/a",0,50,0],["c","/b",0,5,100]],"tmpfs":[["c","/",9,3],["c","/a",0,99]],"pm":10,"tar":10}],"ops":[["mf","c","/","c"],["wait","c"],["mf","c","/a","c2"],["mf","c","/b","c3"],["tar","c","/","c4"],["tar","c","/a","c5"],["wait","c5"]]}
+fsr mf err="MemoryFile \"c:/\" has invalid pages metadata range [5, 4) for file size 10" | wait err="MemoryFile \"c:/\" has invalid pages metadata range [5, 4) for file size 10" | mf err="MemoryFile \"c:/a\" has invalid pages metadata range [0, 50) for file size 10" | mf err="MemoryFile \"c:/b\" pages offset 100 is not page-aligned (page size 4096)" | tar err="tmpfs \"c:/\" has invalid tar range [9, 3) for multi-tar file size 10" | tar err="tmpfs \"c:/a\" has invalid tar range [0, 99) for multi-tar file size 10" | wait err="tmpfs \"c:/a\" has invalid tar range [0, 99) for multi-tar file size 10"
+case ckp fsr {"b":[{"v":2,"ps":4096,"e":"little","pm":0,"tar":0}],"ops":[["mf","c","/","c"],["tar","c","/","c"],["wait","c"]]}
+fsr mf err="bundle 0: unsupported filesystem checkpoint version: 2" | tar err="bundle 0: unsupported filesystem checkpoint version: 2" | wait err="bundle 0: unsupported filesystem checkpoint version: 2"
+case ckp fsr {"b":[{"v":1,"ps":8192,"e":"little","pm":0,"tar":0}],"ops":[["wait","c"]]}
+fsr wait err="bundle 0: filesystem checkpoint page size 8192 does not match current page size 4096"
+case ckp fsr {"b":[{"v":1,"ps":4096,"e":"big","pm":0,"tar":0}],"ops":[["wait","c"]]}
+fsr wait err="bundle 0: filesystem checkpoint endianness \"big\" does not match current endianness \"little\""
+case ckp fsr {"b":[{"v":1,"ps":4096,"e":"little","mfs":[["c","/",0,1,0],["c","/",1,2,0]],"pm":2,"tar":0}],"ops":[["wait","c"]]}
+fsr wait err="bundle 0: duplicate MemoryFile ResourceID \"c:/\" in filesystem checkpoint"
+case ckp fsr {"b":[{"v":1,"ps":4096,"e":"little","mfs":[["c","/",0,1,0]],"pm":2,"tar":0},{"v":1,"ps":4096,"e":"little","tmpfs":[["c","/",0,1]],"pm":0,"tar":2}],"ops":[["mf","c","/","c"]]}
+fsr mf err="bundle 1: ResourceID \"c:/\" appears in multiple filesystem checkpoint bundles"
+case ckp fsr {"b":[{"v":1,"ps":4096,"e":"little","mfs":[["c","/",0,1,0]],"tmpfs":[["c","/",0,2]],"pm":2,"tar":2},{"v":0,"ps":4096,"e":"little","mfs":[["c","/b",1,2,4096]],"tmpfs":[["c","/b",1,2]],"pm":2,"tar":2}],"ops":[["mf","c","/","c"],["tar","c","/","c"],["mf","c","/b","c"],["tar","c","/b","c"],["done","c",""],["done","c",""],["wait","c"]]}
+fsr mf n=1 first=0 off=0 pf=true | tar n=2 first=0 | mf n=1 first=1 off=4096 pf=true | tar n=1 first=1 | done | done | wait err=""
+case ckp fsropts 0
+fsropts n=0 err="got 0 files in -fs-restore-fds, want a positive multiple of 4"
+case ckp fsropts 3
+fsropts n=0 err="got 3 files in -fs-restore-fds, want a positive multiple of 4"
+case ckp fsropts 4
+fsropts n=1 err=""
+case ckp fsropts 8
+fsropts n=2 err=""
+case ckp fssaveopts null 4 false
+fssaveopts n=1 exit=false version=true paths=null
+case ckp fssaveopts null 3 false
+fssaveopts err="got 3 files, want 4"
+case ckp fssaveopts ["/a","c:/b"] 4 false
+fssaveopts n=1 exit=false version=true paths=[{"container_name":"","path":"/a"},{"container_name":"c","path":"/b"}]
+case ckp fssaveopts ["x=/a","y=/b"] 8 false
+fssaveopts n=2 exit=true version=true paths=[{"container_name":"","path":"/a"}];[{"container_name":"","path":"/b"}]
+case ckp fssaveopts ["x=/a","y=/b"] 4 false
+fssaveopts err="got 4 files, want 8"
+case ckp fssaveopts ["x=/a"] 1 true
+fssaveopts err="multi-bundle or prefixed filesystem checkpoint is not supported with checkpoint gofer"
+case nat 0
+netargs {"LoopbackLinks":[{"Name":"lo","Addresses":[{"Address":"127.0.0.1","PrefixLen":8}],"Routes":[{"Destination":{"IP":"127.0.0.0","Mask":"/wAAAA=="}}]}],"NATBlob":true}
+natblob 1 6e617400000000000000000000000000000000000000000000000000000000001b0000000b000000300700000000000088010000ffffffff2002000050030000f000000088010000ffffffffb8020000f803000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000a000f000010000000000000000000000000000000000000030007463700000000000000000000000000000000000000000000000000000000000ffff5000500000000000000000005000444e41540000000000000000000000000000000000000000000000000002030000000a0000020000000000000000000000000a0000020000000000000000000000001f901f900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980001000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980002000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff0000000000000000c000020000000000ffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070009800080000000000000000000000000000000000000028000000000000000000000000000000000000000000000000000000000000004005000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980008000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff0000000000000000000000000000000000000000000000000000000000000000000000006c6f000000000000000000000000000000000000000000000000000000000000ffffff0000000000000000000000000000000000000000007000a800100000000000000000000000000000000000000038004d4153515545524144450000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980010000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000b000000000000000000000000000000000000000000040004552524f5200000000000000000000000000000000000000000000000000435553544f4d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011000000000000007000a800080000000000000000000000000000000000000038005245444952454354000000000000000000000000000000000000000000000100000002000000000000000000000014e914e900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980008000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000fbffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000b000000000000000000000000000000000000000000040004552524f52000000000000000000000000000000000000000000000000004552524f52000000000000000000000000000000000000000000000000000000
+result ""
+nic 1 "lo" up=true loopback=true multicast=false mtu=65536 addrs=[2048:7f000001/8]
+route dst=7f000000/8 gw= nic=1 mtu=0
+natinfo 6e617400000000000000000000000000000000000000000000000000000000001b0000000000000088010000000000002002000050030000f00000008801000000000000b8020000f80300000b00000030070000
+natentries 6e61740000000000000000000000000000000000000000000000000000000000300700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000a000f000000000000000000000000000000000000000000030007463700000000000000000000000000000000000000000000000000000000000ffff5000500000000000000000005000444e41540000000000000000000000000000000000000000000000000002030000000a0000020000000000000000000000000a0000020000000000000000000000001f901f900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff0000000000000000c000020000000000ffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070009800000000000000000000000000000000000000000028000000000000000000000000000000000000000000000000000000000000004005000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff0000000000000000000000000000000000000000000000000000000000000000000000006c6f000000000000000000000000000000000000000000000000000000000000ffffff0000000000000000000000000000000000000000007000a800000000000000000000000000000000000000000038004d4153515545524144450000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000b000000000000000000000000000000000000000000040004552524f5200000000000000000000000000000000000000000000000000435553544f4d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011000000000000007000a800000000000000000000000000000000000000000038005245444952454354000000000000000000000000000000000000000000000100000002000000000000000000000014e914e900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000fbffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000b000000000000000000000000000000000000000000040004552524f52000000000000000000000000000000000000000000000000004552524f52000000000000000000000000000000000000000000000000000000
+case nat 1
+netargs {"NATBlob":true}
+natblob 1 6e617400000000000000000000000000000000000000000000000000000000001b00000005000000100300000000000098000000ffffffff30010000c80100000000000098000000ffffffff30010000c8010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980001000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980002000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980008000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980010000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000b000000000000000000000000000000000000000000040004552524f52000000000000000000000000000000000000000000000000004552524f52000000000000000000000000000000000000000000000000000000
+result ""
+natinfo 6e617400000000000000000000000000000000000000000000000000000000001b00000000000000980000000000000030010000c801000000000000980000000000000030010000c80100000500000010030000
+natentries 6e617400000000000000000000000000000000000000000000000000000000001003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000b000000000000000000000000000000000000000000040004552524f52000000000000000000000000000000000000000000000000004552524f52000000000000000000000000000000000000000000000000000000
+case nat 2
+netargs {"NATBlob":true}
+natblob 1 6e617400000000000000000000000000000000000000000000000000000000001b00000007000000a80400000000000088010000ffffffff20020000b8020000f000000088010000ffffffff200200006003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000a000f000010000000000000000000000000000000000000030007463700000000000000000000000000000000000000000000000000000000000ffffbb01bb0100000000000000005000444e41540000000000000000000000000000000000000000000000000002030000000a0000030000000000000000000000000a00000300000000000000000000000020fb20fb0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980001000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980002000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980008000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff000000000a01000000000000ffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000a800100000000000000000000000000000000000000038004d4153515545524144450000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980010000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000b000000000000000000000000000000000000000000040004552524f52000000000000000000000000000000000000000000000000004552524f52000000000000000000000000000000000000000000000000000000
+result ""
+natinfo 6e617400000000000000000000000000000000000000000000000000000000001b00000000000000880100000000000020020000b8020000f00000008801000000000000200200006003000007000000a8040000
+natentries 6e61740000000000000000000000000000000000000000000000000000000000a80400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000a000f000000000000000000000000000000000000000000030007463700000000000000000000000000000000000000000000000000000000000ffffbb01bb0100000000000000005000444e41540000000000000000000000000000000000000000000000000002030000000a0000030000000000000000000000000a00000300000000000000000000000020fb20fb0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff000000000a01000000000000ffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000a800000000000000000000000000000000000000000038004d4153515545524144450000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000b000000000000000000000000000000000000000000040004552524f52000000000000000000000000000000000000000000000000004552524f52000000000000000000000000000000000000000000000000000000
+case nat 3
+netargs {"NATBlob":true}
+natblob 1 6e617400000000000000000000000000000000000000000000000000000000001b00000006000000b80300000000000098000000ffffffff30010000c80100000000000098000000ffffffff3001000070020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980001000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980002000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980008000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff0000000000000000000000000000000000000000000000000000000000000000000000006c6f000000000000000000000000000000000000000000000000000000000000ffffff0000000000000000000000000000000000000000007000a800100000000000000000000000000000000000000038004d4153515545524144450000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980010000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000b000000000000000000000000000000000000000000040004552524f52000000000000000000000000000000000000000000000000004552524f52000000000000000000000000000000000000000000000000000000
+result ""
+natinfo 6e617400000000000000000000000000000000000000000000000000000000001b00000000000000980000000000000030010000c8010000000000009800000000000000300100007002000006000000b8030000
+natentries 6e61740000000000000000000000000000000000000000000000000000000000b803000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff0000000000000000000000000000000000000000000000000000000000000000000000006c6f000000000000000000000000000000000000000000000000000000000000ffffff0000000000000000000000000000000000000000007000a800000000000000000000000000000000000000000038004d4153515545524144450000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000b000000000000000000000000000000000000000000040004552524f52000000000000000000000000000000000000000000000000004552524f52000000000000000000000000000000000000000000000000000000
+case nat 4
+netargs {"NATBlob":true}
+natblob 1 6e617400000000000000000000000000000000000000000000000000000000001b0000000b000000300700000000000088010000ffffffff2002000050030000f000000088010000ffffffffb8020000f803000000000000000000000000000000000000
+result "failed to SetEntries: invalid argument"
+natinfo 6e617400000000000000000000000000000000000000000000000000000000001b00000000000000980000000000000030010000c801000000000000980000000000000030010000c80100000500000010030000
+natentries 6e617400000000000000000000000000000000000000000000000000000000001003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000b000000000000000000000000000000000000000000040004552524f52000000000000000000000000000000000000000000000000004552524f52000000000000000000000000000000000000000000000000000000
+case nat 5
+netargs {"NATBlob":true}
+natblob 1 6e617400000000000000000000000000000000000000000000000000000000001b0000000b000000300700000000000088010000ffffffff2002000050030000f000000088010000ffffffffb8020000f803000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000600000000000000a000f000010000000000000000000000000000000000000030007463700000000000000000000000000000000000000000000000000000000000ffff5000500000000000000000005000444e41540000000000000000000000000000000000000000000000000002030000000a0000020000000000000000000000000a0000020000000000000000000000001f901f900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980001000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980002000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff0000000000000000c000020000000000ffffff0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070009800080000000000000000000000000000000000000028000000000000000000000000000000000000000000000000000000000000004005000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980008000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff0000000000000000000000000000000000000000000000000000000000000000000000006c6f00000000000000000000000000000000000000000000
+result "failed to SetEntries: invalid argument"
+natinfo 6e617400000000000000000000000000000000000000000000000000000000001b00000000000000980000000000000030010000c801000000000000980000000000000030010000c80100000500000010030000
+natentries 6e617400000000000000000000000000000000000000000000000000000000001003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000b000000000000000000000000000000000000000000040004552524f52000000000000000000000000000000000000000000000000004552524f52000000000000000000000000000000000000000000000000000000
+case nat 6
+netargs {"NATBlob":true}
+natblob 0 
+result "args.FilePayload.Files has 0 FDs but we need 1 entries based on FDBasedLinks, XDPLinks, and PCAP"
+natinfo 6e617400000000000000000000000000000000000000000000000000000000001b00000000000000980000000000000030010000c801000000000000980000000000000030010000c80100000500000010030000
+natentries 6e617400000000000000000000000000000000000000000000000000000000001003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000980000000000000000000000000000000000000000002800000000000000000000000000000000000000000000000000000000000000feffffff00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007000b000000000000000000000000000000000000000000040004552524f52000000000000000000000000000000000000000000000000004552524f52000000000000000000000000000000000000000000000000000000
+case compat
+compatother false ""
+compat 31 2,1,18446744073709551615,255,6297580007334975812,0 false "" ["1 Unsupported syscall shmctl(0x2,0x1,0xffffffffffffffff,0xff,0x57657fa691cd9944,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/shmctl for more information."]
+compat 333 2147483647,9032596492227679589,255,2147483647,13624204592525178978,4664687318526033290 false "" ["1 Unsupported syscall io_pgetevents(0x7fffffff,0x7d5a3aa726ab9565,0xff,0x7fffffff,0xbd12e5e48cb57862,0x40bc4c66d1037d8a). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/io_pgetevents for more information."]
+compat 158 1,2,255,1,1,2147483647 false "" ["1 Unsupported syscall arch_prctl(0x1,0x2,0xff,0x1,0x1,0x7fffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/arch_prctl for more information."]
+compat 5000 5593177516013369006,14681075223874830937,0,11118731269783927766,255,4280687107202331656 false "" ["1 Unsupported syscall sys_5000(0x4d9ef5511fadb6ae,0xcbbda821e7d90259,0x0,0x9a4dab2e287fbbd6,0xff,0x3b680e3e7363b408). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/sys_5000 for more information."]
+compat 450 17930850508441266044,9283400342900088191,7388908490179790483,5859281898564863030,5253531990375684472,2480946385541711200 false "" ["1 Unsupported syscall sys_450(0xf8d72d892446277c,0x80d5436d224c9d7f,0x668aad1fab08c693,0x515059d7cad5c436,0x48e84b82c67e5978,0x226e1797d100c560). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/sys_450 for more information."]
+compat 285 2147483647,0,18446744073709551615,18446744073709551615,255,1 false "" ["1 Unsupported syscall fallocate(0x7fffffff,0x0,0xffffffffffffffff,0xffffffffffffffff,0xff,0x1). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/fallocate for more information."]
+compat 5000 1,2,255,18446744073709551615,1,18446744073709551615 false "" []
+compat 450 0,4074417835136325551,2,13810525678859439234,14073317134994378807,6278543020703854239 false "" []
+compat 333 2147483647,255,2,2147483647,11016142297538674983,255 false "" []
+compat 54 255,2,1,1,0,3490120509679973250 false "" ["1 Unsupported syscall setsockopt(0xff,0x2,0x1,0x1,0x0,0x306f661cb2c7b382). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 999 255,2,1,1,18446744073709551615,1 false "" ["1 Unsupported syscall sys_999(0xff,0x2,0x1,0x1,0xffffffffffffffff,0x1). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/sys_999 for more information."]
+compat 158 18446744073709551615,0,2147483647,255,18446744073709551615,255 false "" ["1 Unsupported syscall arch_prctl(0xffffffffffffffff,0x0,0x7fffffff,0xff,0xffffffffffffffff,0xff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/arch_prctl for more information."]
+compat 202 1,255,2,2,17074600916492029784,1 false "" ["1 Unsupported syscall futex(0x1,0xff,0x2,0x2,0xecf52b1185110f58,0x1). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/futex for more information."]
+compat 55 2,1,18446744073709551615,5640945538006123829,2,18446744073709551615 false "" ["1 Unsupported syscall getsockopt(0x2,0x1,0xffffffffffffffff,0x4e48aa146e2e0535,0x2,0xffffffffffffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/getsockopt for more information."]
+compat 54 1949775855573159410,255,3304590829604893536,1,2147483647,18446744073709551615 false "" ["1 Unsupported syscall setsockopt(0x1b0efecf6f124df2,0xff,0x2ddc43d9de9cf360,0x1,0x7fffffff,0xffffffffffffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 158 18446744073709551615,4740017570460373297,7021550613577263275,18446744073709551615,16144908925797949831,2147483647 false "" []
+compat 233 1,2147483647,1,2,1067809056604812825,18446744073709551615 false "" ["1 Unsupported syscall epoll_ctl(0x1,0x7fffffff,0x1,0x2,0xed19eadf2dff619,0xffffffffffffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/epoll_ctl for more information."]
+compat 16 10551225413565650253,2147483647,255,255,17610878493139431021,2147483647 false "" ["1 Unsupported syscall ioctl(0x926d7b9c60a7954d,0x7fffffff,0xff,0xff,0xf46668aede246e6d,0x7fffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 202 255,18446744073709551615,18446744073709551615,14504741226030345720,2,0 false "" ["1 Unsupported syscall futex(0xff,0xffffffffffffffff,0xffffffffffffffff,0xc94b314bb080adf8,0x2,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/futex for more information."]
+compat 31 13698772661511861010,1,18446744073709551615,2,8591536878723308519,2147483647 false "" []
+compat 55 1793606806314430202,5162771510976937392,2,2147483647,2109166446106533069,18446744073709551615 false "" ["1 Unsupported syscall getsockopt(0x18e42be32d182efa,0x47a5d955f0497db0,0x2,0x7fffffff,0x1d4543b5385a5ccd,0xffffffffffffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/getsockopt for more information."]
+compat 233 2147483647,0,1,255,0,1 false "" ["1 Unsupported syscall epoll_ctl(0x7fffffff,0x0,0x1,0xff,0x0,0x1). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/epoll_ctl for more information."]
+compat 285 255,2,1,18446744073709551615,2,18446744073709551615 false "" ["1 Unsupported syscall fallocate(0xff,0x2,0x1,0xffffffffffffffff,0x2,0xffffffffffffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/fallocate for more information."]
+compat 202 1,1,2147483647,2147483647,255,0 false "" ["1 Unsupported syscall futex(0x1,0x1,0x7fffffff,0x7fffffff,0xff,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/futex for more information."]
+compat 233 2147483647,0,342143533305470292,6610459860146038431,18446744073709551615,255 false "" []
+compat 1 2147483647,260961282923542598,1,255,10743211041098306557,0 false "" ["1 Unsupported syscall write(0x7fffffff,0x39f1ee778c9b846,0x1,0xff,0x95178d859bb813fd,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/write for more information."]
+compat 333 5924135938245777096,2147483647,3050795358227299062,15843252362541781502,18446744073709551615,2 false "" []
+compat 157 18446744073709551615,4775398765793556517,1,255,18446744073709551615,1 false "" ["1 Unsupported syscall prctl(0xffffffffffffffff,0x42459fe057f6b825,0x1,0xff,0xffffffffffffffff,0x1). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/prctl for more information."]
+compat 202 1,2147483647,8000396893585801974,1,2,0 false "" ["1 Unsupported syscall futex(0x1,0x7fffffff,0x6f071e96385202f6,0x1,0x2,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/futex for more information."]
+compat 450 2147483647,1,18446744073709551615,1,2147483647,12998914832233265615 false "" []
+compat 450 18446744073709551615,18446744073709551615,255,255,5894166750552724863,2 false "" []
+compat 999 2147483647,18446744073709551615,18446744073709551615,18446744073709551615,2147483647,1211553027589408915 false "" []
+compat 157 1,2147483647,255,13201634014020179584,6736475559112492007,255 false "" ["1 Unsupported syscall prctl(0x1,0x7fffffff,0xff,0xb735a030c4631680,0x5d7cc4d4630043e7,0xff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/prctl for more information."]
+compat 158 9691975292935361488,2,2147483647,7703012299784893685,7260995464856062956,2 false "" ["1 Unsupported syscall arch_prctl(0x8680d02dbb4653d0,0x2,0x7fffffff,0x6ae698dfd524b4f5,0x64c43ce7a677cbec,0x2). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/arch_prctl for more information."]
+compat 54 7624795540955051911,255,5246731481397506409,361642919296048958,0,18446744073709551615 false "" ["1 Unsupported syscall setsockopt(0x69d0b725879bb787,0xff,0x48d0227be48eb169,0x504d051ac2d1f3e,0x0,0xffffffffffffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 0 2147483647,255,18446744073709551615,18446744073709551615,5531594898314038408,7889876414445641442 false "" ["1 Unsupported syscall read(0x7fffffff,0xff,0xffffffffffffffff,0xffffffffffffffff,0x4cc42c409b5f0c88,0x6d7e78cbecc3dee2). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/read for more information."]
+compat 54 1,2,2147483647,18446744073709551615,1,255 false "" ["1 Unsupported syscall setsockopt(0x1,0x2,0x7fffffff,0xffffffffffffffff,0x1,0xff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 285 18446744073709551615,0,2,13571321960571708581,2147483647,255 false "" []
+compat 5000 255,16176062494217405869,255,5994781903530512010,2147483647,2793229699192920778 false "" []
+compat 54 1,255,0,2147483647,2147483647,2 false "" ["1 Unsupported syscall setsockopt(0x1,0xff,0x0,0x7fffffff,0x7fffffff,0x2). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 158 6562281618898852895,915091990012039974,2147483647,255,2147483647,18446744073709551615 false "" ["1 Unsupported syscall arch_prctl(0x5b11e85d2a8a9c1f,0xcb30f5109791326,0x7fffffff,0xff,0x7fffffff,0xffffffffffffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/arch_prctl for more information."]
+compat 158 2,2,15723988696447382189,0,1,2 false "" ["1 Unsupported syscall arch_prctl(0x2,0x2,0xda36d4690000f2ad,0x0,0x1,0x2). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/arch_prctl for more information."]
+compat 202 0,2,255,6839959374098611171,255,255 false "" ["1 Unsupported syscall futex(0x0,0x2,0xff,0x5eec6acfa3403be3,0xff,0xff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/futex for more information."]
+compat 285 0,13483145747129887434,340361982763997271,18446744073709551615,7198317319968497776,255 false "" ["1 Unsupported syscall fallocate(0x0,0xbb1dc19ec87eeaca,0x4b9356b85b21857,0xffffffffffffffff,0x63e58f76d543a070,0xff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/fallocate for more information."]
+compat 16 2,1,18446744073709551615,2,2,255 false "" ["1 Unsupported syscall ioctl(0x2,0x1,0xffffffffffffffff,0x2,0x2,0xff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 285 1,1,608913268946543869,17230814683690550969,2,0 false "" ["1 Unsupported syscall fallocate(0x1,0x1,0x8734b645694a4fd,0xef2026a97bf5c6b9,0x2,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/fallocate for more information."]
+compat 233 1,1,18446744073709551615,2,0,2803165609596055811 false "" ["1 Unsupported syscall epoll_ctl(0x1,0x1,0xffffffffffffffff,0x2,0x0,0x26e6d84526907103). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/epoll_ctl for more information."]
+compat 66 1,18446744073709551615,9348375365562274874,10278910827124668370,12626649222142103944,15218396509415299832 false "" ["1 Unsupported syscall semctl(0x1,0xffffffffffffffff,0x81bc19dd7b5a143a,0x8ea606eff0aeb7d2,0xaf3ade91953e1188,0xd3329afeaabe5af8). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/semctl for more information."]
+compat 54 4011064446050569070,2147483647,2147483647,1,1369943964190764182,2147483647 false "" ["1 Unsupported syscall setsockopt(0x37aa29dcb60b0b6e,0x7fffffff,0x7fffffff,0x1,0x130304c6f3c7ec96,0x7fffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 233 1719462518164678481,18446744073709551615,255,2147483647,1,15586726445822527871 false "" ["1 Unsupported syscall epoll_ctl(0x17dcc20cd7cde751,0xffffffffffffffff,0xff,0x7fffffff,0x1,0xd84f2d1ed670497f). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/epoll_ctl for more information."]
+compat 5000 18446744073709551615,255,255,2,11259498984322593133,1 false "" []
+compat 0 255,1,2147483647,1,1,2524463597606757576 false "" []
+compat 0 255,2147483647,255,1,255,0 false "" []
+compat 66 16574147450882735610,1,2,2,1,17332307949124664078 false "" ["1 Unsupported syscall semctl(0xe603334b00cfbdfa,0x1,0x2,0x2,0x1,0xf088ba3fcd413b0e). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/semctl for more information."]
+compat 66 0,1,255,13981555320488747924,16790983598393890822,1 false "" ["1 Unsupported syscall semctl(0x0,0x1,0xff,0xc208767c8d346394,0xe9058e9ecbad9806,0x1). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/semctl for more information."]
+compat 0 0,0,16262873778936181392,9705820923924538640,10286068301880758278,18446744073709551615 false "" []
+compat 233 18446744073709551615,5088788169525073573,0,17132343078949025868,255,255 false "" ["1 Unsupported syscall epoll_ctl(0xffffffffffffffff,0x469f01e0edc096a5,0x0,0xedc24f425ee0f84c,0xff,0xff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/epoll_ctl for more information."]
+compat 16 1,255,1,0,255,2147483647 false "" ["1 Unsupported syscall ioctl(0x1,0xff,0x1,0x0,0xff,0x7fffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 0 1,12659367884097663894,246842406552656953,18446744073709551615,0,2931365340514840020 false "" []
+compat 450 0,1,2122806816700927286,3344292438375352617,2,255 false "" []
+compat 158 13444943338288980738,18446744073709551615,9512965801910235225,8079864260818978751,2147483647,1 false "" ["1 Unsupported syscall arch_prctl(0xba9608bb57f82302,0xffffffffffffffff,0x8404d7feb74c7059,0x702171bc7b7d47bf,0x7fffffff,0x1). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/arch_prctl for more information."]
+compat 5000 255,4152558060922123926,12518410345763180950,0,5248697926371751469,2147483647 false "" []
+compat 54 2147483647,16480619361723027121,18446744073709551615,5185234497178742737,255,18446744073709551615 false "" ["1 Unsupported syscall setsockopt(0x7fffffff,0xe4b6ebfdcded0eb1,0xffffffffffffffff,0x47f5a74d7970afd1,0xff,0xffffffffffffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 0 1,18446744073709551615,255,2147483647,2147483647,12785876832395627576 false "" []
+compat 202 1,2,0,255,16971411737011514489,1 false "" []
+compat 999 2,18446744073709551615,1,12869776213541380701,14647815716545449957,2 false "" []
+compat 55 18446744073709551615,1,18446744073709551615,2147483647,1,2 false "" []
+compat 66 255,255,0,18446744073709551615,255,4283707433378838805 false "" ["1 Unsupported syscall semctl(0xff,0xff,0x0,0xffffffffffffffff,0xff,0x3b72c936f03ef915). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/semctl for more information."]
+compat 157 255,1,255,1,2147483647,2485972465103001458 false "" ["1 Unsupported syscall prctl(0xff,0x1,0xff,0x1,0x7fffffff,0x227ff2c927ddd772). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/prctl for more information."]
+compat 54 1566987682256925059,2147483647,17737252478563604299,18446744073709551615,2925373292257903675,1 false "" ["1 Unsupported syscall setsockopt(0x15bf0efea8563183,0x7fffffff,0xf62761273c33574b,0xffffffffffffffff,0x289903829072843b,0x1). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 1,10055906374707405616,17003219084604493216,2147483647,2,255 false "" ["1 Unsupported syscall ioctl(0x1,0x8b8dc191bf056330,0xebf791aba7fe4da0,0x7fffffff,0x2,0xff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 158 2,255,15646545034283524204,18446744073709551615,1,2147483647 false "" []
+compat 16 255,2968137906515011103,1,17887650295401039728,255,17432974423455039429 false "" ["1 Unsupported syscall ioctl(0xff,0x2930f1b33a32e61f,0x1,0xf83db32bbbca4770,0xff,0xf1ee5ddfd081ffc5). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 66 2147483647,255,2,3696715647484746885,1,9548023061615111252 false "" []
+compat 66 2,14022294417520519992,2,1,18446744073709551615,255 false "" []
+compat 202 14569357964340544528,255,18446744073709551615,16532675881757777621,18446744073709551615,1 false "" []
+compat 55 18446744073709551615,7323469569807868629,0,4257991682448252639,2147483647,13044626593630749863 false "" ["1 Unsupported syscall getsockopt(0xffffffffffffffff,0x65a230c5b7c7e2d5,0x0,0x3b176ce018e55edf,0x7fffffff,0xb507d2c604f984a7). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/getsockopt for more information."]
+compat 285 5848644395701334448,2,2147483647,2147483647,2,2147483647 false "" []
+compat 1 0,0,0,1,0,255 false "" []
+compat 66 15821601592922959550,7414257824408291862,2147483647,0,0,18446744073709551615 false "" ["1 Unsupported syscall semctl(0xdb919ed283ed6ebe,0x66e4bc3579044a16,0x7fffffff,0x0,0x0,0xffffffffffffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/semctl for more information."]
+compat 158 2147483647,2147483647,9383802281556990242,1,2,2147483647 false "" ["1 Unsupported syscall arch_prctl(0x7fffffff,0x7fffffff,0x8239f67522b45922,0x1,0x2,0x7fffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/arch_prctl for more information."]
+compat 55 244930745976935531,1,0,2,3453231762870871754,2147483647 false "" ["1 Unsupported syscall getsockopt(0x3662b373c86d46b,0x1,0x0,0x2,0x2fec57fe0903a6ca,0x7fffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/getsockopt for more information."]
+compat 66 2,17794780630191176544,2,2,10876883362099209601,10530834031800074587 false "" []
+compat 54 2,2,1,0,2,2147483647 false "" []
+compat 16 355996397315767107,2147483647,0,0,4440173653866316319,2147483647 false "" []
+compat 54 18446744073709551615,18446744073709551615,8596033743483179591,2,18446744073709551615,15959285320184846563 false "" ["1 Unsupported syscall setsockopt(0xffffffffffffffff,0xffffffffffffffff,0x774b3f255d961247,0x2,0xffffffffffffffff,0xdd7ac5715ab958e3). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 158 9844645287744385034,2,2147483647,255,0,7094459155975445528 false "" ["1 Unsupported syscall arch_prctl(0x889f34bae3ba300a,0x2,0x7fffffff,0xff,0x0,0x62749503a96f1c18). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/arch_prctl for more information."]
+compat 66 255,2147483647,14522163686663732871,16742596382210353104,2534827583689462404,1 false "" ["1 Unsupported syscall semctl(0xff,0x7fffffff,0xc98916ee69ab3e87,0xe859a6b41b6367d0,0x232d8441dcac1284,0x1). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/semctl for more information."]
+compat 158 261184514484514009,2147483647,1,2,0,12077585141777262968 false "" ["1 Unsupported syscall arch_prctl(0x39fe9ee9eaeacd9,0x7fffffff,0x1,0x2,0x0,0xa79c33b2582b6978). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/arch_prctl for more information."]
+compat 285 2147483647,255,18446744073709551615,2,2147483647,4602327326150502093 false "" ["1 Unsupported syscall fallocate(0x7fffffff,0xff,0xffffffffffffffff,0x2,0x7fffffff,0x3fdec051a74626cd). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/fallocate for more information."]
+compat 55 2,1,6488825724822550459,9847530011249880622,2147483647,255 false "" ["1 Unsupported syscall getsockopt(0x2,0x1,0x5a0cf09e1176f7bb,0x88a9745eeb8c2e2e,0x7fffffff,0xff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/getsockopt for more information."]
+compat 1 18446744073709551615,2147483647,2,18446744073709551615,0,16318126737730226875 false "" []
+compat 54 18360150596902222635,1,6665644854580240748,1183763605164628146,18446744073709551615,0 false "" ["1 Unsupported syscall setsockopt(0xfecc5bb10f087b2b,0x1,0x5c8120addc2a616c,0x106d92ba1fdf98b2,0xffffffffffffffff,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 54 2,18446744073709551615,18446744073709551615,2244071831287543923,2,255 false "" ["1 Unsupported syscall setsockopt(0x2,0xffffffffffffffff,0xffffffffffffffff,0x1f248b70e25ab873,0x2,0xff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 0 1,6096150975948902641,2147483647,2147483647,0,255 false "" []
+compat 54 2178810621865792588,2147483647,255,0,16884232258984534626,0 false "" ["1 Unsupported syscall setsockopt(0x1e3cb0b77d28944c,0x7fffffff,0xff,0x0,0xea50d7c875f6e262,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 55 2147483647,18446744073709551615,4081720602538432373,13672658253870753876,18446744073709551615,18446744073709551615 false "" ["1 Unsupported syscall getsockopt(0x7fffffff,0xffffffffffffffff,0x38a52f431ab25775,0xbdbf0a3db5476854,0xffffffffffffffff,0xffffffffffffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/getsockopt for more information."]
+compat 5000 1,9610928632982050134,1522049429436194399,0,14013345780415303881,18446744073709551615 false "" []
+compat 157 18446744073709551615,1,255,2,0,1 false "" []
+compat 158 1,1,2,18446744073709551615,2,11967523604276287570 false "" []
+compat 66 18446744073709551615,255,2147483647,2147483647,1,12431919861594868597 false "" []
+compat 285 18446744073709551615,1,1,0,255,2147483647 false "" []
+compat 202 16507804524913116923,0,2147483647,18446744073709551615,2147483647,2147483647 false "" ["1 Unsupported syscall futex(0xe51780c0d90846fb,0x0,0x7fffffff,0xffffffffffffffff,0x7fffffff,0x7fffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/futex for more information."]
+compat 158 5700790386660249809,2,13757104247647886535,18446744073709551615,255,2147483647 false "" ["1 Unsupported syscall arch_prctl(0x4f1d46a70fd890d1,0x2,0xbeeb0d6ccb11dcc7,0xffffffffffffffff,0xff,0x7fffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/arch_prctl for more information."]
+compat 31 2,1,2,15166771838584889595,255,18446744073709551615 false "" []
+compat 55 2,255,2147483647,255,255,10733878818499182238 false "" ["1 Unsupported syscall getsockopt(0x2,0xff,0x7fffffff,0xff,0xff,0x94f665ea36bbbe9e). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/getsockopt for more information."]
+compat 55 15265614506544416157,2147483647,255,9106552175356715375,11119615995599281504,13107232104957120658 false "" ["1 Unsupported syscall getsockopt(0xd3da5b8354a1459d,0x7fffffff,0xff,0x7e60f8f474b2a16f,0x9a50cfd570725d60,0xb5e63e2784909092). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/getsockopt for more information."]
+compat 158 1,2,582351802883148105,255,0,0 false "" []
+compat 55 18399038118577526865,255,0,2147483647,9356259496190266974,2147483647 false "" ["1 Unsupported syscall getsockopt(0xff5683afc2af5851,0xff,0x0,0x7fffffff,0x81d81c70b0cbce5e,0x7fffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/getsockopt for more information."]
+compat 55 0,1,2,9738537679235138482,2147483647,2147483647 false "" ["1 Unsupported syscall getsockopt(0x0,0x1,0x2,0x87263c6c1a9143b2,0x7fffffff,0x7fffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/getsockopt for more information."]
+compat 202 0,18446744073709551615,2,1,2147483647,2147483647 false "" []
+compat 157 0,18446744073709551615,5013493388124513332,2,18446744073709551615,0 false "" ["1 Unsupported syscall prctl(0x0,0xffffffffffffffff,0x459381ac82ee6434,0x2,0xffffffffffffffff,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/prctl for more information."]
+compat 16 1,8713762330550026364,18446744073709551615,2,14484171244230996109,4599319000270555321 false "" ["1 Unsupported syscall ioctl(0x1,0x78ed80ac119d407c,0xffffffffffffffff,0x2,0xc9021d019650f08d,0x3fd4104333d4c8b9). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 202 2147483647,255,18446744073709551615,0,255,2582391684881900008 false "" []
+compat 1 1,14792291544193838948,255,255,16097083128727773475,1 false "" []
+compat 16 255,2,255,18446744073709551615,18446744073709551615,255 false "" ["1 Unsupported syscall ioctl(0xff,0x2,0xff,0xffffffffffffffff,0xffffffffffffffff,0xff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 66 1469319026719845271,269172874392712426,0,1,2147483647,18446744073709551615 false "" []
+compat 66 255,2147483647,13664414449688827231,2,18446744073709551615,10377710401811897404 false "" ["1 Unsupported syscall semctl(0xff,0x7fffffff,0xbda1c08b796ad55f,0x2,0xffffffffffffffff,0x900508a081dfdc3c). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/semctl for more information."]
+compat 16 0,1,5859703468857749180,2147483647,2,18446744073709551615 false "" []
+compat 202 4047055602916660897,12442853440122427511,1,2,255,0 false "" ["1 Unsupported syscall futex(0x382a07a0ee1a16a1,0xacade5475abe9877,0x1,0x2,0xff,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/futex for more information."]
+compat 450 3513732244503050072,1,2147483647,18446744073709551615,11639072506228079327,2 false "" []
+compat 31 8479883021948627745,255,2147483647,18446744073709551615,15218721790319829658,9965177789134045413 false "" ["1 Unsupported syscall shmctl(0x75ae98ae1c1d2b21,0xff,0x7fffffff,0xffffffffffffffff,0xd333c2d60782a29a,0x8a4b6c66c4f280e5). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/shmctl for more information."]
+compat 55 255,2147483647,1,11562557889987618511,2147483647,18446744073709551615 false "" ["1 Unsupported syscall getsockopt(0xff,0x7fffffff,0x1,0xa0767523cf9a26cf,0x7fffffff,0xffffffffffffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/getsockopt for more information."]
+compat 0 6770354970026718189,0,2,18446744073709551615,4181820630816345578,18264624407170597069 false "" []
+compat 1 16446354961736217337,18279079952178689619,18446744073709551615,1,2,18446744073709551615 false "" []
+compat 233 5893214282908883507,1,2,255,2,0 false "" []
+compat 1 1,2,2147483647,12448962296602955868,255,8966571939248941555 false "" []
+compat 285 0,2147483647,5476822837111235672,255,255,0 false "" ["1 Unsupported syscall fallocate(0x0,0x7fffffff,0x4c01955a57c32458,0xff,0xff,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/fallocate for more information."]
+compat 0 2,255,1,18446744073709551615,1,2893068638166774497 false "" []
+compat 158 2147483647,18446744073709551615,255,2147483647,285379080558565170,4318675527754085364 false "" []
+compat 158 18446744073709551615,2,255,11779602383431462783,2147483647,10578954710599932189 false "" []
+compat 5000 2147483647,0,1,255,255,12956331915547062910 false "" []
+compat 333 1,9917454515862916594,13372179335040830939,255,1,1 false "" []
+compat 5000 11999971565140779068,1,1658835477197677655,2147483647,2796109424189118817,18446744073709551615 false "" []
+compat 16 18446744073709551615,255,18446744073709551615,2,18446744073709551615,2 false "" []
+compat 31 1,0,2,0,18446744073709551615,2147483647 false "" ["1 Unsupported syscall shmctl(0x1,0x0,0x2,0x0,0xffffffffffffffff,0x7fffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/shmctl for more information."]
+compat 66 1,9345312366231029062,11992269856231874503,255,10572902805225793523,2 false "" ["1 Unsupported syscall semctl(0x1,0x81b1381560440546,0xa66d19e57f535fc7,0xff,0x92ba7f156e36e7f3,0x2). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/semctl for more information."]
+compat 999 7958144751542395730,2,16754883693342593671,8020751872274419423,1,18446744073709551615 false "" []
+compat 333 15673686146741495421,255,1,2,18446744073709551615,0 false "" []
+compat 450 2,18446744073709551615,2147483647,5036080082481128708,2,1267852584011889647 false "" []
+compat 285 2147483647,2,1,2147483647,0,18446744073709551615 false "" []
+compat 157 10132229801741083145,18446744073709551615,2147483647,8445285362366236029,845578573817725138,255 false "" ["1 Unsupported syscall prctl(0x8c9ce95263676209,0xffffffffffffffff,0x7fffffff,0x7533ae4ac2a5457d,0xbbc193b9a1640d2,0xff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/prctl for more information."]
+compat 5000 18446744073709551615,4796605412890965799,0,0,2147483647,1 false "" []
+compat 233 0,2147483647,4003232013660652333,18446744073709551615,2147483647,1 false "" []
+compat 55 8292404399462912588,2147483647,0,8357400444404539301,255,2147483647 false "" ["1 Unsupported syscall getsockopt(0x731489ddc3df924c,0x7fffffff,0x0,0x73fb736cbe6c9fa5,0xff,0x7fffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/getsockopt for more information."]
+compat 54 2147483647,4155499792823934402,2924670454119643910,0,18446744073709551615,2147483647 false "" ["1 Unsupported syscall setsockopt(0x7fffffff,0x39ab4d0b777addc2,0x289684484ee1bb06,0x0,0xffffffffffffffff,0x7fffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 0 2147483647,1,14249384443465884739,0,255,2147483647 false "" []
+compat 450 255,16295027582301724081,5056117904668215105,255,18446744073709551615,2147483647 false "" []
+compat 157 0,255,1,18446744073709551615,9731871419160381185,4676919310700978967 false "" []
+compat 157 0,2,17055390894888535884,17555070914917831131,255,2147483647 false "" []
+compat 157 1,255,2147483647,255,0,2147483647 false "" []
+compat 158 2,18446744073709551615,1597921396308089716,2147483647,9882736621812959298,255 false "" []
+compat 54 4134009122389024188,1,255,1,0,18446744073709551615 false "" ["1 Unsupported syscall setsockopt(0x395ef364d638ddbc,0x1,0xff,0x1,0x0,0xffffffffffffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 158 18446744073709551615,2147483647,255,18446744073709551615,14348105415292835391,1 false "" []
+compat 0 12582323368023927173,2,1,2147483647,255,255 false "" []
+compat 333 0,2,18446744073709551615,2147483647,2,2147483647 false "" []
+compat 158 5306994313756245090,0,2147483647,2985045162684428171,255,0 false "" ["1 Unsupported syscall arch_prctl(0x49a63b35f0757c62,0x0,0x7fffffff,0x296d02c2904daf8b,0xff,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/arch_prctl for more information."]
+compat 0 1,2147483647,11425733202815791600,18446744073709551615,2147483647,0 false "" []
+compat 55 1,2,2,255,16086258269907606362,18446744073709551615 false "" ["1 Unsupported syscall getsockopt(0x1,0x2,0x2,0xff,0xdf3ddeaaf7085b5a,0xffffffffffffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/getsockopt for more information."]
+compat 66 18446744073709551615,139561517979744790,255,1,18446744073709551615,13897824926636083047 false "" []
+compat 54 18446744073709551615,0,18446744073709551615,7618471767363028716,18085291744896767985,255 false "" ["1 Unsupported syscall setsockopt(0xffffffffffffffff,0x0,0xffffffffffffffff,0x69ba3fb5410406ec,0xfafbdd05a1e057f1,0xff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 5000 1195266583645893791,2147483647,1,12804596716885780753,18446744073709551615,18446744073709551615 false "" []
+compat 285 255,4920441670726698694,12382527210493072717,10824954794540348885,0,2 false "" ["1 Unsupported syscall fallocate(0xff,0x4448eba141b1c6c6,0xabd792e47b0c554d,0x9639f708563d35d5,0x0,0x2). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/fallocate for more information."]
+compat 450 11423080339650209860,255,16151815679984896158,255,2147483647,9799844618834538353 false "" []
+compat 233 2,13989605834078837378,5299277621468900218,10232669637211275496,18446744073709551615,1 false "" ["1 Unsupported syscall epoll_ctl(0x2,0xc2251062d0005a82,0x498ad0eb81d4ab7a,0x8e01bed1ede740e8,0xffffffffffffffff,0x1). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/epoll_ctl for more information."]
+compat 1 14152107868320661768,2,255,2,18446744073709551615,2 false "" []
+compat 999 2147483647,2147483647,3839696439552441681,18446744073709551615,16025404344445524450,2147483647 false "" []
+compat 450 2,2147483647,2,255,2,18446744073709551615 false "" []
+compat 66 0,9319879890358787987,2147483647,2,2147483647,2147483647 false "" []
+compat 0 18446744073709551615,2,2147483647,2147483647,2,2147483647 false "" []
+compat 55 255,18446744073709551615,2147483647,17372951248378876584,18446744073709551615,0 false "" ["1 Unsupported syscall getsockopt(0xff,0xffffffffffffffff,0x7fffffff,0xf1191f1d53cd52a8,0xffffffffffffffff,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/getsockopt for more information."]
+compat 999 1,178462062278730920,10524744314114833199,0,18446744073709551615,255 false "" []
+compat 202 2,3595489560781335706,255,2,7295163407756270775,0 false "" ["1 Unsupported syscall futex(0x2,0x31e5beb4afff2c9a,0xff,0x2,0x653da077c9bd9cb7,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/futex for more information."]
+compat 1 18446744073709551615,1,2517812597152027182,17660025946037592466,255,2147483647 false "" []
+compat 233 2,8222849870342305640,0,18446744073709551615,2,2147483647 false "" ["1 Unsupported syscall epoll_ctl(0x2,0x721d6e63fb1eb768,0x0,0xffffffffffffffff,0x2,0x7fffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/epoll_ctl for more information."]
+compat 54 18446744073709551615,2,4573627081999159161,1,8457268493070748259,3050153263084566956 false "" ["1 Unsupported syscall setsockopt(0xffffffffffffffff,0x2,0x3f78c99955aa8f79,0x1,0x755e40e2cb95ca63,0x2a54523b7ca779ac). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 267650650858228095,2147483647,2147483647,18446744073709551615,17915339585210071936,255 false "" []
+compat 16 1,6307906742869430577,1,18446744073709551615,2,10073730579556793182 false "" ["1 Unsupported syscall ioctl(0x1,0x578a2fc30d061131,0x1,0xffffffffffffffff,0x2,0x8bcd1496d578fb5e). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 333 780524532638636127,0,18446744073709551615,15101803444898518248,2,6976615353736865974 false "" []
+compat 333 2,0,17664796960054199362,2147483647,255,10342554946533248736 false "" []
+compat 333 1,2,2147483647,1817864661296431438,6828037930879889115,0 false "" []
+compat 202 2147483647,16493446876849440574,1543282541908070551,2,15579762397495091178,0 false "" ["1 Unsupported syscall futex(0x7fffffff,0xe4e47e8c6863073e,0x156ad74b927e1097,0x2,0xd8366f5afbaedfea,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/futex for more information."]
+compat 16 2,2147483647,1,2,2068144850023358029,0 false "" []
+compat 1 0,0,255,0,0,255 false "" []
+compat 158 9731219959283251915,0,2147483647,14012405092917924276,255,255 false "" ["1 Unsupported syscall arch_prctl(0x870c3cfea844facb,0x0,0x7fffffff,0xc2761030ec3f51b4,0xff,0xff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/arch_prctl for more information."]
+compat 1 1,18446744073709551615,1,2,2,0 false "" []
+compat 1 0,0,18446744073709551615,18446744073709551615,8908789638038475888,255 false "" []
+compat 54 255,0,18446744073709551615,2,2147483647,18446744073709551615 false "" []
+compat 1 18446744073709551615,18446744073709551615,2147483647,0,9529173197209882215,1 false "" []
+compat 999 0,255,1547441361923656712,8963886277474235540,2,3099750448156389974 false "" []
+compat 233 2147483647,0,255,2147483647,18446744073709551615,0 false "" []
+compat 333 255,2,0,18446744073709551615,255,16290544816371077600 false "" []
+compat 0 255,255,2147483647,10382948751506980549,14465096623636713532,18017469778886930390 false "" []
+compat 158 0,1,15900993258768355345,0,1,1 false "" ["1 Unsupported syscall arch_prctl(0x0,0x1,0xdcabad1f2cc4d011,0x0,0x1,0x1). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/arch_prctl for more information."]
+compat 1 255,255,255,2,0,5638553717927586330 false "" []
+compat 54 1,18446744073709551615,1,2,0,10419872131431746419 false "" ["1 Unsupported syscall setsockopt(0x1,0xffffffffffffffff,0x1,0x2,0x0,0x909ad27f26fb4b73). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 999 255,18446744073709551615,12659240126607276958,0,1666901118418848343,0 false "" []
+compat 31 2750139181114213957,1,255,1,0,2 false "" []
+compat 1 2,1,2147483647,0,3922675691953395902,0 false "" []
+compat 999 18446744073709551615,0,7070353911503305072,1,13484035508320000007,0 false "" []
+compat 54 13942124657928749212,18446744073709551615,13566158301637483137,7950071206228436072,2147483647,9845112137130290159 false "" ["1 Unsupported syscall setsockopt(0xc17c6082020ec09c,0xffffffffffffffff,0xbc44ad1947d19a81,0x6e5453a40a4ea468,0x7fffffff,0x88a0dd53bb89abef). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 31 255,397753668408924724,2440208533759343507,2,18446744073709551615,2147483647 false "" ["1 Unsupported syscall shmctl(0xff,0x5851adaa19f5a34,0x21dd5cbb909a3b93,0x2,0xffffffffffffffff,0x7fffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/shmctl for more information."]
+compat 158 6054194415469629693,2147483647,0,0,18446744073709551615,7997781901351970124 false "" ["1 Unsupported syscall arch_prctl(0x5404d1be8f3890fd,0x7fffffff,0x0,0x0,0xffffffffffffffff,0x6efdd443e521e54c). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/arch_prctl for more information."]
+compat 5000 13818135757165938636,2,2,2,0,18446744073709551615 false "" []
+compat 450 2,18446744073709551615,0,17380060372621943122,2,18446744073709551615 false "" []
+compat 157 2,2147483647,18446744073709551615,0,13977756326116032408,255 false "" ["1 Unsupported syscall prctl(0x2,0x7fffffff,0xffffffffffffffff,0x0,0xc1faf7523f1d7f98,0xff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/prctl for more information."]
+compat 16 2147483647,0,1,1,4495749022931856325,2 false "" ["1 Unsupported syscall ioctl(0x7fffffff,0x0,0x1,0x1,0x3e641beab729abc5,0x2). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 0 17395221962770912083,1,255,255,2,2 false "" []
+compat 54 18446744073709551615,18446744073709551615,18446744073709551615,2,2,2147483647 false "" []
+compat 333 0,16465890955268276748,2,255,1,0 false "" []
+compat 450 255,18446744073709551615,18446744073709551615,255,2,4104092854618027575 false "" []
+compat 285 18446744073709551615,2147483647,2,18446744073709551615,2147483647,18446744073709551615 false "" []
+compat 1 2147483647,4705222783243587779,0,6417415847073780258,255,15244436743202984747 false "" []
+compat 233 2147483647,1,13512823207345407297,255,0,2 false "" []
+compat 333 1,2,1,2147483647,18446744073709551615,255 false "" []
+compat 450 18446744073709551615,18446744073709551615,1,1,0,18446744073709551615 false "" []
+compat 157 18446744073709551615,1,7586271405623916089,7586948333830934415,2,0 false "" []
+compat 202 2,0,3311099193360631410,1,2147483647,14694463622239730184 false "" []
+compat 5000 2147483647,1,317029304042274889,15159596332452885370,18446744073709551615,12049396644990049631 false "" []
+compat 5000 2147483647,8630615122098127934,1,2712577406456941388,6464487009848300485,2 false "" []
+compat 5000 2,2147483647,1,255,2147483647,2 false "" []
+compat 1 2,255,1,2,2147483647,1894283394290700220 false "" []
+compat 999 0,0,2147483647,0,2,2147483647 false "" []
+compat 285 8915570600387934364,2,18446744073709551615,14155928602144087756,255,12623147564726633174 false "" []
+compat 233 1,18446744073709551615,2147483647,255,9987663145594338996,2147483647 false "" []
+compat 16 0,18446744073709551615,2,2147483647,1,255 false "" ["1 Unsupported syscall ioctl(0x0,0xffffffffffffffff,0x2,0x7fffffff,0x1,0xff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 31 18446744073709551615,613475076996093292,255,18446744073709551615,18446744073709551615,0 false "" ["1 Unsupported syscall shmctl(0xffffffffffffffff,0x88380550ae8556c,0xff,0xffffffffffffffff,0xffffffffffffffff,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/shmctl for more information."]
+compat 54 16187680281502096972,1,1815122342782577083,1,1,14119302660478733899 false "" ["1 Unsupported syscall setsockopt(0xe0a6317334871e4c,0x1,0x19309c27616e29bb,0x1,0x1,0xc3f1d6f662100e4b). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 55 1,255,0,1,6337902508054406099,255 false "" []
+compat 16 2147483647,1,2,1,2,1306739061585134902 false "" []
+compat 31 2147483647,2,1,2147483647,18446744073709551615,0 false "" ["1 Unsupported syscall shmctl(0x7fffffff,0x2,0x1,0x7fffffff,0xffffffffffffffff,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/shmctl for more information."]
+compat 233 0,16039932690805303140,2,1,0,2 false "" ["1 Unsupported syscall epoll_ctl(0x0,0xde9949cc90a02764,0x2,0x1,0x0,0x2). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/epoll_ctl for more information."]
+compat 233 0,0,12653397488340097303,1519868305002697176,4837154124528794824,2147483647 false "" []
+compat 16 2,2,2,0,2147483647,5001337874774054850 false "" []
+compat 157 2147483647,14045195371149395548,255,255,18446744073709551615,2147483647 false "" ["1 Unsupported syscall prctl(0x7fffffff,0xc2ea8ec68252065c,0xff,0xff,0xffffffffffffffff,0x7fffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/prctl for more information."]
+compat 158 255,1,2147483647,18446744073709551615,18446744073709551615,11782598798288165716 false "" ["1 Unsupported syscall arch_prctl(0xff,0x1,0x7fffffff,0xffffffffffffffff,0xffffffffffffffff,0xa384332e1ee91b54). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/arch_prctl for more information."]
+compat 285 18446744073709551615,1,2,18446744073709551615,7159520914959112748,0 false "" []
+compat 0 0,246555190513133775,2,2147483647,0,2147483647 false "" []
+compat 55 2,2147483647,2147483647,2147483647,2147483647,255 false "" ["1 Unsupported syscall getsockopt(0x2,0x7fffffff,0x7fffffff,0x7fffffff,0x7fffffff,0xff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/getsockopt for more information."]
+compat 31 1,0,14782125927678988421,255,7155007573492226325,1 false "" []
+compat 5000 1,2,16046460281613961077,2,6627237245045195376,2 false "" []
+compat 16 1242549199155083676,0,1,0,255,0 false "" []
+compat 233 2,2147483647,0,18446744073709551615,0,0 false "" []
+compat 285 255,0,2,18446744073709551615,1,2 false "" []
+compat 1 2147483647,2363590023036465754,255,2147483647,255,255 false "" []
+compat 1 18446744073709551615,0,255,14653171395554556272,2147483647,2 false "" []
+compat 233 0,18446744073709551615,0,255,255,8874196884266802973 false "" []
+compat 66 2147483647,8563546283224529364,18446744073709551615,1,1,8309538480511151020 false "" ["1 Unsupported syscall semctl(0x7fffffff,0x76d7d3f91536f9d4,0xffffffffffffffff,0x1,0x1,0x73516938e24e6bac). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/semctl for more information."]
+compat 233 0,2147483647,1,16133989191828263572,2,255 false "" []
+compat 450 2,1,2147483647,255,2147483647,2 false "" []
+compat 999 1,2,2,0,2,1 false "" []
+compat 55 2147483647,18446744073709551615,255,255,14648364382961971411,1 false "" ["1 Unsupported syscall getsockopt(0x7fffffff,0xffffffffffffffff,0xff,0xff,0xcb4971cbc2eeb0d3,0x1). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/getsockopt for more information."]
+compat 55 18446744073709551615,0,2,18446744073709551615,2,10977867428483866155 false "" ["1 Unsupported syscall getsockopt(0xffffffffffffffff,0x0,0x2,0xffffffffffffffff,0x2,0x98593843521c9e2b). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/getsockopt for more information."]
+compat 450 18446744073709551615,1,17149146511271953628,255,2,2 false "" []
+compat 450 14535158376560034701,0,11970403262044799771,1,99267636149681909,2 false "" []
+compat 999 2,18446744073709551615,11202513652359318926,1,18446744073709551615,255 false "" []
+compat 999 2147483647,2,5056535487297506289,15131025509349521144,1,14313629759340509001 false "" []
+compat 157 2147483647,18446744073709551615,18446744073709551615,0,0,2147483647 false "" []
+compat 54 255,255,0,255,255,0 false "" []
+compat 54 1,2147483647,1,1,11473206289736168992,15836608387307167587 false "" ["1 Unsupported syscall setsockopt(0x1,0x7fffffff,0x1,0x1,0x9f39045536807620,0xdbc6ef6c1c6a5f63). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 0,2,2147483647,0,453181910870595891,15898449029409246433 false "" []
+compat 450 1,10484000578532876251,1,0,2,1 false "" []
+compat 66 1,18446744073709551615,18446744073709551615,0,2,1 false "" []
+compat 202 7626587139165467656,2,255,18446744073709551615,1,1632838577014824604 false "" []
+compat 158 18446744073709551615,18446744073709551615,1,2147483647,2147483647,255 false "" []
+compat 66 1812533398517217638,0,1,2147483647,0,255 false "" ["1 Unsupported syscall semctl(0x19276985d2267966,0x0,0x1,0x7fffffff,0x0,0xff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/semctl for more information."]
+compat 285 18446744073709551615,2,0,2147483647,1,1 false "" []
+compat 0 0,2,18446744073709551615,18446744073709551615,1,18446744073709551615 false "" []
+compat 5000 2147483647,1,255,255,2147483647,18446744073709551615 false "" []
+compat 0 18446744073709551615,2147483647,12568854898364874215,18446744073709551615,2147483647,12001749215703663 false "" []
+compat 16 5257744060087347558,16798584800479739639,0,255,2,2147483647 false "" ["1 Unsupported syscall ioctl(0x48f7425dad6d2966,0xe9208fdf91defef7,0x0,0xff,0x2,0x7fffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 157 2147483647,18446744073709551615,18446744073709551615,3666593027492406973,255,18446744073709551615 false "" []
+compat 233 2147483647,2,18307337746428259729,1,2,1 false "" ["1 Unsupported syscall epoll_ctl(0x7fffffff,0x2,0xfe10baaf16f4ed91,0x1,0x2,0x1). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/epoll_ctl for more information."]
+compat 1 0,0,6085742187806619295,255,1,2 false "" []
+compat 5000 1,4596598946897765091,2147483647,2147483647,2,0 false "" []
+compat 999 2,18446744073709551615,0,18446744073709551615,255,1 false "" []
+compat 333 2147483647,0,0,2,18446744073709551615,18446744073709551615 false "" []
+compat 16 18446744073709551615,1,255,6668812946121563671,1,14141008172005186429 false "" []
+compat 450 18446744073709551615,2147483647,2147483647,2,16681151382266686580,0 false "" []
+compat 158 18446744073709551615,1,10313567979735503300,2,8311329419804846768,0 false "" []
+compat 333 1,2147483647,2147483647,18446744073709551615,5224025290128682176,2147483647 false "" []
+compat 54 1,255,2845018155237892018,255,255,11105510263980846664 false "" ["1 Unsupported syscall setsockopt(0x1,0xff,0x277b88f04a7ddfb2,0xff,0xff,0x9a1eb2bede086e48). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 1 5115469069884449209,8287775794044846279,2147483647,0,2,17708029236699254885 false "" []
+compat 202 2147483647,2,2147483647,2147483647,2147483647,1275904660562910221 false "" []
+compat 54 2,0,13033605990803020485,1,18446744073709551615,9001502698682656743 false "" ["1 Unsupported syscall setsockopt(0x2,0x0,0xb4e0ab97f8379ac5,0x1,0xffffffffffffffff,0x7cebc3032fb327e7). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 54 2147483647,8606893450783244744,255,5970014369850680358,255,3437977595055999593 false "" ["1 Unsupported syscall setsockopt(0x7fffffff,0x7771d3fe019241c8,0xff,0x52d9c0705aed6426,0xff,0x2fb6266853108a69). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 54 16594659326196206059,1,255,2147483647,12250917653184429038,18446744073709551615 false "" []
+compat 999 18446744073709551615,1772881156811384492,1,0,18446744073709551615,9255705939583157386 false "" []
+compat 333 13773100840988893894,255,2,0,10604546240047263082,255 false "" []
+compat 450 2147483647,1,1,2,9131864258175976948,1 false "" []
+compat 5000 5196255839921369122,255,255,18446744073709551615,1,1 false "" []
+compat 333 18446744073709551615,255,255,1,0,1 false "" []
+compat 0 1,1,1,1,0,1 false "" []
+compat 450 4016329340962200619,3903157098847997200,0,17213578345454735467,255,2 false "" []
+compat 202 16814268434827039180,11484989360866522849,2,5140056512841318368,14761164957580061260,2 false "" ["1 Unsupported syscall futex(0xe958480e3fedd1cc,0x9f62e0f93f96f6e1,0x2,0x4755262a4d56ffe0,0xccda31522780ea4c,0x2). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/futex for more information."]
+compat 233 2,18446744073709551615,2147483647,3372927535962524093,1,1 false "" []
+compat 999 1,7763590843913961889,5410496100741067903,4133186560251984430,18238425911787515646,1 false "" []
+compat 0 18446744073709551615,7726117699303684156,0,255,11771859372372674971,1208555054910265827 false "" []
+compat 54 7682077752722521898,255,255,18446744073709551615,13157808550648700058,15109953853587934673 false "" ["1 Unsupported syscall setsockopt(0x6a9c3903c3f4ff2a,0xff,0xff,0xffffffffffffffff,0xb699ed29ec035c9a,0xd1b156f94fa74dd1). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 202 9670636335624228932,1697887594444548734,10512132495230573307,2,18446744073709551615,3011640214192125595 false "" ["1 Unsupported syscall futex(0x8635008290de1044,0x17901bc57768ea7e,0x91e298cf0a0f1afb,0x2,0xffffffffffffffff,0x29cb7ed18633f69b). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/futex for more information."]
+compat 285 1,2147483647,0,12469582555000520290,255,255 false "" []
+compat 31 255,255,0,18446744073709551615,2147483647,2 false "" []
+compat 202 0,2,255,16643277376524329785,1566879538207169363,1 false "" []
+compat 1 10172004557181955498,4972057229684815807,6938281166918118058,2147483647,2,18446744073709551615 false "" []
+compat 285 1310692839156382859,255,4123932674229933959,1,12965693457258894685,1 false "" []
+compat 1 1,6571010224447239069,255,18446744073709551615,1,2147483647 false "" []
+compat 333 11078859980279247423,255,0,2147483647,2,255 false "" []
+compat 285 2147483647,18446744073709551615,17861652325989917989,2,18446744073709551615,2147483647 false "" ["1 Unsupported syscall fallocate(0x7fffffff,0xffffffffffffffff,0xf7e15627c828a525,0x2,0xffffffffffffffff,0x7fffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/fallocate for more information."]
+compat 158 2147483647,2,2147483647,18446744073709551615,2987643147424584323,18446744073709551615 false "" []
+compat 55 1,1,255,1,12653632326071727917,255 false "" ["1 Unsupported syscall getsockopt(0x1,0x1,0xff,0x1,0xaf9abb8f09e7b72d,0xff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/getsockopt for more information."]
+compat 1 0,89667032733974041,2,2,2,1 false "" []
+compat 5000 1,0,12000519001212744518,0,255,2 false "" []
+compat 233 0,0,2147483647,16086060022231512745,1,1 false "" []
+compat 333 17062553157534973066,18446744073709551615,7003681333189370830,255,0,5526438053805097633 false "" []
+compat 0 18446744073709551615,18446744073709551615,18446744073709551615,13636162043574288019,2147483647,17830613600523374454 false "" []
+compat 55 1,0,0,0,0,255 false "" ["1 Unsupported syscall getsockopt(0x1,0x0,0x0,0x0,0x0,0xff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/getsockopt for more information."]
+compat 16 2,2,255,3384929285178227756,0,0 false "" []
+compat 450 1,18446744073709551615,2147483647,255,8298831577881656490,18446744073709551615 false "" []
+compat 5000 13095838883047128160,255,1,255,0,0 false "" []
+compat 31 2147483647,2,255,18446744073709551615,13608482190263360309,0 false "" []
+compat 233 255,2147483647,0,2,18446744073709551615,0 false "" []
+compat 158 18446744073709551615,0,16939613621600866409,0,18446744073709551615,13892070277371412755 false "" []
+compat 0 2,8044608284315064671,1,1,1,0 false "" []
+compat 1 2147483647,2147483647,14966846719718016030,1,2147483647,1931752708262101950 false "" []
+compat 285 2843460310338352152,255,18446744073709551615,0,18446744073709551615,2 false "" []
+compat 158 18446744073709551615,18446744073709551615,0,12668350537967061321,2,1 false "" []
+compat 0 2147483647,2147483647,12045784361303776179,0,2517241139813276851,18446744073709551615 false "" []
+compat 157 255,16622611871109664988,18446744073709551615,255,18446744073709551615,2147483647 false "" []
+compat 333 11803553879357050894,0,255,18446744073709551615,2147483647,0 false "" []
+compat 285 8427561741078690015,1,9036220764134190553,2,2147483647,10272165000325400611 false "" []
+compat 31 0,0,1,2,2846749444186346169,6796902141792758105 false "" []
+compat 66 2,0,2,17086465542683105350,2147483647,2147483647 false "" []
+compat 450 13536655431573654548,2329556780953610629,0,2,2,18446744073709551615 false "" []
+compat 16 2,2147483647,0,2,0,18446744073709551615 false "" []
+compat 16 5995358978944790679,255,8429865146769551292,0,18446744073709551615,0 false "" []
+compat 202 18446744073709551615,255,2035121163889670603,1,2147483647,255 false "" []
+compat 5000 1,2,18446744073709551615,1,2147483647,18446744073709551615 false "" []
+compat 54 18446744073709551615,7950393416048853903,2,18446744073709551615,1,13441321683756114714 false "" ["1 Unsupported syscall setsockopt(0xffffffffffffffff,0x6e5578b05c32438f,0x2,0xffffffffffffffff,0x1,0xba892adb3009e31a). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 285 18446744073709551615,4376192893416933368,255,2,2,2147483647 false "" ["1 Unsupported syscall fallocate(0xffffffffffffffff,0x3cbb5c4020b487f8,0xff,0x2,0x2,0x7fffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/fallocate for more information."]
+compat 285 2147483647,2,2,2,7086993889359484536,255 false "" []
+compat 55 255,18097803125257202000,1,18446744073709551615,18446744073709551615,2147483647 false "" ["1 Unsupported syscall getsockopt(0xff,0xfb28500e5fe8e950,0x1,0xffffffffffffffff,0xffffffffffffffff,0x7fffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/getsockopt for more information."]
+compat 1 18446744073709551615,18446744073709551615,2,2147483647,0,8417147850416001103 false "" []
+compat 333 2147483647,0,11128679189142474592,2,255,0 false "" []
+compat 66 255,18446744073709551615,2147483647,2,18446744073709551615,255 false "" []
+compat 66 18446744073709551615,0,8291962018381139385,18446744073709551615,255,10935407153250506193 false "" ["1 Unsupported syscall semctl(0xffffffffffffffff,0x0,0x7312f785e4a38db9,0xffffffffffffffff,0xff,0x97c25ede1bc315d1). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/semctl for more information."]
+compat 202 10163280446456720217,308951942047748524,18446744073709551615,6262895481224265064,2,0 false "" ["1 Unsupported syscall futex(0x8d0b39b7fbb9eb59,0x4499e27866c51ac,0xffffffffffffffff,0x56ea464207c57d68,0x2,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/futex for more information."]
+compat 5000 2147483647,14597764884525873876,18446744073709551615,18446744073709551615,2147483647,2 false "" []
+compat 5000 2147483647,0,255,2,2,13011142193048965509 false "" []
+compat 0 1,13208407333745650699,2147483647,0,0,2 false "" []
+compat 54 255,2,0,1,1,15299473760082668811 false "" ["1 Unsupported syscall setsockopt(0xff,0x2,0x0,0x1,0x1,0xd452a65320232d0b). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 1 15365842907996808073,255,1,2,2147483647,2147483647 false "" []
+compat 66 255,10045853388385433596,4844309569150374639,2147483647,1,2147483647 false "" ["1 Unsupported syscall semctl(0xff,0x8b6a0a6e785e37fc,0x433a71e30b3bd2ef,0x7fffffff,0x1,0x7fffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/semctl for more information."]
+compat 202 0,2147483647,2,2,18446744073709551615,2 false "" []
+compat 333 18446744073709551615,255,9262169589023209279,2147483647,7770689132961591415,1 false "" []
+compat 54 2,2147483647,2147483647,2147483647,2,18446744073709551615 false "" []
+compat 157 2147483647,255,11417508294194135615,8104727693646335918,2147483647,18446744073709551615 false "" []
+compat 202 255,18446744073709551615,14688753489961398520,9473489588219651896,255,18446744073709551615 false "" []
+compat 157 1,255,5937828508225702836,12265338249611507399,18446744073709551615,1 false "" []
+compat 31 2,0,0,613823980732801942,18446744073709551615,2147483647 false "" []
+compat 450 1,2147483647,2147483647,2147483647,18446744073709551615,0 false "" []
+compat 157 2147483647,8994985724933190581,13841900464717374182,18446744073709551615,0,2 false "" []
+compat 0 255,13287221095121938403,255,2147483647,0,0 false "" []
+compat 285 255,18446744073709551615,0,0,5810858462984594892,255 false "" []
+compat 54 8148631648536674963,12050828766822144548,255,1566938282324417627,255,1 false "" ["1 Unsupported syscall setsockopt(0x7115c14fa088c293,0xa73d24ea577e1a24,0xff,0x15bee210d6e85c5b,0xff,0x1). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 5000 2,1,18446744073709551615,0,255,2147483647 false "" []
+compat 31 1,1,2,18446744073709551615,1949066710615820256,255 false "" []
+compat 285 1,0,255,2147483647,1,2147483647 false "" []
+compat 55 2,0,2,18446744073709551615,18446744073709551615,5590184096102385409 false "" []
+compat 157 18446744073709551615,18446744073709551615,255,255,255,2147483647 false "" []
+compat 54 3754050350505187780,0,255,17967360700438777949,2147483647,0 false "" ["1 Unsupported syscall setsockopt(0x341910e76acad9c4,0x0,0xff,0xf958e35ca4f7905d,0x7fffffff,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 55 2147483647,3740795295254558985,18446744073709551615,1,18446744073709551615,2 false "" ["1 Unsupported syscall getsockopt(0x7fffffff,0x33e9f9805f19b909,0xffffffffffffffff,0x1,0xffffffffffffffff,0x2). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/getsockopt for more information."]
+compat 0 2147483647,2147483647,2147483647,2956500794327090405,782452767934839314,2147483647 false "" []
+compat 0 13268490722878045470,2,255,255,255,1 false "" []
+compat 202 2757634889283744943,18446744073709551615,18446744073709551615,9184778532738920074,2,18446744073709551615 false "" []
+compat 158 255,2147483647,0,255,2,16574297757616241598 false "" []
+compat 5000 18257963578935478531,15419931552427622141,0,255,2,2147483647 false "" []
+compat 54 255,15838867368338357253,1,18376892693971736529,18339253168956447253,0 false "" ["1 Unsupported syscall setsockopt(0xff,0xdbcef5f41e557c05,0x1,0xff07d68a4ba817d1,0xfe821d97759b1a15,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 450 18446744073709551615,0,17535502934147744689,0,1,0 false "" []
+compat 5000 2,1,2147483647,18446744073709551615,2147483647,255 false "" []
+compat 157 11787366122329990825,2965412194536188622,9774428371781446740,2,2147483647,2147483647 false "" ["1 Unsupported syscall prctl(0xa39523093ef3e6a9,0x292742adf3f0eace,0x87a5bed126886c54,0x2,0x7fffffff,0x7fffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/prctl for more information."]
+compat 233 2,1726003472786441383,18446744073709551615,2,2,18446744073709551615 false "" ["1 Unsupported syscall epoll_ctl(0x2,0x17f3ff038486c4a7,0xffffffffffffffff,0x2,0x2,0xffffffffffffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/epoll_ctl for more information."]
+compat 157 2147483647,2147483647,255,2147483647,11594811207005216689,18446744073709551615 false "" []
+compat 202 255,255,12862972058672418458,15902274004124061475,0,2147483647 false "" []
+compat 55 1,7997345115442421578,3471400545054077683,6592277870189092859,0,2323460765514391520 false "" ["1 Unsupported syscall getsockopt(0x1,0x6efc4702c0269f4a,0x302ce467490bb2f3,0x5b7c79cba94a1ffb,0x0,0x203e97418a0adfe0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/getsockopt for more information."]
+compat 54 2147483647,2147483647,2,2147483647,18446744073709551615,9390772564571047373 false "" ["1 Unsupported syscall setsockopt(0x7fffffff,0x7fffffff,0x2,0x7fffffff,0xffffffffffffffff,0x8252b9e49dbdc5cd). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 5000 18446744073709551615,255,6754942400162466461,2,18446744073709551615,5594841578631037398 false "" []
+compat 157 15559654513728509680,2,16522498734285563186,0,2147483647,2 false "" ["1 Unsupported syscall prctl(0xd7eeff57769756f0,0x2,0xe54bb50f12eea532,0x0,0x7fffffff,0x2). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/prctl for more information."]
+compat 31 1,8944443821275050325,13615931018481308066,6636981073110306972,255,16841959102705198441 false "" ["1 Unsupported syscall shmctl(0x1,0x7c210c4408897155,0xbcf5811efacd11a2,0x5c1b4b1f2bbb109c,0xff,0xe9baa89246666569). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/shmctl for more information."]
+compat 54 17034002289429444379,6315886107086550428,1,18446744073709551615,1,18446744073709551615 false "" ["1 Unsupported syscall setsockopt(0xec64eed50ca1f71b,0x57a688f38eb7f59c,0x1,0xffffffffffffffff,0x1,0xffffffffffffffff). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 0 1,18446744073709551615,2147483647,1,0,255 false "" []
+compat 1 1,255,255,1,18446744073709551615,1 false "" []
+compat 157 0,255,255,2147483647,13497060760251954264,0 false "" []
+compat 233 2147483647,2,1,13290296745464907509,255,18446744073709551615 false "" []
+compat 333 2040949469846912149,18446744073709551615,1,7299071923908365375,2147483647,1 false "" []
+compat 66 1,2,18446744073709551615,1,18446744073709551615,168811680086141129 false "" []
+compat 55 18446744073709551615,2147483647,18446744073709551615,2147483647,17276456708293508620,2 false "" ["1 Unsupported syscall getsockopt(0xffffffffffffffff,0x7fffffff,0xffffffffffffffff,0x7fffffff,0xefc24dd7733fbe0c,0x2). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/getsockopt for more information."]
+compat 157 2147483647,255,1,2147483647,10621180829865796109,2 false "" []
+compat 285 2,0,1915684303523871071,2,2,18446744073709551615 false "" []
+compat 333 0,255,5004043607599071345,255,255,1227174023560730342 false "" []
+compat 158 18446744073709551615,1,255,0,18446744073709551615,2951699764000669630 false "" []
+compat 16 3,21504,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5400,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,0,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x0,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21505,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5401,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,1,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x1,0x1,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21506,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5402,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,2,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x2,0x2,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21507,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5403,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,3,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x0,0x3,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21508,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5404,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,4,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x1,0x4,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21509,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5405,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,5,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x2,0x5,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21510,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5406,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,6,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x0,0x6,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21511,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5407,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,7,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x1,0x7,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21512,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5408,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,8,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x2,0x8,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21513,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5409,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,9,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x0,0x9,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21514,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x540a,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,10,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x1,0xa,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21515,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x540b,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,11,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x2,0xb,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21516,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x540c,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,12,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x0,0xc,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21517,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x540d,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,13,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x1,0xd,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21518,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x540e,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,14,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x2,0xe,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21519,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x540f,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,15,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x0,0xf,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21520,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5410,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,16,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x1,0x10,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21521,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5411,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,17,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x2,0x11,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21522,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5412,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,18,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x0,0x12,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21523,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5413,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,19,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x1,0x13,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21524,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5414,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,20,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x2,0x14,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21525,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5415,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,21,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x0,0x15,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21526,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5416,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,22,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x1,0x16,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21527,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5417,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,23,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x2,0x17,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21528,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5418,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,24,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x0,0x18,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21529,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5419,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,25,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x1,0x19,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21530,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x541a,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,26,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x2,0x1a,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21531,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x541b,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,27,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x0,0x1b,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21532,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x541c,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,28,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x1,0x1c,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21533,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x541d,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,29,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x2,0x1d,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21534,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x541e,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,30,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x0,0x1e,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21535,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x541f,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,31,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x1,0x1f,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21536,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5420,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,32,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x2,0x20,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21537,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5421,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,33,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x0,0x21,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21538,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5422,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,34,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x1,0x22,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21539,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5423,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,35,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x2,0x23,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21540,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5424,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,36,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x0,0x24,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21541,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5425,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,37,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x1,0x25,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21542,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5426,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,38,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x2,0x26,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21543,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5427,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,39,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x0,0x27,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21544,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5428,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,40,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x1,0x28,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21545,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5429,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,41,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x2,0x29,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21546,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x542a,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,42,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x0,0x2a,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21547,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x542b,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,43,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x1,0x2b,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21548,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x542c,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,44,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x2,0x2c,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21549,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x542d,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,45,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x0,0x2d,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21550,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x542e,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,46,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x1,0x2e,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21551,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x542f,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,47,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x2,0x2f,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21552,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5430,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,48,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x0,0x30,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21553,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5431,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,49,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x1,0x31,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21554,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5432,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,50,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x2,0x32,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21555,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5433,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,51,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x0,0x33,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21556,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5434,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,52,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x1,0x34,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21557,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5435,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,53,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x2,0x35,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21558,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5436,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,54,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x0,0x36,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21559,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5437,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,55,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x1,0x37,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21560,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5438,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,56,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x2,0x38,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21561,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5439,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,57,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x0,0x39,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21562,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x543a,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,58,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x1,0x3a,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21563,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x543b,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,59,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x2,0x3b,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21564,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x543c,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,60,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x0,0x3c,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21565,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x543d,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,61,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x1,0x3d,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21566,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x543e,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,62,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x2,0x3e,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21567,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x543f,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,63,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x0,0x3f,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21568,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5440,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,64,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x1,0x40,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21569,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5441,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,65,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x2,0x41,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21570,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5442,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,66,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x0,0x42,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21571,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5443,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,67,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x1,0x43,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21572,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5444,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,68,0,0,0 false "" ["1 Unsupported syscall setsockopt(0x3,0x2,0x44,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/setsockopt for more information."]
+compat 16 3,21573,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5445,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,69,0,0,0 false "" []
+compat 16 3,21574,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5446,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,70,0,0,0 false "" []
+compat 16 3,21575,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5447,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,71,0,0,0 false "" []
+compat 16 3,21576,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5448,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,72,0,0,0 false "" []
+compat 16 3,21577,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5449,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,73,0,0,0 false "" []
+compat 16 3,21578,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x544a,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,74,0,0,0 false "" []
+compat 16 3,21579,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x544b,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,75,0,0,0 false "" []
+compat 16 3,21580,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x544c,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,76,0,0,0 false "" []
+compat 16 3,21581,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x544d,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,77,0,0,0 false "" []
+compat 16 3,21582,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x544e,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,78,0,0,0 false "" []
+compat 16 3,21583,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x544f,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,79,0,0,0 false "" []
+compat 16 3,21584,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5450,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,80,0,0,0 false "" []
+compat 16 3,21585,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5451,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,81,0,0,0 false "" []
+compat 16 3,21586,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5452,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,82,0,0,0 false "" []
+compat 16 3,21587,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5453,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,83,0,0,0 false "" []
+compat 16 3,21588,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5454,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,84,0,0,0 false "" []
+compat 16 3,21589,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5455,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,85,0,0,0 false "" []
+compat 16 3,21590,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5456,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,2,86,0,0,0 false "" []
+compat 16 3,21591,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5457,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,0,87,0,0,0 false "" []
+compat 16 3,21592,0,0,0,0 false "" ["1 Unsupported syscall ioctl(0x3,0x5458,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information."]
+compat 54 3,1,88,0,0,0 false "" []
+compat 16 3,21593,0,0,0,0 false "" []
+compat 54 3,2,89,0,0,0 false "" []
+compat 16 3,21594,0,0,0,0 false "" []
+compat 54 3,0,90,0,0,0 false "" []
+compat 16 3,21595,0,0,0,0 false "" []
+compat 54 3,1,91,0,0,0 false "" []
+compat 16 3,21596,0,0,0,0 false "" []
+compat 54 3,2,92,0,0,0 false "" []
+compat 16 3,21597,0,0,0,0 false "" []
+compat 54 3,0,93,0,0,0 false "" []
+compat 16 3,21598,0,0,0,0 false "" []
+compat 54 3,1,94,0,0,0 false "" []
+compat 16 3,21599,0,0,0,0 false "" []
+compat 54 3,2,95,0,0,0 false "" []
+compat 16 3,21600,0,0,0,0 false "" []
+compat 54 3,0,96,0,0,0 false "" []
+compat 16 3,21601,0,0,0,0 false "" []
+compat 54 3,1,97,0,0,0 false "" []
+compat 16 3,21602,0,0,0,0 false "" []
+compat 54 3,2,98,0,0,0 false "" []
+compat 16 3,21603,0,0,0,0 false "" []
+compat 54 3,0,99,0,0,0 false "" []
+compat 16 3,21604,0,0,0,0 false "" []
+compat 54 3,1,100,0,0,0 false "" []
+compat 16 3,21605,0,0,0,0 false "" []
+compat 54 3,2,101,0,0,0 false "" []
+compat 16 3,21606,0,0,0,0 false "" []
+compat 54 3,0,102,0,0,0 false "" []
+compat 16 3,21607,0,0,0,0 false "" []
+compat 54 3,1,103,0,0,0 false "" []
+compat 16 3,21608,0,0,0,0 false "" []
+compat 54 3,2,104,0,0,0 false "" []
+compat 16 3,21609,0,0,0,0 false "" []
+compat 54 3,0,105,0,0,0 false "" []
+compat 16 3,21610,0,0,0,0 false "" []
+compat 54 3,1,106,0,0,0 false "" []
+compat 16 3,21611,0,0,0,0 false "" []
+compat 54 3,2,107,0,0,0 false "" []
+compat 16 3,21612,0,0,0,0 false "" []
+compat 54 3,0,108,0,0,0 false "" []
+compat 16 3,21613,0,0,0,0 false "" []
+compat 54 3,1,109,0,0,0 false "" []
+case compatlog
+compatlog "{\"log\":\"$FILE:$LINE] Unsupported syscall ioctl(0x0,0x5401,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/ioctl for more information.\",\"level\":\"info\",\"time\":\"$TIME\"}\n{\"log\":\"$FILE:$LINE] Unsupported syscall sys_999(0x10,0x0,0x0,0x0,0x0,0x0). It is likely that you can safely ignore this message and that this is not the cause of any error. Please, refer to https://gvisor.dev/c/linux/amd64/sys_999 for more information.\",\"level\":\"info\",\"time\":\"$TIME\"}\n"

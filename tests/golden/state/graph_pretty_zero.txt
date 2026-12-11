@@ -1,0 +1,17 @@
+g0r0 = statefixture.Root{
+	First: nil,
+	A: nil,
+	B: nil,
+	Nodes: nil,
+	Bytes: nil,
+	Leaves: nil,
+	Shared: nil,
+	Alias: nil,
+	Empty1: nil,
+	Empty2: nil,
+	Maps: nil,
+	Maps2: nil,
+	Iface: nil,
+	W1: nil,
+	X: nil,
+}

@@ -1,0 +1,122 @@
+newsf => ok
+nsfs => ok mnt=3
+inetroot r full cplain => ok type=net root=true stack=s0 creator=cplain [s0.callbacks s0.subscribe]
+inetinfo r => ok type=net root=true stack=s0 creator=cplain
+inetchild c1 r => ok type=net root=false stack=s1 creator=cplain sameuser=true [create:plain]
+inetchild c2 r newuser => ok type=net root=false stack=s2 creator=cplain sameuser=false [create:plain]
+inetchild c3 c1 => ok type=net root=false stack=s3 creator=cplain sameuser=true [create:plain]
+inetinfo c3 => ok type=net root=false stack=s3 creator=cplain
+inetpause r => ok [s1.pause s2.pause s3.pause]
+inetresume r => ok [s1.resume s2.resume s3.resume]
+inetrestorechildren r => ok [s1.restore s2.restore s3.restore]
+inetrestorechildren r => ok []
+inetcb 0 pause => ok [s1.pause s2.pause s3.pause]
+inetdestroy c2 => ok [s2.destroy]
+inetpause r => ok [s1.pause s3.pause]
+inetdestroy c3 => ok [s3.destroy]
+inetdestroy c1 => ok [s1.destroy]
+inetpause r => ok []
+inetdestroy r => ok [s0.destroy]
+inetcap r 12 root => ok true
+inetcap r 12 user => ok false
+inetinode r => ok net:[1] refs=2/1 same=true
+inetinode c1 => ok net:[2] refs=2/1 same=true
+ctxstack => ok stack=false byfd=false
+origin => ok port=0 seq=0
+origin 5 9 => ok port=5 seq=9
+newsf => ok
+inetroot a plain none => ok type=net root=true stack=s0 creator=nil []
+inetchild a1 a => ok type=net root=false stack=nil creator=nil sameuser=true []
+inetroot b plain+cpub none => ok type=net root=true stack=s1 creator=cpub []
+inetchild b1 b => ok type=net root=false stack=s2 creator=cpub sameuser=true [create:pub s2.subscribe]
+inetroot c pub+rcb none => ok type=net root=true stack=s3 creator=rcb [s3.subscribe]
+inetchild c1 c => ok type=net root=false stack=s4 creator=rcb sameuser=true [create:cb s4.subscribe]
+inetroot d none none => ok type=net root=true stack=nil creator=nil []
+inetchild d1 d => ok type=net root=false stack=nil creator=nil sameuser=true []
+inetroot e cb rfull => ok type=net root=true stack=s5 creator=rfull [s5.callbacks s5.subscribe]
+inetchild e1 e => ok type=net root=false stack=s6 creator=rfull sameuser=true [create:full s6.ensure]
+inetchild e2 e1 => ok type=net root=false stack=s7 creator=rfull sameuser=true [create:full s7.ensure]
+inetcb 0 resume => nocb
+newsf => ok
+inetroot r full rplain => ok type=net root=true stack=s0 creator=rplain [s0.callbacks s0.subscribe]
+inetchild c r => ok type=net root=false stack=s1 creator=rplain sameuser=true [create:plain]
+inetrestoreroot r same => ok type=net root=true stack=s0 creator=rplain [s0.callbacks s0.ensure s0.restore s1.restore]
+inetrestoreroot r plain => ok type=net root=true stack=s0 creator=rplain [s0.callbacks s0.ensure s0.replace:s2 s0.reset s0.restore]
+inetroot q pub none => ok type=net root=true stack=s3 creator=nil [s3.subscribe]
+inetchild qc q => ok type=net root=false stack=nil creator=nil sameuser=true []
+inetrestoreroot q cb => ok type=net root=true stack=s4 creator=nil [s4.callbacks s4.restore s4.subscribe]
+inetroot n none none => ok type=net root=true stack=nil creator=nil []
+inetrestoreroot n full+cpub => ok type=net root=true stack=s5 creator=cpub [s5.callbacks s5.ensure s5.restore]
+inetchild nc n => ok type=net root=false stack=s6 creator=cpub sameuser=true [create:pub s6.subscribe]
+inetrestoreroot nc none => ok type=net root=false stack=s6 creator=cpub [s6.restore s6.subscribe]
+inetrestoreroot nc pub => ok type=net root=false stack=s6 creator=cpub []
+inetresetstack nc => ok type=net root=false stack=nil creator=cpub
+inetroot m cb none => ok type=net root=true stack=s8 creator=nil [s8.callbacks s8.subscribe]
+inetchild mc m => ok type=net root=false stack=nil creator=nil sameuser=true []
+inetresetstack mc => ok type=net root=false stack=nil creator=nil
+inetrestoreroot mc none => ok type=net root=false stack=nil creator=nil []
+inetroot k none none => ok type=net root=true stack=nil creator=nil []
+inetrestoreroot k none => ok type=net root=true stack=nil creator=nil []
+newsf => ok
+inetroot r none none => ok type=net root=true stack=nil creator=nil []
+sock s1 => ok
+sock s2 => ok
+abind r foo s1 => ok "\x00foo"
+abind r foo s2 => err=98 port is in use
+aget r foo => ok found refs=[s1=2 s2=1] [release:s1]
+aget r bar => ok nil
+abind r '' s2 => ok auto=true
+aget r s2 => ok found refs=[s1=1 s2=2] [release:s2]
+sockdec s1 => ok refs=0
+aget r foo => ok nil
+arm r foo s2 => ok
+aget r foo => ok nil
+arm r foo s1 => ok
+aget r foo => ok nil
+arm r foo s1 => panic: expected socket to exist at 'foo' in abstract socket namespace
+arm r s2 s2 => ok
+aget r s2 => ok nil
+newsf => ok
+inetroot r none none => ok type=net root=true stack=nil creator=nil []
+nlsock a 0 1 => ok
+nlsock b 0 ffffffff => ok
+nlsock c 0 0 => ok
+nlsock d 15 ffffffff => ok
+nlsock e 0 550 => ok
+mcadd r a => ok
+mcadd r b => ok
+mcadd r c => ok
+mcadd r d => ok
+mcadd r e => ok
+mcadd r a => ok
+mcev r change => ok [a:change:2:eth0 b:change:2:eth0]
+mcev r delete => ok [a:delete:2:eth0 b:delete:2:eth0]
+mcev r addr 2 add => ok [b:addr:2:2:true e:addr:2:2:true]
+mcev r addr 10 del => ok [b:addr:2:10:false e:addr:2:10:false]
+mcev r addr 1 add => ok []
+mcev r route 2 add 600 => ok [b:route:2:true:600 e:route:2:true:600]
+mcev r route 10 del 0 => ok [b:route:10:false:0 e:route:10:false:0]
+mcev r route 7 add 0 => ok []
+mcrm r a => ok
+mcrm r a => ok
+mcrm r d => ok
+mcev r change => ok [b:change:2:eth0]
+newsf => ok
+ts new => ok
+ts iface 3 eth1 1500 => ok
+ts iface 1 lo 65536 => ok
+ts iface 2 eth0 1400 => ok
+ts ifaces => ok 1:lo:65536 2:eth0:1400 3:eth1:1500
+ts rmiface 2 => ok
+ts ifaces => ok 1:lo:65536 3:eth1:1500
+ts addaddr 1 2 8 aaaa => ok
+ts addaddr 1 2 24 bbbb => ok
+ts addaddr 3 10 64 cccc => ok
+ts addrs => ok 1=[2/8/0/61616161 2/24/0/62626262] 3=[10/64/0/63636363]
+ts rmaddr 1 2 8 aaaa => ok
+ts addrs => ok 1=[2/8/0/61616161] 3=[10/64/0/63636363]
+ts rmaddr 3 10 64 cccc => ok
+ts addrs => ok 1=[2/8/0/61616161] 3=[]
+ts rmaddr 9 2 8 aaaa => fail
+ts knobs => ok r={1 2 3} w={4 5 6} sack=true rec=6 keep=true fwd=true loop=true ports=32768-60999 v6=false rmconf=false stats=<nil> route=0 new=true rm=true
+ts reset => ok ifaces=0 addrs=0 routes=0

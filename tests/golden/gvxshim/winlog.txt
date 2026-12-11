@@ -1,0 +1,12 @@
+write unconnected 6 <nil>
+write connected 10 <nil> <nil> "to reader\n"
+second reader eof true
+write stalled 8388608 <nil> connected=false
+stalled reader drained <nil>
+write after reader 13 <nil>
+unexpected byte <nil> eof=true
+close <nil>
+close again <nil>
+write closed 0 file already closed
+dial closed true
+diagnostics 8388627 "first\n" "after reader\n"

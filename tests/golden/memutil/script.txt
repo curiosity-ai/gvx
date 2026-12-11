@@ -1,0 +1,50 @@
+memfd m gvx-test 1 | 0
+fdlink m | /memfd:gvx-test (deleted)
+write m 1 100 | 100 0
+readat m 100 0 | 100 0 e8ab26d4e35ad394
+memfd n @249 0 | 0
+memfd n @250 0 | 22
+memfd n bad 0x100 | 22
+reset | 0
+memfd m map 1 | 0
+ftruncate m 8192 | 0
+write m 2 300 | 300 0
+mapslice v m 8192 3 1 0 | 8192
+mapread v 0 300 | 64c720a4e73bff1e
+mapread v 4096 16 | 374708fff7719dd5
+mapwrite v 10 3 20 | 20
+readat m 40 0 | 40 0 1fc8c4ce893e0ee0
+mapslice p m 4096 3 2 0 | 4096
+mapwrite p 0 4 8 | 8
+mapread p 0 16 | 7a6ae8f8e8f394f8
+readat m 16 0 | 16 0 1d43b4875cf4acfb
+mapread v 0 16 | 1d43b4875cf4acfb
+unmap p | 0
+mapslice q m 4096 1 1 4096 | 4096
+mapread q 0 8 | af5570f5a1810b7a
+unmap q | 0
+unmap v | 0
+reset | 0
+memfd m err 1 | 0
+ftruncate m 4096 | 0
+mapslice v m 0 1 1 0 | 22
+mapslice v m 4096 1 1 1 | 22
+mapslice v m 4096 1 3 0 | 4096
+mapslice v - 4096 3 0x22 0 | 4096
+mapread v 0 8 | af5570f5a1810b7a
+mapwrite v 100 5 50 | 50
+mapread v 90 70 | a4830d2fe3a78376
+unmap v | 0
+mapslice v - 4096 3 0x21 4096 | 4096
+open f ro 0x42 0o644 | 0
+ftruncate f 4096 | 0
+open g ro 0 0 | 0
+mapslice v g 4096 3 1 0 | 13
+mapslice v g 4096 1 1 0 | 4096
+unmap v | 0
+close g | 0
+mapslice v g 4096 1 1 0 | 9
+reset | 0
+memfd m exec 1 | 0
+ftruncate m 4096 | 0
+verifyexec m | 0

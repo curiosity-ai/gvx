@@ -1,0 +1,199 @@
+g0t1 = type statefixture.Root {
+	0: First,
+	1: A,
+	2: B,
+	3: Nodes,
+	4: Bytes,
+	5: Leaves,
+	6: Shared,
+	7: Alias,
+	8: Empty1,
+	9: Empty2,
+	10: Maps,
+	11: Maps2,
+	12: Iface,
+	13: W1,
+	14: X,
+}
+g0t2 = type statefixture.Node {
+	0: Meta,
+	1: Name,
+	2: Next,
+	3: Leaf,
+	4: Kids,
+	5: Vals,
+	6: Arr,
+	7: Pts,
+	8: Inner,
+	9: InnerPtr,
+	10: Any,
+	11: Shape,
+	12: M,
+	13: MP,
+	14: WaitLeaf,
+	15: Empty,
+	16: items,
+}
+g0t3 = type statefixture.Meta {
+	0: A,
+	1: B,
+}
+g0t4 = type statefixture.Inner {
+	0: X,
+	1: Self,
+}
+g0t5 = type statefixture.Leaf {
+	0: Int,
+	1: I8,
+	2: I16,
+	3: I32,
+	4: I64,
+	5: U,
+	6: U8,
+	7: U16,
+	8: U32,
+	9: U64,
+	10: Uptr,
+	11: F32,
+	12: F64,
+	13: B,
+	14: S,
+	15: C128,
+}
+g0t6 = type statefixture.Square {
+	0: Side,
+}
+g0t7 = type statefixture.Circle {
+	0: R,
+}
+g0t8 = type int {
+}
+g0t9 = type string {
+}
+g0t10 = type int64 {
+}
+g0t11 = type uint8 {
+}
+g0t12 = type float64 {
+}
+g0t13 = type bool {
+}
+g0t14 = type uint32 {
+}
+g0r1 = struct[g0t1=statefixture.Root]{
+	First: nil,
+	A: g0r2,
+	B: g0r3,
+	Nodes: nil,
+	Bytes: nil,
+	Leaves: nil,
+	Shared: nil,
+	Alias: nil,
+	Empty1: nil,
+	Empty2: nil,
+	Maps: nil,
+	Maps2: nil,
+	Iface: g0r4{len:14,cap:14},
+	W1: nil,
+	X: nil,
+}
+g0r2 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: nil,
+		B: nil,
+	},
+	Name: "a",
+	Next: nil,
+	Leaf: nil,
+	Kids: nil,
+	Vals: nil,
+	Arr: nil,
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: nil,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t5=statefixture.Leaf)]{g0r5},
+	Shape: interface[(*g0t6=statefixture.Square)]{g0r6},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r3 = struct[g0t2=statefixture.Node]{
+	Meta: struct[g0t3=statefixture.Meta]{
+		A: nil,
+		B: nil,
+	},
+	Name: "b",
+	Next: nil,
+	Leaf: nil,
+	Kids: nil,
+	Vals: nil,
+	Arr: nil,
+	Pts: [
+		... (2 zeros),
+	],
+	Inner: struct[g0t4=statefixture.Inner]{
+		X: nil,
+		Self: nil,
+	},
+	InnerPtr: nil,
+	Any: interface[(*g0t2=statefixture.Node)]{g0r2},
+	Shape: interface[g0t7=statefixture.Circle]{struct[g0t7=statefixture.Circle]{
+			R: 2,
+		}},
+	M: nil,
+	MP: nil,
+	WaitLeaf: nil,
+	Empty: nil,
+	items: nil,
+}
+g0r4 = [
+	interface[(*g0t5=statefixture.Leaf)]{g0r5},
+	interface[g0t7=statefixture.Circle]{struct[g0t7=statefixture.Circle]{
+			R: 5,
+		}},
+	interface[(*g0t6=statefixture.Square)]{g0r7},
+	interface[g0t8=int]{5},
+	interface[g0t9=string]{"str"},
+	interface[]{nil},
+	interface[g0t10=int64]{-7},
+	interface[g0t11=uint8]{9},
+	interface[g0t12=float64]{1.5},
+	interface[g0t13=bool]{true},
+	interface[(*g0t5=statefixture.Leaf)]{g0r5},
+	interface[g0t7=statefixture.Circle]{struct[g0t7=statefixture.Circle]{
+			R: nil,
+		}},
+	interface[g0t14=uint32]{0},
+	interface[g0t8=int]{0},
+]
+g0r5 = struct[g0t5=statefixture.Leaf]{
+	Int: -1,
+	I8: -128,
+	I16: 32767,
+	I32: -2147483648,
+	I64: 9223372036854775807,
+	U: 18446744073709551615,
+	U8: 255,
+	U16: 1,
+	U32: 4294967295,
+	U64: 1099511627776,
+	Uptr: 57005,
+	F32: -Inf,
+	F64: -0,
+	B: true,
+	S: "i",
+	C128: 1.500000+-2.000000i,
+}
+g0r6 = struct[g0t6=statefixture.Square]{
+	Side: 3,
+}
+g0r7 = struct[g0t6=statefixture.Square]{
+	Side: 6,
+}

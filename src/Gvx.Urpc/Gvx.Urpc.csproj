@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- pkg/unet (namespace Gvx.Unet) and pkg/urpc (namespace Gvx.Urpc): the
+       Unix socket transport and JSON RPC used by the control server. Host
+       calls live in Gvx.Interop.UnixSocket. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Gvx.Base\Gvx.Base.csproj" />
+    <ProjectReference Include="..\Gvx.Interop\Gvx.Interop.csproj" />
+  </ItemGroup>
+</Project>

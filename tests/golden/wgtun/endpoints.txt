@@ -1,0 +1,296 @@
+""
+addr err ParseAddr(""): unable to parse IP
+addrport err not an ip:port
+endpoint err wgtun: parse endpoint "": not an ip:port
+"1.2.3.4"
+addr ok 1.2.3.4 true false false | 1.2.3.4 true false false
+addrport err not an ip:port
+endpoint err wgtun: parse endpoint "1.2.3.4": not an ip:port
+"1.2.3.4:80"
+addr err ParseAddr("1.2.3.4:80"): unexpected character (at ":80")
+addrport ok 1.2.3.4:80 80
+endpoint ok 1.2.3.4:80 1.2.3.4 true false false
+"1.2.3.4:"
+addr err ParseAddr("1.2.3.4:"): unexpected character (at ":")
+addrport err no port
+endpoint err wgtun: parse endpoint "1.2.3.4:": no port
+":80"
+addr err ParseAddr(":80"): each colon-separated field must have at least one digit (at ":80")
+addrport err no IP
+endpoint err wgtun: parse endpoint ":80": no IP
+"1.2.3.4:65535"
+addr err ParseAddr("1.2.3.4:65535"): unexpected character (at ":65535")
+addrport ok 1.2.3.4:65535 65535
+endpoint ok 1.2.3.4:65535 1.2.3.4 true false false
+"1.2.3.4:65536"
+addr err ParseAddr("1.2.3.4:65536"): unexpected character (at ":65536")
+addrport err invalid port "65536" parsing "1.2.3.4:65536"
+endpoint err wgtun: parse endpoint "1.2.3.4:65536": invalid port "65536" parsing "1.2.3.4:65536"
+"1.2.3.4:-1"
+addr err ParseAddr("1.2.3.4:-1"): unexpected character (at ":-1")
+addrport err invalid port "-1" parsing "1.2.3.4:-1"
+endpoint err wgtun: parse endpoint "1.2.3.4:-1": invalid port "-1" parsing "1.2.3.4:-1"
+"1.2.3.4:+1"
+addr err ParseAddr("1.2.3.4:+1"): unexpected character (at ":+1")
+addrport err invalid port "+1" parsing "1.2.3.4:+1"
+endpoint err wgtun: parse endpoint "1.2.3.4:+1": invalid port "+1" parsing "1.2.3.4:+1"
+"1.2.3.4:0x10"
+addr err ParseAddr("1.2.3.4:0x10"): unexpected character (at ":0x10")
+addrport err invalid port "0x10" parsing "1.2.3.4:0x10"
+endpoint err wgtun: parse endpoint "1.2.3.4:0x10": invalid port "0x10" parsing "1.2.3.4:0x10"
+"1.2.3.4:1_0"
+addr err ParseAddr("1.2.3.4:1_0"): unexpected character (at ":1_0")
+addrport err invalid port "1_0" parsing "1.2.3.4:1_0"
+endpoint err wgtun: parse endpoint "1.2.3.4:1_0": invalid port "1_0" parsing "1.2.3.4:1_0"
+"1.2.3.4:00080"
+addr err ParseAddr("1.2.3.4:00080"): unexpected character (at ":00080")
+addrport ok 1.2.3.4:80 80
+endpoint ok 1.2.3.4:80 1.2.3.4 true false false
+"[::1]:51820"
+addr err ParseAddr("[::1]:51820"): each colon-separated field must have at least one digit (at "[::1]:51820")
+addrport ok [::1]:51820 51820
+endpoint ok [::1]:51820 ::1 false true false
+"[::1]"
+addr err ParseAddr("[::1]"): each colon-separated field must have at least one digit (at "[::1]")
+addrport err missing ]
+endpoint err wgtun: parse endpoint "[::1]": missing ]
+"[::1"
+addr err ParseAddr("[::1"): each colon-separated field must have at least one digit (at "[::1")
+addrport err missing ]
+endpoint err wgtun: parse endpoint "[::1": missing ]
+"::1]:5"
+addr err ParseAddr("::1]:5"): unexpected character, want colon (at "]:5")
+addrport err ParseAddr("::1]"): unexpected character, want colon (at "]")
+endpoint err wgtun: parse endpoint "::1]:5": ParseAddr("::1]"): unexpected character, want colon (at "]")
+"::1:5"
+addr ok ::1:5 false true false | ::1:5 false true false
+addrport err invalid ip:port "::1:5", IPv6 addresses must be surrounded by square brackets
+endpoint err wgtun: parse endpoint "::1:5": invalid ip:port "::1:5", IPv6 addresses must be surrounded by square brackets
+"[]:5"
+addr err ParseAddr("[]:5"): each colon-separated field must have at least one digit (at "[]:5")
+addrport err ParseAddr(""): unable to parse IP
+endpoint err wgtun: parse endpoint "[]:5": ParseAddr(""): unable to parse IP
+"[1.2.3.4]:5"
+addr err ParseAddr("[1.2.3.4]:5"): unexpected character (at "[1.2.3.4]:5")
+addrport err invalid ip:port "[1.2.3.4]:5", square brackets can only be used with IPv6 addresses
+endpoint err wgtun: parse endpoint "[1.2.3.4]:5": invalid ip:port "[1.2.3.4]:5", square brackets can only be used with IPv6 addresses
+"[::ffff:1.2.3.4]:51820"
+addr err ParseAddr("[::ffff:1.2.3.4]:51820"): each colon-separated field must have at least one digit (at "[::ffff:1.2.3.4]:51820")
+addrport ok [::ffff:1.2.3.4]:51820 51820
+endpoint ok 1.2.3.4:51820 1.2.3.4 true false false
+"::ffff:1.2.3.4"
+addr ok ::ffff:1.2.3.4 false true true | 1.2.3.4 true false false
+addrport err invalid port "1.2.3.4" parsing "::ffff:1.2.3.4"
+endpoint err wgtun: parse endpoint "::ffff:1.2.3.4": invalid port "1.2.3.4" parsing "::ffff:1.2.3.4"
+"[::ffff:102:304]:1"
+addr err ParseAddr("[::ffff:102:304]:1"): each colon-separated field must have at least one digit (at "[::ffff:102:304]:1")
+addrport ok [::ffff:1.2.3.4]:1 1
+endpoint ok 1.2.3.4:1 1.2.3.4 true false false
+"[fe80::1%eth0]:5"
+addr err ParseAddr("[fe80::1%eth0]:5"): each colon-separated field must have at least one digit (at "[fe80::1")
+addrport ok [fe80::1%eth0]:5 5
+endpoint ok [fe80::1%eth0]:5 fe80::1%eth0 false true false
+"[fe80::1%]:5"
+addr err ParseAddr("[fe80::1%]:5"): each colon-separated field must have at least one digit (at "[fe80::1")
+addrport err ParseAddr("fe80::1%"): zone must be a non-empty string
+endpoint err wgtun: parse endpoint "[fe80::1%]:5": ParseAddr("fe80::1%"): zone must be a non-empty string
+"fe80::1%eth0"
+addr ok fe80::1%eth0 false true false | fe80::1%eth0 false true false
+addrport err invalid port "1%eth0" parsing "fe80::1%eth0"
+endpoint err wgtun: parse endpoint "fe80::1%eth0": invalid port "1%eth0" parsing "fe80::1%eth0"
+"%eth0"
+addr err ParseAddr("%eth0"): missing IPv6 address
+addrport err not an ip:port
+endpoint err wgtun: parse endpoint "%eth0": not an ip:port
+"[%eth0]:1"
+addr err ParseAddr("[%eth0]:1"): missing IPv6 address
+addrport err ParseAddr("%eth0"): missing IPv6 address
+endpoint err wgtun: parse endpoint "[%eth0]:1": ParseAddr("%eth0"): missing IPv6 address
+"01.2.3.4"
+addr err ParseAddr("01.2.3.4"): IPv4 field has octet with leading zero
+addrport err not an ip:port
+endpoint err wgtun: parse endpoint "01.2.3.4": not an ip:port
+"1.2.3.04"
+addr err ParseAddr("1.2.3.04"): IPv4 field has octet with leading zero
+addrport err not an ip:port
+endpoint err wgtun: parse endpoint "1.2.3.04": not an ip:port
+"0.0.0.0"
+addr ok 0.0.0.0 true false false | 0.0.0.0 true false false
+addrport err not an ip:port
+endpoint err wgtun: parse endpoint "0.0.0.0": not an ip:port
+"256.1.1.1"
+addr err ParseAddr("256.1.1.1"): IPv4 field has value >255
+addrport err not an ip:port
+endpoint err wgtun: parse endpoint "256.1.1.1": not an ip:port
+"1.2.3"
+addr err ParseAddr("1.2.3"): IPv4 address too short
+addrport err not an ip:port
+endpoint err wgtun: parse endpoint "1.2.3": not an ip:port
+"1.2.3.4.5"
+addr err ParseAddr("1.2.3.4.5"): IPv4 address too long
+addrport err not an ip:port
+endpoint err wgtun: parse endpoint "1.2.3.4.5": not an ip:port
+".1.2.3"
+addr err ParseAddr(".1.2.3"): IPv4 field must have at least one digit (at ".1.2.3")
+addrport err not an ip:port
+endpoint err wgtun: parse endpoint ".1.2.3": not an ip:port
+"1.2.3."
+addr err ParseAddr("1.2.3."): IPv4 field must have at least one digit (at ".")
+addrport err not an ip:port
+endpoint err wgtun: parse endpoint "1.2.3.": not an ip:port
+"1..2.3"
+addr err ParseAddr("1..2.3"): IPv4 field must have at least one digit (at ".2.3")
+addrport err not an ip:port
+endpoint err wgtun: parse endpoint "1..2.3": not an ip:port
+"1.2.3.x"
+addr err ParseAddr("1.2.3.x"): unexpected character (at "x")
+addrport err not an ip:port
+endpoint err wgtun: parse endpoint "1.2.3.x": not an ip:port
+"1.2.3.4 "
+addr err ParseAddr("1.2.3.4 "): unexpected character (at " ")
+addrport err not an ip:port
+endpoint err wgtun: parse endpoint "1.2.3.4 ": not an ip:port
+" 1.2.3.4"
+addr err ParseAddr(" 1.2.3.4"): unexpected character (at " 1.2.3.4")
+addrport err not an ip:port
+endpoint err wgtun: parse endpoint " 1.2.3.4": not an ip:port
+"a.b.c.d"
+addr err ParseAddr("a.b.c.d"): unexpected character (at "a.b.c.d")
+addrport err not an ip:port
+endpoint err wgtun: parse endpoint "a.b.c.d": not an ip:port
+"::"
+addr ok :: false true false | :: false true false
+addrport err no port
+endpoint err wgtun: parse endpoint "::": no port
+":::"
+addr err ParseAddr(":::"): each colon-separated field must have at least one digit (at ":")
+addrport err no port
+endpoint err wgtun: parse endpoint ":::": no port
+"::1::"
+addr err ParseAddr("::1::"): multiple :: in address (at ":")
+addrport err no port
+endpoint err wgtun: parse endpoint "::1::": no port
+"1::2::3"
+addr err ParseAddr("1::2::3"): multiple :: in address (at ":3")
+addrport err ParseAddr("1::2:"): colon must be followed by more characters (at ":")
+endpoint err wgtun: parse endpoint "1::2::3": ParseAddr("1::2:"): colon must be followed by more characters (at ":")
+"12345::"
+addr err ParseAddr("12345::"): each group must have 4 or less digits (at "12345::")
+addrport err no port
+endpoint err wgtun: parse endpoint "12345::": no port
+"1:2:3:4:5:6:7:8"
+addr ok 1:2:3:4:5:6:7:8 false true false | 1:2:3:4:5:6:7:8 false true false
+addrport err ParseAddr("1:2:3:4:5:6:7"): address string too short
+endpoint err wgtun: parse endpoint "1:2:3:4:5:6:7:8": ParseAddr("1:2:3:4:5:6:7"): address string too short
+"1:2:3:4:5:6:7:8:9"
+addr err ParseAddr("1:2:3:4:5:6:7:8:9"): trailing garbage after address (at "9")
+addrport err invalid ip:port "1:2:3:4:5:6:7:8:9", IPv6 addresses must be surrounded by square brackets
+endpoint err wgtun: parse endpoint "1:2:3:4:5:6:7:8:9": invalid ip:port "1:2:3:4:5:6:7:8:9", IPv6 addresses must be surrounded by square brackets
+"1:2:3:4:5:6:7::"
+addr ok 1:2:3:4:5:6:7:0 false true false | 1:2:3:4:5:6:7:0 false true false
+addrport err no port
+endpoint err wgtun: parse endpoint "1:2:3:4:5:6:7::": no port
+"1:2:3:4:5:6:7:8::"
+addr err ParseAddr("1:2:3:4:5:6:7:8::"): the :: must expand to at least one field of zeros
+addrport err no port
+endpoint err wgtun: parse endpoint "1:2:3:4:5:6:7:8::": no port
+"::1:2:3:4:5:6:7:8"
+addr err ParseAddr("::1:2:3:4:5:6:7:8"): the :: must expand to at least one field of zeros
+addrport err invalid ip:port "::1:2:3:4:5:6:7:8", IPv6 addresses must be surrounded by square brackets
+endpoint err wgtun: parse endpoint "::1:2:3:4:5:6:7:8": invalid ip:port "::1:2:3:4:5:6:7:8", IPv6 addresses must be surrounded by square brackets
+"1:2:3:4:5:6:1.2.3.4"
+addr ok 1:2:3:4:5:6:102:304 false true false | 1:2:3:4:5:6:102:304 false true false
+addrport err invalid port "1.2.3.4" parsing "1:2:3:4:5:6:1.2.3.4"
+endpoint err wgtun: parse endpoint "1:2:3:4:5:6:1.2.3.4": invalid port "1.2.3.4" parsing "1:2:3:4:5:6:1.2.3.4"
+"1:2:3:4:5:1.2.3.4"
+addr err ParseAddr("1:2:3:4:5:1.2.3.4"): embedded IPv4 address must replace the final 2 fields of the address (at "1.2.3.4")
+addrport err invalid port "1.2.3.4" parsing "1:2:3:4:5:1.2.3.4"
+endpoint err wgtun: parse endpoint "1:2:3:4:5:1.2.3.4": invalid port "1.2.3.4" parsing "1:2:3:4:5:1.2.3.4"
+"::1.2.3.4"
+addr ok ::102:304 false true false | ::102:304 false true false
+addrport err invalid port "1.2.3.4" parsing "::1.2.3.4"
+endpoint err wgtun: parse endpoint "::1.2.3.4": invalid port "1.2.3.4" parsing "::1.2.3.4"
+"::ffff:1.2.3.256"
+addr err ParseAddr("::ffff:1.2.3.256"): IPv4 field has value >255
+addrport err invalid port "1.2.3.256" parsing "::ffff:1.2.3.256"
+endpoint err wgtun: parse endpoint "::ffff:1.2.3.256": invalid port "1.2.3.256" parsing "::ffff:1.2.3.256"
+"1:"
+addr err ParseAddr("1:"): colon must be followed by more characters (at ":")
+addrport err no port
+endpoint err wgtun: parse endpoint "1:": no port
+":1"
+addr err ParseAddr(":1"): each colon-separated field must have at least one digit (at ":1")
+addrport err no IP
+endpoint err wgtun: parse endpoint ":1": no IP
+"1:2:3:4:5:6:7:"
+addr err ParseAddr("1:2:3:4:5:6:7:"): colon must be followed by more characters (at ":")
+addrport err no port
+endpoint err wgtun: parse endpoint "1:2:3:4:5:6:7:": no port
+"fffff::"
+addr err ParseAddr("fffff::"): each group must have 4 or less digits (at "fffff::")
+addrport err no port
+endpoint err wgtun: parse endpoint "fffff::": no port
+"FFFF::abcd"
+addr ok ffff::abcd false true false | ffff::abcd false true false
+addrport err invalid port "abcd" parsing "FFFF::abcd"
+endpoint err wgtun: parse endpoint "FFFF::abcd": invalid port "abcd" parsing "FFFF::abcd"
+"1:2:3:4:5:6:7:1.2.3.4"
+addr err ParseAddr("1:2:3:4:5:6:7:1.2.3.4"): embedded IPv4 address must replace the final 2 fields of the address (at "1.2.3.4")
+addrport err invalid port "1.2.3.4" parsing "1:2:3:4:5:6:7:1.2.3.4"
+endpoint err wgtun: parse endpoint "1:2:3:4:5:6:7:1.2.3.4": invalid port "1.2.3.4" parsing "1:2:3:4:5:6:7:1.2.3.4"
+"::1.2.3.4.5"
+addr err ParseAddr("::1.2.3.4.5"): IPv4 address too long
+addrport err invalid port "1.2.3.4.5" parsing "::1.2.3.4.5"
+endpoint err wgtun: parse endpoint "::1.2.3.4.5": invalid port "1.2.3.4.5" parsing "::1.2.3.4.5"
+"2001:db8::1"
+addr ok 2001:db8::1 false true false | 2001:db8::1 false true false
+addrport err ParseAddr("2001:db8:"): colon must be followed by more characters (at ":")
+endpoint err wgtun: parse endpoint "2001:db8::1": ParseAddr("2001:db8:"): colon must be followed by more characters (at ":")
+"2001:0db8:0000:0000:0000:0000:0000:0001"
+addr ok 2001:db8::1 false true false | 2001:db8::1 false true false
+addrport err ParseAddr("2001:0db8:0000:0000:0000:0000:0000"): address string too short
+endpoint err wgtun: parse endpoint "2001:0db8:0000:0000:0000:0000:0000:0001": ParseAddr("2001:0db8:0000:0000:0000:0000:0000"): address string too short
+"2001:db8:0:0:1:0:0:1"
+addr ok 2001:db8::1:0:0:1 false true false | 2001:db8::1:0:0:1 false true false
+addrport err ParseAddr("2001:db8:0:0:1:0:0"): address string too short
+endpoint err wgtun: parse endpoint "2001:db8:0:0:1:0:0:1": ParseAddr("2001:db8:0:0:1:0:0"): address string too short
+"2001:db8::1:0:0:1"
+addr ok 2001:db8::1:0:0:1 false true false | 2001:db8::1:0:0:1 false true false
+addrport err invalid ip:port "2001:db8::1:0:0:1", IPv6 addresses must be surrounded by square brackets
+endpoint err wgtun: parse endpoint "2001:db8::1:0:0:1": invalid ip:port "2001:db8::1:0:0:1", IPv6 addresses must be surrounded by square brackets
+"x"
+addr err ParseAddr("x"): unable to parse IP
+addrport err not an ip:port
+endpoint err wgtun: parse endpoint "x": not an ip:port
+"10"
+addr err ParseAddr("10"): unable to parse IP
+addrport err not an ip:port
+endpoint err wgtun: parse endpoint "10": not an ip:port
+"[::1]:80:90"
+addr err ParseAddr("[::1]:80:90"): each colon-separated field must have at least one digit (at "[::1]:80:90")
+addrport err missing ]
+endpoint err wgtun: parse endpoint "[::1]:80:90": missing ]
+"1.2.3.4:80:90"
+addr err ParseAddr("1.2.3.4:80:90"): unexpected character (at ":80:90")
+addrport err ParseAddr("1.2.3.4:80"): unexpected character (at ":80")
+endpoint err wgtun: parse endpoint "1.2.3.4:80:90": ParseAddr("1.2.3.4:80"): unexpected character (at ":80")
+"[::1]x:80"
+addr err ParseAddr("[::1]x:80"): each colon-separated field must have at least one digit (at "[::1]x:80")
+addrport err missing ]
+endpoint err wgtun: parse endpoint "[::1]x:80": missing ]
+"localhost:80"
+addr err ParseAddr("localhost:80"): each colon-separated field must have at least one digit (at "localhost:80")
+addrport err ParseAddr("localhost"): unable to parse IP
+endpoint err wgtun: parse endpoint "localhost:80": ParseAddr("localhost"): unable to parse IP
+"é:1"
+addr err ParseAddr("é:1"): each colon-separated field must have at least one digit (at "é:1")
+addrport err ParseAddr("é"): unable to parse IP
+endpoint err wgtun: parse endpoint "é:1": ParseAddr("é"): unable to parse IP
+"[::1%éz]:9"
+addr err ParseAddr("[::1%éz]:9"): each colon-separated field must have at least one digit (at "[::1")
+addrport ok [::1%éz]:9 9
+endpoint ok [::1%éz]:9 ::1%éz false true false
+"1.2.3.4:99999999999999999999"
+addr err ParseAddr("1.2.3.4:99999999999999999999"): unexpected character (at ":99999999999999999999")
+addrport err invalid port "99999999999999999999" parsing "1.2.3.4:99999999999999999999"
+endpoint err wgtun: parse endpoint "1.2.3.4:99999999999999999999": invalid port "99999999999999999999" parsing "1.2.3.4:99999999999999999999"

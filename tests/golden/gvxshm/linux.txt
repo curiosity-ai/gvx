@@ -1,0 +1,1503 @@
+goos linux page 4096
+new platform="" align=0 quota=32768 -> align=4096 quota=32768
+import 0 kind=sealed bsize=8192 offset=4096 size=8192 writable=false -> err InvalidRange "shm: invalid range: backing size 8192 smaller than requested end 12288" used=0
+whole 1 kind=sealed bsize=65536 guest=4096 max=32768 writable=false -> err InvalidRange "shm: invalid range: host size 65536, guest size 4096, max 32768" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 3 -> 4096
+noregion used=0 has=false
+import 7 kind=sealed bsize=0 offset=16384 size=4096 writable=false -> err InvalidRange "shm: invalid range: backing size 0 smaller than requested end 20480" used=0
+noregion used=0 has=false
+whole 9 kind=sealed bsize=4096 guest=65536 max=32768 writable=false -> err InvalidRange "shm: invalid range: host size 4096, guest size 65536, max 32768" used=0
+whole 10 kind=sealed bsize=8192 guest=4096 max=32768 writable=false -> ok region size=4096 host=8192 bytes=8192 used=8192
+incref 10 [0,0)
+decref 10 [4096,12288) unmapped=false used=8192
+import 13 kind=sealed bsize=32768 offset=0 size=16384 writable=false -> ok region size=16384 host=16384 bytes=16384 used=24576
+releaseall used=0 has=true
+copymapping 13 len=4096 off=0 writable=true -> errno 13
+import 16 kind=unsealed bsize=4096 offset=0 size=4096 writable=true -> err ImporterClosed "shm: importer closed" used=0
+decref 10 [0,4096) unmapped=true used=0
+import 18 kind=badfd bsize=65536 offset=16384 size=32768 writable=false -> err ImporterClosed "shm: importer closed" used=0
+configure 13 perms=--- private=true -> ok max=rw-
+translate 10 req=[8192,12288) opt=[0,131072) rwx -> errno 13
+addmapping 10 len=0 off=8192 writable=false -> errno 22
+configure 13 perms=rw- private=true -> ok max=rw-
+configure 13 perms=rw- private=false -> errno 13 max=rw-
+whole 24 kind=sealed bsize=8192 guest=0 max=32768 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+defaultquota 0 -> 4294967296
+import 26 kind=sealed bsize=65536 offset=4096 size=8192 writable=false -> err ImporterClosed "shm: importer closed" used=0
+copymapping 10 len=4096 off=0 writable=true -> errno 13
+copymapping 13 len=8192 off=0 writable=true -> errno 13
+import 29 kind=neg bsize=65536 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+datafd 10 [0,4096) -> errno 5 valid=false
+info 10 size=4096 host=8192 writable=false unmapped=true bytes=0 huge=false inval=ok
+mapinternal 10 [4096,4096) --x -> errno 13
+removemapping 10 unmapped=true used=0
+import 34 kind=sealed bsize=65536 offset=0 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+datafd 13 [8192,12288) -> errno 5 valid=false
+defaultquota 3 -> 4096
+info 13 size=16384 host=16384 writable=false unmapped=true bytes=0 huge=false inval=ok
+import 38 kind=sealed bsize=32768 offset=16384 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x4000 size=0x64 align=0x1000" used=0
+configure 10 perms=--x private=false -> errno 13 max=rwx
+incref 13 [4096,20480)
+import 41 kind=badfd bsize=0 offset=0 size=8192 writable=false -> err ImporterClosed "shm: importer closed" used=0
+datafd 13 [8192,12288) -> errno 5 valid=false
+defaultquota 3 -> 4096
+info 13 size=16384 host=16384 writable=false unmapped=true bytes=0 huge=false inval=ok
+configure 13 perms=--x private=true -> errno 13 max=rwx
+removemapping 13 unmapped=true used=0
+configure 13 perms=--- private=true -> ok max=rw-
+info 13 size=16384 host=16384 writable=false unmapped=true bytes=0 huge=false inval=ok
+whole 49 kind=sealed bsize=65536 guest=16384 max=32768 writable=true -> err InvalidRange "shm: invalid range: host size 65536, guest size 16384, max 32768" used=0
+copymapping 10 len=65536 off=4096 writable=true -> errno 13
+import 51 kind=unsealed bsize=4096 offset=0 size=8192 writable=true -> err ImporterClosed "shm: importer closed" used=0
+import 52 kind=sealed bsize=32768 offset=0 size=32768 writable=false -> err ImporterClosed "shm: importer closed" used=0
+import 53 kind=sealed bsize=65536 offset=0 size=4096 writable=true -> err ImporterClosed "shm: importer closed" used=0
+removemapping 13 unmapped=true used=0
+whole 55 kind=sealed bsize=65536 guest=100 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+defaultquota 1073741824 -> 268435456
+removemapping 10 unmapped=true used=0
+removemapping 10 unmapped=true used=0
+decref 13 [0,65536) unmapped=true used=0
+removemapping 13 unmapped=true used=0
+import 61 kind=sealed bsize=8192 offset=0 size=32768 writable=true -> err ImporterClosed "shm: importer closed" used=0
+release 13 unmapped=true used=0
+import 63 kind=neg bsize=8192 offset=4096 size=8192 writable=true -> err ImporterClosed "shm: importer closed" used=0
+translate 13 req=[4096,8192) opt=[0,8192) --- -> bus 5
+decref 10 [4096,12288) unmapped=true used=0
+info 10 size=4096 host=8192 writable=false unmapped=true bytes=0 huge=false inval=ok
+decref 13 [0,4096) unmapped=true used=0
+translate 13 req=[0,4096) opt=[0,8192) r-- -> bus 5
+fd 10 valid=false
+removemapping 10 unmapped=true used=0
+info 13 size=16384 host=16384 writable=false unmapped=true bytes=0 huge=false inval=ok
+import 72 kind=sealed bsize=4096 offset=100 size=4096 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x1000 align=0x1000" used=0
+translate 10 req=[4096,8192) opt=[0,131072) r-- -> bus 14
+import 74 kind=sealed bsize=0 offset=0 size=18446744073709547520 writable=false -> err ImporterClosed "shm: importer closed" used=0
+defaultquota 8589934592 -> 2147483648
+info 10 size=4096 host=8192 writable=false unmapped=true bytes=0 huge=false inval=ok
+import 77 kind=badfd bsize=65536 offset=16384 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x4000 size=0x64 align=0x1000" used=0
+whole 78 kind=sealed bsize=0 guest=0 max=8192 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+incref 10 [4096,12288)
+import 80 kind=sealed bsize=8192 offset=0 size=32768 writable=false -> err ImporterClosed "shm: importer closed" used=0
+copymapping 13 len=65536 off=4096 writable=false -> errno 22
+import 82 kind=sealed bsize=4096 offset=8192 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x2000 size=0x0" used=0
+whole 83 kind=sealed bsize=4096 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+translate 13 req=[0,4096) opt=[0,8192) r-- -> bus 5
+addmapping 13 len=8192 off=4096 writable=true -> errno 13
+info 10 size=4096 host=8192 writable=false unmapped=true bytes=0 huge=false inval=ok
+whole 87 kind=neg bsize=0 guest=100 max=32768 writable=true -> err InvalidRange "shm: invalid range: guest size 100" used=0
+whole 88 kind=neg bsize=65536 guest=16384 max=8192 writable=false -> err InvalidRange "shm: invalid range: negative fd -1" used=0
+datafd 10 [0,4096) -> errno 5 valid=false
+import 90 kind=sealed bsize=0 offset=8192 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x2000 size=0x0" used=0
+removemapping 10 unmapped=true used=0
+incref 13 [8192,12288)
+import 93 kind=unsealed bsize=16384 offset=0 size=32768 writable=false -> err ImporterClosed "shm: importer closed" used=0
+whole 94 kind=sealed bsize=4196 guest=65536 max=0 writable=true -> err InvalidRange "shm: invalid range: host size 4196, guest size 65536, max 0" used=0
+copymapping 13 len=8192 off=0 writable=true -> errno 13
+copymapping 13 len=8192 off=0 writable=false -> errno 5
+mapinternal 13 [4096,69632) r-- -> errno 22
+new platform="" align=0 quota=32768 -> align=4096 quota=32768
+noregion used=0 has=false
+import 100 kind=sealed bsize=16384 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 103 kind=badfd bsize=65536 offset=0 size=16384 writable=true -> err UnsealedMemory "shm: backing memfd requires F_SEAL_SHRINK: seals=-0x1 err=bad file descriptor" used=0
+import 104 kind=sealed bsize=32768 offset=0 size=32768 writable=false -> ok region size=32768 host=32768 bytes=32768 used=32768
+mapinternal 104 [0,0) -w- -> errno 13
+import 106 kind=sealed bsize=8192 offset=100 size=8192 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x2000 align=0x1000" used=32768
+defaultquota 1073741824 -> 268435456
+import 108 kind=sealed bsize=32768 offset=16384 size=32768 writable=true -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=32768 used=32768 quota=32768" used=32768
+incref 104 [8192,16384)
+whole 110 kind=sealed bsize=65536 guest=8192 max=0 writable=true -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=65536 used=32768 quota=32768" used=32768
+configure 104 perms=--- private=false -> ok max=r--
+new platform="hvf" align=4096 quota=131072 -> align=4096 quota=131072
+noregion used=0 has=false
+import 114 kind=unsealed bsize=4196 offset=100 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x64 align=0x1000" used=0
+import 115 kind=sealed bsize=16384 offset=100 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x64 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 118 kind=sealed bsize=16384 offset=8192 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x2000 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 122 kind=badfd bsize=65536 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+noregion used=0 has=false
+whole 124 kind=badfd bsize=16384 guest=4096 max=0 writable=false -> err Other "shm: fstat fd 999999: bad file descriptor" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 128 kind=sealed bsize=0 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 131 kind=neg bsize=32768 offset=8192 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x2000 size=0xfffffffffffff000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 134 kind=badfd bsize=65536 offset=0 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 68719476736 -> 4294967296
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 143 kind=sealed bsize=0 offset=100 size=18446744073709547520 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0xfffffffffffff000 align=0x1000" used=0
+import 144 kind=sealed bsize=16384 offset=100 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x64 align=0x1000" used=0
+import 145 kind=sealed bsize=8192 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+releaseall used=0 has=false
+import 147 kind=sealed bsize=65536 offset=8192 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x2000 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+whole 149 kind=unsealed bsize=65536 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+whole 150 kind=sealed bsize=0 guest=65536 max=0 writable=true -> err InvalidRange "shm: invalid range: backing size 0" used=0
+import 151 kind=sealed bsize=4196 offset=16384 size=4096 writable=true -> err ImporterClosed "shm: importer closed" used=0
+import 152 kind=sealed bsize=16384 offset=4096 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x1000 size=0xfffffffffffff000" used=0
+whole 153 kind=sealed bsize=65536 guest=100 max=32768 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+import 154 kind=unsealed bsize=65536 offset=0 size=16384 writable=false -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 159 kind=sealed bsize=4096 guest=100 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+import 160 kind=badfd bsize=4096 offset=0 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+import 162 kind=sealed bsize=65536 offset=0 size=16384 writable=false -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+new platform="" align=0 quota=0 -> align=4096 quota=4294967296
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 169 kind=sealed bsize=65536 offset=4096 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x1000 size=0xfffffffffffff000" used=0
+import 170 kind=badfd bsize=65536 offset=0 size=8192 writable=false -> err UnsealedMemory "shm: backing memfd requires F_SEAL_SHRINK: seals=-0x1 err=bad file descriptor" used=0
+import 171 kind=sealed bsize=4196 offset=4096 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x1000 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 175 kind=neg bsize=0 offset=16384 size=4096 writable=false -> err InvalidRange "shm: invalid range: negative fd -1" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 178 kind=sealed bsize=4196 offset=0 size=4096 writable=false -> ok region size=4096 host=4096 bytes=4096 used=4096
+mapinternal 178 [4096,69632) --x -> errno 13
+import 180 kind=sealed bsize=16384 offset=16384 size=4096 writable=false -> err InvalidRange "shm: invalid range: backing size 16384 smaller than requested end 20480" used=4096
+incref 178 [0,4096)
+mapinternal 178 [0,65536) rw- -> errno 13
+import 183 kind=neg bsize=16384 offset=4096 size=4096 writable=true -> err InvalidRange "shm: invalid range: negative fd -1" used=4096
+import 184 kind=sealed bsize=32768 offset=0 size=8192 writable=false -> ok region size=8192 host=8192 bytes=8192 used=12288
+info 178 size=4096 host=4096 writable=false unmapped=false bytes=4096 huge=false inval=ok
+addmapping 184 len=65536 off=4096 writable=false -> errno 22
+addmapping 184 len=0 off=4096 writable=false -> ok
+import 188 kind=sealed bsize=65536 offset=0 size=16384 writable=true -> ok region size=16384 host=16384 bytes=16384 used=28672
+whole 189 kind=badfd bsize=16384 guest=4096 max=8192 writable=false -> err Other "shm: fstat fd 999999: bad file descriptor" used=28672
+incref 184 [0,0)
+addmapping 188 len=65536 off=8192 writable=true -> errno 22
+copymapping 178 len=16384 off=0 writable=false -> errno 22
+whole 193 kind=sealed bsize=65536 guest=4096 max=32768 writable=false -> err InvalidRange "shm: invalid range: host size 65536, guest size 4096, max 32768" used=28672
+translate 184 req=[0,4096) opt=[0,16384) rwx -> errno 13
+datafd 188 [4096,12288) -> ok valid=true
+incref 178 [0,4096)
+configure 178 perms=--- private=false -> ok max=r--
+whole 198 kind=neg bsize=65536 guest=100 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=28672
+whole 199 kind=sealed bsize=4096 guest=100 max=8192 writable=true -> err InvalidRange "shm: invalid range: guest size 100" used=28672
+release 188 unmapped=true used=12288
+import 201 kind=sealed bsize=65536 offset=0 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=12288
+mapinternal 184 [8192,12288) --x -> errno 13
+info 184 size=8192 host=8192 writable=false unmapped=false bytes=8192 huge=false inval=ok
+import 204 kind=sealed bsize=65536 offset=100 size=8192 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x2000 align=0x1000" used=12288
+whole 205 kind=unsealed bsize=4196 guest=16384 max=0 writable=true -> err InvalidRange "shm: invalid range: host size 4196, guest size 16384, max 0" used=12288
+decref 188 [8192,8192) unmapped=true used=12288
+translate 188 req=[4096,8192) opt=[0,4096) rwx -> errno 13
+new platform="" align=4096 quota=0 -> align=4096 quota=4294967296
+import 209 kind=unsealed bsize=8192 offset=8192 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x2000 size=0xfffffffffffff000" used=0
+noregion used=0 has=false
+import 211 kind=sealed bsize=32768 offset=0 size=18446744073709547520 writable=false -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=0 quota=4294967296" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 215 kind=sealed bsize=65536 offset=0 size=32768 writable=true -> ok region size=32768 host=32768 bytes=32768 used=32768
+translate 215 req=[0,4096) opt=[0,8192) rwx -> errno 13
+decref 215 [0,4096) unmapped=false used=32768
+defaultquota 8589934592 -> 2147483648
+datafd 215 [0,4096) -> ok valid=true
+whole 220 kind=sealed bsize=16384 guest=16384 max=0 writable=true -> ok region size=16384 host=16384 bytes=16384 used=49152
+import 221 kind=sealed bsize=4096 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=49152
+new platform="" align=0 quota=131072 -> align=4096 quota=131072
+whole 223 kind=unsealed bsize=8192 guest=65536 max=0 writable=true -> err InvalidRange "shm: invalid range: host size 8192, guest size 65536, max 0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 227 kind=sealed bsize=0 offset=16384 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x4000 size=0xfffffffffffff000" used=0
+import 228 kind=sealed bsize=32768 offset=100 size=18446744073709547520 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0xfffffffffffff000 align=0x1000" used=0
+import 229 kind=sealed bsize=65536 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+import 230 kind=sealed bsize=16384 offset=8192 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x2000 size=0x64 align=0x1000" used=0
+import 231 kind=badfd bsize=65536 offset=100 size=18446744073709547520 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0xfffffffffffff000 align=0x1000" used=0
+noregion used=0 has=false
+import 233 kind=neg bsize=0 offset=4096 size=8192 writable=false -> err InvalidRange "shm: invalid range: negative fd -1" used=0
+noregion used=0 has=false
+import 235 kind=neg bsize=16384 offset=8192 size=16384 writable=true -> err InvalidRange "shm: invalid range: negative fd -1" used=0
+new platform="" align=0 quota=0 -> align=4096 quota=4294967296
+defaultquota 0 -> 4294967296
+import 238 kind=unsealed bsize=65536 offset=100 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x64 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 241 kind=sealed bsize=16384 guest=4096 max=0 writable=false -> ok region size=4096 host=16384 bytes=16384 used=16384
+incref 241 [0,4096)
+removemapping 241 unmapped=false used=16384
+configure 241 perms=-w- private=true -> ok max=rw-
+whole 245 kind=unsealed bsize=65536 guest=8192 max=0 writable=false -> err UnsealedMemory "shm: backing memfd requires F_SEAL_SHRINK: seals=0x0 err=<nil>" used=16384
+whole 246 kind=sealed bsize=16384 guest=100 max=32768 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=16384
+import 247 kind=sealed bsize=65536 offset=0 size=4096 writable=false -> ok region size=4096 host=4096 bytes=4096 used=20480
+fd 247 valid=true
+releaseall used=16384 has=true
+copymapping 241 len=65536 off=4096 writable=false -> errno 22
+decref 247 [4096,8192) unmapped=true used=16384
+import 252 kind=unsealed bsize=0 offset=4096 size=32768 writable=true -> err ImporterClosed "shm: importer closed" used=16384
+defaultquota 68719476736 -> 4294967296
+whole 254 kind=sealed bsize=65536 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=16384
+whole 255 kind=unsealed bsize=4096 guest=8192 max=0 writable=true -> err InvalidRange "shm: invalid range: host size 4096, guest size 8192, max 0" used=16384
+import 256 kind=sealed bsize=32768 offset=100 size=16384 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x4000 align=0x1000" used=16384
+copymapping 247 len=16384 off=8192 writable=true -> errno 13
+import 258 kind=sealed bsize=65536 offset=0 size=18446744073709547520 writable=false -> err ImporterClosed "shm: importer closed" used=16384
+datafd 247 [8192,24576) -> errno 22 valid=false
+datafd 241 [0,8192) -> errno 22 valid=false
+datafd 247 [0,65536) -> errno 22 valid=false
+import 262 kind=sealed bsize=32768 offset=0 size=18446744073709547520 writable=true -> err ImporterClosed "shm: importer closed" used=16384
+mapinternal 247 [4096,0) -w- -> errno 13
+whole 264 kind=unsealed bsize=65536 guest=8192 max=0 writable=true -> err ImporterClosed "shm: importer closed" used=16384
+datafd 247 [4096,20480) -> errno 22 valid=false
+incref 241 [0,8192)
+import 267 kind=unsealed bsize=65536 offset=0 size=32768 writable=false -> err ImporterClosed "shm: importer closed" used=16384
+removemapping 241 unmapped=false used=16384
+decref 241 [0,8192) unmapped=false used=16384
+removemapping 241 unmapped=false used=16384
+whole 271 kind=badfd bsize=0 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=16384
+incref 247 [4096,69632)
+translate 241 req=[4096,8192) opt=[0,8192) --x -> errno 13
+copymapping 241 len=0 off=0 writable=true -> errno 13
+whole 275 kind=sealed bsize=16384 guest=100 max=32768 writable=true -> err InvalidRange "shm: invalid range: guest size 100" used=16384
+releaseall used=16384 has=true
+import 277 kind=unsealed bsize=32768 offset=4096 size=4096 writable=true -> err ImporterClosed "shm: importer closed" used=16384
+fd 247 valid=false
+configure 247 perms=rw- private=true -> ok max=rw-
+info 247 size=4096 host=4096 writable=false unmapped=true bytes=0 huge=false inval=ok
+datafd 241 [4096,4096) -> errno 22 valid=false
+mapinternal 241 [4096,0) -w- -> errno 13
+whole 283 kind=unsealed bsize=65536 guest=100 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=16384
+incref 247 [0,16384)
+configure 241 perms=--- private=true -> ok max=rw-
+defaultquota 16384 -> 4096
+import 287 kind=sealed bsize=32768 offset=0 size=4096 writable=true -> err ImporterClosed "shm: importer closed" used=16384
+import 288 kind=sealed bsize=32768 offset=16384 size=16384 writable=false -> err ImporterClosed "shm: importer closed" used=16384
+import 289 kind=sealed bsize=32768 offset=16384 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x4000 size=0x0" used=16384
+import 290 kind=unsealed bsize=65536 offset=0 size=16384 writable=false -> err ImporterClosed "shm: importer closed" used=16384
+import 291 kind=sealed bsize=16384 offset=0 size=32768 writable=false -> err ImporterClosed "shm: importer closed" used=16384
+whole 292 kind=sealed bsize=0 guest=4096 max=8192 writable=false -> err InvalidRange "shm: invalid range: backing size 0" used=16384
+import 293 kind=sealed bsize=8192 offset=8192 size=4096 writable=true -> err ImporterClosed "shm: importer closed" used=16384
+translate 247 req=[0,4096) opt=[0,131072) rw- -> errno 13
+decref 247 [4096,20480) unmapped=true used=16384
+whole 296 kind=sealed bsize=65536 guest=16384 max=32768 writable=false -> err InvalidRange "shm: invalid range: host size 65536, guest size 16384, max 32768" used=16384
+copymapping 241 len=4096 off=8192 writable=true -> errno 13
+removemapping 241 unmapped=false used=16384
+new platform="" align=0 quota=0 -> align=4096 quota=4294967296
+whole 300 kind=unsealed bsize=32768 guest=0 max=32768 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+defaultquota 0 -> 4294967296
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 305 kind=sealed bsize=65536 offset=0 size=8192 writable=true -> ok region size=8192 host=8192 bytes=8192 used=8192
+import 306 kind=sealed bsize=16384 offset=4096 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x1000 size=0x0" used=8192
+import 307 kind=sealed bsize=65536 offset=0 size=4096 writable=false -> ok region size=4096 host=4096 bytes=4096 used=12288
+mapinternal 307 [0,4096) rw- -> errno 13
+removemapping 305 unmapped=false used=12288
+configure 307 perms=r-- private=false -> ok max=r--
+removemapping 305 unmapped=false used=12288
+whole 312 kind=unsealed bsize=4096 guest=8192 max=8192 writable=true -> err InvalidRange "shm: invalid range: host size 4096, guest size 8192, max 8192" used=12288
+import 313 kind=sealed bsize=8192 offset=16384 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x4000 size=0xfffffffffffff000" used=12288
+incref 307 [0,65536)
+fd 305 valid=true
+import 316 kind=sealed bsize=65536 offset=0 size=8192 writable=false -> ok region size=8192 host=8192 bytes=8192 used=20480
+datafd 305 [0,4096) -> ok valid=true
+whole 318 kind=badfd bsize=65536 guest=4096 max=0 writable=false -> err Other "shm: fstat fd 999999: bad file descriptor" used=20480
+removemapping 307 unmapped=false used=20480
+import 320 kind=sealed bsize=32768 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=20480
+mapinternal 316 [8192,12288) r-- -> errno 22
+whole 322 kind=sealed bsize=65536 guest=4096 max=0 writable=false -> ok region size=4096 host=65536 bytes=65536 used=86016
+decref 316 [0,4096) unmapped=false used=86016
+new platform="" align=0 quota=131072 -> align=4096 quota=131072
+noregion used=0 has=false
+whole 326 kind=sealed bsize=4196 guest=16384 max=32768 writable=false -> err InvalidRange "shm: invalid range: host size 4196, guest size 16384, max 32768" used=0
+new platform="" align=4096 quota=0 -> align=4096 quota=4294967296
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 333 kind=sealed bsize=4196 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 68719476736 -> 4294967296
+noregion used=0 has=false
+whole 338 kind=unsealed bsize=65536 guest=0 max=8192 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+whole 339 kind=sealed bsize=16384 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+import 340 kind=sealed bsize=16384 offset=8192 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x2000 size=0x64 align=0x1000" used=0
+import 341 kind=badfd bsize=4196 offset=100 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x64 align=0x1000" used=0
+import 342 kind=neg bsize=65536 offset=0 size=4096 writable=false -> err InvalidRange "shm: invalid range: negative fd -1" used=0
+defaultquota 68719476736 -> 4294967296
+import 344 kind=badfd bsize=32768 offset=8192 size=4096 writable=true -> err UnsealedMemory "shm: backing memfd requires F_SEAL_SHRINK: seals=-0x1 err=bad file descriptor" used=0
+noregion used=0 has=false
+import 346 kind=sealed bsize=65536 offset=0 size=32768 writable=false -> ok region size=32768 host=32768 bytes=32768 used=32768
+whole 347 kind=neg bsize=4096 guest=0 max=32768 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=32768
+import 348 kind=sealed bsize=16384 offset=0 size=4096 writable=false -> ok region size=4096 host=4096 bytes=4096 used=36864
+decref 346 [4096,20480) unmapped=false used=36864
+import 350 kind=sealed bsize=0 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=36864
+fd 346 valid=true
+copymapping 348 len=8192 off=8192 writable=false -> errno 22
+fd 348 valid=true
+whole 354 kind=sealed bsize=65536 guest=65536 max=0 writable=true -> ok region size=65536 host=65536 bytes=65536 used=102400
+translate 354 req=[4096,8192) opt=[0,16384) -w- -> ok [0,16384)@0 rw- self=true
+configure 354 perms=--x private=false -> errno 13 max=rwx
+removemapping 348 unmapped=false used=102400
+import 358 kind=sealed bsize=4196 offset=100 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x64 align=0x1000" used=102400
+removemapping 354 unmapped=false used=102400
+addmapping 354 len=4096 off=4096 writable=true -> ok
+defaultquota 0 -> 4294967296
+copymapping 354 len=4096 off=0 writable=true -> ok
+mapinternal 354 [4096,69632) rwx -> errno 13
+import 364 kind=badfd bsize=65536 offset=0 size=32768 writable=true -> err UnsealedMemory "shm: backing memfd requires F_SEAL_SHRINK: seals=-0x1 err=bad file descriptor" used=102400
+copymapping 348 len=4096 off=0 writable=true -> errno 13
+import 366 kind=unsealed bsize=65536 offset=4096 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x1000 size=0x64 align=0x1000" used=102400
+defaultquota 1073741824 -> 268435456
+import 368 kind=neg bsize=4096 offset=8192 size=16384 writable=true -> err InvalidRange "shm: invalid range: negative fd -1" used=102400
+import 369 kind=sealed bsize=65536 offset=0 size=18446744073709547520 writable=false -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=102400 quota=4294967296" used=102400
+import 370 kind=neg bsize=4196 offset=8192 size=8192 writable=true -> err InvalidRange "shm: invalid range: negative fd -1" used=102400
+whole 371 kind=sealed bsize=65536 guest=8192 max=32768 writable=true -> err InvalidRange "shm: invalid range: host size 65536, guest size 8192, max 32768" used=102400
+import 372 kind=sealed bsize=4196 offset=0 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=102400
+datafd 348 [4096,4096) -> errno 22 valid=false
+import 374 kind=sealed bsize=65536 offset=0 size=18446744073709547520 writable=false -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=102400 quota=4294967296" used=102400
+whole 375 kind=unsealed bsize=0 guest=4096 max=0 writable=false -> err InvalidRange "shm: invalid range: backing size 0" used=102400
+decref 354 [0,4096) unmapped=false used=102400
+translate 346 req=[0,4096) opt=[0,131072) rwx -> errno 13
+copymapping 348 len=4096 off=0 writable=true -> errno 13
+mapinternal 346 [4096,8192) rw- -> errno 13
+translate 348 req=[4096,8192) opt=[0,8192) rw- -> errno 13
+copymapping 346 len=4096 off=8192 writable=false -> ok
+configure 346 perms=--- private=false -> ok max=r--
+info 346 size=32768 host=32768 writable=false unmapped=false bytes=32768 huge=false inval=ok
+whole 384 kind=sealed bsize=65536 guest=16384 max=8192 writable=false -> err InvalidRange "shm: invalid range: host size 65536, guest size 16384, max 8192" used=102400
+defaultquota 8589934592 -> 2147483648
+translate 346 req=[8192,12288) opt=[0,16384) --- -> ok [0,16384)@0 r-- self=true
+import 387 kind=neg bsize=65536 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=102400
+whole 388 kind=neg bsize=4096 guest=4096 max=0 writable=false -> err InvalidRange "shm: invalid range: negative fd -1" used=102400
+import 389 kind=sealed bsize=16384 offset=16384 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x4000 size=0xfffffffffffff000" used=102400
+removemapping 346 unmapped=false used=102400
+releaseall used=65536 has=true
+import 392 kind=badfd bsize=65536 offset=0 size=32768 writable=true -> err ImporterClosed "shm: importer closed" used=65536
+import 393 kind=sealed bsize=32768 offset=100 size=32768 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x8000 align=0x1000" used=65536
+copymapping 346 len=8192 off=0 writable=true -> errno 13
+import 395 kind=sealed bsize=65536 offset=0 size=32768 writable=true -> err ImporterClosed "shm: importer closed" used=65536
+configure 348 perms=rwx private=false -> errno 13 max=rwx
+import 397 kind=badfd bsize=4096 offset=0 size=32768 writable=true -> err ImporterClosed "shm: importer closed" used=65536
+incref 354 [0,8192)
+incref 354 [4096,12288)
+addmapping 346 len=65536 off=0 writable=false -> errno 22
+import 401 kind=sealed bsize=8192 offset=0 size=16384 writable=false -> err ImporterClosed "shm: importer closed" used=65536
+datafd 354 [8192,12288) -> ok valid=true
+info 346 size=32768 host=32768 writable=false unmapped=true bytes=0 huge=false inval=ok
+whole 404 kind=sealed bsize=65536 guest=4096 max=8192 writable=false -> err InvalidRange "shm: invalid range: host size 65536, guest size 4096, max 8192" used=65536
+defaultquota 0 -> 4294967296
+incref 346 [8192,12288)
+configure 354 perms=--- private=true -> ok max=rw-
+whole 408 kind=unsealed bsize=65536 guest=100 max=32768 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=65536
+incref 348 [0,8192)
+fd 348 valid=false
+datafd 354 [4096,8192) -> ok valid=true
+defaultquota 8589934592 -> 2147483648
+copymapping 348 len=4096 off=4096 writable=true -> errno 13
+translate 346 req=[0,4096) opt=[0,8192) --- -> bus 5
+whole 415 kind=sealed bsize=4196 guest=0 max=8192 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=65536
+datafd 346 [4096,8192) -> errno 5 valid=false
+whole 417 kind=badfd bsize=4096 guest=8192 max=0 writable=false -> err Other "shm: fstat fd 999999: bad file descriptor" used=65536
+import 418 kind=sealed bsize=4196 offset=0 size=8192 writable=false -> err ImporterClosed "shm: importer closed" used=65536
+datafd 354 [4096,20480) -> ok valid=true
+new platform="systrap" align=0 quota=32768 -> align=4096 quota=32768
+import 421 kind=sealed bsize=0 offset=0 size=8192 writable=true -> err InvalidRange "shm: invalid range: backing size 0 smaller than requested end 8192" used=0
+noregion used=0 has=false
+import 423 kind=sealed bsize=65536 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+whole 424 kind=sealed bsize=65536 guest=100 max=8192 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+noregion used=0 has=false
+import 426 kind=sealed bsize=16384 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+import 427 kind=badfd bsize=16384 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+whole 428 kind=sealed bsize=4196 guest=4096 max=0 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: host size 0x1064 align 0x1000" used=0
+noregion used=0 has=false
+import 430 kind=neg bsize=65536 offset=8192 size=8192 writable=false -> err InvalidRange "shm: invalid range: negative fd -1" used=0
+noregion used=0 has=false
+import 432 kind=badfd bsize=65536 offset=4096 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x1000 size=0xfffffffffffff000" used=0
+defaultquota 68719476736 -> 4294967296
+noregion used=0 has=false
+whole 435 kind=sealed bsize=65536 guest=8192 max=0 writable=false -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=65536 used=0 quota=32768" used=0
+whole 436 kind=sealed bsize=65536 guest=0 max=8192 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+import 437 kind=sealed bsize=32768 offset=0 size=32768 writable=true -> ok region size=32768 host=32768 bytes=32768 used=32768
+copymapping 437 len=65536 off=4096 writable=false -> errno 22
+addmapping 437 len=4096 off=0 writable=false -> ok
+whole 440 kind=badfd bsize=4096 guest=8192 max=0 writable=true -> err Other "shm: fstat fd 999999: bad file descriptor" used=32768
+import 441 kind=sealed bsize=16384 offset=0 size=18446744073709547520 writable=false -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=32768 quota=32768" used=32768
+configure 437 perms=-w- private=false -> ok max=rw-
+addmapping 437 len=0 off=4096 writable=false -> ok
+import 444 kind=sealed bsize=4196 offset=0 size=16384 writable=true -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=16384 used=32768 quota=32768" used=32768
+datafd 437 [4096,20480) -> ok valid=true
+defaultquota 3 -> 4096
+defaultquota 16384 -> 4096
+incref 437 [4096,69632)
+addmapping 437 len=0 off=0 writable=false -> ok
+new platform="kvm" align=4096 quota=0 -> align=4096 quota=4294967296
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 458 kind=sealed bsize=4196 guest=4096 max=8192 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: host size 0x1064 align 0x1000" used=0
+whole 459 kind=badfd bsize=0 guest=100 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 463 kind=badfd bsize=65536 guest=0 max=0 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+import 464 kind=badfd bsize=0 offset=100 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+import 466 kind=neg bsize=65536 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+import 467 kind=sealed bsize=8192 offset=0 size=18446744073709547520 writable=true -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=0 quota=4294967296" used=0
+import 468 kind=neg bsize=0 offset=100 size=4096 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x1000 align=0x1000" used=0
+noregion used=0 has=false
+import 470 kind=unsealed bsize=0 offset=0 size=8192 writable=true -> err UnsealedMemory "shm: backing memfd requires F_SEAL_SHRINK: seals=0x0 err=<nil>" used=0
+noregion used=0 has=false
+releaseall used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 475 kind=sealed bsize=32768 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+import 476 kind=badfd bsize=4096 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 480 kind=sealed bsize=65536 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 483 kind=sealed bsize=0 guest=100 max=8192 writable=true -> err InvalidRange "shm: invalid range: guest size 100" used=0
+whole 484 kind=sealed bsize=8192 guest=16384 max=8192 writable=false -> err InvalidRange "shm: invalid range: host size 8192, guest size 16384, max 8192" used=0
+import 485 kind=badfd bsize=0 offset=0 size=16384 writable=true -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 488 kind=sealed bsize=65536 offset=0 size=16384 writable=false -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+import 490 kind=sealed bsize=65536 offset=0 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+whole 491 kind=sealed bsize=4096 guest=16384 max=8192 writable=true -> err InvalidRange "shm: invalid range: host size 4096, guest size 16384, max 8192" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 494 kind=sealed bsize=4096 offset=0 size=8192 writable=true -> err ImporterClosed "shm: importer closed" used=0
+import 495 kind=sealed bsize=65536 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 498 kind=badfd bsize=8192 guest=8192 max=0 writable=false -> err Other "shm: fstat fd 999999: bad file descriptor" used=0
+noregion used=0 has=false
+whole 500 kind=sealed bsize=16384 guest=65536 max=32768 writable=false -> err InvalidRange "shm: invalid range: host size 16384, guest size 65536, max 32768" used=0
+defaultquota 8589934592 -> 2147483648
+noregion used=0 has=false
+noregion used=0 has=false
+new platform="kvm" align=0 quota=131072 -> align=4096 quota=131072
+import 505 kind=sealed bsize=4196 offset=0 size=16384 writable=false -> err InvalidRange "shm: invalid range: backing size 4196 smaller than requested end 16384" used=0
+import 506 kind=unsealed bsize=65536 offset=8192 size=4096 writable=false -> err UnsealedMemory "shm: backing memfd requires F_SEAL_SHRINK: seals=0x0 err=<nil>" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 511 kind=unsealed bsize=4196 offset=8192 size=16384 writable=true -> err UnsealedMemory "shm: backing memfd requires F_SEAL_SHRINK: seals=0x0 err=<nil>" used=0
+import 512 kind=sealed bsize=16384 offset=4096 size=18446744073709547520 writable=true -> err InvalidRange "shm: invalid range: offset=0x1000 size=0xfffffffffffff000" used=0
+whole 513 kind=sealed bsize=65536 guest=8192 max=8192 writable=false -> err InvalidRange "shm: invalid range: host size 65536, guest size 8192, max 8192" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 516 kind=neg bsize=4096 offset=16384 size=4096 writable=false -> err InvalidRange "shm: invalid range: negative fd -1" used=0
+import 517 kind=neg bsize=16384 offset=8192 size=4096 writable=false -> err InvalidRange "shm: invalid range: negative fd -1" used=0
+whole 518 kind=sealed bsize=65536 guest=16384 max=8192 writable=true -> err InvalidRange "shm: invalid range: host size 65536, guest size 16384, max 8192" used=0
+noregion used=0 has=false
+whole 520 kind=sealed bsize=65536 guest=8192 max=8192 writable=true -> err InvalidRange "shm: invalid range: host size 65536, guest size 8192, max 8192" used=0
+import 521 kind=sealed bsize=32768 offset=0 size=8192 writable=false -> ok region size=8192 host=8192 bytes=8192 used=8192
+whole 522 kind=unsealed bsize=0 guest=0 max=0 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=8192
+fd 521 valid=true
+addmapping 521 len=4096 off=4096 writable=true -> errno 13
+import 525 kind=sealed bsize=4096 offset=8192 size=32768 writable=false -> err InvalidRange "shm: invalid range: backing size 4096 smaller than requested end 40960" used=8192
+translate 521 req=[0,4096) opt=[0,4096) --- -> ok [0,4096)@0 r-- self=true
+whole 527 kind=sealed bsize=32768 guest=65536 max=0 writable=true -> err InvalidRange "shm: invalid range: host size 32768, guest size 65536, max 0" used=8192
+defaultquota 0 -> 4294967296
+copymapping 521 len=4096 off=4096 writable=true -> errno 13
+defaultquota 3 -> 4096
+whole 531 kind=sealed bsize=65536 guest=4096 max=0 writable=true -> ok region size=4096 host=65536 bytes=65536 used=73728
+datafd 531 [8192,8192) -> errno 22 valid=false
+import 533 kind=sealed bsize=8192 offset=0 size=16384 writable=true -> err InvalidRange "shm: invalid range: backing size 8192 smaller than requested end 16384" used=73728
+mapinternal 531 [0,4096) r-- -> ok n=4096
+datafd 521 [0,0) -> errno 22 valid=false
+whole 536 kind=sealed bsize=4096 guest=0 max=32768 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=73728
+mapinternal 531 [0,4096) rw- -> ok n=4096 wrote=25 read=25
+whole 538 kind=sealed bsize=4096 guest=16384 max=0 writable=true -> err InvalidRange "shm: invalid range: host size 4096, guest size 16384, max 0" used=73728
+addmapping 531 len=0 off=0 writable=true -> ok
+copymapping 521 len=4096 off=0 writable=true -> errno 13
+incref 521 [0,8192)
+removemapping 531 unmapped=false used=73728
+defaultquota 1073741824 -> 268435456
+fd 531 valid=true
+import 545 kind=sealed bsize=8192 offset=4096 size=32768 writable=true -> err InvalidRange "shm: invalid range: backing size 8192 smaller than requested end 36864" used=73728
+whole 546 kind=sealed bsize=65536 guest=8192 max=8192 writable=true -> err InvalidRange "shm: invalid range: host size 65536, guest size 8192, max 8192" used=73728
+import 547 kind=sealed bsize=8192 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=73728
+import 548 kind=sealed bsize=65536 offset=4096 size=4096 writable=false -> ok region size=4096 host=4096 bytes=4096 used=77824
+whole 549 kind=sealed bsize=4196 guest=8192 max=0 writable=true -> err InvalidRange "shm: invalid range: host size 4196, guest size 8192, max 0" used=77824
+import 550 kind=sealed bsize=16384 offset=16384 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x4000 size=0x64 align=0x1000" used=77824
+mapinternal 521 [0,4096) rw- -> errno 13
+release 531 unmapped=true used=12288
+removemapping 521 unmapped=false used=12288
+releaseall used=8192 has=true
+translate 521 req=[8192,12288) opt=[0,16384) rw- -> errno 13
+import 556 kind=sealed bsize=32768 offset=0 size=18446744073709547520 writable=true -> err ImporterClosed "shm: importer closed" used=8192
+removemapping 548 unmapped=true used=8192
+mapinternal 531 [0,4096) --x -> errno 13
+defaultquota 3 -> 4096
+info 531 size=4096 host=65536 writable=true unmapped=true bytes=0 huge=false inval=ok
+translate 531 req=[4096,8192) opt=[0,4096) r-- -> bus 14
+import 562 kind=sealed bsize=4096 offset=16384 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=8192
+info 531 size=4096 host=65536 writable=true unmapped=true bytes=0 huge=false inval=ok
+whole 564 kind=sealed bsize=4196 guest=8192 max=0 writable=true -> err InvalidRange "shm: invalid range: host size 4196, guest size 8192, max 0" used=8192
+decref 521 [0,65536) unmapped=true used=0
+decref 531 [4096,4096) unmapped=true used=0
+mapinternal 531 [0,4096) r-- -> errno 5
+import 568 kind=unsealed bsize=0 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+copymapping 521 len=4096 off=0 writable=true -> errno 13
+import 570 kind=sealed bsize=0 offset=100 size=32768 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x8000 align=0x1000" used=0
+import 571 kind=sealed bsize=32768 offset=0 size=8192 writable=true -> err ImporterClosed "shm: importer closed" used=0
+mapinternal 548 [4096,8192) -w- -> errno 13
+mapinternal 548 [8192,12288) -w- -> errno 13
+whole 574 kind=badfd bsize=32768 guest=16384 max=32768 writable=true -> err Other "shm: fstat fd 999999: bad file descriptor" used=0
+whole 575 kind=sealed bsize=4096 guest=8192 max=32768 writable=true -> err InvalidRange "shm: invalid range: host size 4096, guest size 8192, max 32768" used=0
+whole 576 kind=sealed bsize=8192 guest=8192 max=0 writable=false -> err ImporterClosed "shm: importer closed" used=0
+incref 531 [8192,12288)
+mapinternal 531 [0,4096) rwx -> errno 13
+copymapping 521 len=16384 off=4096 writable=true -> errno 13
+addmapping 531 len=8192 off=0 writable=false -> errno 22
+mapinternal 531 [0,18446744073709547520) r-- -> errno 22
+import 582 kind=sealed bsize=65536 offset=16384 size=32768 writable=false -> err ImporterClosed "shm: importer closed" used=0
+datafd 521 [4096,12288) -> errno 22 valid=false
+whole 584 kind=badfd bsize=16384 guest=8192 max=32768 writable=true -> err Other "shm: fstat fd 999999: bad file descriptor" used=0
+import 585 kind=badfd bsize=32768 offset=16384 size=16384 writable=false -> err ImporterClosed "shm: importer closed" used=0
+datafd 548 [0,65536) -> errno 22 valid=false
+import 587 kind=badfd bsize=4096 offset=0 size=4096 writable=true -> err ImporterClosed "shm: importer closed" used=0
+copymapping 548 len=0 off=0 writable=true -> errno 13
+removemapping 521 unmapped=true used=0
+incref 531 [8192,73728)
+incref 521 [0,4096)
+mapinternal 521 [0,65536) -w- -> errno 13
+removemapping 521 unmapped=true used=0
+import 594 kind=sealed bsize=65536 offset=4096 size=16384 writable=false -> err ImporterClosed "shm: importer closed" used=0
+whole 595 kind=sealed bsize=8192 guest=4096 max=0 writable=false -> err ImporterClosed "shm: importer closed" used=0
+removemapping 521 unmapped=true used=0
+mapinternal 531 [0,65536) rw- -> errno 22
+import 598 kind=sealed bsize=65536 offset=8192 size=8192 writable=false -> err ImporterClosed "shm: importer closed" used=0
+datafd 521 [8192,16384) -> errno 22 valid=false
+whole 600 kind=sealed bsize=8192 guest=100 max=32768 writable=true -> err InvalidRange "shm: invalid range: guest size 100" used=0
+fd 548 valid=false
+import 602 kind=sealed bsize=4196 offset=8192 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x2000 size=0xfffffffffffff000" used=0
+import 603 kind=sealed bsize=4096 offset=0 size=4096 writable=true -> err ImporterClosed "shm: importer closed" used=0
+whole 604 kind=badfd bsize=16384 guest=8192 max=32768 writable=true -> err Other "shm: fstat fd 999999: bad file descriptor" used=0
+whole 605 kind=badfd bsize=65536 guest=8192 max=8192 writable=false -> err Other "shm: fstat fd 999999: bad file descriptor" used=0
+whole 606 kind=sealed bsize=4096 guest=16384 max=32768 writable=false -> err InvalidRange "shm: invalid range: host size 4096, guest size 16384, max 32768" used=0
+import 607 kind=sealed bsize=32768 offset=16384 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x4000 size=0x0" used=0
+whole 608 kind=sealed bsize=16384 guest=8192 max=0 writable=false -> err ImporterClosed "shm: importer closed" used=0
+import 609 kind=badfd bsize=4196 offset=100 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x64 align=0x1000" used=0
+fd 548 valid=false
+import 611 kind=sealed bsize=16384 offset=100 size=16384 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x4000 align=0x1000" used=0
+copymapping 548 len=0 off=8192 writable=false -> errno 22
+import 613 kind=sealed bsize=32768 offset=100 size=4096 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x1000 align=0x1000" used=0
+whole 614 kind=unsealed bsize=0 guest=65536 max=0 writable=true -> err InvalidRange "shm: invalid range: backing size 0" used=0
+configure 531 perms=r-- private=false -> ok max=rw-
+import 616 kind=sealed bsize=65536 offset=0 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+whole 617 kind=sealed bsize=0 guest=4096 max=32768 writable=false -> err InvalidRange "shm: invalid range: backing size 0" used=0
+removemapping 548 unmapped=true used=0
+whole 619 kind=sealed bsize=8192 guest=65536 max=8192 writable=false -> err InvalidRange "shm: invalid range: host size 8192, guest size 65536, max 8192" used=0
+copymapping 548 len=16384 off=0 writable=false -> errno 22
+copymapping 521 len=65536 off=0 writable=false -> errno 22
+import 622 kind=sealed bsize=65536 offset=0 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+datafd 548 [0,16384) -> errno 22 valid=false
+info 531 size=4096 host=65536 writable=true unmapped=true bytes=0 huge=false inval=ok
+whole 625 kind=unsealed bsize=16384 guest=16384 max=32768 writable=false -> err ImporterClosed "shm: importer closed" used=0
+info 531 size=4096 host=65536 writable=true unmapped=true bytes=0 huge=false inval=ok
+whole 627 kind=badfd bsize=4096 guest=65536 max=8192 writable=true -> err Other "shm: fstat fd 999999: bad file descriptor" used=0
+configure 548 perms=rw- private=true -> ok max=rw-
+copymapping 521 len=4096 off=0 writable=false -> errno 5
+import 630 kind=sealed bsize=8192 offset=16384 size=18446744073709547520 writable=true -> err InvalidRange "shm: invalid range: offset=0x4000 size=0xfffffffffffff000" used=0
+addmapping 521 len=16384 off=0 writable=false -> errno 22
+fd 521 valid=false
+configure 548 perms=-w- private=true -> ok max=rw-
+import 634 kind=sealed bsize=4096 offset=0 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+translate 521 req=[4096,8192) opt=[0,16384) --- -> bus 5
+info 548 size=4096 host=4096 writable=false unmapped=true bytes=0 huge=false inval=ok
+removemapping 531 unmapped=true used=0
+addmapping 548 len=16384 off=8192 writable=false -> errno 22
+import 639 kind=sealed bsize=0 offset=4096 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x1000 size=0x64 align=0x1000" used=0
+defaultquota 8589934592 -> 2147483648
+decref 521 [0,4096) unmapped=true used=0
+whole 642 kind=sealed bsize=65536 guest=8192 max=8192 writable=true -> err InvalidRange "shm: invalid range: host size 65536, guest size 8192, max 8192" used=0
+whole 643 kind=sealed bsize=8192 guest=100 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+addmapping 531 len=4096 off=8192 writable=true -> errno 22
+releaseall used=0 has=true
+whole 646 kind=sealed bsize=0 guest=16384 max=8192 writable=true -> err InvalidRange "shm: invalid range: backing size 0" used=0
+datafd 521 [4096,8192) -> errno 5 valid=false
+removemapping 521 unmapped=true used=0
+import 649 kind=neg bsize=32768 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+removemapping 548 unmapped=true used=0
+import 651 kind=unsealed bsize=4196 offset=4096 size=16384 writable=true -> err ImporterClosed "shm: importer closed" used=0
+import 652 kind=sealed bsize=0 offset=16384 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x4000 size=0x64 align=0x1000" used=0
+import 653 kind=unsealed bsize=0 offset=0 size=8192 writable=true -> err ImporterClosed "shm: importer closed" used=0
+copymapping 531 len=8192 off=0 writable=false -> errno 22
+whole 655 kind=sealed bsize=4196 guest=8192 max=0 writable=true -> err InvalidRange "shm: invalid range: host size 4196, guest size 8192, max 0" used=0
+fd 531 valid=false
+fd 521 valid=false
+whole 658 kind=neg bsize=0 guest=8192 max=32768 writable=true -> err InvalidRange "shm: invalid range: negative fd -1" used=0
+removemapping 548 unmapped=true used=0
+configure 531 perms=rwx private=true -> errno 13 max=rwx
+translate 548 req=[4096,8192) opt=[0,16384) --x -> errno 13
+releaseall used=0 has=true
+datafd 548 [0,16384) -> errno 22 valid=false
+whole 664 kind=sealed bsize=16384 guest=65536 max=8192 writable=false -> err InvalidRange "shm: invalid range: host size 16384, guest size 65536, max 8192" used=0
+import 665 kind=sealed bsize=4196 offset=100 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x64 size=0x0" used=0
+import 666 kind=unsealed bsize=16384 offset=0 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+fd 521 valid=false
+defaultquota 68719476736 -> 4294967296
+import 669 kind=sealed bsize=0 offset=0 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+whole 670 kind=badfd bsize=65536 guest=4096 max=0 writable=true -> err Other "shm: fstat fd 999999: bad file descriptor" used=0
+removemapping 521 unmapped=true used=0
+import 672 kind=neg bsize=65536 offset=0 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+incref 548 [8192,16384)
+copymapping 548 len=4096 off=8192 writable=false -> errno 22
+whole 675 kind=sealed bsize=32768 guest=16384 max=8192 writable=false -> err InvalidRange "shm: invalid range: host size 32768, guest size 16384, max 8192" used=0
+import 676 kind=sealed bsize=16384 offset=0 size=8192 writable=true -> err ImporterClosed "shm: importer closed" used=0
+translate 521 req=[8192,12288) opt=[0,4096) --- -> bus 14
+import 678 kind=neg bsize=0 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+datafd 548 [8192,8192) -> errno 22 valid=false
+configure 548 perms=rw- private=false -> errno 13 max=rw-
+removemapping 548 unmapped=true used=0
+fd 521 valid=false
+copymapping 548 len=4096 off=0 writable=true -> errno 13
+incref 531 [4096,8192)
+defaultquota 1073741824 -> 268435456
+whole 686 kind=sealed bsize=0 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+new platform="hvf" align=0 quota=131072 -> align=4096 quota=131072
+noregion used=0 has=false
+whole 689 kind=unsealed bsize=65536 guest=0 max=0 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+whole 690 kind=sealed bsize=8192 guest=4096 max=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+whole 691 kind=sealed bsize=65536 guest=16384 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+import 692 kind=sealed bsize=0 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+noregion used=0 has=false
+new platform="systrap" align=0 quota=32768 -> align=4096 quota=32768
+noregion used=0 has=false
+import 696 kind=neg bsize=32768 offset=8192 size=4096 writable=true -> err InvalidRange "shm: invalid range: negative fd -1" used=0
+noregion used=0 has=false
+defaultquota 8589934592 -> 2147483648
+whole 699 kind=sealed bsize=4196 guest=16384 max=8192 writable=false -> err InvalidRange "shm: invalid range: host size 4196, guest size 16384, max 8192" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 703 kind=sealed bsize=4096 offset=8192 size=16384 writable=false -> err InvalidRange "shm: invalid range: backing size 4096 smaller than requested end 24576" used=0
+import 704 kind=sealed bsize=0 offset=0 size=18446744073709547520 writable=false -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=0 quota=32768" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 708 kind=sealed bsize=4196 guest=65536 max=0 writable=false -> err InvalidRange "shm: invalid range: host size 4196, guest size 65536, max 0" used=0
+import 709 kind=sealed bsize=16384 offset=8192 size=4096 writable=false -> ok region size=4096 host=4096 bytes=4096 used=4096
+import 710 kind=neg bsize=4196 offset=4096 size=32768 writable=false -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=32768 used=4096 quota=32768" used=4096
+info 709 size=4096 host=4096 writable=false unmapped=false bytes=4096 huge=false inval=ok
+mapinternal 709 [0,65536) rwx -> errno 13
+copymapping 709 len=4096 off=0 writable=false -> ok
+removemapping 709 unmapped=false used=4096
+configure 709 perms=rw- private=true -> ok max=rw-
+import 716 kind=sealed bsize=65536 offset=0 size=8192 writable=false -> ok region size=8192 host=8192 bytes=8192 used=12288
+import 717 kind=unsealed bsize=0 offset=0 size=16384 writable=false -> err UnsealedMemory "shm: backing memfd requires F_SEAL_SHRINK: seals=0x0 err=<nil>" used=12288
+whole 718 kind=unsealed bsize=65536 guest=4096 max=8192 writable=false -> err InvalidRange "shm: invalid range: host size 65536, guest size 4096, max 8192" used=12288
+info 716 size=8192 host=8192 writable=false unmapped=false bytes=8192 huge=false inval=ok
+import 720 kind=sealed bsize=0 offset=0 size=4096 writable=false -> err InvalidRange "shm: invalid range: backing size 0 smaller than requested end 4096" used=12288
+defaultquota 16384 -> 4096
+import 722 kind=sealed bsize=65536 offset=0 size=16384 writable=true -> ok region size=16384 host=16384 bytes=16384 used=28672
+configure 709 perms=--x private=false -> errno 13 max=rwx
+whole 724 kind=sealed bsize=32768 guest=100 max=0 writable=true -> err InvalidRange "shm: invalid range: guest size 100" used=28672
+import 725 kind=sealed bsize=65536 offset=0 size=8192 writable=false -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=8192 used=28672 quota=32768" used=28672
+whole 726 kind=unsealed bsize=4196 guest=4096 max=0 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: host size 0x1064 align 0x1000" used=28672
+removemapping 716 unmapped=false used=28672
+addmapping 709 len=4096 off=0 writable=true -> errno 13
+configure 716 perms=rw- private=false -> errno 13 max=rw-
+datafd 722 [4096,4096) -> errno 22 valid=false
+import 731 kind=neg bsize=4096 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=28672
+whole 732 kind=sealed bsize=65536 guest=65536 max=32768 writable=true -> err InvalidRange "shm: invalid range: host size 65536, guest size 65536, max 32768" used=28672
+translate 716 req=[0,4096) opt=[0,131072) --- -> ok [0,8192)@0 r-- self=true
+removemapping 716 unmapped=false used=28672
+whole 735 kind=sealed bsize=0 guest=16384 max=8192 writable=true -> err InvalidRange "shm: invalid range: backing size 0" used=28672
+import 736 kind=sealed bsize=32768 offset=100 size=8192 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x2000 align=0x1000" used=28672
+whole 737 kind=sealed bsize=65536 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=28672
+decref 709 [8192,12288) unmapped=false used=28672
+whole 739 kind=badfd bsize=65536 guest=0 max=0 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=28672
+decref 709 [0,4096) unmapped=false used=28672
+import 741 kind=badfd bsize=0 offset=16384 size=8192 writable=false -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=8192 used=28672 quota=32768" used=28672
+datafd 716 [0,0) -> errno 22 valid=false
+addmapping 722 len=4096 off=0 writable=false -> ok
+datafd 722 [0,65536) -> errno 22 valid=false
+releaseall used=16384 has=true
+whole 746 kind=sealed bsize=65536 guest=65536 max=0 writable=false -> err ImporterClosed "shm: importer closed" used=16384
+import 747 kind=badfd bsize=4096 offset=0 size=4096 writable=true -> err ImporterClosed "shm: importer closed" used=16384
+release 709 unmapped=true used=16384
+import 749 kind=sealed bsize=65536 offset=0 size=18446744073709547520 writable=false -> err ImporterClosed "shm: importer closed" used=16384
+import 750 kind=sealed bsize=4096 offset=0 size=8192 writable=false -> err ImporterClosed "shm: importer closed" used=16384
+whole 751 kind=sealed bsize=4096 guest=100 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=16384
+mapinternal 722 [8192,24576) r-- -> errno 22
+info 709 size=4096 host=4096 writable=false unmapped=true bytes=0 huge=false inval=ok
+whole 754 kind=sealed bsize=65536 guest=4096 max=0 writable=true -> err ImporterClosed "shm: importer closed" used=16384
+configure 709 perms=rw- private=true -> ok max=rw-
+fd 709 valid=false
+datafd 716 [0,16384) -> errno 22 valid=false
+mapinternal 716 [0,4096) --x -> errno 13
+info 709 size=4096 host=4096 writable=false unmapped=true bytes=0 huge=false inval=ok
+datafd 722 [4096,12288) -> ok valid=true
+import 761 kind=sealed bsize=65536 offset=16384 size=4096 writable=true -> err ImporterClosed "shm: importer closed" used=16384
+whole 762 kind=sealed bsize=65536 guest=4096 max=0 writable=true -> err ImporterClosed "shm: importer closed" used=16384
+defaultquota 1073741824 -> 268435456
+import 764 kind=badfd bsize=16384 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=16384
+copymapping 716 len=4096 off=0 writable=false -> errno 5
+import 766 kind=badfd bsize=0 offset=4096 size=16384 writable=false -> err ImporterClosed "shm: importer closed" used=16384
+fd 716 valid=false
+import 768 kind=sealed bsize=65536 offset=0 size=32768 writable=false -> err ImporterClosed "shm: importer closed" used=16384
+release 722 unmapped=false used=16384
+import 770 kind=sealed bsize=4196 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=16384
+new platform="" align=0 quota=131072 -> align=4096 quota=131072
+noregion used=0 has=false
+whole 773 kind=neg bsize=65536 guest=8192 max=32768 writable=false -> err InvalidRange "shm: invalid range: negative fd -1" used=0
+whole 774 kind=sealed bsize=32768 guest=8192 max=0 writable=true -> ok region size=8192 host=32768 bytes=32768 used=32768
+release 774 unmapped=true used=0
+whole 776 kind=sealed bsize=4096 guest=4096 max=0 writable=true -> ok region size=4096 host=4096 bytes=4096 used=4096
+import 777 kind=sealed bsize=16384 offset=16384 size=32768 writable=true -> err InvalidRange "shm: invalid range: backing size 16384 smaller than requested end 49152" used=4096
+removemapping 776 unmapped=false used=4096
+datafd 776 [4096,20480) -> errno 22 valid=false
+removemapping 776 unmapped=false used=4096
+whole 781 kind=sealed bsize=65536 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=4096
+whole 782 kind=unsealed bsize=8192 guest=16384 max=8192 writable=false -> err InvalidRange "shm: invalid range: host size 8192, guest size 16384, max 8192" used=4096
+incref 774 [0,0)
+import 784 kind=sealed bsize=4196 offset=0 size=32768 writable=false -> err InvalidRange "shm: invalid range: backing size 4196 smaller than requested end 32768" used=4096
+configure 774 perms=rwx private=true -> errno 13 max=rwx
+defaultquota 8589934592 -> 2147483648
+whole 787 kind=badfd bsize=4196 guest=4096 max=0 writable=true -> err Other "shm: fstat fd 999999: bad file descriptor" used=4096
+whole 788 kind=sealed bsize=0 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=4096
+configure 774 perms=-w- private=true -> ok max=rw-
+import 790 kind=unsealed bsize=65536 offset=100 size=16384 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x4000 align=0x1000" used=4096
+import 791 kind=sealed bsize=32768 offset=0 size=16384 writable=true -> ok region size=16384 host=16384 bytes=16384 used=20480
+import 792 kind=sealed bsize=8192 offset=16384 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x4000 size=0x0" used=20480
+copymapping 776 len=16384 off=8192 writable=true -> errno 22
+import 794 kind=sealed bsize=0 offset=16384 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x4000 size=0x64 align=0x1000" used=20480
+import 795 kind=unsealed bsize=0 offset=4096 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x1000 size=0x64 align=0x1000" used=20480
+mapinternal 791 [8192,24576) -w- -> errno 22
+import 797 kind=sealed bsize=4096 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=20480
+info 791 size=16384 host=16384 writable=true unmapped=false bytes=16384 huge=false inval=ok
+whole 799 kind=sealed bsize=4196 guest=0 max=32768 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=20480
+fd 774 valid=false
+whole 801 kind=sealed bsize=65536 guest=4096 max=0 writable=true -> ok region size=4096 host=65536 bytes=65536 used=86016
+removemapping 774 unmapped=true used=86016
+decref 791 [8192,12288) unmapped=false used=86016
+decref 801 [4096,8192) unmapped=false used=86016
+addmapping 776 len=65536 off=0 writable=true -> errno 22
+copymapping 801 len=4096 off=4096 writable=false -> errno 22
+whole 807 kind=badfd bsize=65536 guest=8192 max=32768 writable=true -> err Other "shm: fstat fd 999999: bad file descriptor" used=86016
+releaseall used=0 has=true
+removemapping 801 unmapped=true used=0
+datafd 774 [0,0) -> errno 22 valid=false
+mapinternal 791 [0,4096) rw- -> errno 5
+import 812 kind=sealed bsize=8192 offset=4096 size=16384 writable=false -> err ImporterClosed "shm: importer closed" used=0
+removemapping 774 unmapped=true used=0
+import 814 kind=unsealed bsize=65536 offset=0 size=32768 writable=false -> err ImporterClosed "shm: importer closed" used=0
+import 815 kind=badfd bsize=8192 offset=100 size=18446744073709547520 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0xfffffffffffff000 align=0x1000" used=0
+whole 816 kind=sealed bsize=65536 guest=65536 max=32768 writable=true -> err InvalidRange "shm: invalid range: host size 65536, guest size 65536, max 32768" used=0
+addmapping 791 len=8192 off=0 writable=true -> errno 5
+new platform="" align=4096 quota=32768 -> align=4096 quota=32768
+whole 819 kind=sealed bsize=32768 guest=0 max=32768 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 822 kind=sealed bsize=0 guest=16384 max=8192 writable=false -> err InvalidRange "shm: invalid range: backing size 0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 825 kind=unsealed bsize=0 guest=65536 max=0 writable=true -> err InvalidRange "shm: invalid range: backing size 0" used=0
+whole 826 kind=sealed bsize=0 guest=0 max=0 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+import 827 kind=sealed bsize=65536 offset=100 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x64 size=0x0" used=0
+noregion used=0 has=false
+import 829 kind=badfd bsize=16384 offset=8192 size=4096 writable=true -> err UnsealedMemory "shm: backing memfd requires F_SEAL_SHRINK: seals=-0x1 err=bad file descriptor" used=0
+whole 830 kind=badfd bsize=4196 guest=4096 max=8192 writable=true -> err Other "shm: fstat fd 999999: bad file descriptor" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 833 kind=sealed bsize=16384 offset=0 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 836 kind=sealed bsize=0 offset=100 size=4096 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x1000 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 840 kind=sealed bsize=32768 guest=4096 max=32768 writable=true -> ok region size=4096 host=32768 bytes=32768 used=32768
+import 841 kind=sealed bsize=65536 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=32768
+translate 840 req=[4096,8192) opt=[0,8192) -w- -> bus 14
+whole 843 kind=sealed bsize=8192 guest=16384 max=0 writable=false -> err InvalidRange "shm: invalid range: host size 8192, guest size 16384, max 0" used=32768
+import 844 kind=neg bsize=0 offset=4096 size=4096 writable=true -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=4096 used=32768 quota=32768" used=32768
+new platform="hvf" align=0 quota=32768 -> align=4096 quota=32768
+noregion used=0 has=false
+noregion used=0 has=false
+import 848 kind=badfd bsize=32768 offset=4096 size=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 851 kind=neg bsize=16384 guest=8192 max=32768 writable=true -> err InvalidRange "shm: invalid range: negative fd -1" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 3 -> 4096
+import 855 kind=badfd bsize=8192 offset=8192 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x2000 size=0x64 align=0x1000" used=0
+releaseall used=0 has=false
+whole 857 kind=sealed bsize=16384 guest=65536 max=32768 writable=true -> err InvalidRange "shm: invalid range: host size 16384, guest size 65536, max 32768" used=0
+noregion used=0 has=false
+defaultquota 1073741824 -> 268435456
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 863 kind=sealed bsize=0 offset=0 size=8192 writable=false -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+new platform="hvf" align=4096 quota=32768 -> align=4096 quota=32768
+whole 870 kind=sealed bsize=4196 guest=4096 max=8192 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: host size 0x1064 align 0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 873 kind=sealed bsize=32768 offset=0 size=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+import 874 kind=sealed bsize=32768 offset=100 size=8192 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x2000 align=0x1000" used=0
+new platform="kvm" align=4096 quota=32768 -> align=4096 quota=32768
+whole 876 kind=sealed bsize=65536 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+import 878 kind=sealed bsize=32768 offset=0 size=16384 writable=false -> ok region size=16384 host=16384 bytes=16384 used=16384
+fd 878 valid=true
+addmapping 878 len=4096 off=0 writable=true -> errno 13
+import 881 kind=sealed bsize=4196 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=16384
+info 878 size=16384 host=16384 writable=false unmapped=false bytes=16384 huge=false inval=ok
+addmapping 878 len=0 off=4096 writable=false -> ok
+whole 884 kind=sealed bsize=4196 guest=4096 max=32768 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: host size 0x1064 align 0x1000" used=16384
+import 885 kind=sealed bsize=32768 offset=8192 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x2000 size=0x64 align=0x1000" used=16384
+incref 878 [0,4096)
+addmapping 878 len=4096 off=0 writable=false -> ok
+incref 878 [8192,12288)
+addmapping 878 len=65536 off=4096 writable=false -> errno 22
+mapinternal 878 [0,4096) rwx -> errno 13
+removemapping 878 unmapped=false used=16384
+whole 892 kind=badfd bsize=16384 guest=65536 max=0 writable=false -> err Other "shm: fstat fd 999999: bad file descriptor" used=16384
+import 893 kind=badfd bsize=65536 offset=8192 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x2000 size=0x64 align=0x1000" used=16384
+addmapping 878 len=4096 off=0 writable=false -> ok
+releaseall used=16384 has=true
+import 896 kind=sealed bsize=4096 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=16384
+removemapping 878 unmapped=false used=16384
+whole 898 kind=sealed bsize=65536 guest=0 max=8192 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=16384
+mapinternal 878 [0,65536) -w- -> errno 13
+translate 878 req=[8192,12288) opt=[0,131072) r-- -> ok [0,16384)@0 r-- self=true
+import 901 kind=sealed bsize=32768 offset=0 size=18446744073709547520 writable=false -> err ImporterClosed "shm: importer closed" used=16384
+copymapping 878 len=16384 off=4096 writable=true -> errno 13
+configure 878 perms=--x private=true -> errno 13 max=rwx
+import 904 kind=sealed bsize=8192 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=16384
+defaultquota 1073741824 -> 268435456
+import 906 kind=sealed bsize=65536 offset=0 size=4096 writable=true -> err ImporterClosed "shm: importer closed" used=16384
+fd 878 valid=true
+whole 908 kind=sealed bsize=8192 guest=16384 max=32768 writable=false -> err InvalidRange "shm: invalid range: host size 8192, guest size 16384, max 32768" used=16384
+configure 878 perms=rwx private=true -> errno 13 max=rwx
+whole 910 kind=neg bsize=65536 guest=4096 max=8192 writable=false -> err InvalidRange "shm: invalid range: negative fd -1" used=16384
+fd 878 valid=true
+import 912 kind=sealed bsize=4096 offset=0 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=16384
+translate 878 req=[0,4096) opt=[0,4096) --x -> errno 13
+fd 878 valid=true
+configure 878 perms=-w- private=false -> errno 13 max=rw-
+import 916 kind=sealed bsize=8192 offset=0 size=4096 writable=true -> err ImporterClosed "shm: importer closed" used=16384
+fd 878 valid=true
+whole 918 kind=badfd bsize=65536 guest=100 max=0 writable=true -> err InvalidRange "shm: invalid range: guest size 100" used=16384
+decref 878 [8192,12288) unmapped=false used=16384
+import 920 kind=sealed bsize=65536 offset=8192 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x2000 size=0x64 align=0x1000" used=16384
+fd 878 valid=true
+mapinternal 878 [4096,8192) rw- -> errno 13
+translate 878 req=[0,4096) opt=[0,8192) rwx -> errno 13
+configure 878 perms=rw- private=true -> ok max=rw-
+import 925 kind=sealed bsize=8192 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=16384
+import 926 kind=sealed bsize=32768 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=16384
+addmapping 878 len=4096 off=8192 writable=false -> ok
+import 928 kind=sealed bsize=65536 offset=8192 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x2000 size=0x0" used=16384
+info 878 size=16384 host=16384 writable=false unmapped=false bytes=16384 huge=false inval=ok
+incref 878 [4096,8192)
+datafd 878 [0,0) -> errno 22 valid=false
+removemapping 878 unmapped=false used=16384
+removemapping 878 unmapped=false used=16384
+removemapping 878 unmapped=false used=16384
+datafd 878 [0,4096) -> ok valid=true
+import 936 kind=sealed bsize=16384 offset=4096 size=8192 writable=false -> err ImporterClosed "shm: importer closed" used=16384
+import 937 kind=sealed bsize=32768 offset=16384 size=16384 writable=false -> err ImporterClosed "shm: importer closed" used=16384
+import 938 kind=sealed bsize=4196 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=16384
+fd 878 valid=true
+whole 940 kind=sealed bsize=8192 guest=100 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=16384
+whole 941 kind=sealed bsize=65536 guest=65536 max=8192 writable=false -> err InvalidRange "shm: invalid range: host size 65536, guest size 65536, max 8192" used=16384
+removemapping 878 unmapped=false used=16384
+decref 878 [4096,20480) unmapped=true used=0
+decref 878 [8192,16384) unmapped=true used=0
+import 945 kind=sealed bsize=4096 offset=16384 size=4096 writable=true -> err ImporterClosed "shm: importer closed" used=0
+fd 878 valid=false
+copymapping 878 len=4096 off=4096 writable=true -> errno 13
+decref 878 [0,65536) unmapped=true used=0
+defaultquota 8589934592 -> 2147483648
+import 950 kind=sealed bsize=65536 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+import 951 kind=badfd bsize=65536 offset=100 size=18446744073709547520 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0xfffffffffffff000 align=0x1000" used=0
+import 952 kind=sealed bsize=65536 offset=16384 size=8192 writable=true -> err ImporterClosed "shm: importer closed" used=0
+configure 878 perms=-w- private=true -> ok max=rw-
+removemapping 878 unmapped=true used=0
+whole 955 kind=unsealed bsize=0 guest=0 max=8192 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+import 956 kind=sealed bsize=4196 offset=100 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x64 size=0x0" used=0
+translate 878 req=[0,4096) opt=[0,131072) --x -> errno 13
+whole 958 kind=sealed bsize=16384 guest=4096 max=32768 writable=false -> err ImporterClosed "shm: importer closed" used=0
+decref 878 [0,8192) unmapped=true used=0
+whole 960 kind=sealed bsize=65536 guest=4096 max=0 writable=false -> err ImporterClosed "shm: importer closed" used=0
+incref 878 [0,4096)
+import 962 kind=unsealed bsize=65536 offset=16384 size=16384 writable=false -> err ImporterClosed "shm: importer closed" used=0
+decref 878 [4096,12288) unmapped=true used=0
+import 964 kind=unsealed bsize=4096 offset=0 size=18446744073709547520 writable=true -> err ImporterClosed "shm: importer closed" used=0
+whole 965 kind=sealed bsize=65536 guest=0 max=32768 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+translate 878 req=[0,4096) opt=[0,131072) rwx -> errno 13
+import 967 kind=neg bsize=4196 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+defaultquota 16384 -> 4096
+import 969 kind=sealed bsize=4196 offset=0 size=8192 writable=false -> err ImporterClosed "shm: importer closed" used=0
+new platform="systrap" align=0 quota=0 -> align=4096 quota=4294967296
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 976 kind=sealed bsize=32768 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+import 977 kind=sealed bsize=4196 offset=0 size=4096 writable=true -> ok region size=4096 host=4096 bytes=4096 used=4096
+import 978 kind=sealed bsize=65536 offset=16384 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x4000 size=0x0" used=4096
+whole 979 kind=sealed bsize=4196 guest=16384 max=32768 writable=true -> err InvalidRange "shm: invalid range: host size 4196, guest size 16384, max 32768" used=4096
+whole 980 kind=sealed bsize=65536 guest=8192 max=0 writable=false -> ok region size=8192 host=65536 bytes=65536 used=69632
+releaseall used=0 has=true
+translate 977 req=[0,4096) opt=[0,16384) --- -> bus 5
+import 983 kind=sealed bsize=16384 offset=100 size=32768 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x8000 align=0x1000" used=0
+copymapping 977 len=0 off=8192 writable=true -> errno 22
+fd 980 valid=false
+whole 986 kind=sealed bsize=65536 guest=16384 max=0 writable=false -> err ImporterClosed "shm: importer closed" used=0
+datafd 977 [4096,8192) -> errno 22 valid=false
+addmapping 977 len=4096 off=0 writable=false -> errno 5
+whole 989 kind=sealed bsize=65536 guest=0 max=8192 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+whole 990 kind=neg bsize=4196 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+info 980 size=8192 host=65536 writable=false unmapped=true bytes=0 huge=false inval=ok
+configure 980 perms=rwx private=false -> errno 13 max=rwx
+releaseall used=0 has=true
+incref 980 [4096,4096)
+import 995 kind=badfd bsize=65536 offset=4096 size=18446744073709547520 writable=true -> err InvalidRange "shm: invalid range: offset=0x1000 size=0xfffffffffffff000" used=0
+info 977 size=4096 host=4096 writable=true unmapped=true bytes=0 huge=false inval=ok
+copymapping 980 len=8192 off=8192 writable=true -> errno 13
+mapinternal 980 [4096,8192) rwx -> errno 13
+import 999 kind=neg bsize=32768 offset=100 size=18446744073709547520 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0xfffffffffffff000 align=0x1000" used=0
+removemapping 980 unmapped=true used=0
+whole 1001 kind=sealed bsize=65536 guest=8192 max=8192 writable=false -> err InvalidRange "shm: invalid range: host size 65536, guest size 8192, max 8192" used=0
+whole 1002 kind=sealed bsize=65536 guest=0 max=32768 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+whole 1003 kind=sealed bsize=32768 guest=0 max=32768 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+new platform="kvm" align=0 quota=0 -> align=4096 quota=4294967296
+noregion used=0 has=false
+noregion used=0 has=false
+import 1007 kind=neg bsize=65536 offset=4096 size=4096 writable=false -> err InvalidRange "shm: invalid range: negative fd -1" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1011 kind=sealed bsize=4096 guest=16384 max=0 writable=true -> err InvalidRange "shm: invalid range: host size 4096, guest size 16384, max 0" used=0
+import 1012 kind=sealed bsize=0 offset=0 size=16384 writable=false -> err InvalidRange "shm: invalid range: backing size 0 smaller than requested end 16384" used=0
+defaultquota 0 -> 4294967296
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1016 kind=sealed bsize=65536 guest=8192 max=0 writable=false -> ok region size=8192 host=65536 bytes=65536 used=65536
+whole 1017 kind=sealed bsize=16384 guest=8192 max=8192 writable=true -> err InvalidRange "shm: invalid range: host size 16384, guest size 8192, max 8192" used=65536
+translate 1016 req=[4096,8192) opt=[0,4096) rw- -> errno 13
+import 1019 kind=badfd bsize=65536 offset=0 size=32768 writable=true -> err UnsealedMemory "shm: backing memfd requires F_SEAL_SHRINK: seals=-0x1 err=bad file descriptor" used=65536
+import 1020 kind=sealed bsize=32768 offset=0 size=16384 writable=false -> ok region size=16384 host=16384 bytes=16384 used=81920
+whole 1021 kind=sealed bsize=0 guest=65536 max=0 writable=true -> err InvalidRange "shm: invalid range: backing size 0" used=81920
+translate 1016 req=[4096,8192) opt=[0,131072) rw- -> errno 13
+mapinternal 1016 [4096,8192) -w- -> errno 13
+configure 1020 perms=-w- private=false -> errno 13 max=rw-
+new platform="kvm" align=4096 quota=0 -> align=4096 quota=4294967296
+noregion used=0 has=false
+import 1027 kind=sealed bsize=4096 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+whole 1028 kind=neg bsize=65536 guest=0 max=8192 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+releaseall used=0 has=false
+import 1030 kind=badfd bsize=8192 offset=100 size=4096 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x1000 align=0x1000" used=0
+import 1031 kind=sealed bsize=65536 offset=4096 size=8192 writable=true -> err ImporterClosed "shm: importer closed" used=0
+defaultquota 0 -> 4294967296
+noregion used=0 has=false
+noregion used=0 has=false
+import 1035 kind=sealed bsize=16384 offset=4096 size=4096 writable=true -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1039 kind=neg bsize=8192 guest=0 max=8192 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+import 1040 kind=sealed bsize=8192 offset=4096 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+import 1041 kind=badfd bsize=4196 offset=0 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+whole 1043 kind=neg bsize=65536 guest=0 max=0 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+import 1044 kind=sealed bsize=32768 offset=0 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+whole 1046 kind=neg bsize=8192 guest=16384 max=32768 writable=true -> err InvalidRange "shm: invalid range: negative fd -1" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1050 kind=sealed bsize=65536 offset=0 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+import 1051 kind=sealed bsize=0 offset=0 size=4096 writable=true -> err ImporterClosed "shm: importer closed" used=0
+new platform="hvf" align=0 quota=0 -> align=4096 quota=4294967296
+import 1053 kind=unsealed bsize=4196 offset=8192 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+import 1054 kind=sealed bsize=32768 offset=8192 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x2000 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+import 1056 kind=neg bsize=65536 offset=16384 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x4000 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1060 kind=sealed bsize=65536 offset=0 size=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1063 kind=sealed bsize=65536 offset=4096 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x1000 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1066 kind=sealed bsize=4096 offset=100 size=8192 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x2000 align=0x1000" used=0
+import 1067 kind=sealed bsize=65536 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+whole 1068 kind=sealed bsize=16384 guest=65536 max=0 writable=true -> err InvalidRange "shm: invalid range: host size 16384, guest size 65536, max 0" used=0
+whole 1069 kind=sealed bsize=4096 guest=8192 max=32768 writable=false -> err InvalidRange "shm: invalid range: host size 4096, guest size 8192, max 32768" used=0
+import 1070 kind=neg bsize=8192 offset=0 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+defaultquota 3 -> 4096
+whole 1072 kind=sealed bsize=65536 guest=16384 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1076 kind=sealed bsize=8192 offset=0 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+noregion used=0 has=false
+import 1078 kind=sealed bsize=65536 offset=8192 size=16384 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+import 1079 kind=sealed bsize=32768 offset=8192 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x2000 size=0x0" used=0
+import 1080 kind=sealed bsize=16384 offset=16384 size=16384 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1083 kind=unsealed bsize=65536 offset=0 size=4096 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1086 kind=sealed bsize=16384 guest=100 max=32768 writable=true -> err InvalidRange "shm: invalid range: guest size 100" used=0
+noregion used=0 has=false
+import 1088 kind=sealed bsize=65536 offset=0 size=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+import 1089 kind=sealed bsize=8192 offset=8192 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x2000 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1092 kind=sealed bsize=32768 offset=0 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+import 1094 kind=sealed bsize=0 offset=100 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x64 size=0x0" used=0
+whole 1095 kind=badfd bsize=65536 guest=4096 max=0 writable=true -> err Other "shm: fstat fd 999999: bad file descriptor" used=0
+whole 1096 kind=sealed bsize=0 guest=65536 max=0 writable=false -> err InvalidRange "shm: invalid range: backing size 0" used=0
+noregion used=0 has=false
+import 1098 kind=neg bsize=0 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+noregion used=0 has=false
+import 1100 kind=neg bsize=16384 offset=0 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+whole 1101 kind=badfd bsize=4196 guest=16384 max=8192 writable=false -> err Other "shm: fstat fd 999999: bad file descriptor" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1107 kind=sealed bsize=4196 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1112 kind=sealed bsize=65536 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+whole 1113 kind=badfd bsize=8192 guest=8192 max=32768 writable=false -> err Other "shm: fstat fd 999999: bad file descriptor" used=0
+whole 1114 kind=unsealed bsize=65536 guest=100 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+import 1115 kind=unsealed bsize=4096 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1119 kind=sealed bsize=8192 offset=0 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+new platform="" align=0 quota=0 -> align=4096 quota=4294967296
+import 1121 kind=neg bsize=32768 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+noregion used=0 has=false
+whole 1123 kind=sealed bsize=4096 guest=8192 max=0 writable=false -> err InvalidRange "shm: invalid range: host size 4096, guest size 8192, max 0" used=0
+noregion used=0 has=false
+defaultquota 3 -> 4096
+noregion used=0 has=false
+defaultquota 68719476736 -> 4294967296
+noregion used=0 has=false
+import 1129 kind=neg bsize=16384 offset=0 size=4096 writable=false -> err InvalidRange "shm: invalid range: negative fd -1" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1132 kind=sealed bsize=65536 guest=8192 max=8192 writable=true -> err InvalidRange "shm: invalid range: host size 65536, guest size 8192, max 8192" used=0
+import 1133 kind=sealed bsize=8192 offset=0 size=4096 writable=true -> ok region size=4096 host=4096 bytes=4096 used=4096
+defaultquota 8589934592 -> 2147483648
+whole 1135 kind=sealed bsize=65536 guest=65536 max=0 writable=false -> ok region size=65536 host=65536 bytes=65536 used=69632
+removemapping 1135 unmapped=false used=69632
+fd 1133 valid=true
+mapinternal 1135 [0,8192) --x -> errno 13
+import 1139 kind=sealed bsize=32768 offset=0 size=32768 writable=true -> ok region size=32768 host=32768 bytes=32768 used=102400
+copymapping 1133 len=16384 off=0 writable=true -> errno 22
+whole 1141 kind=sealed bsize=8192 guest=0 max=32768 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=102400
+configure 1139 perms=--- private=true -> ok max=rw-
+import 1143 kind=sealed bsize=65536 offset=0 size=4096 writable=true -> ok region size=4096 host=4096 bytes=4096 used=106496
+import 1144 kind=sealed bsize=65536 offset=0 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=106496
+import 1145 kind=sealed bsize=0 offset=0 size=4096 writable=true -> err InvalidRange "shm: invalid range: backing size 0 smaller than requested end 4096" used=106496
+translate 1139 req=[0,4096) opt=[0,131072) -w- -> ok [0,32768)@0 rw- self=true
+whole 1147 kind=unsealed bsize=16384 guest=65536 max=0 writable=false -> err InvalidRange "shm: invalid range: host size 16384, guest size 65536, max 0" used=106496
+translate 1143 req=[8192,12288) opt=[0,131072) -w- -> bus 14
+import 1149 kind=sealed bsize=65536 offset=0 size=32768 writable=false -> ok region size=32768 host=32768 bytes=32768 used=139264
+copymapping 1139 len=0 off=8192 writable=true -> ok
+configure 1133 perms=--- private=true -> ok max=rw-
+mapinternal 1143 [8192,12288) -w- -> errno 22
+import 1153 kind=sealed bsize=65536 offset=4096 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x1000 size=0x0" used=139264
+whole 1154 kind=sealed bsize=16384 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=139264
+new platform="" align=0 quota=32768 -> align=4096 quota=32768
+noregion used=0 has=false
+defaultquota 3 -> 4096
+import 1158 kind=sealed bsize=0 offset=0 size=4096 writable=true -> err InvalidRange "shm: invalid range: backing size 0 smaller than requested end 4096" used=0
+import 1159 kind=sealed bsize=4096 offset=4096 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x1000 size=0x0" used=0
+import 1160 kind=badfd bsize=65536 offset=0 size=32768 writable=false -> err UnsealedMemory "shm: backing memfd requires F_SEAL_SHRINK: seals=-0x1 err=bad file descriptor" used=0
+noregion used=0 has=false
+import 1162 kind=sealed bsize=0 offset=0 size=4096 writable=false -> err InvalidRange "shm: invalid range: backing size 0 smaller than requested end 4096" used=0
+noregion used=0 has=false
+import 1164 kind=sealed bsize=16384 offset=0 size=16384 writable=true -> ok region size=16384 host=16384 bytes=16384 used=16384
+import 1165 kind=sealed bsize=32768 offset=0 size=4096 writable=true -> ok region size=4096 host=4096 bytes=4096 used=20480
+removemapping 1165 unmapped=false used=20480
+mapinternal 1164 [0,4096) rwx -> errno 13
+whole 1168 kind=sealed bsize=65536 guest=100 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=20480
+configure 1165 perms=rwx private=true -> errno 13 max=rwx
+info 1164 size=16384 host=16384 writable=true unmapped=false bytes=16384 huge=false inval=ok
+incref 1164 [8192,16384)
+import 1172 kind=neg bsize=8192 offset=0 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x0 size=0x64 align=0x1000" used=20480
+fd 1165 valid=true
+mapinternal 1165 [4096,12288) --x -> errno 13
+copymapping 1164 len=16384 off=0 writable=true -> ok
+import 1176 kind=sealed bsize=65536 offset=8192 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x2000 size=0x0" used=20480
+datafd 1164 [0,0) -> errno 22 valid=false
+import 1178 kind=sealed bsize=65536 offset=0 size=4096 writable=false -> ok region size=4096 host=4096 bytes=4096 used=24576
+whole 1179 kind=sealed bsize=8192 guest=8192 max=8192 writable=false -> ok region size=8192 host=8192 bytes=8192 used=32768
+info 1179 size=8192 host=8192 writable=false unmapped=false bytes=8192 huge=false inval=ok
+release 1164 unmapped=false used=32768
+fd 1164 valid=true
+import 1183 kind=neg bsize=4196 offset=0 size=16384 writable=false -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=16384 used=32768 quota=32768" used=32768
+import 1184 kind=sealed bsize=16384 offset=0 size=8192 writable=false -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=8192 used=32768 quota=32768" used=32768
+copymapping 1178 len=4096 off=0 writable=true -> errno 13
+defaultquota 3 -> 4096
+import 1187 kind=neg bsize=65536 offset=4096 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x1000 size=0x0" used=32768
+whole 1188 kind=sealed bsize=4196 guest=0 max=8192 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=32768
+import 1189 kind=sealed bsize=8192 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=32768
+removemapping 1164 unmapped=false used=32768
+copymapping 1165 len=4096 off=4096 writable=false -> errno 22
+info 1178 size=4096 host=4096 writable=false unmapped=false bytes=4096 huge=false inval=ok
+addmapping 1164 len=4096 off=0 writable=true -> ok
+removemapping 1179 unmapped=false used=32768
+whole 1195 kind=sealed bsize=65536 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=32768
+datafd 1164 [0,4096) -> ok valid=true
+import 1197 kind=sealed bsize=4196 offset=0 size=4096 writable=false -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=4096 used=32768 quota=32768" used=32768
+addmapping 1165 len=65536 off=0 writable=true -> errno 22
+fd 1179 valid=true
+translate 1178 req=[0,4096) opt=[0,16384) rw- -> errno 13
+import 1201 kind=sealed bsize=0 offset=8192 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x2000 size=0x64 align=0x1000" used=32768
+new platform="" align=4096 quota=0 -> align=4096 quota=4294967296
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1205 kind=badfd bsize=16384 guest=8192 max=0 writable=true -> err Other "shm: fstat fd 999999: bad file descriptor" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1210 kind=badfd bsize=65536 offset=8192 size=8192 writable=true -> err UnsealedMemory "shm: backing memfd requires F_SEAL_SHRINK: seals=-0x1 err=bad file descriptor" used=0
+noregion used=0 has=false
+new platform="systrap" align=4096 quota=0 -> align=4096 quota=4294967296
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1215 kind=sealed bsize=16384 guest=8192 max=8192 writable=true -> err InvalidRange "shm: invalid range: host size 16384, guest size 8192, max 8192" used=0
+import 1216 kind=sealed bsize=4096 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+noregion used=0 has=false
+import 1218 kind=unsealed bsize=0 offset=100 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x64 align=0x1000" used=0
+whole 1219 kind=unsealed bsize=8192 guest=100 max=8192 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+releaseall used=0 has=false
+whole 1221 kind=unsealed bsize=16384 guest=65536 max=0 writable=false -> err InvalidRange "shm: invalid range: host size 16384, guest size 65536, max 0" used=0
+noregion used=0 has=false
+whole 1223 kind=sealed bsize=4096 guest=0 max=32768 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+whole 1225 kind=neg bsize=0 guest=0 max=8192 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+import 1227 kind=sealed bsize=65536 offset=0 size=8192 writable=false -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+import 1229 kind=sealed bsize=4096 offset=0 size=32768 writable=false -> err ImporterClosed "shm: importer closed" used=0
+defaultquota 8589934592 -> 2147483648
+noregion used=0 has=false
+import 1232 kind=badfd bsize=4096 offset=16384 size=32768 writable=false -> err ImporterClosed "shm: importer closed" used=0
+import 1233 kind=sealed bsize=8192 offset=0 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+import 1234 kind=sealed bsize=65536 offset=0 size=16384 writable=false -> err ImporterClosed "shm: importer closed" used=0
+defaultquota 16384 -> 4096
+import 1236 kind=neg bsize=65536 offset=0 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+import 1237 kind=sealed bsize=16384 offset=8192 size=16384 writable=true -> err ImporterClosed "shm: importer closed" used=0
+whole 1238 kind=sealed bsize=16384 guest=8192 max=0 writable=false -> err ImporterClosed "shm: importer closed" used=0
+defaultquota 1073741824 -> 268435456
+defaultquota 16384 -> 4096
+import 1241 kind=sealed bsize=65536 offset=4096 size=4096 writable=true -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+import 1243 kind=sealed bsize=32768 offset=16384 size=8192 writable=true -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+whole 1245 kind=sealed bsize=65536 guest=65536 max=0 writable=false -> err ImporterClosed "shm: importer closed" used=0
+whole 1246 kind=sealed bsize=16384 guest=65536 max=8192 writable=false -> err InvalidRange "shm: invalid range: host size 16384, guest size 65536, max 8192" used=0
+import 1247 kind=sealed bsize=65536 offset=0 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+import 1249 kind=unsealed bsize=0 offset=0 size=4096 writable=true -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 1073741824 -> 268435456
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1260 kind=sealed bsize=16384 offset=100 size=8192 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x2000 align=0x1000" used=0
+import 1261 kind=sealed bsize=65536 offset=16384 size=16384 writable=true -> err ImporterClosed "shm: importer closed" used=0
+defaultquota 8589934592 -> 2147483648
+noregion used=0 has=false
+noregion used=0 has=false
+import 1265 kind=sealed bsize=65536 offset=8192 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x2000 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+releaseall used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1274 kind=sealed bsize=32768 offset=4096 size=18446744073709547520 writable=true -> err InvalidRange "shm: invalid range: offset=0x1000 size=0xfffffffffffff000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1277 kind=sealed bsize=4196 guest=0 max=32768 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+new platform="hvf" align=0 quota=0 -> align=4096 quota=4294967296
+new platform="" align=0 quota=0 -> align=4096 quota=4294967296
+noregion used=0 has=false
+import 1281 kind=sealed bsize=16384 offset=100 size=32768 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x8000 align=0x1000" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1284 kind=sealed bsize=0 offset=0 size=4096 writable=true -> err InvalidRange "shm: invalid range: backing size 0 smaller than requested end 4096" used=0
+defaultquota 16384 -> 4096
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+defaultquota 1073741824 -> 268435456
+defaultquota 0 -> 4294967296
+noregion used=0 has=false
+whole 1294 kind=sealed bsize=4096 guest=65536 max=8192 writable=true -> err InvalidRange "shm: invalid range: host size 4096, guest size 65536, max 8192" used=0
+new platform="kvm" align=0 quota=0 -> align=4096 quota=4294967296
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1298 kind=sealed bsize=0 guest=65536 max=0 writable=true -> err InvalidRange "shm: invalid range: backing size 0" used=0
+defaultquota 16384 -> 4096
+import 1300 kind=badfd bsize=0 offset=0 size=0 writable=true -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1303 kind=sealed bsize=65536 offset=16384 size=8192 writable=true -> ok region size=8192 host=8192 bytes=8192 used=8192
+whole 1304 kind=unsealed bsize=4196 guest=0 max=0 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=8192
+fd 1303 valid=true
+import 1306 kind=sealed bsize=65536 offset=8192 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x2000 size=0x0" used=8192
+addmapping 1303 len=8192 off=4096 writable=true -> errno 22
+import 1308 kind=sealed bsize=65536 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=8192
+defaultquota 16384 -> 4096
+translate 1303 req=[0,4096) opt=[0,4096) --x -> errno 13
+import 1311 kind=badfd bsize=8192 offset=16384 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x4000 size=0xfffffffffffff000" used=8192
+configure 1303 perms=rwx private=true -> errno 13 max=rwx
+copymapping 1303 len=16384 off=0 writable=true -> errno 22
+import 1314 kind=sealed bsize=4196 offset=4096 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x1000 size=0xfffffffffffff000" used=8192
+removemapping 1303 unmapped=false used=8192
+mapinternal 1303 [4096,0) rwx -> errno 13
+whole 1317 kind=badfd bsize=32768 guest=4096 max=0 writable=false -> err Other "shm: fstat fd 999999: bad file descriptor" used=8192
+whole 1318 kind=neg bsize=65536 guest=8192 max=0 writable=false -> err InvalidRange "shm: invalid range: negative fd -1" used=8192
+import 1319 kind=sealed bsize=16384 offset=8192 size=18446744073709547520 writable=false -> err InvalidRange "shm: invalid range: offset=0x2000 size=0xfffffffffffff000" used=8192
+datafd 1303 [0,4096) -> ok valid=true
+whole 1321 kind=sealed bsize=32768 guest=16384 max=0 writable=false -> ok region size=16384 host=32768 bytes=32768 used=40960
+configure 1321 perms=-w- private=false -> errno 13 max=rw-
+fd 1321 valid=true
+translate 1303 req=[8192,12288) opt=[0,8192) --- -> bus 14
+new platform="kvm" align=0 quota=32768 -> align=4096 quota=32768
+import 1326 kind=sealed bsize=65536 offset=16384 size=4096 writable=false -> ok region size=4096 host=4096 bytes=4096 used=4096
+mapinternal 1326 [8192,12288) r-- -> errno 22
+datafd 1326 [0,65536) -> errno 22 valid=false
+mapinternal 1326 [8192,12288) r-- -> errno 22
+whole 1330 kind=unsealed bsize=0 guest=0 max=8192 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=4096
+import 1331 kind=sealed bsize=0 offset=0 size=32768 writable=true -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=32768 used=4096 quota=32768" used=4096
+incref 1326 [0,4096)
+import 1333 kind=unsealed bsize=65536 offset=0 size=32768 writable=true -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=32768 used=4096 quota=32768" used=4096
+mapinternal 1326 [0,16384) -w- -> errno 13
+import 1335 kind=sealed bsize=4096 offset=0 size=16384 writable=true -> err InvalidRange "shm: invalid range: backing size 4096 smaller than requested end 16384" used=4096
+import 1336 kind=unsealed bsize=32768 offset=0 size=4096 writable=true -> err UnsealedMemory "shm: backing memfd requires F_SEAL_SHRINK: seals=0x0 err=<nil>" used=4096
+whole 1337 kind=neg bsize=8192 guest=16384 max=0 writable=true -> err InvalidRange "shm: invalid range: negative fd -1" used=4096
+import 1338 kind=unsealed bsize=16384 offset=0 size=18446744073709547520 writable=true -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=4096 quota=32768" used=4096
+fd 1326 valid=true
+fd 1326 valid=true
+new platform="hvf" align=0 quota=0 -> align=4096 quota=4294967296
+import 1342 kind=sealed bsize=65536 offset=8192 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+noregion used=0 has=false
+import 1344 kind=sealed bsize=65536 offset=0 size=18446744073709547520 writable=true -> err QuotaExceeded "shm: per-sandbox shared-memory quota exceeded: requested=18446744073709547520 used=0 quota=4294967296" used=0
+whole 1345 kind=badfd bsize=65536 guest=65536 max=0 writable=false -> err Other "shm: fstat fd 999999: bad file descriptor" used=0
+noregion used=0 has=false
+whole 1347 kind=sealed bsize=65536 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+defaultquota 1073741824 -> 268435456
+whole 1349 kind=sealed bsize=16384 guest=65536 max=32768 writable=false -> err InvalidRange "shm: invalid range: host size 16384, guest size 65536, max 32768" used=0
+import 1350 kind=badfd bsize=32768 offset=0 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+noregion used=0 has=false
+import 1352 kind=sealed bsize=0 offset=8192 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1357 kind=sealed bsize=32768 guest=8192 max=0 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+whole 1358 kind=neg bsize=4096 guest=100 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+import 1359 kind=sealed bsize=65536 offset=0 size=8192 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+import 1360 kind=neg bsize=65536 offset=4096 size=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+import 1361 kind=sealed bsize=4196 offset=0 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+whole 1362 kind=sealed bsize=65536 guest=0 max=0 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+whole 1364 kind=sealed bsize=32768 guest=100 max=8192 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1368 kind=sealed bsize=4096 offset=16384 size=100 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x4000 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+import 1370 kind=sealed bsize=0 offset=4096 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1376 kind=sealed bsize=4196 guest=8192 max=0 writable=false -> err InvalidRange "shm: invalid range: host size 4196, guest size 8192, max 0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1379 kind=sealed bsize=65536 offset=4096 size=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+import 1380 kind=badfd bsize=65536 offset=16384 size=4096 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1383 kind=badfd bsize=16384 offset=8192 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+noregion used=0 has=false
+import 1385 kind=badfd bsize=65536 offset=16384 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+noregion used=0 has=false
+import 1387 kind=neg bsize=16384 offset=0 size=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1393 kind=unsealed bsize=4196 offset=0 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1396 kind=neg bsize=32768 offset=16384 size=16384 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+noregion used=0 has=false
+whole 1398 kind=unsealed bsize=65536 guest=8192 max=0 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+noregion used=0 has=false
+import 1400 kind=sealed bsize=4196 offset=4096 size=8192 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+import 1401 kind=sealed bsize=16384 offset=16384 size=16384 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+import 1402 kind=sealed bsize=16384 offset=0 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x0 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1411 kind=sealed bsize=32768 offset=0 size=32768 writable=true -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+import 1412 kind=sealed bsize=16384 offset=8192 size=18446744073709547520 writable=true -> err InvalidRange "shm: invalid range: offset=0x2000 size=0xfffffffffffff000" used=0
+whole 1413 kind=badfd bsize=4196 guest=0 max=0 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+import 1416 kind=sealed bsize=65536 offset=4096 size=32768 writable=false -> err UnsupportedBackend "shm: shared-memory import unsupported on this platform: linux only supports systrap and kvm, got \"hvf\"" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+new platform="systrap" align=4096 quota=32768 -> align=4096 quota=32768
+defaultquota 3 -> 4096
+noregion used=0 has=false
+import 1422 kind=sealed bsize=32768 offset=8192 size=100 writable=true -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x2000 size=0x64 align=0x1000" used=0
+noregion used=0 has=false
+releaseall used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1427 kind=sealed bsize=65536 guest=65536 max=0 writable=false -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+import 1429 kind=sealed bsize=65536 offset=4096 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+import 1430 kind=sealed bsize=65536 offset=100 size=4096 writable=false -> err Misaligned "shm: offset or size not aligned to host mapping granularity: offset=0x64 size=0x1000 align=0x1000" used=0
+whole 1431 kind=sealed bsize=8192 guest=4096 max=32768 writable=true -> err ImporterClosed "shm: importer closed" used=0
+whole 1432 kind=badfd bsize=65536 guest=65536 max=0 writable=true -> err Other "shm: fstat fd 999999: bad file descriptor" used=0
+noregion used=0 has=false
+whole 1434 kind=sealed bsize=16384 guest=16384 max=0 writable=false -> err ImporterClosed "shm: importer closed" used=0
+whole 1435 kind=neg bsize=65536 guest=0 max=8192 writable=true -> err InvalidRange "shm: invalid range: guest size 0" used=0
+import 1436 kind=sealed bsize=32768 offset=0 size=8192 writable=true -> err ImporterClosed "shm: importer closed" used=0
+import 1437 kind=neg bsize=4096 offset=4096 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+whole 1439 kind=neg bsize=8192 guest=4096 max=0 writable=false -> err InvalidRange "shm: invalid range: negative fd -1" used=0
+whole 1440 kind=neg bsize=4196 guest=4096 max=8192 writable=false -> err InvalidRange "shm: invalid range: negative fd -1" used=0
+noregion used=0 has=false
+import 1442 kind=neg bsize=65536 offset=4096 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+import 1443 kind=neg bsize=65536 offset=0 size=32768 writable=false -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+import 1445 kind=sealed bsize=16384 offset=8192 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1452 kind=unsealed bsize=4096 guest=65536 max=8192 writable=true -> err InvalidRange "shm: invalid range: host size 4096, guest size 65536, max 8192" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1455 kind=sealed bsize=65536 guest=65536 max=8192 writable=true -> err InvalidRange "shm: invalid range: host size 65536, guest size 65536, max 8192" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1460 kind=unsealed bsize=4196 guest=0 max=8192 writable=false -> err InvalidRange "shm: invalid range: guest size 0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1464 kind=unsealed bsize=65536 guest=8192 max=32768 writable=true -> err InvalidRange "shm: invalid range: host size 65536, guest size 8192, max 32768" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1468 kind=sealed bsize=8192 offset=100 size=0 writable=false -> err InvalidRange "shm: invalid range: offset=0x64 size=0x0" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+import 1473 kind=unsealed bsize=8192 offset=4096 size=32768 writable=true -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1478 kind=sealed bsize=65536 guest=8192 max=32768 writable=false -> err InvalidRange "shm: invalid range: host size 65536, guest size 8192, max 32768" used=0
+noregion used=0 has=false
+import 1480 kind=sealed bsize=8192 offset=8192 size=16384 writable=false -> err ImporterClosed "shm: importer closed" used=0
+defaultquota 68719476736 -> 4294967296
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1484 kind=sealed bsize=65536 guest=4096 max=0 writable=true -> err ImporterClosed "shm: importer closed" used=0
+noregion used=0 has=false
+whole 1486 kind=unsealed bsize=65536 guest=100 max=32768 writable=false -> err InvalidRange "shm: invalid range: guest size 100" used=0
+noregion used=0 has=false
+import 1488 kind=sealed bsize=65536 offset=0 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+import 1489 kind=sealed bsize=65536 offset=0 size=4096 writable=true -> err ImporterClosed "shm: importer closed" used=0
+import 1490 kind=neg bsize=65536 offset=0 size=4096 writable=false -> err ImporterClosed "shm: importer closed" used=0
+new platform="systrap" align=4096 quota=131072 -> align=4096 quota=131072
+noregion used=0 has=false
+noregion used=0 has=false
+noregion used=0 has=false
+whole 1495 kind=sealed bsize=16384 guest=16384 max=32768 writable=false -> ok region size=16384 host=16384 bytes=16384 used=16384
+decref 1495 [0,0) unmapped=false used=16384
+whole 1497 kind=sealed bsize=65536 guest=65536 max=0 writable=true -> ok region size=65536 host=65536 bytes=65536 used=81920
+mapinternal 1497 [8192,12288) r-- -> ok n=4096
+new platform="" align=4096 quota=0 -> align=4096 quota=4294967296
+end used=0 has=false

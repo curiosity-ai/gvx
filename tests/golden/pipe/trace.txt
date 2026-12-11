@@ -1,0 +1,11581 @@
+scenario 0 true 65536
+open 0x800
+= f0
+pair 0x0
+= f1 f2
+open 0x1
+= f3
+ready f2
+= 0x104
+watch f3 0x2056
+  ev f3 0x4
+= ok
+ready f2
+= 0x104
+splicefile f1 true 4096 0 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+drain
+= 0 err=11 cbf29ce484222325
+ready f0
+= 0x0
+readfrom f1 8192 70000
+  ev f3 0x40
+= 8192 ok
+read f0 4097
+  ev f3 0x4
+= 4097 ok b50baf4ce0d71992
+open 0x2
+= f4
+splicefile f2 true 100 1 0
+  ev f3 0x4
+= 1 ok file=1 af63c74c8601c8dd
+pair 0x800
+= f5 f6
+splice f4 false true 4096
+  ev f3 0x4
+= 4094 ok other=0x41
+read f5 70000
+= 0 err=11 cbf29ce484222325
+write f5 7 76
+= 0 err=9
+watch f6 0x210c
+  ev f6 0x104
+= ok
+watch f2 0x2040
+= ok
+close f0
+  ev f3 0x4
+  ev f6 0x104
+= ok
+open 0x1
+= f7
+write f3 65537 62
+  ev f3 0x40
+  ev f2 0x40
+= 65536 err=11
+close f2
+  ev f3 0x50
+= ok
+ready f1
+= 0x41
+write f6 8192 56
+= 0 err=11
+read f6 65537
+= 0 err=9 cbf29ce484222325
+write f3 1 37
+= 0 err=11
+write f1 100 178
+= 0 err=9
+read f7 0
+= 0 err=9 cbf29ce484222325
+seekish f6
+= 0 err=29 0 err=29 err=29 epollable=true
+ioctl f6 0x541b
+= 0 ok 00000100
+seekish f4
+= 0 err=29 0 err=29 err=29 epollable=true
+pair 0x800
+= f8 f9
+splicefile f9 true 1 8192 -1
+  ev f3 0x4
+  ev f6 0x104
+= 1 ok file=1 af63b34c8601a6e1
+write f8 70000 72
+= 0 err=9
+drain
+= 4094 ok f02303c6fb5fdc7c
+splicefile f8 true 4096 0 10
+= 0 ok file=10 69d307cc20f6ef8d
+setsize f8 100
+= 0 err=16 size=65536
+write f4 4097 69
+  ev f3 0x40
+= 1 err=11
+open 0x802
+= f10
+read f1 4097
+  ev f3 0x4
+  ev f6 0x104
+= 4097 ok e237f30efed1bc20
+splice f4 true false 4095
+= 0 err=11 other=0x0
+setsize f9 100
+= 0 err=16 size=65536
+close f4
+  ev f3 0x54
+  ev f6 0x104
+= ok
+pair 0x0
+= f11 f12
+read f3 100
+= 0 err=9 cbf29ce484222325
+writeto f8 true 65537
+= 61439 ok d21c6d12d9b10917
+ready f3
+= 0x104
+splice f7 true true 7
+= 7 ok other=0x41
+open 0x801
+= f13
+ready f1
+= 0x41
+ioctl f5 0x5401
+= 0 err=25 00000000
+read f3 8192
+= 0 err=9 cbf29ce484222325
+write f7 100 4
+  ev f3 0x40
+= 100 ok
+read f11 65537
+  ev f3 0x4
+  ev f6 0x104
+= 61539 ok 432517770aca84df
+write f10 100 169
+  ev f3 0x40
+= 100 ok
+open 0x0
+= f14
+pair 0x800
+= f15 f16
+write f13 0 218
+= 0 ok
+drain
+= 7 ok 69e84007ec221faa
+splicefile f5 true 100 70000 0
+  ev f3 0x4
+  ev f6 0x104
+= 100 ok file=100 d44bb507f52a50fd
+watch f16 0x2009
+= ok
+open 0x801
+= f17
+splicefile f10 false 4096 0 -1
+= 0 ok file=70000 18abb300d453645
+open 0x0
+= f18
+splicefile f9 true 1 70000 -1
+= 0 err=11 file=0 cbf29ce484222325
+watch f9 0x3015
+  ev f9 0x4
+= ok
+write f15 70000 122
+= 0 err=9
+close f10
+  ev f3 0x54
+  ev f6 0x104
+  ev f16 0x1
+  ev f9 0x15
+= ok
+close f18
+  ev f3 0x4
+  ev f6 0x104
+  ev f9 0x4
+= ok
+write f7 65537 201
+  ev f3 0x40
+  ev f16 0x1
+  ev f9 0x1
+= 65536 err=11
+readfrom f3 4096 70000
+= 0 err=11
+writeto f12 true 4096
+= 4096 ok c58b1d7cf9a08325
+write f13 4097 255
+= 0 err=11
+readfrom f15 65536 100
+= 0 err=11
+write f12 70000 41
+= 0 err=11
+read f1 1
+  ev f3 0x4
+  ev f6 0x104
+  ev f9 0x4
+= 1 ok af64844c86030a04
+splice f9 false true 70000
+  ev f3 0x4
+  ev f6 0x104
+  ev f9 0x4
+= 8192 err=11 other=0x41
+open 0x2
+  ev f9 0x1000
+  ev f9 0x1000
+= f19
+closeall f1,f3,f5,f6,f7,f8,f9,f11,f12,f13,f14,f15,f16,f17,f19
+= ok
+scenario 1 true 1048577
+open 0x802
+= f0
+open 0x1
+= f1
+splice f1 true true 100
+= 0 err=11 other=0x0
+close f0
+= ok
+splice f1 true false 4095
+= 0 err=32 other=0x0
+watch f1 0x5b
+  ev f1 0x8
+= ok
+close f1
+= ok
+open 0x3
+= err=22
+open 0x802
+= f2
+ready f2
+= 0x104
+write f2 0 164
+= 0 ok
+read f2 65536
+= 0 err=11 cbf29ce484222325
+pair 0x800
+= f3 f4
+splicefile f2 false 4096 65536 -1
+= 4096 ok file=65904 79e860b5965e8865
+writeto f2 false 100
+= 100 ok 77e19fa6f683945
+splice f3 false false 4095
+= 0 err=11 other=0x0
+write f4 8192 120
+= 8192 ok
+write f4 65536 95
+= 65536 ok
+ready f3
+= 0x41
+ioctl f3 0x5401
+= 0 err=25 00000000
+watch f2 0x1151
+  ev f2 0x141
+= ok
+splicefile f3 true 1 4097 0
+  ev f2 0x100
+= 1 ok file=1 af64314c86027cfb
+drain
+= 0 err=11 cbf29ce484222325
+close f4
+  ev f2 0x51
+= ok
+close f2
+= ok
+ready f3
+= 0x51
+writeto f3 true 4097
+= 4097 ok 7252f2d3fbb88c02
+pair 0x800
+= f5 f6
+read f5 7
+= 7 ok 24fd8799491efd83
+read f3 4097
+= 4097 ok 5f5956e9f908eceb
+read f5 7
+= 7 ok b017742333e79cf3
+write f3 7 184
+= 0 err=9
+write f6 8192 183
+= 8192 ok
+write f6 4097 214
+= 4097 ok
+open 0x3
+= err=22
+writeto f6 true 65536
+= 65536 ok e854c9fb6b1eae1
+open 0x0
+= f7
+setsize f7 -1
+= 0 err=22 size=1048576
+write f3 4096 200
+= 0 err=9
+writeto f3 false 4096
+= 4096 ok 5a200993970ff325
+ioctl f6 0x541b
+= 0 ok 8d3f0100
+pair 0x0
+= f8 f9
+drain
+= 0 err=11 cbf29ce484222325
+write f6 70000 157
+= 70000 ok
+ioctl f8 0x5401
+= 0 err=25 00000000
+read f6 0
+= 0 err=9 cbf29ce484222325
+writeto f3 true 4096
+= 4096 ok e44626284d349ae1
+open 0x802
+= f10
+open 0x3
+= err=22
+seekish f7
+= 0 err=29 0 err=29 err=9 epollable=true
+open 0x0
+= f11
+drain
+= 0 err=11 cbf29ce484222325
+open 0x3
+= err=22
+open 0x3
+= err=22
+open 0x802
+= f12
+splice f12 false true 70000
+= 8192 err=11 other=0x41
+read f7 1
+= 1 ok af64464c8602a0aa
+setsize f7 4096
+= 0 err=16 size=1048576
+write f5 1 222
+= 0 err=9
+read f5 100
+= 100 ok f5ce94c2b21fa491
+splice f3 true false 7
+= 7 ok other=0x41
+read f6 4096
+= 0 err=9 cbf29ce484222325
+splice f12 false false 70000
+= 8192 ok other=0x0
+read f3 0
+= 0 ok cbf29ce484222325
+splicefile f7 false 1 70000 -1
+= 1 ok file=69999 b66e2575065fd5
+drain
+= 0 err=11 cbf29ce484222325
+splicefile f8 true 4096 7 -1
+= 7 ok file=7 4ed05c5a930c460
+write f12 0 71
+= 0 ok
+write f3 70000 2
+= 0 err=9
+splicefile f12 true 1048576 4095 0
+= 4095 ok file=4095 659163691c820bbf
+ready f5
+= 0x41
+readfrom f3 4095 100
+= 100 ok
+pair 0x800
+= f13 f14
+splicefile f9 true 100 100 -1
+= 100 ok file=100 641eea1533a92b05
+drain
+= 0 err=11 cbf29ce484222325
+close f5
+= ok
+seekish f13
+= 0 err=29 0 err=29 err=9 epollable=true
+open 0x0
+= f15
+ready f6
+= 0x104
+read f13 65537
+= 65537 ok 900d763abe35c783
+closeall f3,f6,f7,f8,f9,f10,f11,f12,f13,f14,f15
+= ok
+scenario 2 false -1
+open 0x3
+= err=22
+open 0x1
+= f0
+watch f0 0x2016
+  ev f0 0x4
+= ok
+splicefile f0 false 100 8192 10
+= 0 err=32 file=70000 f325545874fb865
+pair 0x800
+= f1 f2
+open 0x800
+= f3
+ready f3
+= 0x0
+close f1
+  ev f0 0x4
+= ok
+open 0x3
+= err=22
+write f2 100 242
+= 100 ok
+ioctl f0 0x5401
+= 0 err=25 00000000
+write f0 8192 69
+= 3996 err=11
+close f3
+  ev f0 0x4
+= ok
+write f2 4097 192
+  sig 13
+= 0 err=32
+setsize f0 -1
+= 0 err=22 size=4096
+write f0 65536 148
+  sig 13
+= 0 err=32
+splicefile f0 false 4096 65536 -1
+= 0 err=32 file=70000 f35f1ab8d835abe5
+drain
+= 0 err=11 cbf29ce484222325
+write f2 65537 44
+  sig 13
+= 0 err=32
+pair 0x800
+= f4 f5
+splice f5 true false 65536
+= 0 err=11 other=0x0
+splice f5 false false 65536
+= 0 err=11 other=0x0
+read f5 65536
+= 0 err=9 cbf29ce484222325
+writeto f4 true 4097
+= 4096 ok f3211e335da0c419
+readfrom f0 1 70000
+= 0 err=11
+write f4 1 160
+= 0 err=9
+pair 0x0
+= f6 f7
+drain
+= 0 err=11 cbf29ce484222325
+writeto f4 false 8192
+  ev f0 0x4
+= 4096 ok f3211e335da0c419
+open 0x0
+= f8
+splice f2 true true 65536
+= 0 err=11 other=0x0
+watch f2 0x2143
+  ev f2 0x100
+= ok
+ready f0
+= 0x104
+ioctl f0 0x5401
+= 0 err=25 00000000
+ready f4
+= 0x0
+write f5 65537 100
+  ev f2 0x41
+= 4096 err=11
+ready f8
+= 0x41
+ready f7
+= 0x0
+drain
+= 0 err=11 cbf29ce484222325
+watch f4 0x13
+  ev f4 0x1
+= ok
+writeto f5 false 0
+= 0 ok cbf29ce484222325
+setsize f2 100
+= 4096 ok size=4096
+writeto f0 false 4097
+  ev f0 0x4
+  ev f2 0x100
+= 4096 ok 5f251862095ff325
+seekish f8
+= 0 err=29 0 err=29 err=9 epollable=true
+splicefile f2 true 100 65537 -1
+= 0 err=11 file=0 cbf29ce484222325
+write f5 100 142
+  ev f2 0x41
+  ev f4 0x1
+= 100 ok
+readfrom f7 0 5
+= 0 ok
+ioctl f6 0x5401
+= 0 err=25 00000000
+splice f4 true true 4095
+= 100 ok other=0x41
+read f7 65537
+= 0 err=9 cbf29ce484222325
+read f5 4095
+= 0 err=9 cbf29ce484222325
+open 0x2
+= f9
+splicefile f8 false 4096 65536 -1
+= 0 err=11 file=70000 15427fef20413fa5
+pair 0x800
+= f10 f11
+readfrom f10 100 100
+  ev f2 0x41
+  ev f4 0x1
+= 100 ok
+read f10 0
+= 0 ok cbf29ce484222325
+ready f7
+= 0x104
+write f4 8192 96
+= 0 err=9
+splice f2 false true 100
+  ev f0 0x4
+  ev f2 0x100
+= 100 ok other=0x41
+splice f2 false false 65536
+  ev f2 0x41
+  ev f4 0x1
+= 200 ok other=0x0
+watch f7 0x305c
+  ev f7 0x4
+= ok
+splicefile f6 true 1048576 4097 10
+  ev f0 0x4
+  ev f2 0x100
+  ev f7 0x4
+= 300 ok file=310 97ba17bf68f22ca1
+watch f8 0x1014
+= ok
+write f2 65536 23
+  ev f2 0x41
+  ev f4 0x1
+  ev f7 0x40
+= 4096 err=11
+splicefile f8 true 4096 70000 -1
+  ev f0 0x4
+  ev f2 0x100
+  ev f7 0x4
+  ev f8 0x4
+= 4096 ok file=4096 f4b36943c02f4325
+ioctl f10 0x5401
+= 0 err=25 00000000
+read f0 4097
+= 0 err=9 cbf29ce484222325
+read f7 100
+= 0 err=9 cbf29ce484222325
+pair 0x800
+  ev f7 0x1000
+  ev f8 0x1000
+  ev f7 0x1000
+  ev f8 0x1000
+= f12 f13
+splicefile f7 true 1 4096 -1
+= 0 err=11 file=0 cbf29ce484222325
+open 0x800
+  ev f7 0x1000
+  ev f8 0x1000
+= f14
+splicefile f0 true 1 0 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+drain
+= 0 err=11 cbf29ce484222325
+splice f0 false false 65537
+= 0 err=11 other=0x0
+splice f10 true true 4097
+= 0 err=11 other=0x0
+write f8 8192 3
+= 0 err=9
+read f12 65537
+= 0 err=11 cbf29ce484222325
+close f5
+  ev f0 0x10
+  ev f2 0x41
+  ev f4 0x11
+  ev f7 0x50
+  ev f8 0x10
+= ok
+open 0x1
+  ev f7 0x1000
+  ev f8 0x1000
+= f15
+readfrom f10 1 70000
+  ev f2 0x41
+  ev f4 0x1
+  ev f7 0x40
+= 1 ok
+closeall f0,f2,f4,f6,f7,f8,f9,f10,f11,f12,f13,f14,f15
+= ok
+scenario 3 true 0
+pair 0x0
+= f0 f1
+open 0x802
+= f2
+open 0x1
+= f3
+write f0 4097 60
+= 0 err=9
+setsize f3 1048577
+= 0 err=1 size=4096
+close f3
+= ok
+pair 0x0
+= f4 f5
+splice f1 false false 8192
+= 0 err=11 other=0x0
+read f2 7
+= 0 err=11 cbf29ce484222325
+watch f1 0x2115
+  ev f1 0x104
+= ok
+open 0x800
+= f6
+splicefile f4 true 4096 7 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+seekish f1
+= 0 err=29 0 err=29 err=29 epollable=true
+seekish f6
+= 0 err=29 0 err=29 err=9 epollable=true
+read f0 100
+= 0 err=11 cbf29ce484222325
+setsize f4 1048577
+= 0 err=1 size=4096
+ioctl f5 0x5401
+= 0 err=25 00000000
+read f0 4096
+= 0 err=11 cbf29ce484222325
+read f4 7
+= 0 err=11 cbf29ce484222325
+ready f1
+= 0x104
+read f4 4097
+= 0 err=11 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+write f2 4097 12
+  ev f1 0x1
+= 4096 err=11
+splice f6 false true 4096
+  ev f1 0x104
+= 4096 ok other=0x41
+splicefile f6 true 1 65536 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+ioctl f4 0x541b
+= 0 ok 00000000
+splice f5 false true 1
+= 0 err=11 other=0x41
+close f6
+  ev f1 0x104
+= ok
+writeto f4 false 8192
+= 0 err=11 cbf29ce484222325
+open 0x0
+= f7
+write f4 4097 230
+= 0 err=9
+ioctl f7 0x5401
+= 0 err=25 00000000
+splice f4 false true 4095
+= 0 err=11 other=0x41
+write f1 65537 144
+  ev f1 0x1
+= 4096 err=11
+ready f7
+= 0x41
+write f4 70000 24
+= 0 err=9
+open 0x802
+= f8
+write f2 65536 132
+= 0 err=11
+close f0
+  ev f1 0x104
+= ok
+write f5 65537 213
+= 0 err=11
+setsize f5 4096
+= 4096 ok size=4096
+setsize f7 100
+= 4096 ok size=4096
+read f8 7
+  ev f1 0x104
+= 7 ok c5271e9641d16f16
+setsize f2 0
+= 4096 ok size=4096
+close f7
+  ev f1 0x104
+= ok
+write f1 4096 157
+= 0 err=11
+open 0x0
+= f9
+write f5 70000 103
+  ev f1 0x1
+= 7 err=11
+splice f4 true true 100
+= 100 ok other=0x41
+read f8 8192
+  ev f1 0x104
+= 4096 ok 895114d327f55ec4
+setsize f1 4096
+= 4096 ok size=4096
+ready f8
+= 0x104
+drain
+= 4196 ok 927717857c85791d
+write f5 1 9
+  ev f1 0x1
+= 1 ok
+ioctl f4 0x5401
+= 0 err=25 00000000
+readfrom f4 4097 5
+  ev f1 0x1
+= 5 ok
+ioctl f9 0x5401
+= 0 err=25 00000000
+writeto f2 true 8192
+= 6 ok b2e978312e1eccd1
+pair 0x0
+= f10 f11
+pair 0x800
+= f12 f13
+watch f10 0x59
+  ev f10 0x41
+= ok
+setsize f2 8192
+= 8192 ok size=8192
+write f9 8192 175
+= 0 err=9
+open 0x0
+= f14
+setsize f1 100
+= 4096 ok size=4096
+setsize f2 1048576
+= 1048576 ok size=1048576
+splicefile f1 false 4096 70000 -1
+  ev f1 0x1
+  ev f10 0x41
+= 4096 ok file=65904 368e845100f03b75
+pair 0x0
+= f15 f16
+write f15 4097 103
+= 0 err=9
+close f10
+  ev f1 0x104
+= ok
+ready f2
+= 0x145
+ready f11
+= 0x104
+seekish f16
+= 0 err=29 0 err=29 err=29 epollable=true
+open 0x801
+= f17
+read f13 4095
+= 0 err=9 cbf29ce484222325
+write f4 8192 229
+= 0 err=9
+ioctl f11 0x5401
+= 0 err=25 00000000
+ready f13
+= 0x104
+open 0x2
+= f18
+drain
+= 0 err=11 cbf29ce484222325
+closeall f1,f2,f4,f5,f8,f9,f11,f12,f13,f14,f15,f16,f17,f18
+= ok
+scenario 4 false 8192
+pair 0x800
+= f0 f1
+ready f1
+= 0x104
+open 0x801
+= f2
+splicefile f2 true 100 70000 -1
+= 0 err=11 file=0 cbf29ce484222325
+splicefile f0 true 100 65537 0
+= 0 err=11 file=0 cbf29ce484222325
+pair 0x0
+= f3 f4
+setsize f4 100
+= 4096 ok size=4096
+watch f0 0x111b
+= ok
+ready f2
+= 0x104
+ioctl f1 0x541b
+= 0 ok 00000000
+ready f3
+= 0x0
+write f4 4097 158
+  ev f0 0x1
+= 4096 err=11
+read f4 4096
+= 0 err=9 cbf29ce484222325
+ioctl f4 0x5401
+= 0 err=25 00000000
+read f3 0
+= 0 ok cbf29ce484222325
+write f4 8192 238
+= 0 err=11
+open 0x3
+= err=22
+drain
+= 0 err=11 cbf29ce484222325
+open 0x3
+= err=22
+close f0
+= ok
+ioctl f3 0x5401
+= 0 err=25 00000000
+ready f1
+= 0x0
+splicefile f2 false 1 4095 0
+= 0 err=11 file=70000 4a74a52020713b75
+read f2 4095
+= 0 err=9 cbf29ce484222325
+watch f2 0x301d
+= ok
+ioctl f2 0x5401
+= 0 err=25 00000000
+read f4 0
+= 0 err=9 cbf29ce484222325
+read f4 100
+= 0 err=9 cbf29ce484222325
+splicefile f4 false 1 7 0
+= 0 err=11 file=70000 15427fef20413fa5
+open 0x3
+= err=22
+setsize f4 4096
+= 4096 ok size=4096
+read f1 4097
+= 0 err=9 cbf29ce484222325
+splice f1 true true 70000
+= 4096 ok other=0x41
+drain
+= 4096 ok 9107671f9451e325
+write f2 8192 253
+= 0 err=11
+pair 0x0
+  ev f2 0x1000
+  ev f2 0x1000
+= f5 f6
+writeto f1 false 4096
+  ev f2 0x4
+= 4096 ok 9107671f9451e325
+pair 0x0
+  ev f2 0x1000
+  ev f2 0x1000
+= f7 f8
+write f8 4096 100
+  ev f2 0x1
+= 4096 ok
+write f1 4095 57
+= 0 err=11
+setsize f1 -1
+= 0 err=22 size=4096
+read f4 100
+= 0 err=9 cbf29ce484222325
+ready f6
+= 0x0
+splice f7 true true 100
+= 100 ok other=0x41
+watch f1 0x4b
+= ok
+read f2 7
+= 0 err=9 cbf29ce484222325
+splice f8 false false 65536
+= 0 err=11 other=0x41
+readfrom f2 4096 100
+= 0 err=11
+ioctl f2 0x5401
+= 0 err=25 00000000
+ready f5
+= 0x41
+ready f8
+= 0x0
+ready f2
+= 0x0
+read f4 0
+= 0 err=9 cbf29ce484222325
+drain
+= 100 ok e69eac4ca6003cf5
+splice f3 false true 65537
+  ev f2 0x4
+= 4096 ok other=0x41
+pair 0x800
+  ev f2 0x1000
+  ev f2 0x1000
+= f9 f10
+splice f1 true true 1
+= 0 err=11 other=0x41
+open 0x0
+  ev f2 0x1000
+= f11
+drain
+= 4096 ok 5f251862095ff325
+splicefile f3 false 1 7 0
+  ev f2 0x1
+  ev f1 0x41
+= 1 ok file=70000 8d688ef77133eb45
+readfrom f1 100 0
+= 0 EOF
+open 0x800
+  ev f2 0x1000
+= f12
+watch f7 0x2044
+  ev f7 0x40
+= ok
+read f7 4097
+  ev f2 0x4
+  ev f7 0x4
+= 1 ok af63b94c8601b113
+splice f9 true false 4095
+= 0 err=11 other=0x0
+ioctl f1 0x541b
+= 0 ok 00000000
+pair 0x800
+  ev f2 0x1000
+  ev f2 0x1000
+= f13 f14
+write f10 0 80
+= 0 ok
+drain
+= 0 err=11 cbf29ce484222325
+read f7 70000
+= 0 err=11 cbf29ce484222325
+setsize f12 8192
+= 8192 ok size=8192
+setsize f7 -1
+= 0 err=22 size=8192
+open 0x2
+  ev f2 0x1000
+  ev f2 0x1000
+= f15
+close f4
+  ev f2 0x11
+  ev f1 0x41
+  ev f7 0x40
+= ok
+close f1
+  ev f2 0x11
+  ev f7 0x40
+= ok
+splice f8 false true 1
+= 0 err=11 other=0x0
+drain
+= 0 err=11 cbf29ce484222325
+write f5 1 213
+= 0 err=9
+setsize f6 1048576
+= 1048576 ok size=1048576
+writeto f2 true 4095
+= 0 err=11 cbf29ce484222325
+closeall f2,f3,f5,f6,f7,f8,f9,f10,f11,f12,f13,f14,f15
+= ok
+scenario 5 false 1048576
+open 0x3
+= err=22
+open 0x802
+= f0
+open 0x2
+= f1
+drain
+= 0 err=11 cbf29ce484222325
+open 0x0
+= f2
+splice f0 false true 7
+= 0 err=11 other=0x0
+write f2 65537 167
+= 0 err=9
+write f0 4096 238
+= 4096 ok
+watch f2 0x154
+  ev f2 0x40
+= ok
+write f0 100 121
+  ev f2 0x40
+= 100 ok
+read f0 4096
+  ev f2 0x104
+= 4096 ok 94d716ba5c8a0325
+ioctl f0 0x541b
+= 0 ok 64000000
+ready f0
+= 0x145
+write f2 8192 154
+= 0 err=9
+write f0 8192 225
+  ev f2 0x40
+= 8192 ok
+splice f2 true true 0
+= 0 ok other=0x0
+close f0
+  ev f2 0x154
+= ok
+ioctl f1 0x5401
+= 0 err=25 00000000
+write f1 65536 138
+  ev f2 0x40
+= 65536 ok
+splicefile f2 false 1048576 8192 -1
+  ev f2 0x40
+= 8192 ok file=61808 42273604f16d5865
+close f1
+  ev f2 0x154
+= ok
+splice f2 false true 4097
+  ev f2 0x104
+= 4097 ok other=0x41
+read f2 4097
+  ev f2 0x104
+= 4097 ok ee06f3a26a55984b
+ioctl f2 0x541b
+= 0 ok 62200100
+write f2 0 124
+= 0 err=9
+write f2 8192 37
+= 0 err=9
+setsize f2 0
+= 0 err=16 size=1048576
+ioctl f2 0x541b
+= 0 ok 62200100
+open 0x3
+= err=22
+writeto f2 true 1
+= 1 ok af63ae4c86019e62
+splice f2 false true 1
+  ev f2 0x104
+= 1 ok other=0x41
+read f2 4096
+  ev f2 0x104
+= 4096 ok 37aaf97d4a26ca9c
+write f2 70000 95
+= 0 err=9
+write f2 4097 30
+= 0 err=9
+ready f2
+= 0x51
+write f2 4097 10
+= 0 err=9
+read f2 7
+  ev f2 0x104
+= 7 ok ad9753b6659c68a3
+splice f2 false false 100
+  ev f2 0x40
+= 100 ok other=0x41
+setsize f2 0
+= 0 err=16 size=1048576
+splice f2 true true 4097
+= 4097 ok other=0x41
+ready f2
+= 0x51
+splicefile f2 false 1 8192 -1
+  ev f2 0x40
+= 1 ok file=69999 7dc564aecdb75b96
+read f2 65536
+  ev f2 0x104
+= 65536 ok 74e7c5072e8f39a1
+splicefile f2 false 1 70000 -1
+  ev f2 0x40
+= 1 ok file=69999 b66e2575065fd5
+drain
+= 8095 ok 6cfedda917e5c81f
+pair 0x0
+= f3 f4
+seekish f2
+= 0 err=29 0 err=29 err=9 epollable=true
+splice f4 true false 1
+= 0 err=11 other=0x0
+close f2
+= ok
+splice f4 true false 8192
+= 0 err=11 other=0x0
+readfrom f3 8192 0
+= 0 EOF
+write f3 1 92
+= 0 err=9
+open 0x3
+= err=22
+close f3
+= ok
+read f4 0
+= 0 err=9 cbf29ce484222325
+readfrom f4 65537 0
+= 0 err=32
+setsize f4 1048577
+= 0 err=1 size=1048576
+open 0x802
+= f5
+splicefile f4 true 1 65537 10
+= 1 ok file=11 c88546dc039828e5
+read f4 70000
+= 0 err=9 cbf29ce484222325
+splice f5 true false 1
+= 0 err=11 other=0x0
+splicefile f4 false 1048576 0 -1
+= 0 ok file=70000 8d688ef77133eb45
+ioctl f5 0x5401
+= 0 err=25 00000000
+pair 0x800
+= f6 f7
+read f5 4095
+= 4095 ok df7c56e1f23ab4d
+setsize f7 0
+= 4096 ok size=4096
+read f5 100
+= 100 ok f11684777042d4ed
+splicefile f5 false 100 0 -1
+= 0 ok file=70000 18abb300d453645
+close f7
+= ok
+drain
+= 0 err=11 cbf29ce484222325
+pair 0x800
+= f8 f9
+write f6 65536 140
+= 0 err=9
+pair 0x800
+= f10 f11
+pair 0x0
+= f12 f13
+drain
+= 0 err=11 cbf29ce484222325
+watch f5 0x100b
+  ev f5 0x1
+= ok
+splicefile f8 true 1 0 0
+= 0 ok file=0 cbf29ce484222325
+writeto f12 true 7
+= 7 ok e014e0606eefb337
+read f5 0
+= 0 ok cbf29ce484222325
+seekish f13
+= 0 err=29 0 err=29 err=29 epollable=true
+closeall f4,f5,f6,f8,f9,f10,f11,f12,f13
+= ok
+scenario 6 false 1048576
+open 0x2
+= f0
+write f0 70000 149
+= 70000 ok
+ready f0
+= 0x145
+splicefile f0 true 100 4095 10
+= 100 ok file=110 d0b702a9941e28e5
+pair 0x800
+= f1 f2
+close f0
+= ok
+pair 0x0
+= f3 f4
+watch f3 0x104d
+  ev f3 0x41
+= ok
+read f1 70000
+  ev f3 0x4
+= 69900 ok a2a0e18b876e74d
+watch f2 0x154
+  ev f2 0x104
+= ok
+write f4 4097 197
+  ev f3 0x41
+  ev f2 0x40
+= 4097 ok
+drain
+= 0 err=11 cbf29ce484222325
+write f1 100 101
+= 0 err=9
+readfrom f2 8192 70000
+  ev f3 0x41
+  ev f2 0x40
+= 8192 ok
+write f3 4097 46
+= 0 err=9
+read f1 1
+  ev f3 0x4
+  ev f2 0x104
+= 1 ok af64784c8602f5a0
+read f1 70000
+  ev f3 0x4
+  ev f2 0x104
+= 12288 ok dcd71fe06e7d7325
+read f4 4095
+= 0 err=9 cbf29ce484222325
+readfrom f1 65537 0
+= 0 EOF
+write f3 4097 246
+= 0 err=9
+writeto f2 true 1
+= 0 err=11 cbf29ce484222325
+write f4 65536 145
+  ev f3 0x41
+  ev f2 0x40
+= 65536 ok
+read f3 100
+  ev f3 0x4
+  ev f2 0x104
+= 100 ok 1152794e3836bb9d
+watch f4 0x211b
+  ev f4 0x100
+= ok
+write f4 4097 33
+  ev f3 0x41
+  ev f2 0x40
+  ev f4 0x1
+= 4097 ok
+open 0x3
+= err=22
+open 0x2
+  ev f3 0x1000
+  ev f3 0x1000
+= f5
+read f5 4097
+  ev f3 0x4
+  ev f2 0x104
+  ev f4 0x100
+= 4097 ok 2bda9604264ea9b8
+drain
+= 0 err=11 cbf29ce484222325
+read f1 65537
+  ev f3 0x4
+  ev f2 0x104
+  ev f4 0x100
+= 65436 ok d997c6dd36ebcd5
+open 0x1
+  ev f3 0x1000
+= f6
+write f4 65537 203
+  ev f3 0x41
+  ev f2 0x40
+  ev f4 0x1
+= 65537 ok
+splicefile f6 false 4096 100 -1
+  ev f3 0x41
+  ev f2 0x40
+  ev f4 0x1
+= 100 ok file=69900 3a56f237259934cd
+ready f4
+= 0x104
+read f4 4097
+= 0 err=9 cbf29ce484222325
+setsize f4 4096
+= 0 err=16 size=1048576
+open 0x802
+  ev f3 0x1000
+  ev f3 0x1000
+= f7
+splice f7 false true 1
+  ev f3 0x4
+  ev f2 0x104
+  ev f4 0x100
+= 1 ok other=0x41
+write f5 65537 125
+  ev f3 0x41
+  ev f2 0x40
+  ev f4 0x1
+= 65537 ok
+open 0x800
+  ev f3 0x1000
+= f8
+ioctl f5 0x541b
+= 0 ok 65000200
+write f7 70000 50
+  ev f3 0x41
+  ev f2 0x40
+  ev f4 0x1
+= 70000 ok
+seekish f1
+= 0 err=29 0 err=29 err=9 epollable=true
+writeto f8 true 4096
+= 4096 ok 4dd1000d6b62c325
+write f6 70000 104
+  ev f3 0x41
+  ev f2 0x40
+  ev f4 0x1
+= 70000 ok
+write f7 0 218
+= 0 ok
+open 0x802
+  ev f3 0x1000
+  ev f3 0x1000
+= f9
+read f1 8192
+  ev f3 0x4
+  ev f2 0x104
+  ev f4 0x100
+= 8192 ok 15b8b6f07aa36325
+pair 0x0
+  ev f3 0x1000
+  ev f3 0x1000
+= f10 f11
+pair 0x800
+  ev f3 0x1000
+  ev f3 0x1000
+= f12 f13
+splicefile f3 false 1048576 65536 -1
+  ev f3 0x41
+  ev f2 0x40
+  ev f4 0x1
+= 65536 ok file=4464 d69278cc28613b75
+close f2
+  ev f3 0x41
+  ev f4 0x11
+= ok
+splicefile f6 false 1048576 65537 -1
+  ev f3 0x41
+  ev f4 0x1
+= 65537 ok file=4463 eb03de78d15fc104
+write f5 1 69
+  ev f3 0x41
+  ev f4 0x1
+= 1 ok
+setsize f9 65536
+= 0 err=16 size=1048576
+close f5
+  ev f3 0x45
+  ev f4 0x111
+= ok
+ioctl f11 0x5401
+= 0 err=25 00000000
+read f9 8192
+  ev f3 0x4
+  ev f4 0x100
+= 8192 ok 15b8b6f07aa36325
+open 0x3
+= err=22
+write f4 4097 41
+  ev f3 0x41
+  ev f4 0x1
+= 4097 ok
+writeto f6 true 4095
+= 4095 ok bafa6bd3e4964b0c
+write f13 65537 119
+  ev f3 0x41
+  ev f4 0x1
+= 65537 ok
+splicefile f9 true 1048576 0 -1
+= 0 ok file=0 cbf29ce484222325
+splice f11 false true 70000
+  ev f3 0x4
+  ev f4 0x100
+= 8191 err=11 other=0x41
+splice f7 false false 65537
+  ev f3 0x41
+  ev f4 0x1
+= 8192 ok other=0x0
+open 0x1
+  ev f3 0x1000
+= f14
+open 0x2
+  ev f3 0x1000
+  ev f3 0x1000
+= f15
+read f15 65536
+  ev f3 0x4
+  ev f4 0x100
+= 65536 ok ea8fd69526cf5bd4
+setsize f10 1048576
+= 1048576 ok size=1048576
+read f3 4097
+  ev f3 0x4
+  ev f4 0x100
+= 4097 ok ea3ae374142c472d
+drain
+= 0 err=11 cbf29ce484222325
+watch f7 0x305c
+  ev f7 0x44
+= ok
+read f3 7
+  ev f3 0x4
+  ev f4 0x100
+  ev f7 0x4
+= 7 ok 948f7c3e7fdb08a5
+open 0x3
+= err=22
+read f3 0
+= 0 ok cbf29ce484222325
+ready f14
+= 0x104
+setsize f15 1048576
+= 1048576 ok size=1048576
+closeall f1,f3,f4,f6,f7,f8,f9,f10,f11,f12,f13,f14,f15
+= ok
+scenario 7 false 1048577
+open 0x2
+= f0
+splice f0 false true 65536
+= 0 err=11 other=0x0
+splicefile f0 false 1 65536 -1
+= 1 ok file=69999 8adb40b1e3bf64d7
+watch f0 0x205f
+  ev f0 0x45
+= ok
+open 0x1
+= f1
+writeto f1 true 100
+= 1 ok af63bd4c8601b7df
+read f1 8192
+= 0 err=9 cbf29ce484222325
+read f1 4095
+= 0 err=9 cbf29ce484222325
+read f0 1
+  ev f0 0x4
+= 1 ok af63bd4c8601b7df
+read f0 100
+= 0 err=11 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+close f1
+  ev f0 0x51
+= ok
+splice f0 false true 0
+= 0 ok other=0x0
+ioctl f0 0x541b
+= 0 ok 00000000
+setsize f0 8192
+= 8192 ok size=8192
+open 0x0
+= f2
+pair 0x800
+= f3 f4
+watch f4 0x215a
+  ev f4 0x100
+= ok
+setsize f4 0
+= 4096 ok size=4096
+write f4 7 74
+  ev f0 0x41
+  ev f4 0x40
+= 7 ok
+write f0 70000 113
+  ev f0 0x41
+  ev f4 0x40
+= 4089 err=11
+open 0x801
+= f5
+read f5 70000
+= 0 err=9 cbf29ce484222325
+setsize f0 0
+= 4096 ok size=4096
+write f4 0 246
+= 0 err=11
+ready f5
+= 0x0
+ready f3
+= 0x41
+write f0 4096 61
+= 0 err=11
+read f5 4097
+= 0 err=9 cbf29ce484222325
+read f0 8192
+  ev f0 0x4
+  ev f4 0x100
+= 4096 ok 62d93458de4818c7
+seekish f3
+= 0 err=29 0 err=29 err=9 epollable=true
+splicefile f5 false 1048576 100 -1
+  ev f0 0x41
+  ev f4 0x40
+= 100 ok file=69900 3a56f237259934cd
+read f3 1
+  ev f0 0x4
+  ev f4 0x100
+= 1 ok af63bc4c8601b62c
+write f5 4097 121
+  ev f0 0x41
+  ev f4 0x40
+= 3997 err=11
+splicefile f5 false 1048576 65536 -1
+= 0 err=11 file=70000 4a74a52020713b75
+read f4 4096
+= 0 err=9 cbf29ce484222325
+ioctl f0 0x5401
+= 0 err=25 00000000
+splice f0 true true 0
+= 0 ok other=0x0
+ready f4
+= 0x0
+pair 0x0
+= f6 f7
+splicefile f5 false 1048576 65537 10
+= 0 err=11 file=70000 15427fef20413fa5
+ioctl f7 0x5401
+= 0 err=25 00000000
+write f0 0 96
+= 0 err=11
+open 0x801
+= f8
+drain
+= 0 err=11 cbf29ce484222325
+close f2
+  ev f0 0x4
+  ev f4 0x100
+= ok
+write f3 1 14
+= 0 err=9
+read f8 4096
+= 0 err=9 cbf29ce484222325
+writeto f0 false 0
+= 0 ok cbf29ce484222325
+watch f5 0x14c
+= ok
+pair 0x0
+= f9 f10
+write f0 4095 152
+= 0 err=11
+close f6
+  ev f0 0x4
+  ev f4 0x100
+  ev f5 0x104
+= ok
+seekish f4
+= 0 err=29 0 err=29 err=29 epollable=true
+write f5 65537 237
+= 0 err=11
+read f4 4095
+= 0 err=9 cbf29ce484222325
+open 0x802
+= f11
+ioctl f11 0x5401
+= 0 err=25 00000000
+write f8 4096 206
+= 0 err=11
+close f9
+  ev f0 0x4
+  ev f4 0x100
+  ev f5 0x104
+= ok
+writeto f5 false 4097
+  ev f0 0x4
+  ev f4 0x100
+  ev f5 0x104
+= 4096 ok 9e0e6864990b2a51
+drain
+= 0 err=11 cbf29ce484222325
+ready f0
+= 0x104
+setsize f7 100
+= 4096 ok size=4096
+splice f4 true false 1
+= 0 err=11 other=0x0
+pair 0x800
+= f12 f13
+read f13 4095
+= 0 err=9 cbf29ce484222325
+open 0x1
+= f14
+open 0x801
+= f15
+close f8
+  ev f0 0x51
+  ev f4 0x50
+  ev f5 0x40
+= ok
+write f3 70000 122
+= 0 err=9
+ready f4
+= 0x104
+splicefile f3 false 1048576 4095 10
+  ev f0 0x41
+  ev f4 0x40
+  ev f5 0x40
+= 4095 ok file=70000 8d688ef77133eb45
+open 0x0
+= f16
+splice f15 true false 0
+= 0 ok other=0x0
+ready f0
+= 0x145
+pair 0x0
+= f17 f18
+open 0x801
+= f19
+closeall f0,f3,f4,f5,f7,f10,f11,f12,f13,f14,f15,f16,f17,f18,f19
+= ok
+scenario 8 false -1
+pair 0x800
+= f0 f1
+splice f0 false true 8192
+= 0 err=11 other=0x0
+ready f1
+= 0x104
+write f0 65536 134
+= 0 err=9
+splicefile f0 false 100 65537 -1
+= 100 ok file=69900 d85ba27f284a0805
+open 0x802
+= f2
+read f0 4097
+= 100 ok 77e19fa6f683945
+read f1 0
+= 0 err=9 cbf29ce484222325
+write f0 65537 222
+= 0 err=9
+splicefile f1 false 4096 100 10
+= 100 ok file=70000 f35f1ab8d835abe5
+write f2 4096 11
+= 0 err=11
+splicefile f2 true 100 0 0
+= 0 ok file=0 cbf29ce484222325
+ioctl f2 0x541b
+= 0 ok 64000000
+read f2 65536
+= 100 ok 5731a2a8dc8e5671
+read f0 1
+= 0 err=11 cbf29ce484222325
+open 0x802
+= f3
+read f1 1
+= 0 err=9 cbf29ce484222325
+read f1 4095
+= 0 err=9 cbf29ce484222325
+write f0 8192 178
+= 0 err=9
+writeto f1 false 65536
+= 0 err=11 cbf29ce484222325
+ready f2
+= 0x104
+read f1 4095
+= 0 err=9 cbf29ce484222325
+read f1 1
+= 0 err=9 cbf29ce484222325
+write f2 0 173
+= 0 ok
+close f1
+= ok
+ioctl f2 0x5401
+= 0 err=25 00000000
+splice f0 false false 1
+= 0 err=11 other=0x0
+read f0 4095
+= 0 err=11 cbf29ce484222325
+read f2 100
+= 0 err=11 cbf29ce484222325
+writeto f2 true 0
+= 0 ok cbf29ce484222325
+write f3 100 56
+= 100 ok
+open 0x801
+= f4
+splice f2 false true 4097
+= 100 ok other=0x41
+ready f3
+= 0x104
+setsize f4 1048576
+= 1048576 ok size=1048576
+read f0 65536
+= 0 err=11 cbf29ce484222325
+open 0x800
+= f5
+seekish f3
+= 0 err=29 0 err=29 err=29 epollable=true
+read f0 65536
+= 0 err=11 cbf29ce484222325
+write f0 4097 127
+= 0 err=9
+readfrom f3 70000 5
+= 5 ok
+read f2 4096
+= 5 ok 443ac335fae03c52
+watch f5 0x3006
+= ok
+splicefile f0 true 100 4097 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+seekish f3
+= 0 err=29 0 err=29 err=29 epollable=true
+close f2
+  ev f5 0x4
+= ok
+watch f3 0x2042
+= ok
+close f3
+  ev f5 0x4
+= ok
+splicefile f5 true 100 4097 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+splicefile f5 true 100 1 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+ready f5
+= 0x0
+ready f0
+= 0x0
+read f4 100
+= 0 err=9 cbf29ce484222325
+read f5 65537
+= 0 err=11 cbf29ce484222325
+read f0 1
+= 0 err=11 cbf29ce484222325
+splicefile f4 false 1 65537 10
+= 1 ok file=70000 208d13d7f29c7a75
+splicefile f5 true 1048576 100 -1
+  ev f5 0x4
+= 1 ok file=1 af64014c86022b6b
+pair 0x0
+  ev f5 0x1000
+  ev f5 0x1000
+= f6 f7
+writeto f5 false 100
+= 0 err=11 cbf29ce484222325
+drain
+= 100 ok 131e998b9e8b9105
+write f0 4096 219
+= 0 err=9
+write f5 4096 52
+= 0 err=9
+read f0 100
+= 0 err=11 cbf29ce484222325
+writeto f7 false 4095
+= 0 err=11 cbf29ce484222325
+ready f5
+= 0x0
+writeto f0 true 8192
+= 0 err=11 cbf29ce484222325
+setsize f6 4096
+= 4096 ok size=4096
+read f7 65537
+= 0 err=9 cbf29ce484222325
+close f7
+= ok
+splice f6 true true 4096
+= 0 err=11 other=0x0
+seekish f5
+= 0 err=29 0 err=29 err=9 epollable=true
+setsize f4 4096
+= 4096 ok size=4096
+writeto f4 false 65537
+= 0 err=11 cbf29ce484222325
+read f6 4097
+= 0 err=11 cbf29ce484222325
+write f0 65537 156
+= 0 err=9
+read f6 70000
+= 0 err=11 cbf29ce484222325
+read f0 7
+= 0 err=11 cbf29ce484222325
+read f4 8192
+= 0 err=9 cbf29ce484222325
+splicefile f0 true 1048576 100 -1
+= 0 err=11 file=0 cbf29ce484222325
+ioctl f6 0x5401
+= 0 err=25 00000000
+closeall f0,f4,f5,f6
+= ok
+scenario 9 false 1048576
+pair 0x800
+= f0 f1
+watch f0 0x1009
+= ok
+watch f1 0x2052
+= ok
+seekish f0
+= 0 err=29 0 err=29 err=9 epollable=true
+write f1 65537 210
+  ev f0 0x1
+  ev f1 0x40
+= 65537 ok
+read f0 4095
+= 4095 ok bafa6bd3e4964b0c
+splice f0 true false 65536
+= 0 err=11 other=0x0
+splice f0 false false 65537
+= 0 err=11 other=0x0
+close f1
+  ev f0 0x1
+= ok
+open 0x802
+  ev f0 0x1000
+  ev f0 0x1000
+= f2
+setsize f2 -1
+= 0 err=22 size=1048576
+splicefile f2 true 4096 4095 -1
+= 4095 ok file=4095 dc65aef2ce364b03
+open 0x3
+= err=22
+write f2 8192 78
+  ev f0 0x1
+= 8192 ok
+ready f2
+= 0x145
+setsize f0 0
+= 0 err=16 size=1048576
+splicefile f2 false 4096 70000 -1
+  ev f0 0x1
+= 4096 ok file=65904 a6e72eec95786be5
+read f0 4096
+= 4096 ok 9bb9348ec0105325
+write f0 65536 28
+= 0 err=9
+open 0x3
+= err=22
+read f2 0
+= 0 ok cbf29ce484222325
+splice f0 false true 65536
+= 8192 err=11 other=0x41
+seekish f0
+= 0 err=29 0 err=29 err=9 epollable=true
+splicefile f0 true 4096 4097 -1
+= 4096 ok file=4096 9bb9348ec0105325
+writeto f2 false 4097
+= 4097 ok ac082f905bbe8753
+splicefile f0 true 1 70000 -1
+= 1 ok file=1 af64864c86030d6a
+splice f2 true true 65537
+= 0 err=11 other=0x41
+close f2
+  ev f0 0x1
+= ok
+open 0x800
+  ev f0 0x1000
+= f3
+write f0 65537 155
+= 0 err=9
+open 0x1
+  ev f0 0x1000
+= f4
+splicefile f3 false 4096 65536 10
+  ev f0 0x1
+= 4096 ok file=70000 8d688ef77133eb45
+ready f4
+= 0x104
+open 0x2
+  ev f0 0x1000
+  ev f0 0x1000
+= f5
+splicefile f0 false 1048576 1 0
+  ev f0 0x1
+= 1 ok file=70000 18abb300d453645
+write f5 7 53
+  ev f0 0x1
+= 7 ok
+open 0x1
+  ev f0 0x1000
+= f6
+pair 0x800
+  ev f0 0x1000
+  ev f0 0x1000
+= f7 f8
+splicefile f6 false 100 65536 -1
+  ev f0 0x1
+= 100 ok file=69900 b5b519223c7a7be9
+close f5
+  ev f0 0x1
+= ok
+ready f6
+= 0x104
+read f4 7
+= 0 err=9 cbf29ce484222325
+ioctl f7 0x5401
+= 0 err=25 00000000
+splicefile f0 false 1 70000 -1
+  ev f0 0x1
+= 1 ok file=69999 b924c1768c15c2e0
+read f3 65536
+= 53358 ok 244ab493422f1a03
+drain
+= 8192 ok 627782a787fe8325
+close f7
+= ok
+writeto f3 false 4097
+= 0 err=11 cbf29ce484222325
+pair 0x800
+  ev f0 0x1000
+  ev f0 0x1000
+= f9 f10
+ready f10
+= 0x104
+setsize f3 1048577
+= 0 err=1 size=1048576
+splicefile f4 true 100 100 -1
+= 0 err=11 file=0 cbf29ce484222325
+write f10 65537 255
+  ev f0 0x1
+= 65537 ok
+read f10 65537
+= 0 err=9 cbf29ce484222325
+watch f6 0x104e
+  ev f6 0x4
+= ok
+open 0x801
+  ev f0 0x1000
+  ev f6 0x1000
+= f11
+read f4 8192
+= 0 err=9 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+pair 0x0
+  ev f0 0x1000
+  ev f6 0x1000
+  ev f0 0x1000
+  ev f6 0x1000
+= f12 f13
+watch f11 0x214e
+  ev f11 0x104
+= ok
+splice f12 false true 0
+= 0 ok other=0x0
+splice f12 true true 65536
+= 8192 err=11 other=0x41
+splicefile f11 true 1048576 1 10
+  ev f6 0x4
+  ev f11 0x104
+= 1 ok file=11 c885b1dc0398deb6
+open 0x0
+  ev f0 0x1000
+  ev f6 0x1000
+= f14
+splice f13 false false 100
+  ev f0 0x1
+  ev f6 0x40
+  ev f11 0x40
+= 100 ok other=0x41
+write f12 65536 252
+= 0 err=9
+ioctl f8 0x5401
+= 0 err=25 00000000
+drain
+= 8092 ok f91e12957cafdfe9
+open 0x801
+  ev f0 0x1000
+  ev f6 0x1000
+= f15
+write f13 8192 42
+  ev f0 0x1
+  ev f6 0x40
+  ev f11 0x40
+= 8192 ok
+close f15
+  ev f0 0x1
+  ev f6 0x40
+  ev f11 0x40
+= ok
+pair 0x800
+  ev f0 0x1000
+  ev f6 0x1000
+  ev f0 0x1000
+  ev f6 0x1000
+= f16 f17
+readfrom f14 8192 5
+  ev f0 0x1
+  ev f6 0x40
+  ev f11 0x40
+= 5 ok
+ready f13
+= 0x104
+ready f11
+= 0x104
+write f12 8192 91
+= 0 err=9
+read f11 70000
+= 0 err=9 cbf29ce484222325
+watch f10 0x1008
+= ok
+write f0 4096 203
+= 0 err=9
+read f4 65536
+= 0 err=9 cbf29ce484222325
+closeall f0,f3,f4,f6,f8,f9,f10,f11,f12,f13,f14,f16,f17
+= ok
+scenario 10 false 1048576
+open 0x2
+= f0
+write f0 0 55
+= 0 ok
+watch f0 0x3151
+  ev f0 0x100
+= ok
+ioctl f0 0x541b
+= 0 ok 00000000
+drain
+= 0 err=11 cbf29ce484222325
+close f0
+= ok
+pair 0x0
+= f1 f2
+read f2 7
+= 0 err=9 cbf29ce484222325
+seekish f1
+= 0 err=29 0 err=29 err=9 epollable=true
+drain
+= 0 err=11 cbf29ce484222325
+ioctl f2 0x541b
+= 0 ok 00000000
+write f2 0 254
+= 0 ok
+seekish f2
+= 0 err=29 0 err=29 err=29 epollable=true
+read f1 4095
+= 0 err=11 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+watch f1 0x300f
+= ok
+read f1 65536
+= 0 err=11 cbf29ce484222325
+read f2 7
+= 0 err=9 cbf29ce484222325
+open 0x2
+  ev f1 0x1000
+  ev f1 0x1000
+= f3
+write f1 4095 195
+= 0 err=9
+splice f3 true false 100
+= 0 err=11 other=0x0
+open 0x3
+= err=22
+read f3 65537
+= 0 err=11 cbf29ce484222325
+open 0x1
+  ev f1 0x1000
+= f4
+write f4 4095 32
+  ev f1 0x1
+= 4095 ok
+splice f3 true true 0
+= 0 ok other=0x0
+readfrom f4 4095 100
+  ev f1 0x1
+= 100 ok
+open 0x801
+  ev f1 0x1000
+= f5
+read f4 65536
+= 0 err=9 cbf29ce484222325
+setsize f2 4096
+= 0 err=16 size=1048576
+write f1 4097 189
+= 0 err=9
+ioctl f3 0x5401
+= 0 err=25 00000000
+write f1 65537 100
+= 0 err=9
+write f2 1 70
+  ev f1 0x1
+= 1 ok
+ready f3
+= 0x145
+watch f4 0x315d
+  ev f4 0x104
+= ok
+read f5 70000
+= 0 err=9 cbf29ce484222325
+pair 0x0
+  ev f1 0x1000
+  ev f4 0x1000
+  ev f1 0x1000
+  ev f4 0x1000
+= f6 f7
+splice f6 false true 4096
+  ev f1 0x4
+  ev f4 0x104
+= 4096 ok other=0x41
+splice f1 false true 65537
+  ev f1 0x4
+  ev f4 0x104
+= 100 ok other=0x41
+splice f3 true true 4096
+= 0 err=11 other=0x41
+ready f3
+= 0x104
+drain
+= 4196 ok 2a11b3e1ae4a23c8
+write f5 8192 4
+  ev f1 0x1
+  ev f4 0x41
+= 8192 ok
+splicefile f1 false 1 100 0
+  ev f1 0x1
+  ev f4 0x41
+= 1 ok file=70000 f325545874fb865
+readfrom f6 100 70000
+  ev f1 0x1
+  ev f4 0x41
+= 100 ok
+splicefile f7 false 1 4097 -1
+  ev f1 0x1
+  ev f4 0x41
+= 1 ok file=69999 7dc564aecdb75b96
+open 0x800
+  ev f1 0x1000
+  ev f4 0x1000
+= f8
+pair 0x0
+  ev f1 0x1000
+  ev f4 0x1000
+  ev f1 0x1000
+  ev f4 0x1000
+= f9 f10
+setsize f9 1048577
+= 0 err=1 size=1048576
+splice f4 true false 0
+= 0 ok other=0x0
+read f2 7
+= 0 err=9 cbf29ce484222325
+watch f3 0x2016
+  ev f3 0x4
+= ok
+splicefile f8 true 1048576 4095 0
+  ev f1 0x4
+  ev f4 0x104
+  ev f3 0x4
+= 4095 ok file=4095 ae406f99abf57b3a
+open 0x1
+  ev f1 0x1000
+  ev f4 0x1000
+= f11
+open 0x802
+  ev f1 0x1000
+  ev f4 0x1000
+  ev f1 0x1000
+  ev f4 0x1000
+= f12
+ready f5
+= 0x104
+write f1 8192 97
+= 0 err=9
+write f8 4097 77
+= 0 err=9
+open 0x1
+  ev f1 0x1000
+  ev f4 0x1000
+= f13
+ready f3
+= 0x145
+open 0x801
+  ev f1 0x1000
+  ev f4 0x1000
+= f14
+read f6 65536
+  ev f1 0x4
+  ev f4 0x104
+  ev f3 0x4
+= 4199 ok 8f8465620c9a93cb
+setsize f4 -1
+= 0 err=22 size=1048576
+open 0x0
+  ev f1 0x1000
+  ev f4 0x1000
+= f15
+read f10 65536
+= 0 err=9 cbf29ce484222325
+write f4 65536 184
+  ev f1 0x1
+  ev f4 0x41
+= 65536 ok
+drain
+= 0 err=11 cbf29ce484222325
+readfrom f7 0 5
+= 0 ok
+read f8 1
+  ev f1 0x4
+  ev f4 0x104
+  ev f3 0x4
+= 1 ok af64354c860283c7
+setsize f7 8192
+= 0 err=16 size=1048576
+seekish f4
+= 0 err=29 0 err=29 err=29 epollable=true
+drain
+= 0 err=11 cbf29ce484222325
+close f12
+  ev f1 0x5
+  ev f4 0x155
+  ev f3 0x14
+= ok
+seekish f6
+= 0 err=29 0 err=29 err=9 epollable=true
+close f9
+  ev f1 0x4
+  ev f4 0x104
+  ev f3 0x4
+= ok
+write f11 65537 255
+  ev f1 0x1
+  ev f4 0x41
+= 65537 ok
+splice f3 false false 65536
+= 0 err=11 other=0x0
+ready f5
+= 0x104
+closeall f1,f2,f3,f4,f5,f6,f7,f8,f10,f11,f13,f14,f15
+= ok
+scenario 11 false 65536
+open 0x2
+= f0
+ioctl f0 0x541b
+= 0 ok 00000000
+splicefile f0 false 100 65536 -1
+= 100 ok file=69900 d85ba27f284a0805
+write f0 1 178
+= 1 ok
+setsize f0 4096
+= 4096 ok size=4096
+read f0 100
+= 100 ok 77e19fa6f683945
+write f0 70000 188
+= 4095 err=11
+writeto f0 false 8192
+= 4096 ok cec7066a18603322
+ready f0
+= 0x104
+ioctl f0 0x541b
+= 0 ok 00000000
+write f0 65536 170
+= 4096 err=11
+setsize f0 1048576
+= 1048576 ok size=1048576
+splicefile f0 true 4096 8192 -1
+= 4096 ok file=4096 f9b63eb08e21c325
+ready f0
+= 0x104
+write f0 65537 114
+= 65537 ok
+close f0
+= ok
+open 0x802
+= f1
+ready f1
+= 0x145
+ready f1
+= 0x145
+write f1 70000 63
+= 70000 ok
+ready f1
+= 0x145
+read f1 65536
+= 65536 ok 8638bd7d906a2325
+ready f1
+= 0x145
+readfrom f1 1 100
+= 1 ok
+ioctl f1 0x5401
+= 0 err=25 00000000
+open 0x2
+= f2
+watch f2 0x2044
+  ev f2 0x44
+= ok
+setsize f2 -1
+= 0 err=22 size=1048576
+open 0x1
+= f3
+setsize f2 0
+= 0 err=16 size=1048576
+seekish f1
+= 0 err=29 0 err=29 err=29 epollable=true
+drain
+= 0 err=11 cbf29ce484222325
+write f1 4097 231
+  ev f2 0x40
+= 4097 ok
+ready f1
+= 0x145
+splicefile f2 false 1048576 7 -1
+  ev f2 0x40
+= 7 ok file=69993 912c5e27dd0a963a
+splicefile f2 false 1048576 8192 -1
+  ev f2 0x40
+= 8192 ok file=61808 32316e164486ffa5
+read f1 65536
+  ev f2 0x4
+= 65536 ok d22783e040b2236f
+write f3 4097 201
+  ev f2 0x40
+= 4097 ok
+ready f2
+= 0x145
+pair 0x0
+= f4 f5
+drain
+= 0 err=11 cbf29ce484222325
+ioctl f2 0x5401
+= 0 err=25 00000000
+ioctl f5 0x541b
+= 0 ok 7b510000
+ready f4
+= 0x41
+write f5 65537 198
+  ev f2 0x40
+= 65537 ok
+ioctl f4 0x541b
+= 0 ok 7c510100
+close f2
+= ok
+write f5 4096 113
+= 4096 ok
+splicefile f1 false 4096 4095 -1
+= 4095 ok file=65905 7465d9c67695cb58
+watch f3 0x111e
+  ev f3 0x104
+= ok
+ioctl f1 0x541b
+= 0 ok 7b710100
+open 0x802
+  ev f3 0x1000
+  ev f3 0x1000
+= f6
+read f5 65536
+= 0 err=9 cbf29ce484222325
+write f1 7 118
+= 7 ok
+write f3 0 37
+= 0 ok
+splicefile f4 false 100 65536 -1
+= 100 ok file=69900 d97760bbaeb6508d
+splicefile f6 true 1 65536 0
+  ev f3 0x104
+= 1 ok file=1 af63b54c8601aa47
+close f1
+  ev f3 0x114
+= ok
+setsize f3 4096
+= 0 err=16 size=1048576
+open 0x802
+  ev f3 0x1000
+  ev f3 0x1000
+= f7
+setsize f4 1048576
+= 1048576 ok size=1048576
+splicefile f5 true 1 7 -1
+  ev f3 0x104
+= 1 ok file=1 af63b24c8601a52e
+writeto f5 false 100
+  ev f3 0x104
+= 100 ok 60333515ccdaf439
+pair 0x0
+  ev f3 0x1000
+  ev f3 0x1000
+= f8 f9
+pair 0x800
+  ev f3 0x1000
+  ev f3 0x1000
+= f10 f11
+read f5 7
+= 0 err=9 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+read f3 0
+= 0 err=9 cbf29ce484222325
+watch f7 0x2017
+  ev f7 0x5
+= ok
+write f5 7 202
+  ev f7 0x1
+= 7 ok
+setsize f4 1048577
+= 0 err=1 size=1048576
+write f5 65536 167
+  ev f7 0x1
+= 65536 ok
+write f5 65537 12
+  ev f7 0x1
+= 65537 ok
+close f6
+  ev f3 0x114
+  ev f7 0x15
+= ok
+splicefile f10 true 4096 0 -1
+= 0 ok file=0 cbf29ce484222325
+ready f8
+= 0x41
+open 0x800
+  ev f3 0x1000
+= f12
+writeto f3 false 4095
+  ev f3 0x104
+  ev f7 0x4
+= 4095 ok 9c08a52048246b3c
+watch f10 0x215f
+  ev f10 0x41
+= ok
+write f5 65536 253
+  ev f7 0x1
+  ev f10 0x41
+= 65536 ok
+closeall f3,f4,f5,f7,f8,f9,f10,f11,f12
+= ok
+scenario 12 false 1048577
+pair 0x0
+= f0 f1
+ready f0
+= 0x0
+splice f0 true false 100
+= 0 err=11 other=0x0
+open 0x3
+= err=22
+setsize f0 65536
+= 65536 ok size=65536
+read f0 7
+= 0 err=11 cbf29ce484222325
+ioctl f1 0x5401
+= 0 err=25 00000000
+write f1 4097 232
+= 4097 ok
+read f1 4096
+= 0 err=9 cbf29ce484222325
+read f1 70000
+= 0 err=9 cbf29ce484222325
+readfrom f1 65536 0
+= 0 EOF
+pair 0x0
+= f2 f3
+read f1 65537
+= 0 err=9 cbf29ce484222325
+close f0
+= ok
+pair 0x0
+= f4 f5
+setsize f2 8192
+= 8192 ok size=8192
+close f5
+= ok
+write f2 4097 17
+= 0 err=9
+read f1 70000
+= 0 err=9 cbf29ce484222325
+write f1 7 121
+= 7 ok
+setsize f2 1048576
+= 1048576 ok size=1048576
+write f2 0 49
+= 0 err=9
+read f4 8192
+= 4104 ok b6dac06b57a25cef
+splice f2 true true 4096
+= 0 err=11 other=0x0
+writeto f4 false 65537
+= 0 err=11 cbf29ce484222325
+write f1 4097 231
+= 4097 ok
+write f1 100 192
+= 100 ok
+splicefile f1 false 1 4096 -1
+= 1 ok file=69999 8adb40b1e3bf64d7
+watch f2 0x300d
+  ev f2 0x1
+= ok
+watch f3 0x1015
+  ev f3 0x4
+= ok
+open 0x0
+  ev f2 0x1000
+  ev f3 0x1000
+= f6
+read f3 70000
+= 0 err=9 cbf29ce484222325
+splicefile f3 false 1 4097 -1
+  ev f2 0x1
+  ev f3 0x1
+= 1 ok file=69999 7dc564aecdb75b96
+write f2 0 15
+= 0 err=9
+read f6 4096
+  ev f2 0x4
+  ev f3 0x4
+= 4096 ok 72b5a7e4b1706325
+readfrom f4 4096 70000
+  ev f2 0x1
+  ev f3 0x1
+= 4096 ok
+close f6
+  ev f2 0x4
+  ev f3 0x4
+= ok
+splicefile f1 true 4096 0 10
+= 0 ok file=10 69d307cc20f6ef8d
+open 0x2
+  ev f2 0x1000
+  ev f3 0x1000
+  ev f2 0x1000
+  ev f3 0x1000
+= f7
+pair 0x0
+  ev f2 0x1000
+  ev f3 0x1000
+  ev f2 0x1000
+  ev f3 0x1000
+= f8 f9
+watch f7 0x314a
+  ev f7 0x140
+= ok
+pair 0x0
+  ev f2 0x1000
+  ev f3 0x1000
+  ev f7 0x1000
+  ev f2 0x1000
+  ev f3 0x1000
+  ev f7 0x1000
+= f10 f11
+read f10 4096
+  ev f2 0x4
+  ev f3 0x4
+  ev f7 0x100
+= 4096 ok c049c7ef909d37ea
+close f7
+  ev f2 0x5
+  ev f3 0x15
+= ok
+ioctl f10 0x5401
+= 0 err=25 00000000
+splice f1 true false 65536
+= 0 err=11 other=0x0
+write f11 7 82
+  ev f2 0x1
+  ev f3 0x1
+= 7 ok
+splicefile f10 false 1048576 0 -1
+= 0 ok file=70000 15427fef20413fa5
+write f3 70000 81
+  ev f2 0x1
+  ev f3 0x1
+= 70000 ok
+splice f11 true false 4096
+= 0 err=11 other=0x0
+splice f10 false true 65536
+  ev f2 0x4
+  ev f3 0x4
+= 8192 err=11 other=0x41
+ioctl f4 0x5401
+= 0 err=25 00000000
+writeto f9 true 1
+= 1 ok af64024c86022d1e
+ioctl f10 0x5401
+= 0 err=25 00000000
+setsize f1 1048576
+= 1048576 ok size=1048576
+splice f1 true false 65537
+  ev f2 0x1
+  ev f3 0x1
+= 8192 ok other=0x41
+watch f9 0x101c
+  ev f9 0x4
+= ok
+write f10 7 228
+= 0 err=9
+pair 0x800
+  ev f2 0x1000
+  ev f3 0x1000
+  ev f9 0x1000
+  ev f2 0x1000
+  ev f3 0x1000
+  ev f9 0x1000
+= f12 f13
+read f2 65537
+  ev f2 0x4
+  ev f3 0x4
+  ev f9 0x4
+= 65537 ok e4b5a20b2b7a9595
+close f13
+  ev f2 0x1
+  ev f3 0x11
+  ev f9 0x10
+= ok
+write f10 4096 98
+= 0 err=9
+close f9
+  ev f2 0x1
+  ev f3 0x11
+= ok
+pair 0x800
+  ev f2 0x1000
+  ev f3 0x1000
+  ev f2 0x1000
+  ev f3 0x1000
+= f14 f15
+open 0x2
+  ev f2 0x1000
+  ev f3 0x1000
+  ev f2 0x1000
+  ev f3 0x1000
+= f16
+write f16 7 194
+  ev f2 0x1
+  ev f3 0x1
+= 7 ok
+open 0x800
+  ev f2 0x1000
+  ev f3 0x1000
+= f17
+splicefile f10 false 4096 65536 -1
+  ev f2 0x1
+  ev f3 0x1
+= 4096 ok file=65904 b69775e11160bb45
+drain
+= 8192 ok 3bda465aef95de1e
+ioctl f11 0x5401
+= 0 err=25 00000000
+setsize f2 100
+= 0 err=16 size=1048576
+read f14 70000
+  ev f2 0x4
+  ev f3 0x4
+= 8676 ok 5bdfd889460ddf7e
+read f3 0
+= 0 err=9 cbf29ce484222325
+read f4 8192
+= 0 err=11 cbf29ce484222325
+write f11 65537 102
+  ev f2 0x1
+  ev f3 0x1
+= 65537 ok
+splice f3 true false 70000
+= 0 err=11 other=0x0
+splice f2 false true 100
+  ev f2 0x4
+  ev f3 0x4
+= 100 ok other=0x41
+writeto f4 false 7
+  ev f2 0x4
+  ev f3 0x4
+= 7 ok 3d8d9ea4e7b2afac
+drain
+= 100 ok 1373e5fa769956f9
+pair 0x800
+  ev f2 0x1000
+  ev f3 0x1000
+  ev f2 0x1000
+  ev f3 0x1000
+= f18 f19
+closeall f1,f2,f3,f4,f8,f10,f11,f12,f14,f15,f16,f17,f18,f19
+= ok
+scenario 13 true 8192
+pair 0x800
+= f0 f1
+open 0x2
+= f2
+splice f0 false true 65537
+= 0 err=11 other=0x0
+watch f1 0x3001
+= ok
+open 0x800
+  ev f1 0x1000
+= f3
+writeto f0 true 65537
+= 0 err=11 cbf29ce484222325
+writeto f0 true 0
+= 0 ok cbf29ce484222325
+write f0 100 114
+= 0 err=9
+splice f3 true false 65537
+= 0 err=11 other=0x0
+open 0x2
+  ev f1 0x1000
+  ev f1 0x1000
+= f4
+write f3 4097 201
+= 0 err=9
+write f3 70000 215
+= 0 err=9
+setsize f4 -1
+= 0 err=22 size=8192
+drain
+= 0 err=11 cbf29ce484222325
+read f1 4096
+= 0 err=9 cbf29ce484222325
+open 0x0
+  ev f1 0x1000
+= f5
+open 0x800
+  ev f1 0x1000
+= f6
+setsize f1 0
+= 4096 ok size=4096
+setsize f2 0
+= 4096 ok size=4096
+splice f6 true true 4097
+= 0 err=11 other=0x0
+read f5 65537
+= 0 err=11 cbf29ce484222325
+ready f4
+= 0x104
+readfrom f1 65536 70000
+  ev f1 0x1
+= 4096 err=11
+read f0 1
+= 1 ok af63be4c8601b992
+splicefile f5 false 100 4095 -1
+= 0 err=11 file=70000 f325545874fb865
+writeto f2 true 0
+= 0 ok cbf29ce484222325
+read f6 65536
+= 4095 ok ef5520855f0e4bc4
+read f4 65536
+= 0 err=11 cbf29ce484222325
+close f5
+= ok
+read f2 65537
+= 0 err=11 cbf29ce484222325
+splice f4 true true 0
+= 0 ok other=0x0
+read f4 7
+= 0 err=11 cbf29ce484222325
+splice f3 true false 1
+= 0 err=11 other=0x0
+splicefile f2 true 1 0 -1
+= 0 err=11 file=0 cbf29ce484222325
+ready f2
+= 0x104
+pair 0x0
+  ev f1 0x1000
+  ev f1 0x1000
+= f7 f8
+open 0x3
+= err=22
+close f4
+  ev f1 0x1
+= ok
+seekish f8
+= 0 err=29 0 err=29 err=29 epollable=true
+write f2 7 205
+  ev f1 0x1
+= 7 ok
+watch f3 0x156
+  ev f3 0x40
+= ok
+drain
+= 0 err=11 cbf29ce484222325
+open 0x3
+= err=22
+read f8 4095
+= 0 err=9 cbf29ce484222325
+write f6 4097 50
+= 0 err=9
+drain
+= 0 err=11 cbf29ce484222325
+write f7 7 112
+= 0 err=9
+read f8 7
+= 0 err=9 cbf29ce484222325
+splicefile f8 false 1048576 70000 10
+  ev f1 0x1
+  ev f3 0x40
+= 4089 err=11 file=70000 4a74a52020713b75
+drain
+= 0 err=11 cbf29ce484222325
+write f2 4097 153
+= 0 err=11
+read f0 70000
+  ev f3 0x104
+= 4096 ok 5e85c9a59a99573b
+open 0x1
+  ev f1 0x1000
+= f9
+pair 0x0
+  ev f1 0x1000
+  ev f1 0x1000
+= f10 f11
+read f2 8192
+= 0 err=11 cbf29ce484222325
+open 0x3
+= err=22
+ready f8
+= 0x104
+write f3 65536 104
+= 0 err=9
+splice f1 false true 0
+= 0 ok other=0x0
+readfrom f6 8192 70000
+  ev f1 0x1
+  ev f3 0x40
+= 4096 err=11
+write f3 100 171
+= 0 err=9
+writeto f7 true 65537
+= 4096 ok e3db629899874325
+close f3
+= ok
+write f10 4096 231
+= 0 err=9
+close f0
+= ok
+setsize f10 1048576
+= 1048576 ok size=1048576
+open 0x802
+  ev f1 0x1000
+  ev f1 0x1000
+= f12
+seekish f8
+= 0 err=29 0 err=29 err=29 epollable=true
+splice f8 false true 8192
+= 4096 ok other=0x41
+writeto f9 true 65537
+= 0 err=11 cbf29ce484222325
+close f2
+  ev f1 0x1
+= ok
+write f11 0 231
+= 0 ok
+drain
+= 4096 ok e3db629899874325
+drain
+= 0 err=11 cbf29ce484222325
+readfrom f9 70000 100
+  ev f1 0x1
+= 100 ok
+ioctl f1 0x5401
+= 0 err=25 00000000
+readfrom f12 0 100
+= 0 ok
+close f10
+= ok
+writeto f1 false 7
+= 7 ok 9c6063da7c6cae43
+splice f12 false true 65536
+= 93 ok other=0x41
+closeall f1,f6,f7,f8,f9,f11,f12
+= ok
+scenario 14 true -1
+open 0x2
+= f0
+splicefile f0 true 1048576 4095 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+ready f0
+= 0x104
+splicefile f0 true 4096 8192 0
+= 0 err=11 file=0 cbf29ce484222325
+splicefile f0 true 1 7 -1
+= 0 err=11 file=0 cbf29ce484222325
+close f0
+= ok
+open 0x1
+= err=4
+open 0x0
+= err=4
+pair 0x0
+= f1 f2
+write f1 7 214
+= 0 err=9
+splicefile f2 true 100 70000 -1
+= 0 err=11 file=0 cbf29ce484222325
+ioctl f1 0x5401
+= 0 err=25 00000000
+read f1 4097
+= 0 err=11 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+read f1 4095
+= 0 err=11 cbf29ce484222325
+seekish f2
+= 0 err=29 0 err=29 err=29 epollable=true
+splice f2 false true 4096
+= 0 err=11 other=0x0
+read f2 4097
+= 0 err=9 cbf29ce484222325
+ready f1
+= 0x0
+setsize f2 -1
+= 0 err=22 size=4096
+read f1 65536
+= 0 err=11 cbf29ce484222325
+close f2
+= ok
+watch f1 0x2016
+  ev f1 0x10
+= ok
+open 0x800
+= f3
+write f1 4097 41
+= 0 err=9
+writeto f1 false 7
+= 0 EOF cbf29ce484222325
+close f1
+= ok
+seekish f3
+= 0 err=29 0 err=29 err=9 epollable=true
+ready f3
+= 0x0
+ioctl f3 0x541b
+= 0 ok 00000000
+pair 0x0
+= f4 f5
+pair 0x800
+= f6 f7
+ready f6
+= 0x0
+write f6 4095 144
+= 0 err=9
+readfrom f3 8192 0
+= 0 EOF
+open 0x801
+= f8
+read f7 4096
+= 0 err=9 cbf29ce484222325
+open 0x2
+= f9
+read f5 7
+= 0 err=9 cbf29ce484222325
+ready f9
+= 0x104
+ready f8
+= 0x104
+pair 0x800
+= f10 f11
+read f5 100
+= 0 err=9 cbf29ce484222325
+write f10 70000 216
+= 0 err=9
+splice f5 false true 65537
+= 0 err=11 other=0x0
+pair 0x800
+= f12 f13
+read f8 4095
+= 0 err=9 cbf29ce484222325
+write f8 4096 129
+= 4096 ok
+write f8 8192 68
+= 0 err=11
+open 0x802
+= f14
+splice f8 true false 8192
+= 0 err=11 other=0x0
+watch f13 0x1106
+= ok
+read f10 8192
+  ev f13 0x104
+= 4096 ok 16405519aaaf6325
+ready f5
+= 0x104
+pair 0x0
+  ev f13 0x1000
+  ev f13 0x1000
+= f15 f16
+write f12 100 33
+= 0 err=9
+write f15 0 0
+= 0 err=9
+read f16 65537
+= 0 err=9 cbf29ce484222325
+read f8 4097
+= 0 err=9 cbf29ce484222325
+write f9 1 97
+= 1 ok
+close f12
+  ev f13 0x104
+= ok
+ready f14
+= 0x145
+open 0x800
+  ev f13 0x1000
+= f17
+splicefile f16 true 1 100 -1
+  ev f13 0x104
+= 1 ok file=1 af63dc4c8601ec8c
+ioctl f15 0x5401
+= 0 err=25 00000000
+close f3
+  ev f13 0x104
+= ok
+splice f10 false true 8192
+= 0 err=11 other=0x0
+read f7 65537
+= 0 err=9 cbf29ce484222325
+splice f10 true false 65536
+= 0 err=11 other=0x0
+write f15 4096 215
+= 0 err=9
+splice f17 true true 0
+= 0 ok other=0x0
+splicefile f13 true 4096 70000 -1
+= 0 err=11 file=0 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+read f17 0
+= 0 ok cbf29ce484222325
+open 0x1
+  ev f13 0x1000
+= f18
+write f16 4095 249
+= 4095 ok
+drain
+= 0 err=11 cbf29ce484222325
+setsize f17 0
+= 4096 ok size=4096
+read f13 4095
+= 0 err=9 cbf29ce484222325
+read f6 8192
+  ev f13 0x104
+= 4095 ok 4e16f0a6d2084b35
+closeall f4,f5,f6,f7,f8,f9,f10,f11,f13,f14,f15,f16,f17,f18
+= ok
+scenario 15 true -1
+open 0x0
+= err=4
+pair 0x800
+= f0 f1
+write f1 4095 112
+= 4095 ok
+watch f1 0x2156
+  ev f1 0x104
+= ok
+seekish f1
+= 0 err=29 0 err=29 err=29 epollable=true
+splice f0 true false 100
+= 0 err=11 other=0x0
+pair 0x0
+= f2 f3
+close f1
+= ok
+splicefile f0 false 1048576 0 0
+= 0 ok file=70000 f325545874fb865
+read f0 4097
+= 4095 ok c3ee2162fa905bae
+seekish f0
+= 0 err=29 0 err=29 err=9 epollable=true
+splicefile f3 false 1048576 70000 -1
+= 4096 err=11 file=65904 a6e72eec95786be5
+drain
+= 0 err=11 cbf29ce484222325
+close f2
+= ok
+read f3 4095
+= 0 err=9 cbf29ce484222325
+read f3 65536
+= 0 err=9 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+write f0 70000 109
+= 0 err=9
+splicefile f0 true 4096 65537 0
+= 4096 ok file=4096 765914c4c4af6325
+ready f3
+= 0x104
+read f3 4097
+= 0 err=9 cbf29ce484222325
+pair 0x800
+= f4 f5
+ioctl f4 0x5401
+= 0 err=25 00000000
+pair 0x800
+= f6 f7
+ready f4
+= 0x0
+close f6
+= ok
+watch f7 0x11d
+  ev f7 0x104
+= ok
+ioctl f4 0x5401
+= 0 err=25 00000000
+ready f3
+= 0x104
+write f4 100 239
+= 0 err=9
+read f0 65536
+= 0 err=11 cbf29ce484222325
+read f5 0
+= 0 err=9 cbf29ce484222325
+splicefile f5 true 1 4095 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+pair 0x0
+= f8 f9
+drain
+= 0 err=11 cbf29ce484222325
+open 0x802
+= f10
+seekish f5
+= 0 err=29 0 err=29 err=29 epollable=true
+ready f4
+= 0x0
+splicefile f10 false 1048576 7 -1
+  ev f7 0x1
+= 7 ok file=69993 aad793e63e90ddc8
+open 0x800
+= f11
+write f3 1 30
+  ev f7 0x1
+= 1 ok
+read f5 100
+= 0 err=9 cbf29ce484222325
+setsize f8 1048576
+= 1048576 ok size=1048576
+readfrom f8 4095 5
+  ev f7 0x1
+= 5 ok
+readfrom f0 100 5
+  ev f7 0x1
+= 5 ok
+open 0x3
+= err=22
+read f10 4096
+  ev f7 0x104
+= 18 ok f978d3e90bf38efe
+write f10 4096 125
+  ev f7 0x1
+= 4096 ok
+write f8 4097 189
+= 0 err=9
+write f4 65537 131
+= 0 err=9
+pair 0x0
+= f12 f13
+read f4 70000
+  ev f7 0x104
+= 4096 ok 12b0d94ba8a5a325
+close f3
+  ev f7 0x11
+= ok
+write f8 4096 105
+= 0 err=9
+splice f13 true false 65536
+= 0 err=11 other=0x0
+drain
+= 0 err=11 cbf29ce484222325
+ioctl f8 0x5401
+= 0 err=25 00000000
+read f9 65537
+= 0 err=9 cbf29ce484222325
+ready f0
+= 0x0
+open 0x0
+= f14
+watch f13 0x2156
+  ev f13 0x104
+= ok
+close f9
+  ev f7 0x11
+  ev f13 0x50
+= ok
+splice f12 false false 70000
+= 0 err=11 other=0x0
+splice f14 false false 65537
+= 0 err=11 other=0x0
+pair 0x0
+= f15 f16
+splicefile f16 false 4096 4097 10
+  ev f7 0x1
+  ev f13 0x40
+= 4096 ok file=70000 18abb300d453645
+write f0 1 134
+= 0 err=9
+splicefile f5 true 4096 4095 10
+  ev f7 0x104
+  ev f13 0x104
+= 4095 ok file=4105 b1ea74e04465c9fb
+seekish f10
+= 0 err=29 0 err=29 err=29 epollable=true
+readfrom f5 4097 70000
+  ev f7 0x1
+  ev f13 0x40
+= 4097 ok
+splicefile f10 true 1 4096 0
+  ev f7 0x104
+  ev f13 0x104
+= 1 ok file=1 af63f94c86021dd3
+write f7 0 115
+= 0 ok
+writeto f7 false 4097
+  ev f7 0x104
+  ev f13 0x104
+= 4097 ok b50baf4ce0d71992
+open 0x0
+= f17
+seekish f16
+= 0 err=29 0 err=29 err=29 epollable=true
+read f14 7
+= 0 err=11 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+splicefile f11 false 100 4095 -1
+  ev f7 0x1
+  ev f13 0x40
+= 100 ok file=69900 46256b15cbfdda65
+splicefile f15 false 100 8192 -1
+  ev f7 0x1
+  ev f13 0x40
+= 100 ok file=69900 bcda19dce06da92d
+closeall f0,f4,f5,f7,f8,f10,f11,f12,f13,f14,f15,f16,f17
+= ok
+scenario 16 false 8192
+pair 0x800
+= f0 f1
+ready f0
+= 0x0
+writeto f0 true 100
+= 0 err=11 cbf29ce484222325
+pair 0x800
+= f2 f3
+splicefile f3 true 1 4095 -1
+= 0 err=11 file=0 cbf29ce484222325
+read f2 65536
+= 0 err=11 cbf29ce484222325
+splice f1 false true 4097
+= 0 err=11 other=0x0
+read f1 65536
+= 0 err=9 cbf29ce484222325
+seekish f1
+= 0 err=29 0 err=29 err=29 epollable=true
+read f2 100
+= 0 err=11 cbf29ce484222325
+seekish f0
+= 0 err=29 0 err=29 err=9 epollable=true
+seekish f1
+= 0 err=29 0 err=29 err=29 epollable=true
+write f0 4097 3
+= 0 err=9
+ioctl f0 0x541b
+= 0 ok 00000000
+read f2 70000
+= 0 err=11 cbf29ce484222325
+write f2 4097 68
+= 0 err=9
+splice f1 false false 4095
+= 0 err=11 other=0x0
+read f0 4096
+= 0 err=11 cbf29ce484222325
+close f0
+= ok
+read f2 70000
+= 0 err=11 cbf29ce484222325
+writeto f2 true 4095
+= 0 err=11 cbf29ce484222325
+open 0x1
+= f4
+watch f4 0x200d
+  ev f4 0x4
+= ok
+write f3 7 201
+  ev f4 0x1
+= 7 ok
+drain
+= 0 err=11 cbf29ce484222325
+pair 0x800
+= f5 f6
+open 0x0
+= f7
+write f7 8192 143
+= 0 err=9
+read f1 1
+= 0 err=9 cbf29ce484222325
+splicefile f1 true 1 65537 -1
+  ev f4 0x4
+= 1 ok file=1 af64844c86030a04
+open 0x1
+= f8
+splicefile f2 false 1 4097 0
+  ev f4 0x1
+= 1 ok file=70000 4a74a52020713b75
+ready f4
+= 0x104
+pair 0x0
+= f9 f10
+write f4 65537 244
+  ev f4 0x1
+= 8185 err=11
+pair 0x800
+= f11 f12
+open 0x0
+= f13
+watch f2 0x3140
+  ev f2 0x40
+= ok
+write f7 65537 150
+= 0 err=9
+read f10 4095
+= 0 err=9 cbf29ce484222325
+open 0x800
+  ev f2 0x1000
+= f14
+setsize f4 65536
+= 65536 ok size=65536
+read f12 1
+= 0 err=9 cbf29ce484222325
+write f14 100 240
+= 0 err=9
+write f8 4095 8
+  ev f4 0x1
+  ev f2 0x40
+= 4095 ok
+writeto f10 true 0
+= 0 ok cbf29ce484222325
+ready f13
+= 0x41
+close f5
+  ev f4 0x4
+  ev f2 0x100
+= ok
+read f10 100
+= 0 err=9 cbf29ce484222325
+splice f7 false false 7
+= 0 err=11 other=0x0
+write f13 0 113
+= 0 err=9
+splicefile f6 false 1048576 0 10
+= 0 ok file=70000 15427fef20413fa5
+pair 0x0
+  ev f2 0x1000
+  ev f2 0x1000
+= f15 f16
+pair 0x0
+  ev f2 0x1000
+  ev f2 0x1000
+= f17 f18
+write f3 7 60
+  ev f4 0x1
+  ev f2 0x40
+= 7 ok
+write f1 65537 88
+  ev f4 0x1
+  ev f2 0x40
+= 53242 err=11
+ready f13
+= 0x41
+setsize f11 1048576
+= 1048576 ok size=1048576
+close f8
+  ev f4 0x1
+  ev f2 0x40
+= ok
+writeto f1 false 4096
+  ev f4 0x4
+  ev f2 0x100
+= 4096 ok f0f7f19546ddef86
+watch f1 0x18
+= ok
+drain
+= 0 err=11 cbf29ce484222325
+read f14 7
+  ev f4 0x4
+  ev f2 0x100
+= 7 ok 24fd8799491efd83
+splicefile f2 true 1 8192 0
+  ev f4 0x4
+  ev f2 0x100
+= 1 ok file=1 af64694c8602dc23
+pair 0x0
+  ev f2 0x1000
+  ev f2 0x1000
+= f19 f20
+splice f20 false true 70000
+  ev f4 0x4
+  ev f2 0x100
+= 8192 err=11 other=0x41
+write f7 4097 71
+= 0 err=9
+pair 0x800
+  ev f2 0x1000
+  ev f2 0x1000
+= f21 f22
+read f6 65536
+= 0 err=9 cbf29ce484222325
+splicefile f3 true 4096 65536 10
+  ev f4 0x4
+  ev f2 0x100
+= 4096 ok file=4106 bc51407a0acef8d
+watch f10 0x3046
+  ev f10 0x4
+= ok
+open 0x800
+  ev f2 0x1000
+  ev f10 0x1000
+= f23
+write f19 100 171
+= 0 err=9
+splicefile f18 true 1048576 4096 -1
+  ev f4 0x4
+  ev f2 0x100
+  ev f10 0x4
+= 4096 ok file=4096 799e8991c4318325
+read f19 8192
+  ev f4 0x4
+  ev f2 0x100
+  ev f10 0x4
+= 8192 ok 22e11158dc40e325
+pair 0x800
+  ev f2 0x1000
+  ev f10 0x1000
+  ev f2 0x1000
+  ev f10 0x1000
+= f24 f25
+write f13 8192 236
+= 0 err=9
+splice f24 false false 65537
+  ev f4 0x1
+  ev f2 0x40
+  ev f10 0x40
+= 8192 ok other=0x0
+write f3 8192 108
+  ev f4 0x1
+  ev f2 0x40
+  ev f10 0x40
+= 8192 ok
+closeall f1,f2,f3,f4,f6,f7,f9,f10,f11,f12,f13,f14,f15,f16,f17,f18,f19,f20,f21,f22,f23,f24,f25
+= ok
+scenario 17 false 4096
+open 0x3
+= err=22
+open 0x802
+= f0
+pair 0x800
+= f1 f2
+splicefile f0 true 4096 65536 -1
+= 0 err=11 file=0 cbf29ce484222325
+write f2 100 252
+= 100 ok
+splicefile f1 false 4096 100 -1
+= 100 ok file=69900 3a56f237259934cd
+pair 0x800
+= f3 f4
+watch f1 0x115d
+  ev f1 0x41
+= ok
+drain
+= 0 err=11 cbf29ce484222325
+read f3 4096
+  ev f1 0x104
+= 200 ok 94e0ff7c6e6151ad
+ioctl f3 0x541b
+= 0 ok 00000000
+write f0 7 19
+  ev f1 0x41
+= 7 ok
+read f3 1
+  ev f1 0x104
+= 1 ok af63ce4c8601d4c2
+watch f3 0x1050
+  ev f3 0x40
+= ok
+ioctl f0 0x5401
+= 0 err=25 00000000
+splice f0 true true 70000
+= 6 ok other=0x41
+open 0x802
+  ev f1 0x1000
+  ev f3 0x1000
+  ev f1 0x1000
+  ev f3 0x1000
+= f5
+open 0x2
+  ev f1 0x1000
+  ev f3 0x1000
+  ev f1 0x1000
+  ev f3 0x1000
+= f6
+writeto f2 false 70000
+  ev f1 0x104
+= 6 ok 19a04199b8c693e8
+splice f5 true false 0
+= 0 ok other=0x41
+write f0 4096 95
+  ev f1 0x41
+  ev f3 0x40
+= 4096 ok
+close f2
+  ev f1 0x51
+  ev f3 0x50
+= ok
+ready f6
+= 0x41
+open 0x3
+= err=22
+setsize f6 8192
+= 8192 ok size=8192
+write f1 70000 122
+= 0 err=9
+read f0 65537
+  ev f1 0x104
+= 4096 ok 9d2f7a7e0dee6325
+ioctl f4 0x541b
+= 0 ok 00000000
+read f5 7
+= 0 err=11 cbf29ce484222325
+seekish f5
+= 0 err=29 0 err=29 err=29 epollable=true
+setsize f3 1048577
+= 0 err=1 size=8192
+read f3 0
+= 0 ok cbf29ce484222325
+open 0x1
+  ev f1 0x1000
+  ev f3 0x1000
+= f7
+watch f4 0x144
+  ev f4 0x104
+= ok
+write f1 4097 219
+= 0 err=9
+write f7 4097 198
+  ev f1 0x41
+  ev f3 0x40
+  ev f4 0x40
+= 4097 ok
+open 0x0
+  ev f1 0x1000
+  ev f3 0x1000
+= f8
+read f7 4097
+= 0 err=9 cbf29ce484222325
+pair 0x800
+  ev f1 0x1000
+  ev f3 0x1000
+  ev f1 0x1000
+  ev f3 0x1000
+= f9 f10
+splice f7 false false 4095
+  ev f1 0x41
+  ev f3 0x40
+  ev f4 0x40
+= 6 ok other=0x0
+ioctl f8 0x5401
+= 0 err=25 00000000
+write f9 100 222
+= 0 err=9
+close f3
+  ev f1 0x104
+  ev f4 0x104
+= ok
+watch f8 0x14b
+  ev f8 0x41
+= ok
+setsize f9 8192
+= 8192 ok size=8192
+write f10 100 106
+  ev f1 0x41
+  ev f4 0x40
+  ev f8 0x41
+= 100 ok
+write f0 65537 102
+  ev f1 0x41
+  ev f4 0x40
+  ev f8 0x41
+= 3989 err=11
+read f4 70000
+= 0 err=9 cbf29ce484222325
+ready f6
+= 0x41
+read f7 65537
+= 0 err=9 cbf29ce484222325
+read f1 100
+  ev f1 0x104
+  ev f4 0x104
+  ev f8 0x100
+= 100 ok 14e0249ce091939
+write f8 4097 45
+= 0 err=9
+splice f6 false false 65536
+= 0 err=11 other=0x0
+ready f1
+= 0x41
+close f10
+  ev f1 0x51
+  ev f4 0x40
+  ev f8 0x41
+= ok
+watch f5 0x115c
+  ev f5 0x144
+= ok
+close f6
+  ev f1 0x155
+  ev f4 0x144
+  ev f8 0x141
+  ev f5 0x154
+= ok
+close f0
+  ev f1 0x155
+  ev f4 0x144
+  ev f8 0x141
+  ev f5 0x154
+= ok
+splice f5 false true 4096
+  ev f1 0x104
+  ev f4 0x104
+  ev f8 0x100
+  ev f5 0x104
+= 4096 ok other=0x41
+open 0x3
+= err=22
+write f5 65536 29
+  ev f1 0x41
+  ev f4 0x40
+  ev f8 0x41
+  ev f5 0x40
+= 4196 err=11
+splicefile f5 false 1048576 65537 -1
+= 0 err=11 file=70000 4a74a52020713b75
+drain
+= 4096 ok 4ee2013a3eb0231a
+splicefile f7 true 1 65537 10
+  ev f1 0x104
+  ev f4 0x104
+  ev f8 0x100
+  ev f5 0x104
+= 1 ok file=11 c885b7dc0398e8e8
+writeto f5 true 4097
+= 4097 ok 1b9fe6d10565a7f3
+ready f4
+= 0x104
+read f5 1
+  ev f1 0x104
+  ev f4 0x104
+  ev f8 0x100
+  ev f5 0x104
+= 1 ok af64714c8602e9bb
+pair 0x800
+  ev f1 0x1000
+  ev f5 0x1000
+  ev f1 0x1000
+  ev f5 0x1000
+= f11 f12
+read f4 7
+= 0 err=9 cbf29ce484222325
+splicefile f12 true 100 1 -1
+  ev f1 0x104
+  ev f4 0x104
+  ev f8 0x100
+  ev f5 0x104
+= 1 ok file=1 af63be4c8601b992
+ready f7
+= 0x104
+read f5 4097
+  ev f1 0x104
+  ev f4 0x104
+  ev f8 0x100
+  ev f5 0x104
+= 4097 ok 229d8e90be4e7efd
+pair 0x800
+  ev f1 0x1000
+  ev f5 0x1000
+  ev f1 0x1000
+  ev f5 0x1000
+= f13 f14
+write f12 65537 61
+  ev f1 0x41
+  ev f4 0x40
+  ev f8 0x41
+  ev f5 0x40
+= 4100 err=11
+splice f4 true true 65537
+= 8192 err=11 other=0x41
+open 0x2
+  ev f1 0x1000
+  ev f5 0x1000
+  ev f1 0x1000
+  ev f5 0x1000
+= f15
+closeall f1,f4,f5,f7,f8,f9,f11,f12,f13,f14,f15
+= ok
+scenario 18 false 0
+open 0x2
+= f0
+open 0x3
+= err=22
+read f0 0
+= 0 ok cbf29ce484222325
+setsize f0 8192
+= 8192 ok size=8192
+splice f0 false false 65536
+= 0 err=11 other=0x0
+writeto f0 false 4095
+= 0 err=11 cbf29ce484222325
+read f0 7
+= 0 err=11 cbf29ce484222325
+read f0 65536
+= 0 err=11 cbf29ce484222325
+write f0 4096 58
+= 4096 ok
+pair 0x800
+= f1 f2
+write f0 1 50
+= 1 ok
+ioctl f0 0x541b
+= 0 ok 01100000
+ioctl f1 0x5401
+= 0 err=25 00000000
+drain
+= 0 err=11 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+read f0 8192
+= 4097 ok b3e5639022baa015
+splicefile f2 true 1048576 8192 -1
+= 0 err=11 file=0 cbf29ce484222325
+open 0x1
+= f3
+ioctl f3 0x541b
+= 0 ok 00000000
+writeto f1 false 4097
+= 0 err=11 cbf29ce484222325
+pair 0x800
+= f4 f5
+writeto f2 true 1
+= 0 err=11 cbf29ce484222325
+pair 0x800
+= f6 f7
+pair 0x0
+= f8 f9
+splice f2 false false 8192
+= 0 err=11 other=0x0
+watch f0 0x3004
+  ev f0 0x4
+= ok
+read f6 65537
+= 0 err=11 cbf29ce484222325
+read f6 70000
+= 0 err=11 cbf29ce484222325
+splicefile f5 false 1 0 0
+= 0 ok file=70000 f35f1ab8d835abe5
+read f7 70000
+= 0 err=9 cbf29ce484222325
+splicefile f1 true 4096 1 -1
+= 0 err=11 file=0 cbf29ce484222325
+setsize f0 -1
+= 0 err=22 size=8192
+watch f9 0x104a
+= ok
+open 0x2
+  ev f0 0x1000
+  ev f9 0x1000
+  ev f0 0x1000
+  ev f9 0x1000
+= f10
+splice f1 false false 65536
+= 0 err=11 other=0x0
+close f2
+  ev f9 0x40
+= ok
+ready f6
+= 0x0
+splice f7 false true 65537
+= 0 err=11 other=0x0
+readfrom f0 4096 0
+= 0 EOF
+close f3
+  ev f9 0x40
+= ok
+ioctl f4 0x5401
+= 0 err=25 00000000
+drain
+= 0 err=11 cbf29ce484222325
+splicefile f4 true 1 8192 -1
+= 0 err=11 file=0 cbf29ce484222325
+read f0 0
+= 0 ok cbf29ce484222325
+open 0x802
+  ev f0 0x1000
+  ev f9 0x1000
+  ev f0 0x1000
+  ev f9 0x1000
+= f11
+splice f4 false true 1
+= 0 err=11 other=0x0
+ready f6
+= 0x0
+ioctl f6 0x5401
+= 0 err=25 00000000
+close f0
+  ev f9 0x40
+= ok
+open 0x1
+  ev f9 0x1000
+= f12
+writeto f5 true 65537
+= 0 err=11 cbf29ce484222325
+read f6 65537
+= 0 err=11 cbf29ce484222325
+open 0x2
+  ev f9 0x1000
+  ev f9 0x1000
+= f13
+splice f7 false true 4096
+= 0 err=11 other=0x0
+watch f4 0x11d
+= ok
+read f6 8192
+= 0 err=11 cbf29ce484222325
+ready f10
+= 0x104
+write f4 1 188
+= 0 err=9
+watch f11 0x4
+  ev f11 0x4
+= ok
+drain
+= 0 err=11 cbf29ce484222325
+write f11 70000 41
+  ev f9 0x40
+  ev f4 0x1
+= 8192 err=11
+write f8 65536 2
+= 0 err=9
+write f8 65536 81
+= 0 err=9
+pair 0x800
+  ev f9 0x1000
+  ev f9 0x1000
+= f14 f15
+splicefile f11 false 1048576 8192 10
+= 0 err=11 file=70000 8d688ef77133eb45
+drain
+= 0 err=11 cbf29ce484222325
+open 0x3
+= err=22
+splice f1 false true 65537
+  ev f4 0x104
+  ev f11 0x4
+= 8192 err=11 other=0x41
+write f13 70000 146
+  ev f9 0x40
+  ev f4 0x1
+= 8192 err=11
+pair 0x0
+  ev f9 0x1000
+  ev f9 0x1000
+= f16 f17
+ready f1
+= 0x41
+read f1 8192
+  ev f4 0x104
+  ev f11 0x4
+= 8192 ok a6ab3598407aa325
+ioctl f7 0x541b
+= 0 ok 00000000
+ready f10
+= 0x104
+setsize f10 0
+= 4096 ok size=4096
+read f11 100
+= 0 err=11 cbf29ce484222325
+write f11 65536 108
+  ev f9 0x40
+  ev f4 0x1
+= 4096 err=11
+splicefile f4 true 4096 100 10
+  ev f4 0x104
+  ev f11 0x4
+= 100 ok file=110 1391f235c850349d
+setsize f17 1048576
+= 1048576 ok size=1048576
+write f6 4096 5
+= 0 err=9
+closeall f1,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13,f14,f15,f16,f17
+= ok
+scenario 19 true 1048577
+pair 0x0
+= f0 f1
+splice f0 false true 65536
+= 0 err=11 other=0x0
+open 0x801
+= f2
+open 0x801
+= f3
+write f2 8192 188
+= 8192 ok
+splice f0 true true 65536
+= 8192 err=11 other=0x41
+splice f1 true true 65537
+= 0 err=11 other=0x41
+open 0x3
+= err=22
+read f1 1
+= 0 err=9 cbf29ce484222325
+pair 0x0
+= f4 f5
+write f5 7 38
+= 7 ok
+close f5
+= ok
+ioctl f2 0x541b
+= 0 ok 07200000
+splice f2 false true 4095
+= 0 err=11 other=0x41
+pair 0x0
+= f6 f7
+ready f4
+= 0x41
+open 0x3
+= err=22
+splicefile f6 false 1 70000 -1
+= 1 ok file=69999 8adb40b1e3bf64d7
+ready f6
+= 0x41
+watch f6 0x5d
+  ev f6 0x41
+= ok
+pair 0x800
+= f8 f9
+drain
+= 8192 ok b7edd3a72f72c325
+read f3 70000
+= 0 err=9 cbf29ce484222325
+ioctl f1 0x5401
+= 0 err=25 00000000
+close f6
+= ok
+read f0 4097
+= 4097 ok f12cc2e995026cfb
+read f1 7
+= 0 err=9 cbf29ce484222325
+write f3 1 240
+= 1 ok
+open 0x802
+= f10
+drain
+= 0 err=11 cbf29ce484222325
+splice f8 false false 4095
+= 0 err=11 other=0x0
+watch f8 0x1052
+  ev f8 0x40
+= ok
+pair 0x800
+  ev f8 0x1000
+  ev f8 0x1000
+= f11 f12
+write f2 65536 39
+  ev f8 0x40
+= 65536 ok
+close f11
+= ok
+pair 0x0
+  ev f8 0x1000
+  ev f8 0x1000
+= f13 f14
+seekish f14
+= 0 err=29 0 err=29 err=29 epollable=true
+pair 0x800
+  ev f8 0x1000
+  ev f8 0x1000
+= f15 f16
+open 0x3
+= err=22
+read f13 1
+= 1 ok af647e4c8602ffd2
+write f1 100 20
+  ev f8 0x40
+= 100 ok
+read f16 65537
+= 0 err=9 cbf29ce484222325
+ioctl f1 0x5401
+= 0 err=25 00000000
+write f3 8192 57
+  ev f8 0x40
+= 8192 ok
+write f2 4097 229
+  ev f8 0x40
+= 4097 ok
+ready f9
+= 0x104
+splice f1 true false 70000
+= 0 err=11 other=0x0
+writeto f7 false 4096
+= 4096 ok e1c6d78ec001ef5d
+splicefile f16 false 4096 4097 0
+  ev f8 0x40
+= 4096 ok file=70000 f35f1ab8d835abe5
+writeto f14 true 0
+= 0 ok cbf29ce484222325
+close f1
+  ev f8 0x50
+= ok
+pair 0x0
+  ev f8 0x1000
+  ev f8 0x1000
+= f17 f18
+splicefile f2 true 1 70000 -1
+= 1 ok file=1 af63a94c860195e3
+read f12 4095
+= 0 err=9 cbf29ce484222325
+watch f18 0x4f
+  ev f18 0x4
+= ok
+splice f15 false true 4097
+  ev f18 0x4
+= 4097 ok other=0x41
+splicefile f7 false 4096 70000 -1
+  ev f8 0x40
+  ev f18 0x41
+= 4096 ok file=65904 5382892e0e641fa5
+ready f12
+= 0x104
+setsize f15 100
+= 0 err=16 size=1048576
+pair 0x0
+  ev f8 0x1000
+  ev f8 0x1000
+= f19 f20
+write f19 4095 103
+= 0 err=9
+splicefile f10 true 4096 4096 -1
+  ev f18 0x4
+= 4096 ok file=4096 cf9691f32215325
+write f18 7 106
+  ev f8 0x40
+  ev f18 0x41
+= 7 ok
+read f0 4097
+  ev f18 0x4
+= 4097 ok 2d20c1022ea04113
+close f2
+  ev f8 0x50
+  ev f18 0x41
+= ok
+open 0x2
+  ev f8 0x1000
+  ev f8 0x1000
+= f21
+write f16 4096 195
+  ev f8 0x40
+  ev f18 0x41
+= 4096 ok
+writeto f12 false 8192
+  ev f18 0x4
+= 8192 ok 9bb6561e5609e325
+splicefile f16 false 4096 65537 10
+  ev f8 0x40
+  ev f18 0x41
+= 4096 ok file=70000 18abb300d453645
+close f4
+  ev f18 0x4
+= ok
+setsize f16 1048576
+= 1048576 ok size=1048576
+splicefile f10 false 4096 8192 -1
+  ev f8 0x40
+  ev f18 0x41
+= 4096 ok file=65904 545f4aa10ffb7a75
+watch f14 0x1143
+  ev f14 0x100
+= ok
+write f10 8192 147
+  ev f8 0x40
+  ev f18 0x41
+  ev f14 0x41
+= 8192 ok
+splice f13 true false 8192
+  ev f8 0x40
+  ev f18 0x41
+  ev f14 0x41
+= 4097 ok other=0x41
+splicefile f7 true 1048576 4097 10
+  ev f18 0x4
+  ev f14 0x100
+= 4097 ok file=4107 53fe00dee06520b2
+write f15 100 113
+= 0 err=9
+read f13 1
+  ev f18 0x4
+  ev f14 0x100
+= 1 ok af63cf4c8601d675
+splice f19 false false 100
+  ev f8 0x40
+  ev f18 0x41
+  ev f14 0x41
+= 100 ok other=0x41
+read f7 4096
+= 0 err=9 cbf29ce484222325
+closeall f0,f3,f7,f8,f9,f10,f12,f13,f14,f15,f16,f17,f18,f19,f20,f21
+= ok
+scenario 20 false 4096
+open 0x802
+= f0
+write f0 70000 135
+= 4096 err=11
+watch f0 0x1055
+  ev f0 0x41
+= ok
+splicefile f0 false 1 0 -1
+= 0 ok file=70000 f325545874fb865
+readfrom f0 0 5
+= 0 err=11
+splicefile f0 true 1 8192 10
+  ev f0 0x4
+= 1 ok file=11 c88549dc03982dfe
+read f0 8192
+  ev f0 0x4
+= 4095 ok 7442bf890c1b6b40
+open 0x802
+  ev f0 0x1000
+  ev f0 0x1000
+= f1
+splicefile f1 true 1048576 0 0
+= 0 err=11 file=0 cbf29ce484222325
+ready f0
+= 0x104
+splicefile f0 true 1 4097 0
+= 0 err=11 file=0 cbf29ce484222325
+ready f1
+= 0x104
+read f0 4095
+= 0 err=11 cbf29ce484222325
+open 0x0
+  ev f0 0x1000
+= f2
+splicefile f0 false 1 4096 0
+  ev f0 0x41
+= 1 ok file=70000 8d688ef77133eb45
+setsize f1 4096
+= 4096 ok size=4096
+open 0x0
+  ev f0 0x1000
+= f3
+drain
+= 0 err=11 cbf29ce484222325
+read f2 100
+  ev f0 0x4
+= 1 ok af63b94c8601b113
+splice f3 false true 4097
+= 0 err=11 other=0x0
+read f3 65537
+= 0 err=11 cbf29ce484222325
+read f2 65536
+= 0 err=11 cbf29ce484222325
+open 0x802
+  ev f0 0x1000
+  ev f0 0x1000
+= f4
+pair 0x800
+  ev f0 0x1000
+  ev f0 0x1000
+= f5 f6
+writeto f3 false 65537
+= 0 err=11 cbf29ce484222325
+writeto f2 false 100
+= 0 err=11 cbf29ce484222325
+splicefile f1 false 100 0 10
+= 0 ok file=70000 18abb300d453645
+close f3
+  ev f0 0x4
+= ok
+open 0x802
+  ev f0 0x1000
+  ev f0 0x1000
+= f7
+setsize f7 8192
+= 8192 ok size=8192
+ready f2
+= 0x0
+ioctl f7 0x5401
+= 0 err=25 00000000
+read f4 70000
+= 0 err=11 cbf29ce484222325
+close f7
+  ev f0 0x55
+= ok
+read f5 0
+= 0 ok cbf29ce484222325
+write f6 65536 134
+  ev f0 0x41
+= 8192 err=11
+pair 0x0
+  ev f0 0x1000
+  ev f0 0x1000
+= f8 f9
+close f4
+  ev f0 0x55
+= ok
+drain
+= 0 err=11 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+open 0x802
+  ev f0 0x1000
+  ev f0 0x1000
+= f10
+ready f9
+= 0x0
+close f0
+= ok
+write f2 4095 252
+= 0 err=9
+write f10 70000 244
+= 0 err=11
+seekish f8
+= 0 err=29 0 err=29 err=9 epollable=true
+read f6 70000
+= 0 err=9 cbf29ce484222325
+read f6 65536
+= 0 err=9 cbf29ce484222325
+read f5 8192
+= 8192 ok a3f2d7a9f71da325
+seekish f6
+= 0 err=29 0 err=29 err=29 epollable=true
+pair 0x800
+= f11 f12
+read f9 4096
+= 0 err=9 cbf29ce484222325
+read f8 65537
+= 0 err=11 cbf29ce484222325
+splice f1 true false 70000
+= 0 err=11 other=0x0
+watch f8 0x305a
+= ok
+ready f8
+= 0x0
+read f11 0
+= 0 ok cbf29ce484222325
+read f11 100
+= 0 err=11 cbf29ce484222325
+watch f1 0x301b
+= ok
+read f11 100
+= 0 err=11 cbf29ce484222325
+read f6 8192
+= 0 err=9 cbf29ce484222325
+open 0x3
+= err=22
+open 0x801
+  ev f8 0x1000
+  ev f1 0x1000
+= f13
+close f1
+  ev f8 0x50
+= ok
+close f9
+  ev f8 0x50
+= ok
+ioctl f8 0x5401
+= 0 err=25 00000000
+ready f6
+= 0x104
+open 0x800
+  ev f8 0x1000
+= f14
+watch f10 0x1000
+= ok
+splice f14 false true 7
+= 0 err=11 other=0x0
+splice f8 false false 70000
+= 0 err=11 other=0x0
+read f14 8192
+= 0 err=11 cbf29ce484222325
+write f5 4096 105
+= 0 err=9
+read f13 65536
+= 0 err=9 cbf29ce484222325
+open 0x2
+  ev f8 0x1000
+  ev f10 0x1000
+  ev f8 0x1000
+  ev f10 0x1000
+= f15
+read f6 8192
+= 0 err=9 cbf29ce484222325
+setsize f2 8192
+= 8192 ok size=8192
+splicefile f8 false 1 70000 0
+  ev f8 0x40
+= 1 ok file=70000 208d13d7f29c7a75
+read f15 0
+= 0 ok cbf29ce484222325
+closeall f2,f5,f6,f8,f10,f11,f12,f13,f14,f15
+= ok
+scenario 21 true 1048576
+pair 0x800
+= f0 f1
+close f0
+= ok
+ready f1
+= 0x10c
+open 0x800
+= f2
+splice f1 false false 4097
+= 0 err=11 other=0x0
+splicefile f2 false 1048576 0 -1
+= 0 ok file=70000 f325545874fb865
+pair 0x0
+= f3 f4
+writeto f4 true 100
+= 0 err=11 cbf29ce484222325
+write f2 70000 179
+= 0 err=9
+splicefile f1 true 1 0 -1
+= 0 err=11 file=0 cbf29ce484222325
+ioctl f2 0x541b
+= 0 ok 00000000
+write f2 65537 216
+= 0 err=9
+ioctl f3 0x5401
+= 0 err=25 00000000
+open 0x1
+= f5
+ready f3
+= 0x0
+ready f5
+= 0x104
+read f5 4097
+= 0 err=9 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+read f2 0
+= 0 ok cbf29ce484222325
+write f1 4095 20
+= 4095 ok
+splice f4 false true 8192
+= 4095 ok other=0x41
+close f5
+= ok
+read f1 4095
+= 0 err=9 cbf29ce484222325
+ready f3
+= 0x0
+setsize f2 1048576
+= 1048576 ok size=1048576
+setsize f4 0
+= 4096 ok size=4096
+ioctl f1 0x541b
+= 0 ok 00000000
+pair 0x0
+= f6 f7
+open 0x3
+= err=22
+splicefile f3 true 1 65536 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+open 0x800
+= f8
+splice f6 true false 8192
+= 4095 ok other=0x41
+splicefile f7 false 1048576 100 -1
+= 0 err=11 file=70000 15427fef20413fa5
+splice f4 false false 65536
+= 1 err=11 other=0x41
+read f1 65536
+= 0 err=9 cbf29ce484222325
+setsize f6 1048576
+= 1048576 ok size=1048576
+drain
+= 4094 ok 90604c7dc2a51d6c
+ioctl f4 0x541b
+= 0 ok 00100000
+splicefile f4 true 100 4095 10
+= 100 ok file=110 e1426889f3cd43d
+write f1 70000 86
+= 70000 ok
+open 0x3
+= err=22
+read f7 65537
+= 0 err=9 cbf29ce484222325
+write f3 4096 243
+= 0 err=9
+open 0x0
+= f9
+splicefile f9 false 4096 4096 -1
+= 4096 ok file=65904 5707a1c7dbf15645
+open 0x3
+= err=22
+seekish f9
+= 0 err=29 0 err=29 err=9 epollable=true
+write f6 4096 64
+= 0 err=9
+splicefile f9 true 1048576 100 -1
+= 100 ok file=100 5357d25852999325
+ioctl f6 0x541b
+= 0 ok a8300100
+ready f3
+= 0x41
+seekish f4
+= 0 err=29 0 err=29 err=29 epollable=true
+open 0x801
+= f10
+pair 0x0
+= f11 f12
+pair 0x0
+= f13 f14
+watch f14 0x3043
+= ok
+read f8 0
+= 0 ok cbf29ce484222325
+open 0x801
+  ev f14 0x1000
+= f15
+write f7 8192 189
+  ev f14 0x41
+= 8192 ok
+splicefile f2 false 100 65536 0
+  ev f14 0x41
+= 100 ok file=70000 b1f3b545fe383e25
+splicefile f11 true 1048576 0 0
+= 0 ok file=0 cbf29ce484222325
+splicefile f8 false 1048576 70000 10
+  ev f14 0x41
+= 69990 ok file=70000 3c5cf0a5d9d4bf25
+write f10 70000 92
+  ev f14 0x41
+= 70000 ok
+pair 0x800
+  ev f14 0x1000
+  ev f14 0x1000
+= f16 f17
+write f3 7 171
+= 0 err=9
+open 0x3
+= err=22
+drain
+= 0 err=11 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+splice f12 false false 4097
+= 0 err=11 other=0x0
+ready f12
+= 0x104
+write f4 4097 30
+  ev f14 0x41
+= 4097 ok
+writeto f8 false 70000
+= 70000 ok a0111e2278b7edd2
+splice f1 true true 8192
+= 8192 ok other=0x41
+writeto f10 false 7
+= 7 ok 597ca6aa5f104ff0
+write f13 4096 40
+= 0 err=9
+splice f3 false true 7
+= 0 err=11 other=0x41
+close f2
+= ok
+open 0x802
+  ev f14 0x1000
+  ev f14 0x1000
+= f18
+read f10 8192
+= 0 err=9 cbf29ce484222325
+closeall f1,f3,f4,f6,f7,f8,f9,f10,f11,f12,f13,f14,f15,f16,f17,f18
+= ok
+scenario 22 false 8192
+pair 0x800
+= f0 f1
+write f0 100 33
+= 0 err=9
+read f0 70000
+= 0 err=11 cbf29ce484222325
+splice f1 false true 7
+= 0 err=11 other=0x0
+close f1
+= ok
+write f0 65537 178
+= 0 err=9
+open 0x0
+= f2
+read f0 0
+= 0 ok cbf29ce484222325
+watch f0 0x11
+  ev f0 0x10
+= ok
+pair 0x800
+= f3 f4
+pair 0x0
+= f5 f6
+ioctl f4 0x5401
+= 0 err=25 00000000
+splice f6 true true 70000
+= 0 err=11 other=0x0
+open 0x1
+= f7
+ready f2
+= 0x0
+splice f6 false false 0
+= 0 ok other=0x0
+open 0x2
+= f8
+setsize f5 4096
+= 4096 ok size=4096
+write f8 65537 222
+  ev f0 0x1
+= 4096 err=11
+read f8 4095
+= 4095 ok 4655dded515dcb10
+read f0 70000
+= 1 ok af648a4c86031436
+open 0x2
+= f9
+write f0 7 198
+= 0 err=9
+writeto f9 true 100
+= 0 err=11 cbf29ce484222325
+ioctl f2 0x541b
+= 0 ok 00000000
+ioctl f7 0x5401
+= 0 err=25 00000000
+read f7 8192
+= 0 err=9 cbf29ce484222325
+splice f6 false false 4095
+= 0 err=11 other=0x0
+read f4 4096
+= 0 err=9 cbf29ce484222325
+read f6 65536
+= 0 err=9 cbf29ce484222325
+open 0x2
+= f10
+splice f10 true true 0
+= 0 ok other=0x0
+write f7 70000 63
+  ev f0 0x1
+= 4096 err=11
+read f6 65537
+= 0 err=9 cbf29ce484222325
+read f6 65537
+= 0 err=9 cbf29ce484222325
+write f9 65537 229
+= 0 err=11
+writeto f8 true 100
+= 100 ok 4664f0ad4d7e9861
+write f10 70000 55
+= 0 err=11
+read f3 1
+= 1 ok af63b24c8601a52e
+splicefile f10 false 4096 4097 10
+= 0 err=11 file=70000 f325545874fb865
+splicefile f4 false 1 70000 10
+  ev f0 0x1
+= 1 ok file=70000 f35f1ab8d835abe5
+writeto f10 true 70000
+= 4096 ok b87bef0bce65d58d
+read f7 100
+= 0 err=9 cbf29ce484222325
+write f2 1 86
+= 0 err=9
+pair 0x0
+= f11 f12
+write f9 4095 118
+= 0 err=11
+ready f4
+= 0x0
+read f4 0
+= 0 err=9 cbf29ce484222325
+watch f8 0x1151
+  ev f8 0x41
+= ok
+splicefile f7 false 100 70000 -1
+= 0 err=11 file=70000 4a74a52020713b75
+read f5 1
+  ev f8 0x100
+= 1 ok af63fb4c86022139
+read f10 100
+  ev f8 0x100
+= 100 ok 2c9238517e5e833d
+splice f4 true false 1
+= 0 err=11 other=0x0
+open 0x801
+  ev f8 0x1000
+= f13
+open 0x3
+= err=22
+seekish f5
+= 0 err=29 0 err=29 err=9 epollable=true
+watch f7 0x2000
+= ok
+pair 0x800
+  ev f8 0x1000
+  ev f8 0x1000
+= f14 f15
+write f14 70000 112
+= 0 err=9
+ioctl f5 0x5401
+= 0 err=25 00000000
+ready f8
+= 0x145
+read f10 65536
+  ev f8 0x100
+= 3995 ok 61bdc40f78af9a41
+splice f14 false false 7
+= 0 err=11 other=0x0
+read f8 0
+= 0 ok cbf29ce484222325
+write f6 4097 184
+  ev f0 0x1
+  ev f8 0x41
+= 4096 err=11
+write f7 65537 35
+= 0 err=11
+read f2 8192
+  ev f8 0x100
+= 4096 ok 2052f53d695ab325
+writeto f6 true 65537
+= 0 err=11 cbf29ce484222325
+watch f2 0x104e
+= ok
+open 0x3
+= err=22
+setsize f3 -1
+= 0 err=22 size=4096
+write f11 8192 138
+= 0 err=9
+pair 0x0
+  ev f8 0x1000
+  ev f2 0x1000
+  ev f8 0x1000
+  ev f2 0x1000
+= f16 f17
+ioctl f16 0x5401
+= 0 err=25 00000000
+read f2 70000
+= 0 err=11 cbf29ce484222325
+write f11 65537 111
+= 0 err=9
+splice f13 true false 4095
+= 0 err=11 other=0x0
+read f17 4095
+= 0 err=9 cbf29ce484222325
+write f11 70000 171
+= 0 err=9
+write f11 7 207
+= 0 err=9
+closeall f0,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13,f14,f15,f16,f17
+= ok
+scenario 23 false 4096
+open 0x2
+= f0
+watch f0 0x301d
+  ev f0 0x4
+= ok
+read f0 1
+= 0 err=11 cbf29ce484222325
+pair 0x0
+  ev f0 0x1000
+  ev f0 0x1000
+= f1 f2
+read f1 70000
+= 0 err=11 cbf29ce484222325
+open 0x800
+  ev f0 0x1000
+= f3
+write f2 4097 2
+  ev f0 0x1
+= 4096 err=11
+ioctl f2 0x541b
+= 0 ok 00100000
+setsize f2 1048576
+= 1048576 ok size=1048576
+setsize f3 8192
+= 8192 ok size=8192
+open 0x2
+  ev f0 0x1000
+  ev f0 0x1000
+= f4
+splice f2 true true 7
+= 7 ok other=0x41
+splicefile f3 false 100 65536 -1
+  ev f0 0x1
+= 100 ok file=69900 d85ba27f284a0805
+close f2
+  ev f0 0x11
+= ok
+write f3 65536 217
+= 0 err=9
+write f0 8192 116
+  ev f0 0x1
+= 3996 err=11
+watch f1 0x2057
+  ev f1 0x41
+= ok
+write f4 4096 106
+= 0 err=11
+open 0x1
+  ev f0 0x1000
+= f5
+write f3 70000 212
+= 0 err=9
+ready f0
+= 0x41
+read f1 100
+  ev f0 0x4
+  ev f1 0x4
+= 100 ok 6473bb4ebadcd851
+write f4 65536 234
+  ev f0 0x1
+  ev f1 0x41
+= 100 err=11
+splice f0 false false 100
+= 0 err=11 other=0x41
+drain
+= 7 ok 249e3ca7edae574c
+read f5 65536
+= 0 err=9 cbf29ce484222325
+write f4 0 201
+= 0 err=11
+write f0 4095 144
+= 0 err=11
+seekish f1
+= 0 err=29 0 err=29 err=9 epollable=true
+pair 0x800
+  ev f0 0x1000
+  ev f0 0x1000
+= f6 f7
+ready f0
+= 0x41
+close f4
+  ev f0 0x15
+  ev f1 0x55
+= ok
+pair 0x0
+  ev f0 0x1000
+  ev f0 0x1000
+= f8 f9
+write f1 4095 8
+= 0 err=9
+write f3 4095 229
+= 0 err=9
+write f0 100 27
+= 0 err=11
+ready f0
+= 0x41
+splice f8 true true 65536
+= 8192 err=11 other=0x41
+pair 0x0
+  ev f0 0x1000
+  ev f0 0x1000
+= f10 f11
+splicefile f8 false 4096 4096 10
+= 0 err=11 file=70000 f35f1ab8d835abe5
+read f10 70000
+  ev f0 0x4
+  ev f1 0x4
+= 8192 ok 6d3e660bc5613315
+write f0 1 134
+  ev f0 0x1
+  ev f1 0x41
+= 1 ok
+read f9 4095
+= 0 err=9 cbf29ce484222325
+splicefile f3 false 4096 100 10
+  ev f0 0x1
+  ev f1 0x41
+= 100 ok file=70000 4a74a52020713b75
+open 0x3
+= err=22
+drain
+= 8192 ok 6d3e660bc5613315
+readfrom f3 70000 70000
+  ev f0 0x1
+  ev f1 0x41
+= 8091 err=11
+write f1 0 139
+= 0 err=9
+pair 0x800
+  ev f0 0x1000
+  ev f0 0x1000
+= f12 f13
+close f12
+  ev f0 0x4
+  ev f1 0x4
+= ok
+ready f5
+= 0x0
+write f11 0 115
+= 0 err=11
+open 0x0
+  ev f0 0x1000
+= f14
+read f5 70000
+= 0 err=9 cbf29ce484222325
+setsize f0 -1
+= 0 err=22 size=8192
+pair 0x800
+  ev f0 0x1000
+  ev f0 0x1000
+= f15 f16
+ready f14
+= 0x41
+read f1 65536
+  ev f0 0x4
+  ev f1 0x4
+= 8192 ok d8f1db3d0394f6e7
+read f7 65536
+= 0 err=9 cbf29ce484222325
+ready f7
+= 0x104
+splicefile f8 false 4096 100 -1
+  ev f0 0x1
+  ev f1 0x41
+= 100 ok file=69900 a1ba38664074ca51
+writeto f8 true 4097
+= 100 ok bfc95364374650f9
+drain
+= 0 err=11 cbf29ce484222325
+watch f9 0x115b
+  ev f9 0x100
+= ok
+splice f13 false true 65537
+  ev f0 0x4
+  ev f1 0x4
+  ev f9 0x100
+= 100 ok other=0x41
+open 0x802
+  ev f0 0x1000
+  ev f9 0x1000
+  ev f0 0x1000
+  ev f9 0x1000
+= f17
+drain
+= 100 ok bfc95364374650f9
+read f7 65536
+= 0 err=9 cbf29ce484222325
+pair 0x800
+  ev f0 0x1000
+  ev f9 0x1000
+  ev f0 0x1000
+  ev f9 0x1000
+= f18 f19
+close f6
+  ev f0 0x4
+  ev f1 0x4
+  ev f9 0x100
+= ok
+open 0x800
+  ev f0 0x1000
+  ev f9 0x1000
+= f20
+open 0x800
+  ev f0 0x1000
+  ev f9 0x1000
+= f21
+read f19 65537
+= 0 err=9 cbf29ce484222325
+write f21 1 49
+= 0 err=9
+splice f20 true false 4097
+= 0 err=11 other=0x0
+read f15 0
+= 0 ok cbf29ce484222325
+closeall f0,f1,f3,f5,f7,f8,f9,f10,f11,f13,f14,f15,f16,f17,f18,f19,f20,f21
+= ok
+scenario 24 true 0
+open 0x801
+= err=6
+open 0x800
+= f0
+read f0 100
+= 0 EOF cbf29ce484222325
+read f0 7
+= 0 EOF cbf29ce484222325
+ready f0
+= 0x0
+open 0x1
+= f1
+write f0 8192 168
+= 0 err=9
+splicefile f1 true 100 100 -1
+= 0 err=11 file=0 cbf29ce484222325
+pair 0x800
+= f2 f3
+splicefile f0 true 100 70000 -1
+= 0 err=11 file=0 cbf29ce484222325
+writeto f2 false 100
+= 0 err=11 cbf29ce484222325
+watch f2 0x200b
+= ok
+drain
+= 0 err=11 cbf29ce484222325
+close f0
+= ok
+ready f3
+= 0x104
+drain
+= 0 err=11 cbf29ce484222325
+write f3 4095 82
+  ev f2 0x1
+= 4095 ok
+close f3
+  ev f2 0x1
+= ok
+splice f1 true true 1
+= 1 ok other=0x41
+close f1
+  ev f2 0x1
+= ok
+read f2 65536
+= 4095 ok af6ba619eeda8b8c
+setsize f2 8192
+= 8192 ok size=8192
+drain
+= 1 ok af640f4c86024335
+splice f2 true true 100
+= 0 EOF other=0x0
+write f2 70000 79
+= 0 err=9
+ready f2
+= 0x10
+write f2 100 77
+= 0 err=9
+ioctl f2 0x541b
+= 0 ok 00000000
+read f2 4095
+= 0 EOF cbf29ce484222325
+pair 0x0
+= f4 f5
+drain
+= 0 err=11 cbf29ce484222325
+write f2 4096 60
+= 0 err=9
+close f4
+= ok
+writeto f5 true 65536
+= 0 err=11 cbf29ce484222325
+open 0x3
+= err=22
+ready f5
+= 0x104
+open 0x0
+= f6
+splicefile f6 false 1048576 65537 0
+  ev f2 0x1
+= 8192 err=11 file=70000 4a74a52020713b75
+splice f2 false true 4095
+= 4095 ok other=0x41
+splicefile f2 true 1048576 65537 -1
+= 4097 ok file=4097 52bc45eec787f23a
+open 0x0
+= f7
+watch f6 0x114e
+= ok
+writeto f5 true 100
+= 0 err=11 cbf29ce484222325
+write f5 4097 86
+  ev f2 0x1
+  ev f6 0x40
+= 4097 ok
+splicefile f5 true 4096 1 -1
+  ev f6 0x104
+= 1 ok file=1 af640b4c86023c69
+pair 0x800
+  ev f6 0x1000
+  ev f6 0x1000
+= f8 f9
+read f7 4095
+  ev f6 0x104
+= 4095 ok 617c2c63de97eb91
+read f7 4096
+  ev f6 0x104
+= 1 ok af640b4c86023c69
+read f8 1
+= 0 err=11 cbf29ce484222325
+read f8 100
+= 0 err=11 cbf29ce484222325
+open 0x1
+  ev f6 0x1000
+= f10
+splicefile f9 true 100 65536 0
+= 0 err=11 file=0 cbf29ce484222325
+open 0x800
+  ev f6 0x1000
+= f11
+write f8 65537 35
+= 0 err=9
+drain
+= 4095 ok 9c08a52048246b3c
+write f2 65537 125
+= 0 err=9
+setsize f11 4096
+= 4096 ok size=4096
+ready f9
+= 0x104
+write f7 65537 224
+= 0 err=9
+write f2 1 245
+= 0 err=9
+write f11 1 140
+= 0 err=9
+drain
+= 0 err=11 cbf29ce484222325
+ready f7
+= 0x0
+ioctl f11 0x541b
+= 0 ok 00000000
+watch f8 0x210d
+= ok
+read f5 100
+= 0 err=9 cbf29ce484222325
+splice f9 true false 100
+= 0 err=11 other=0x0
+close f8
+  ev f6 0x104
+= ok
+writeto f5 true 65537
+= 0 err=11 cbf29ce484222325
+readfrom f5 7 0
+= 0 EOF
+ready f10
+= 0x104
+pair 0x800
+  ev f6 0x1000
+  ev f6 0x1000
+= f12 f13
+splicefile f12 false 1048576 4097 0
+  ev f2 0x1
+  ev f6 0x40
+= 4096 err=11 file=70000 208d13d7f29c7a75
+ready f7
+= 0x41
+splice f13 true false 70000
+= 0 err=11 other=0x0
+setsize f12 1048576
+= 1048576 ok size=1048576
+write f9 0 62
+= 0 ok
+close f7
+  ev f6 0x104
+= ok
+closeall f2,f5,f6,f9,f10,f11,f12,f13
+= ok
+scenario 25 true -1
+open 0x2
+= f0
+ioctl f0 0x5401
+= 0 err=25 00000000
+splicefile f0 false 1 4095 -1
+= 1 ok file=69999 8adb40b1e3bf64d7
+close f0
+= ok
+pair 0x800
+= f1 f2
+splice f2 false false 100
+= 0 err=11 other=0x0
+pair 0x0
+= f3 f4
+drain
+= 0 err=11 cbf29ce484222325
+write f4 100 3
+= 100 ok
+read f2 0
+= 0 err=9 cbf29ce484222325
+splicefile f2 true 1 65536 -1
+= 1 ok file=1 af63bd4c8601b7df
+write f2 4097 89
+= 3996 err=11
+splice f2 true false 4097
+= 0 err=11 other=0x0
+watch f1 0x15a
+  ev f1 0x40
+= ok
+read f4 7
+= 0 err=9 cbf29ce484222325
+write f1 100 214
+= 0 err=9
+write f1 4096 211
+= 0 err=9
+pair 0x800
+= f5 f6
+ready f6
+= 0x0
+drain
+= 0 err=11 cbf29ce484222325
+ioctl f4 0x5401
+= 0 err=25 00000000
+write f3 1 29
+= 0 err=9
+open 0x800
+= f7
+splice f7 false true 0
+= 0 ok other=0x0
+setsize f5 8192
+= 8192 ok size=8192
+read f7 4097
+  ev f1 0x100
+= 4096 ok 1d8745b57f221751
+splice f4 false false 65537
+= 0 err=11 other=0x0
+ready f7
+= 0x0
+write f3 7 211
+= 0 err=9
+ready f4
+= 0x104
+splice f6 false false 70000
+= 0 err=11 other=0x0
+splicefile f6 false 100 8192 -1
+  ev f1 0x40
+= 100 ok file=69900 f8b6ceec56e84821
+splice f6 false true 4096
+  ev f1 0x100
+= 100 ok other=0x41
+write f4 8192 119
+  ev f1 0x40
+= 8192 ok
+write f4 4095 54
+= 0 err=11
+open 0x802
+= f8
+write f7 1 161
+= 0 err=9
+splicefile f5 false 1 4097 -1
+= 0 err=11 file=70000 15427fef20413fa5
+read f7 0
+= 0 ok cbf29ce484222325
+setsize f3 100
+= 0 err=16 size=8192
+ready f5
+= 0x41
+ioctl f5 0x541b
+= 0 ok 00200000
+writeto f1 false 65537
+  ev f1 0x100
+= 8192 ok f8b9f53ac2dc6325
+setsize f1 100
+= 4096 ok size=4096
+ready f8
+= 0x104
+write f7 0 12
+= 0 err=9
+watch f2 0x2108
+  ev f2 0x100
+= ok
+write f1 4095 122
+= 0 err=9
+pair 0x800
+= f9 f10
+writeto f10 false 100
+= 0 err=11 cbf29ce484222325
+pair 0x0
+= f11 f12
+ioctl f8 0x541b
+= 0 ok 00000000
+splice f3 true true 4096
+= 0 err=11 other=0x41
+write f12 4095 152
+  ev f1 0x40
+= 4095 ok
+write f7 65537 154
+= 0 err=9
+close f10
+  ev f1 0x50
+= ok
+splicefile f9 true 1 1 0
+  ev f1 0x100
+  ev f2 0x100
+= 1 ok file=1 af64554c8602ba27
+writeto f8 true 4095
+= 4094 ok 9c3e37d841612134
+splicefile f4 false 4096 4097 -1
+= 0 err=11 file=70000 18abb300d453645
+seekish f12
+= 0 err=29 0 err=29 err=29 epollable=true
+watch f6 0x3019
+= ok
+splicefile f5 false 1048576 100 -1
+= 0 err=11 file=70000 208d13d7f29c7a75
+read f2 1
+= 0 err=9 cbf29ce484222325
+write f8 4096 46
+= 0 err=11
+splice f3 true true 4096
+= 4094 ok other=0x41
+splice f4 false false 4096
+= 0 err=11 other=0x41
+read f12 0
+= 0 err=9 cbf29ce484222325
+write f1 4096 45
+= 0 err=9
+splicefile f5 true 100 100 10
+  ev f1 0x100
+  ev f2 0x100
+= 100 ok file=110 9ef7c2f598ededc9
+write f11 65536 137
+= 0 err=9
+close f11
+  ev f1 0x100
+  ev f2 0x100
+= ok
+open 0x0
+  ev f6 0x1000
+= f13
+pair 0x800
+  ev f6 0x1000
+  ev f6 0x1000
+= f14 f15
+ioctl f4 0x5401
+= 0 err=25 00000000
+read f1 1
+  ev f1 0x100
+  ev f2 0x100
+= 1 ok af64164c86024f1a
+write f2 7 38
+  ev f1 0x40
+  ev f6 0x1
+= 7 ok
+splicefile f13 true 4096 4097 0
+  ev f1 0x100
+  ev f2 0x100
+= 4000 ok file=4000 21ed14b5637f9c28
+open 0x2
+  ev f6 0x1000
+  ev f6 0x1000
+= f16
+splice f9 true true 4097
+= 0 err=11 other=0x41
+closeall f1,f2,f3,f4,f5,f6,f7,f8,f9,f12,f13,f14,f15,f16
+= ok
+scenario 26 true 0
+open 0x801
+= err=6
+open 0x2
+= f0
+pair 0x0
+= f1 f2
+ready f2
+= 0x104
+write f2 65536 158
+= 4096 err=11
+ioctl f2 0x541b
+= 0 ok 00100000
+read f0 8192
+= 4096 ok 9107671f9451e325
+close f0
+= ok
+read f2 4097
+= 0 err=9 cbf29ce484222325
+setsize f1 -1
+= 0 err=22 size=4096
+splicefile f2 true 4096 65536 -1
+= 0 err=11 file=0 cbf29ce484222325
+read f2 65537
+= 0 err=9 cbf29ce484222325
+close f2
+= ok
+setsize f1 1048577
+= 0 err=1 size=4096
+watch f1 0x310b
+= ok
+close f1
+= ok
+pair 0x800
+= f3 f4
+ioctl f4 0x541b
+= 0 ok 00000000
+close f3
+= ok
+open 0x2
+= f5
+readfrom f5 100 70000
+= 100 ok
+pair 0x800
+= f6 f7
+open 0x800
+= f8
+open 0x1
+= f9
+close f5
+= ok
+drain
+= 0 err=11 cbf29ce484222325
+close f6
+= ok
+read f9 4095
+= 0 err=9 cbf29ce484222325
+ready f4
+= 0x104
+splicefile f7 true 100 65536 -1
+= 100 ok file=100 bfc95364374650f9
+write f9 8192 159
+= 4096 err=11
+write f8 4095 71
+= 0 err=9
+drain
+= 0 err=11 cbf29ce484222325
+splicefile f9 true 1048576 70000 10
+= 4096 ok file=4106 1b776526506bcf8d
+drain
+= 0 err=11 cbf29ce484222325
+open 0x1
+= f10
+read f10 7
+= 0 err=9 cbf29ce484222325
+ready f4
+= 0x104
+read f4 7
+= 0 err=9 cbf29ce484222325
+ready f4
+= 0x104
+read f9 4096
+= 0 err=9 cbf29ce484222325
+seekish f9
+= 0 err=29 0 err=29 err=29 epollable=true
+splice f10 false true 65536
+= 0 err=11 other=0x0
+close f10
+= ok
+setsize f9 65536
+= 65536 ok size=65536
+close f7
+= ok
+splicefile f4 false 1048576 65536 0
+= 65536 ok file=70000 15427fef20413fa5
+read f8 65536
+= 65536 ok f68fe56f9a742325
+writeto f4 false 0
+= 0 ok cbf29ce484222325
+setsize f9 1048577
+= 0 err=1 size=65536
+ioctl f9 0x5401
+= 0 err=25 00000000
+ready f8
+= 0x0
+write f8 65537 215
+= 0 err=9
+write f4 8192 243
+= 8192 ok
+open 0x2
+= f11
+read f9 100
+= 0 err=9 cbf29ce484222325
+write f4 1 212
+= 1 ok
+close f9
+= ok
+splice f11 false false 8192
+= 0 err=11 other=0x0
+readfrom f11 4096 5
+= 5 ok
+splice f4 false true 100
+= 100 ok other=0x41
+ready f11
+= 0x145
+writeto f4 true 4095
+= 4095 ok 58365c209193cb6f
+drain
+= 100 ok 2b6b323b996d2919
+splicefile f11 false 100 4096 10
+= 100 ok file=70000 8d688ef77133eb45
+ioctl f11 0x5401
+= 0 err=25 00000000
+writeto f4 true 70000
+= 8198 ok 6de19a417b66b294
+write f4 4095 82
+= 4095 ok
+open 0x802
+= f12
+splice f11 false false 8192
+= 0 err=11 other=0x0
+close f4
+= ok
+writeto f8 true 7
+= 7 ok 94ed0118a287367
+drain
+= 0 err=11 cbf29ce484222325
+splice f12 false true 65536
+= 8192 err=11 other=0x41
+close f12
+= ok
+read f8 7
+= 7 ok 8946202f0ac558fe
+writeto f11 false 4097
+= 4094 ok 2456e86b2a3809dc
+read f8 7
+= 0 err=11 cbf29ce484222325
+read f11 70000
+= 0 err=11 cbf29ce484222325
+read f11 4095
+= 0 err=11 cbf29ce484222325
+closeall f8,f11
+= ok
+scenario 27 false 8192
+pair 0x800
+= f0 f1
+read f1 4097
+= 0 err=9 cbf29ce484222325
+splicefile f0 true 1 4096 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+write f0 100 250
+= 0 err=9
+open 0x1
+= f2
+read f2 4097
+= 0 err=9 cbf29ce484222325
+close f1
+= ok
+watch f2 0x114
+  ev f2 0x104
+= ok
+splice f0 true true 1
+= 0 err=11 other=0x0
+ready f0
+= 0x0
+setsize f2 0
+= 4096 ok size=4096
+drain
+= 0 err=11 cbf29ce484222325
+open 0x3
+= err=22
+read f0 4097
+= 0 err=11 cbf29ce484222325
+writeto f0 true 100
+= 0 err=11 cbf29ce484222325
+read f2 100
+= 0 err=9 cbf29ce484222325
+read f2 8192
+= 0 err=9 cbf29ce484222325
+ioctl f2 0x541b
+= 0 ok 00000000
+write f0 4096 116
+= 0 err=9
+open 0x802
+= f3
+close f0
+  ev f2 0x104
+= ok
+splicefile f2 true 4096 70000 0
+= 0 err=11 file=0 cbf29ce484222325
+read f3 4097
+= 0 err=11 cbf29ce484222325
+splicefile f3 true 100 7 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+read f3 4097
+= 0 err=11 cbf29ce484222325
+write f2 100 33
+= 100 ok
+drain
+= 0 err=11 cbf29ce484222325
+ioctl f3 0x5401
+= 0 err=25 00000000
+ready f2
+= 0x104
+open 0x802
+= f4
+read f4 70000
+  ev f2 0x104
+= 100 ok 6e62b3a2795df49d
+writeto f4 true 1
+= 0 err=11 cbf29ce484222325
+read f4 4097
+= 0 err=11 cbf29ce484222325
+open 0x3
+= err=22
+splicefile f3 true 1 1 -1
+= 0 err=11 file=0 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+splice f3 false false 4096
+= 0 err=11 other=0x0
+splice f4 false false 70000
+= 0 err=11 other=0x0
+close f3
+  ev f2 0x114
+= ok
+setsize f4 4096
+= 4096 ok size=4096
+splice f4 true false 70000
+= 0 err=11 other=0x0
+writeto f2 false 1
+= 0 err=11 cbf29ce484222325
+read f2 100
+= 0 err=9 cbf29ce484222325
+splicefile f2 false 1 65536 -1
+= 1 ok file=69999 1697470985598873
+ready f4
+= 0x145
+splice f4 false true 1
+  ev f2 0x104
+= 1 ok other=0x41
+ready f2
+= 0x104
+open 0x2
+= f5
+write f5 0 68
+= 0 ok
+open 0x801
+= f6
+setsize f2 0
+= 4096 ok size=4096
+write f4 70000 68
+= 4096 err=11
+readfrom f5 4095 0
+= 0 err=11
+write f6 1 43
+= 0 err=11
+read f4 8192
+  ev f2 0x104
+= 4096 ok e2e1cdf2a4b05325
+splice f4 false false 65536
+= 1 ok other=0x0
+ready f6
+= 0x104
+setsize f5 0
+= 4096 ok size=4096
+open 0x1
+= f7
+setsize f7 100
+= 4096 ok size=4096
+write f4 8192 255
+= 4095 err=11
+splice f5 false false 7
+= 0 err=11 other=0x0
+close f6
+  ev f2 0x10
+= ok
+open 0x1
+= f8
+pair 0x0
+= f9 f10
+watch f8 0x45
+= ok
+write f2 4096 55
+= 0 err=11
+read f4 4095
+  ev f2 0x104
+  ev f8 0x4
+= 4095 ok 413e5f4e1ebef6b2
+pair 0x0
+= f11 f12
+drain
+= 0 err=11 cbf29ce484222325
+open 0x800
+= f13
+ioctl f10 0x5401
+= 0 err=25 00000000
+read f7 0
+= 0 err=9 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+open 0x3
+= err=22
+watch f10 0x3040
+= ok
+write f2 7 203
+  ev f8 0x41
+  ev f10 0x40
+= 7 ok
+closeall f2,f4,f5,f7,f8,f9,f10,f11,f12,f13
+= ok
+scenario 28 false 8192
+open 0x801
+= f0
+write f0 1 80
+  sig 13
+= 0 err=32
+watch f0 0x56
+  ev f0 0x4
+= ok
+pair 0x800
+= f1 f2
+watch f1 0x2052
+= ok
+read f0 1
+= 0 err=9 cbf29ce484222325
+close f0
+  ev f1 0x50
+= ok
+watch f2 0x2105
+  ev f2 0x104
+= ok
+write f1 100 1
+= 0 err=9
+read f2 4096
+= 0 err=9 cbf29ce484222325
+ready f1
+= 0x0
+read f2 4095
+= 0 err=9 cbf29ce484222325
+write f2 7 212
+  ev f1 0x40
+  ev f2 0x1
+= 7 ok
+ioctl f1 0x541b
+= 0 ok 07000000
+read f2 4096
+= 0 err=9 cbf29ce484222325
+write f2 100 171
+  ev f1 0x40
+  ev f2 0x1
+= 100 ok
+splice f2 false false 4097
+= 0 err=11 other=0x0
+splice f2 false true 4096
+  ev f2 0x104
+= 107 ok other=0x41
+close f1
+  ev f2 0x104
+= ok
+write f2 7 107
+  sig 13
+= 0 err=32
+write f2 100 201
+  sig 13
+= 0 err=32
+open 0x0
+= f3
+readfrom f3 65536 100
+  ev f2 0x1
+= 100 ok
+splice f2 false true 4097
+  ev f2 0x104
+= 100 ok other=0x41
+open 0x0
+= f4
+close f3
+  ev f2 0x104
+= ok
+write f2 7 150
+  ev f2 0x1
+= 7 ok
+read f4 70000
+  ev f2 0x104
+= 7 ok e5da7a7aabc5e2e8
+watch f4 0x104d
+= ok
+read f2 0
+= 0 err=9 cbf29ce484222325
+read f4 4095
+= 0 err=11 cbf29ce484222325
+splice f2 true true 100
+= 0 err=11 other=0x41
+open 0x801
+  ev f4 0x1000
+= f5
+close f2
+  ev f4 0x41
+= ok
+drain
+= 207 ok fcb8ca39041b6f2
+writeto f5 true 65536
+= 0 err=11 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+open 0x800
+  ev f4 0x1000
+= f6
+setsize f4 -1
+= 0 err=22 size=8192
+write f6 7 89
+= 0 err=9
+ioctl f5 0x541b
+= 0 ok 00000000
+write f5 4096 192
+  ev f4 0x41
+= 4096 ok
+splice f4 true false 4095
+= 0 err=11 other=0x0
+setsize f6 65536
+= 65536 ok size=65536
+watch f6 0x13
+  ev f6 0x1
+= ok
+close f5
+  ev f4 0x41
+  ev f6 0x11
+= ok
+setsize f4 1048576
+= 1048576 ok size=1048576
+read f6 7
+  ev f4 0x4
+= 7 ok 954ca5df97a40746
+splice f4 false false 7
+= 0 err=11 other=0x0
+ready f4
+= 0x51
+writeto f6 false 65537
+  ev f4 0x4
+= 4089 ok dfa3a0d1bb5c1b44
+open 0x802
+  ev f4 0x1000
+  ev f4 0x1000
+= f7
+write f6 1 160
+= 0 err=9
+writeto f6 true 4096
+= 0 err=11 cbf29ce484222325
+read f4 100
+= 0 err=11 cbf29ce484222325
+close f4
+= ok
+ready f7
+= 0x104
+ioctl f7 0x541b
+= 0 ok 00000000
+seekish f7
+= 0 err=29 0 err=29 err=29 epollable=true
+close f6
+= ok
+splice f7 true true 1
+= 0 err=11 other=0x0
+ready f7
+= 0x104
+seekish f7
+= 0 err=29 0 err=29 err=29 epollable=true
+write f7 100 124
+= 100 ok
+open 0x0
+= f8
+write f7 4095 5
+= 4095 ok
+open 0x2
+= f9
+seekish f8
+= 0 err=29 0 err=29 err=9 epollable=true
+seekish f9
+= 0 err=29 0 err=29 err=29 epollable=true
+open 0x1
+= f10
+ready f10
+= 0x104
+read f7 4097
+= 4097 ok 9a3a33bf162463bc
+open 0x2
+= f11
+pair 0x0
+= f12 f13
+read f11 100
+= 98 ok b172596760e3c9c8
+splicefile f9 true 100 4097 -1
+= 0 err=11 file=0 cbf29ce484222325
+write f13 4096 22
+= 4096 ok
+read f8 100
+= 100 ok b4796a899a684a39
+closeall f7,f8,f9,f10,f11,f12,f13
+= ok
+scenario 29 true 1048576
+pair 0x800
+= f0 f1
+open 0x802
+= f2
+splicefile f2 true 1048576 65537 -1
+= 0 err=11 file=0 cbf29ce484222325
+read f1 65537
+= 0 err=9 cbf29ce484222325
+writeto f0 true 4096
+= 0 err=11 cbf29ce484222325
+splicefile f1 false 4096 100 -1
+= 100 ok file=69900 3a56f237259934cd
+seekish f1
+= 0 err=29 0 err=29 err=29 epollable=true
+read f1 8192
+= 0 err=9 cbf29ce484222325
+ready f0
+= 0x41
+setsize f1 65536
+= 65536 ok size=65536
+write f0 0 126
+= 0 err=9
+drain
+= 0 err=11 cbf29ce484222325
+open 0x800
+= f3
+splice f3 false true 65536
+= 100 ok other=0x41
+splicefile f0 false 4096 4096 -1
+= 4096 ok file=65904 368e845100f03b75
+close f2
+= ok
+watch f0 0x18
+= ok
+write f1 70000 131
+= 61440 err=11
+splicefile f1 false 1 65536 -1
+= 0 err=11 file=70000 15427fef20413fa5
+read f3 70000
+= 65536 ok afa9f465a9100325
+ioctl f0 0x541b
+= 0 ok 00000000
+splicefile f0 true 1048576 4095 -1
+= 0 err=11 file=0 cbf29ce484222325
+splicefile f1 true 1 8192 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+close f1
+  ev f0 0x10
+= ok
+splice f0 true true 100
+= 0 EOF other=0x41
+read f0 65536
+= 0 EOF cbf29ce484222325
+watch f3 0x210f
+= ok
+ready f0
+= 0x10
+close f3
+= ok
+read f0 7
+= 0 EOF cbf29ce484222325
+close f0
+= ok
+pair 0x800
+= f4 f5
+splice f4 false false 65537
+= 100 ok other=0x0
+write f4 8192 7
+= 0 err=9
+ioctl f5 0x5401
+= 0 err=25 00000000
+read f5 7
+= 0 err=9 cbf29ce484222325
+write f4 0 159
+= 0 err=9
+writeto f4 false 4096
+= 100 ok 8ecbec34b719a01d
+write f4 70000 42
+= 0 err=9
+write f4 7 164
+= 0 err=9
+splicefile f5 true 1 0 -1
+= 0 err=11 file=0 cbf29ce484222325
+write f4 4095 10
+= 0 err=9
+read f4 0
+= 0 ok cbf29ce484222325
+read f5 1
+= 0 err=9 cbf29ce484222325
+ready f5
+= 0x104
+splicefile f4 true 1 4097 0
+= 0 err=11 file=0 cbf29ce484222325
+read f4 65537
+= 0 err=11 cbf29ce484222325
+splicefile f5 false 100 65536 -1
+= 100 ok file=69900 46256b15cbfdda65
+pair 0x0
+= f6 f7
+write f7 1 55
+= 1 ok
+open 0x3
+= err=22
+read f4 4095
+= 101 ok 4ec77fe2cca11b96
+write f4 65537 196
+= 0 err=9
+splice f4 true true 7
+= 0 err=11 other=0x0
+ioctl f7 0x541b
+= 0 ok 00000000
+open 0x801
+= f8
+read f7 8192
+= 0 err=9 cbf29ce484222325
+write f8 1 254
+= 1 ok
+read f6 70000
+= 1 ok af64734c8602ed21
+splice f8 true false 0
+= 0 ok other=0x0
+pair 0x800
+= f9 f10
+close f10
+= ok
+splicefile f8 false 100 4095 0
+= 100 ok file=70000 3c5cf0a5d9d4bf25
+splicefile f6 true 1 8192 0
+= 1 ok file=1 af63c44c8601c3c4
+ioctl f9 0x541b
+= 0 ok 63000000
+ioctl f6 0x541b
+= 0 ok 63000000
+splice f6 false false 100
+= 0 err=11 other=0x0
+pair 0x800
+= f11 f12
+readfrom f9 7 5
+= 5 ok
+splice f9 false false 65537
+= 0 err=11 other=0x0
+splice f9 true true 4097
+= 104 ok other=0x41
+writeto f11 true 70000
+= 104 ok cded40e08cd0b497
+read f9 8192
+= 104 ok cded40e08cd0b497
+pair 0x800
+= f13 f14
+ioctl f6 0x541b
+= 0 ok 00000000
+drain
+= 104 ok cded40e08cd0b497
+close f9
+= ok
+close f14
+= ok
+readfrom f11 7 100
+= 7 ok
+watch f12 0x1102
+  ev f12 0x100
+= ok
+closeall f4,f5,f6,f7,f8,f11,f12,f13
+= ok
+scenario 30 false 1048576
+pair 0x800
+= f0 f1
+splice f1 false true 65536
+= 0 err=11 other=0x0
+open 0x800
+= f2
+read f1 7
+= 0 err=9 cbf29ce484222325
+setsize f1 4096
+= 4096 ok size=4096
+read f2 65537
+= 0 err=11 cbf29ce484222325
+seekish f1
+= 0 err=29 0 err=29 err=29 epollable=true
+read f1 100
+= 0 err=9 cbf29ce484222325
+read f0 4097
+= 0 err=11 cbf29ce484222325
+read f0 8192
+= 0 err=11 cbf29ce484222325
+splice f2 true false 4096
+= 0 err=11 other=0x0
+pair 0x800
+= f3 f4
+pair 0x800
+= f5 f6
+write f2 8192 24
+= 0 err=9
+open 0x2
+= f7
+write f3 4096 95
+= 0 err=9
+ioctl f2 0x5401
+= 0 err=25 00000000
+close f0
+= ok
+open 0x3
+= err=22
+ioctl f5 0x541b
+= 0 ok 00000000
+write f1 70000 184
+= 4096 err=11
+open 0x802
+= f8
+setsize f1 65536
+= 65536 ok size=65536
+pair 0x800
+= f9 f10
+writeto f10 false 4097
+= 4096 ok 2052f53d695ab325
+close f7
+= ok
+read f6 4096
+= 0 err=9 cbf29ce484222325
+ready f1
+= 0x104
+ioctl f8 0x5401
+= 0 err=25 00000000
+drain
+= 0 err=11 cbf29ce484222325
+watch f5 0x2048
+= ok
+close f10
+  ev f5 0x40
+= ok
+drain
+= 0 err=11 cbf29ce484222325
+seekish f8
+= 0 err=29 0 err=29 err=29 epollable=true
+pair 0x0
+= f11 f12
+read f12 8192
+= 0 err=9 cbf29ce484222325
+watch f3 0x2002
+= ok
+open 0x0
+= f13
+read f8 0
+= 0 ok cbf29ce484222325
+open 0x802
+= f14
+watch f2 0x1041
+= ok
+open 0x801
+  ev f2 0x1000
+= f15
+drain
+= 0 err=11 cbf29ce484222325
+setsize f13 1048576
+= 1048576 ok size=1048576
+read f12 4097
+= 0 err=9 cbf29ce484222325
+write f11 70000 83
+= 0 err=9
+writeto f3 true 0
+= 0 ok cbf29ce484222325
+open 0x801
+  ev f2 0x1000
+= f16
+open 0x2
+  ev f2 0x1000
+  ev f2 0x1000
+= f17
+read f9 65536
+= 0 err=11 cbf29ce484222325
+splice f17 false false 65536
+= 0 err=11 other=0x0
+setsize f17 8192
+= 8192 ok size=8192
+writeto f3 false 70000
+= 0 err=11 cbf29ce484222325
+pair 0x0
+  ev f2 0x1000
+  ev f2 0x1000
+= f18 f19
+write f5 4096 136
+= 0 err=9
+splicefile f15 false 100 4095 10
+  ev f5 0x40
+  ev f2 0x41
+= 100 ok file=70000 f325545874fb865
+splice f11 false false 7
+= 0 err=11 other=0x0
+write f17 0 63
+= 0 ok
+write f5 0 212
+= 0 err=9
+splice f6 false true 1
+= 1 ok other=0x41
+ready f18
+= 0x41
+setsize f1 8192
+= 8192 ok size=8192
+read f12 100
+= 0 err=9 cbf29ce484222325
+writeto f16 true 65536
+= 99 ok cf9a31f889698f4d
+read f15 65537
+= 0 err=9 cbf29ce484222325
+write f14 4096 113
+  ev f5 0x40
+  ev f2 0x41
+= 4096 ok
+pair 0x0
+  ev f2 0x1000
+  ev f2 0x1000
+= f20 f21
+splice f8 true true 65537
+= 4195 ok other=0x41
+pair 0x800
+  ev f2 0x1000
+  ev f2 0x1000
+= f22 f23
+write f11 7 221
+= 0 err=9
+watch f9 0x114a
+  ev f9 0x40
+= ok
+splice f15 true true 4095
+= 0 err=11 other=0x41
+ready f6
+= 0x104
+open 0x802
+  ev f2 0x1000
+  ev f9 0x1000
+  ev f2 0x1000
+  ev f9 0x1000
+= f24
+write f6 1 84
+  ev f5 0x40
+  ev f2 0x41
+  ev f9 0x40
+= 1 ok
+read f24 1
+  ev f9 0x100
+= 1 ok af64004c860229b8
+splice f13 true false 65536
+  ev f5 0x40
+  ev f2 0x41
+  ev f9 0x40
+= 3997 err=11 other=0x41
+write f11 7 95
+= 0 err=9
+ready f14
+= 0x41
+closeall f1,f2,f3,f4,f5,f6,f8,f9,f11,f12,f13,f14,f15,f16,f17,f18,f19,f20,f21,f22,f23,f24
+= ok
+scenario 31 false 1048577
+open 0x1
+= f0
+read f0 4097
+= 0 err=9 cbf29ce484222325
+readfrom f0 4096 70000
+= 0 err=32
+setsize f0 1048576
+= 1048576 ok size=1048576
+ready f0
+= 0x10c
+splicefile f0 true 100 70000 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+watch f0 0x3047
+  ev f0 0x4
+= ok
+ioctl f0 0x541b
+= 0 ok 00000000
+write f0 4095 128
+  sig 13
+= 0 err=32
+read f0 65537
+= 0 err=9 cbf29ce484222325
+open 0x801
+  ev f0 0x1000
+= f1
+read f0 100
+= 0 err=9 cbf29ce484222325
+write f1 4095 226
+  sig 13
+= 0 err=32
+ready f1
+= 0x10c
+splicefile f1 false 4096 70000 -1
+= 0 err=32 file=70000 f35f1ab8d835abe5
+pair 0x800
+  ev f0 0x1000
+  ev f0 0x1000
+= f2 f3
+write f2 0 159
+= 0 err=9
+open 0x2
+  ev f0 0x1000
+  ev f0 0x1000
+= f4
+ready f1
+= 0x104
+ready f4
+= 0x104
+close f4
+  ev f0 0x45
+= ok
+read f0 65537
+= 0 err=9 cbf29ce484222325
+splice f3 false true 4095
+= 0 err=11 other=0x0
+write f1 65537 181
+  ev f0 0x41
+= 65537 ok
+splice f3 true false 1
+= 0 err=11 other=0x0
+splice f3 false true 100
+  ev f0 0x4
+= 100 ok other=0x41
+splice f0 false false 100
+  ev f0 0x41
+= 100 ok other=0x0
+watch f1 0x14f
+  ev f1 0x104
+= ok
+seekish f1
+= 0 err=29 0 err=29 err=29 epollable=true
+pair 0x0
+  ev f0 0x1000
+  ev f0 0x1000
+= f5 f6
+read f2 65536
+  ev f0 0x4
+  ev f1 0x104
+= 65536 ok a514a53c8e2b8f06
+close f1
+  ev f0 0x41
+= ok
+pair 0x800
+  ev f0 0x1000
+  ev f0 0x1000
+= f7 f8
+read f5 4095
+  ev f0 0x4
+= 1 ok af63e74c8601ff3d
+seekish f2
+= 0 err=29 0 err=29 err=9 epollable=true
+read f3 4097
+= 0 err=9 cbf29ce484222325
+write f2 4095 240
+= 0 err=9
+write f0 0 232
+= 0 ok
+splicefile f7 true 100 100 -1
+= 0 err=11 file=0 cbf29ce484222325
+splicefile f3 false 1 1 -1
+  ev f0 0x41
+= 1 ok file=69999 2769dfe09c2dc104
+drain
+= 0 err=11 cbf29ce484222325
+ready f3
+= 0x104
+open 0x802
+  ev f0 0x1000
+  ev f0 0x1000
+= f9
+watch f8 0x6
+  ev f8 0x4
+= ok
+splice f6 false true 1
+  ev f0 0x4
+  ev f8 0x4
+= 1 ok other=0x41
+setsize f9 0
+= 4096 ok size=4096
+splice f7 true true 100
+= 0 err=11 other=0x41
+write f2 4095 51
+= 0 err=9
+splicefile f6 true 1048576 8192 -1
+= 0 err=11 file=0 cbf29ce484222325
+setsize f3 1048576
+= 1048576 ok size=1048576
+write f6 4096 204
+  ev f0 0x41
+= 4096 ok
+pair 0x800
+  ev f0 0x1000
+  ev f0 0x1000
+= f10 f11
+splicefile f8 false 1 4096 10
+  ev f0 0x41
+= 1 ok file=70000 18abb300d453645
+read f7 4097
+  ev f0 0x4
+  ev f8 0x4
+= 4097 ok 1b56888a998063ea
+drain
+= 1 ok af63be4c8601b992
+open 0x2
+  ev f0 0x1000
+  ev f0 0x1000
+= f12
+setsize f11 8192
+= 8192 ok size=8192
+close f5
+  ev f0 0x4
+  ev f8 0x4
+= ok
+read f2 7
+= 0 err=11 cbf29ce484222325
+write f0 7 122
+  ev f0 0x41
+= 7 ok
+splicefile f11 true 1048576 4097 0
+  ev f0 0x4
+  ev f8 0x4
+= 7 ok file=7 d75d34e77f793e4
+ready f3
+= 0x104
+pair 0x0
+  ev f0 0x1000
+  ev f0 0x1000
+= f13 f14
+ready f3
+= 0x104
+watch f11 0x111e
+  ev f11 0x104
+= ok
+writeto f0 true 0
+= 0 ok cbf29ce484222325
+ready f7
+= 0x0
+close f0
+  ev f11 0x10
+= ok
+write f13 4096 184
+= 0 err=9
+close f10
+  ev f8 0x4
+  ev f11 0x104
+= ok
+read f6 100
+= 0 err=9 cbf29ce484222325
+read f2 70000
+= 0 err=11 cbf29ce484222325
+ready f11
+= 0x104
+read f7 65537
+= 0 err=11 cbf29ce484222325
+write f3 4096 34
+= 4096 ok
+watch f14 0x118
+  ev f14 0x100
+= ok
+read f12 0
+= 0 ok cbf29ce484222325
+write f13 4097 226
+= 0 err=9
+writeto f11 true 70000
+= 4096 ok 84d87786c5e88325
+closeall f2,f3,f6,f7,f8,f9,f11,f12,f13,f14
+= ok
+scenario 32 true 1048577
+open 0x800
+= f0
+read f0 100
+= 0 EOF cbf29ce484222325
+open 0x3
+= err=22
+splice f0 false false 65536
+= 0 err=11 other=0x0
+read f0 0
+= 0 ok cbf29ce484222325
+ready f0
+= 0x0
+writeto f0 true 1
+= 0 EOF cbf29ce484222325
+write f0 65537 240
+= 0 err=9
+ready f0
+= 0x0
+close f0
+= ok
+pair 0x0
+= f1 f2
+splice f2 false true 70000
+= 0 err=11 other=0x0
+read f1 0
+= 0 ok cbf29ce484222325
+splicefile f2 true 1048576 4097 0
+= 0 err=11 file=0 cbf29ce484222325
+splicefile f1 false 100 65537 -1
+= 100 ok file=69900 3a56f237259934cd
+close f1
+= ok
+seekish f2
+= 0 err=29 0 err=29 err=29 epollable=true
+read f2 0
+= 0 err=9 cbf29ce484222325
+setsize f2 1048577
+= 0 err=1 size=1048576
+write f2 65536 197
+  sig 13
+= 0 err=32
+close f2
+= ok
+pair 0x0
+= f3 f4
+read f3 65536
+= 100 ok 8ecbec34b719a01d
+read f3 8192
+= 0 err=11 cbf29ce484222325
+splicefile f3 true 100 7 -1
+= 0 err=11 file=0 cbf29ce484222325
+close f3
+= ok
+write f4 8192 245
+  sig 13
+= 0 err=32
+seekish f4
+= 0 err=29 0 err=29 err=29 epollable=true
+close f4
+= ok
+pair 0x800
+= f5 f6
+drain
+= 0 err=11 cbf29ce484222325
+watch f5 0x200b
+= ok
+read f5 7
+= 0 err=11 cbf29ce484222325
+writeto f5 true 8192
+= 0 err=11 cbf29ce484222325
+read f5 7
+= 0 err=11 cbf29ce484222325
+ready f6
+= 0x104
+open 0x0
+= f7
+write f7 8192 231
+= 0 err=9
+write f6 4097 236
+  ev f5 0x1
+= 4097 ok
+drain
+= 0 err=11 cbf29ce484222325
+splice f6 false false 4096
+= 0 err=11 other=0x0
+read f7 65536
+= 4097 ok 94b643b490e6de8b
+read f5 65536
+= 0 err=11 cbf29ce484222325
+splicefile f7 true 100 4097 0
+= 0 err=11 file=0 cbf29ce484222325
+writeto f7 false 100
+= 0 err=11 cbf29ce484222325
+pair 0x0
+= f8 f9
+open 0x800
+= f10
+close f6
+  ev f5 0x1
+= ok
+watch f8 0x10f
+= ok
+open 0x1
+= f11
+setsize f11 -1
+= 0 err=22 size=1048576
+splicefile f7 true 100 4096 -1
+= 0 err=11 file=0 cbf29ce484222325
+setsize f11 1048576
+= 1048576 ok size=1048576
+close f8
+= ok
+write f7 70000 12
+= 0 err=9
+setsize f9 1048577
+= 0 err=1 size=1048576
+pair 0x800
+= f12 f13
+read f5 100
+= 0 err=11 cbf29ce484222325
+ioctl f10 0x541b
+= 0 ok 00000000
+read f9 4095
+= 0 err=9 cbf29ce484222325
+splice f10 true true 70000
+= 0 err=11 other=0x0
+open 0x800
+= f14
+ready f12
+= 0x0
+close f10
+= ok
+read f9 8192
+= 0 err=9 cbf29ce484222325
+watch f13 0x10f
+  ev f13 0x104
+= ok
+read f13 70000
+= 0 err=9 cbf29ce484222325
+read f12 100
+= 0 err=11 cbf29ce484222325
+read f11 4095
+= 0 err=9 cbf29ce484222325
+setsize f9 1048576
+= 1048576 ok size=1048576
+setsize f13 65536
+= 65536 ok size=65536
+open 0x2
+= f15
+ready f7
+= 0x0
+open 0x3
+= err=22
+drain
+= 0 err=11 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+open 0x0
+= f16
+write f9 4095 158
+  ev f5 0x1
+  ev f13 0x1
+= 4095 ok
+closeall f5,f7,f9,f11,f12,f13,f14,f15,f16
+= ok
+scenario 33 true 4096
+open 0x802
+= f0
+watch f0 0x310d
+  ev f0 0x104
+= ok
+open 0x801
+  ev f0 0x1000
+= f1
+writeto f1 false 65536
+= 0 err=11 cbf29ce484222325
+splicefile f1 false 1 7 10
+  ev f0 0x1
+= 1 ok file=70000 f325545874fb865
+pair 0x800
+  ev f0 0x1000
+  ev f0 0x1000
+= f2 f3
+drain
+= 0 err=11 cbf29ce484222325
+splicefile f0 false 4096 4097 0
+= 0 err=11 file=70000 f35f1ab8d835abe5
+ioctl f1 0x541b
+= 0 ok 01000000
+open 0x800
+  ev f0 0x1000
+= f4
+readfrom f0 70000 5
+  ev f0 0x1
+= 5 ok
+pair 0x800
+  ev f0 0x1000
+  ev f0 0x1000
+= f5 f6
+watch f2 0x3047
+  ev f2 0x41
+= ok
+write f4 4095 175
+= 0 err=9
+setsize f6 1048577
+= 0 err=1 size=4096
+splice f5 false false 0
+= 0 ok other=0x0
+drain
+= 0 err=11 cbf29ce484222325
+ioctl f1 0x5401
+= 0 err=25 00000000
+close f6
+  ev f0 0x1
+  ev f2 0x41
+= ok
+drain
+= 0 err=11 cbf29ce484222325
+ioctl f4 0x5401
+= 0 err=25 00000000
+splice f4 false true 4095
+  ev f0 0x104
+  ev f2 0x4
+= 6 ok other=0x41
+read f5 7
+= 0 err=11 cbf29ce484222325
+close f1
+  ev f0 0x1
+  ev f2 0x41
+= ok
+read f4 100
+= 0 err=11 cbf29ce484222325
+close f0
+  ev f2 0x45
+= ok
+drain
+= 6 ok a4c82c273d0ebd76
+seekish f4
+= 0 err=29 0 err=29 err=9 epollable=true
+readfrom f3 65536 0
+= 0 EOF
+write f2 70000 239
+= 0 err=9
+watch f3 0x1100
+  ev f3 0x100
+= ok
+pair 0x0
+  ev f2 0x1000
+  ev f3 0x1000
+  ev f2 0x1000
+  ev f3 0x1000
+= f7 f8
+open 0x2
+  ev f2 0x1000
+  ev f3 0x1000
+  ev f2 0x1000
+  ev f3 0x1000
+= f9
+write f7 65536 32
+= 0 err=9
+splicefile f9 false 100 8192 0
+  ev f2 0x41
+= 100 ok file=70000 4a74a52020713b75
+close f4
+  ev f2 0x4
+  ev f3 0x100
+= ok
+readfrom f7 7 0
+= 0 EOF
+splicefile f7 true 1048576 4095 10
+  ev f2 0x4
+  ev f3 0x100
+= 100 ok file=110 8e714129361e9ac9
+write f9 4097 8
+  ev f2 0x41
+= 4096 err=11
+ready f5
+= 0x41
+open 0x802
+  ev f2 0x1000
+  ev f3 0x1000
+  ev f2 0x1000
+  ev f3 0x1000
+= f10
+ready f7
+= 0x41
+setsize f5 100
+= 4096 ok size=4096
+read f8 65537
+= 0 err=9 cbf29ce484222325
+readfrom f8 4096 70000
+= 0 err=11
+pair 0x800
+  ev f2 0x1000
+  ev f3 0x1000
+  ev f2 0x1000
+  ev f3 0x1000
+= f11 f12
+pair 0x800
+  ev f2 0x1000
+  ev f3 0x1000
+  ev f2 0x1000
+  ev f3 0x1000
+= f13 f14
+close f9
+  ev f2 0x45
+  ev f3 0x100
+= ok
+close f14
+  ev f2 0x41
+= ok
+open 0x3
+= err=22
+ready f2
+= 0x41
+close f7
+  ev f2 0x4
+  ev f3 0x100
+= ok
+read f13 4096
+  ev f2 0x4
+  ev f3 0x100
+= 4096 ok b7c8fff4133d5325
+write f13 1 196
+= 0 err=9
+open 0x801
+  ev f2 0x1000
+  ev f3 0x1000
+= f15
+close f12
+  ev f2 0x41
+= ok
+read f10 7
+= 0 err=11 cbf29ce484222325
+write f5 4095 194
+= 0 err=9
+read f10 4096
+= 0 err=11 cbf29ce484222325
+close f15
+  ev f2 0x41
+= ok
+splicefile f2 true 1048576 7 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+open 0x801
+  ev f2 0x1000
+  ev f3 0x1000
+= f16
+close f2
+  ev f3 0x100
+= ok
+pair 0x800
+  ev f3 0x1000
+  ev f3 0x1000
+= f17 f18
+pair 0x0
+  ev f3 0x1000
+  ev f3 0x1000
+= f19 f20
+writeto f16 false 65536
+= 0 err=11 cbf29ce484222325
+open 0x3
+= err=22
+drain
+= 0 err=11 cbf29ce484222325
+read f11 1
+= 0 err=11 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+write f13 7 246
+= 0 err=9
+open 0x801
+  ev f3 0x1000
+= f21
+pair 0x800
+  ev f3 0x1000
+  ev f3 0x1000
+= f22 f23
+setsize f21 1048576
+= 1048576 ok size=1048576
+splice f3 false false 4096
+= 0 err=11 other=0x0
+read f23 4095
+= 0 err=9 cbf29ce484222325
+open 0x3
+= err=22
+setsize f10 100
+= 4096 ok size=4096
+closeall f3,f5,f8,f10,f11,f13,f16,f17,f18,f19,f20,f21,f22,f23
+= ok
+scenario 34 false 65536
+open 0x3
+= err=22
+pair 0x800
+= f0 f1
+open 0x802
+= f2
+splicefile f2 false 1 70000 -1
+= 1 ok file=69999 8adb40b1e3bf64d7
+watch f0 0x141
+  ev f0 0x41
+= ok
+splicefile f1 false 1 0 -1
+= 0 ok file=70000 f35f1ab8d835abe5
+splicefile f2 false 1 1 -1
+  ev f0 0x41
+= 1 ok file=69999 b66e2575065fd5
+ioctl f1 0x5401
+= 0 err=25 00000000
+pair 0x800
+= f3 f4
+read f3 7
+  ev f0 0x100
+= 2 ok 8328607b4eb6c87
+read f2 4095
+= 0 err=11 cbf29ce484222325
+seekish f0
+= 0 err=29 0 err=29 err=9 epollable=true
+splice f2 true true 1
+= 0 err=11 other=0x0
+splicefile f0 true 100 4095 0
+= 0 err=11 file=0 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+writeto f4 true 65537
+= 0 err=11 cbf29ce484222325
+splicefile f4 false 4096 70000 10
+  ev f0 0x41
+= 4096 ok file=70000 8d688ef77133eb45
+read f2 7
+  ev f0 0x100
+= 7 ok d985a9cf25615ff4
+splice f1 false true 100
+  ev f0 0x100
+= 100 ok other=0x41
+write f2 4097 28
+  ev f0 0x41
+= 4097 ok
+read f3 65537
+  ev f0 0x100
+= 8086 ok bfb06e3aaa119f9e
+close f4
+  ev f0 0x41
+= ok
+write f1 70000 82
+  ev f0 0x41
+= 65536 err=11
+splicefile f3 true 1048576 7 10
+  ev f0 0x100
+= 7 ok file=17 a48a37e11a66704
+read f2 100
+  ev f0 0x100
+= 100 ok 3cec57065ec380f9
+pair 0x800
+= f5 f6
+read f0 70000
+  ev f0 0x100
+= 65429 ok db1d9e7affd3b49e
+setsize f1 -1
+= 0 err=22 size=65536
+setsize f0 8192
+= 8192 ok size=8192
+write f3 4095 230
+= 0 err=9
+ioctl f0 0x541b
+= 0 ok 00000000
+pair 0x0
+= f7 f8
+splicefile f6 true 4096 0 0
+= 0 err=11 file=0 cbf29ce484222325
+pair 0x0
+= f9 f10
+pair 0x800
+= f11 f12
+read f10 1
+= 0 err=9 cbf29ce484222325
+read f2 4096
+= 0 err=11 cbf29ce484222325
+write f9 7 84
+= 0 err=9
+close f5
+  ev f0 0x100
+= ok
+splice f0 false false 7
+  ev f0 0x41
+= 7 ok other=0x41
+open 0x2
+= f13
+pair 0x800
+= f14 f15
+splicefile f12 false 1048576 65536 -1
+  ev f0 0x41
+= 8185 err=11 file=61815 80566ef2c1575d28
+splice f8 true true 4095
+= 4095 ok other=0x41
+close f15
+  ev f0 0x41
+= ok
+setsize f6 100
+= 0 err=16 size=8192
+splicefile f13 false 1 4095 -1
+= 0 err=11 file=70000 6dc59c078e908665
+splice f0 true true 1
+= 1 ok other=0x41
+write f0 4097 41
+= 0 err=9
+pair 0x800
+= f16 f17
+close f10
+  ev f0 0x41
+= ok
+read f16 70000
+  ev f0 0x100
+= 8192 ok 6792ba7428d2ffa4
+write f9 65537 126
+= 0 err=9
+read f6 0
+= 0 err=9 cbf29ce484222325
+splicefile f6 true 1 7 -1
+= 0 err=11 file=0 cbf29ce484222325
+splice f3 true false 1
+  ev f0 0x41
+= 1 ok other=0x41
+read f13 8192
+  ev f0 0x100
+= 1 ok af64214c860261cb
+watch f2 0x3153
+  ev f2 0x100
+= ok
+write f13 65536 76
+  ev f0 0x41
+  ev f2 0x41
+= 8192 err=11
+seekish f9
+= 0 err=29 0 err=29 err=9 epollable=true
+close f13
+  ev f0 0x141
+  ev f2 0x151
+= ok
+ready f3
+= 0x41
+open 0x3
+= err=22
+watch f11 0x200e
+= ok
+seekish f16
+= 0 err=29 0 err=29 err=9 epollable=true
+splicefile f1 false 1048576 8192 -1
+= 0 err=11 file=70000 26a881a961bf1a15
+close f9
+  ev f0 0x100
+  ev f2 0x100
+  ev f11 0x4
+= ok
+drain
+= 4189 ok c9623d7792162ee
+read f8 0
+= 0 err=9 cbf29ce484222325
+writeto f7 false 7
+  ev f0 0x100
+  ev f2 0x100
+  ev f11 0x4
+= 7 ok 69e84007ec221faa
+splice f6 false true 1
+  ev f0 0x100
+  ev f2 0x100
+  ev f11 0x4
+= 1 ok other=0x41
+splice f2 true true 4095
+= 4095 ok other=0x41
+read f16 1
+  ev f0 0x100
+  ev f2 0x100
+  ev f11 0x4
+= 1 ok af64394c86028a93
+write f7 100 59
+= 0 err=9
+write f16 1 51
+= 0 err=9
+splicefile f6 true 100 4096 0
+  ev f0 0x100
+  ev f2 0x100
+  ev f11 0x4
+= 100 ok file=100 3fc9d95b36aa4279
+write f2 100 39
+  ev f0 0x41
+  ev f2 0x41
+= 100 ok
+closeall f0,f1,f2,f3,f6,f7,f8,f11,f12,f14,f16,f17
+= ok
+scenario 35 false 8192
+open 0x0
+= f0
+close f0
+= ok
+pair 0x800
+= f1 f2
+write f2 70000 172
+= 8192 err=11
+setsize f2 1048577
+= 0 err=1 size=8192
+read f2 65537
+= 0 err=9 cbf29ce484222325
+write f1 8192 138
+= 0 err=9
+watch f2 0x1047
+= ok
+splicefile f2 false 1048576 4095 -1
+= 0 err=11 file=70000 f325545874fb865
+close f2
+= ok
+open 0x0
+= f3
+setsize f1 1048577
+= 0 err=1 size=8192
+watch f3 0x105
+  ev f3 0x1
+= ok
+write f1 70000 87
+= 0 err=9
+splice f1 true true 7
+= 7 ok other=0x41
+splicefile f3 false 4096 65536 10
+= 0 err=11 file=70000 f35f1ab8d835abe5
+splicefile f3 false 4096 65536 -1
+= 0 err=11 file=70000 4a74a52020713b75
+ready f3
+= 0x51
+setsize f1 -1
+= 0 err=22 size=8192
+writeto f3 true 0
+= 0 ok cbf29ce484222325
+writeto f1 true 100
+= 100 ok a655bc6264a4d915
+ready f1
+= 0x51
+write f3 4096 50
+= 0 err=9
+close f3
+= ok
+write f1 65536 1
+= 0 err=9
+close f1
+= ok
+open 0x3
+= err=22
+open 0x802
+= f4
+readfrom f4 65537 0
+= 0 err=11
+read f4 70000
+= 8192 ok 65cd507c63498325
+drain
+= 7 ok 54a9a6d0ee6b43ca
+open 0x3
+= err=22
+seekish f4
+= 0 err=29 0 err=29 err=29 epollable=true
+write f4 8192 184
+= 8192 ok
+pair 0x800
+= f5 f6
+writeto f6 false 0
+= 0 ok cbf29ce484222325
+splicefile f6 false 1048576 7 0
+= 0 err=11 file=70000 15427fef20413fa5
+read f6 4097
+= 0 err=9 cbf29ce484222325
+open 0x0
+= f7
+read f7 70000
+= 8192 ok f3c51e1d72934325
+close f7
+= ok
+open 0x802
+= f8
+open 0x800
+= f9
+write f6 4095 104
+= 4095 ok
+splice f9 false false 100
+= 0 err=11 other=0x0
+open 0x800
+= f10
+open 0x802
+= f11
+writeto f4 true 70000
+= 4095 ok 69a87857a3517ba6
+write f5 100 164
+= 0 err=9
+read f8 4096
+= 4095 ok 69a87857a3517ba6
+write f11 65536 30
+= 8192 err=11
+pair 0x800
+= f12 f13
+drain
+= 0 err=11 cbf29ce484222325
+write f5 4096 65
+= 0 err=9
+write f11 4096 88
+= 0 err=11
+setsize f5 4096
+= 0 err=16 size=8192
+ready f9
+= 0x41
+writeto f10 false 70000
+= 8192 ok 75c907b2a0eba325
+splicefile f5 true 1 4095 -1
+= 0 err=11 file=0 cbf29ce484222325
+write f6 0 174
+= 0 ok
+read f12 0
+= 0 ok cbf29ce484222325
+writeto f10 false 8192
+= 0 err=11 cbf29ce484222325
+writeto f13 true 4096
+= 0 err=11 cbf29ce484222325
+splice f12 true false 4096
+= 0 err=11 other=0x0
+splice f9 true false 70000
+= 0 err=11 other=0x0
+splicefile f6 false 1048576 65536 0
+= 8192 err=11 file=70000 18abb300d453645
+close f11
+= ok
+drain
+= 0 err=11 cbf29ce484222325
+ready f6
+= 0x0
+drain
+= 0 err=11 cbf29ce484222325
+ready f9
+= 0x41
+write f10 8192 43
+= 0 err=9
+open 0x1
+= f14
+watch f8 0x56
+  ev f8 0x40
+= ok
+write f14 4097 128
+= 0 err=11
+read f13 4096
+= 0 err=9 cbf29ce484222325
+write f10 100 215
+= 0 err=9
+splicefile f14 true 1 100 10
+  ev f8 0x4
+= 1 ok file=11 c885c7dc03990418
+splicefile f10 true 1 65537 -1
+  ev f8 0x4
+= 1 ok file=1 af63c14c8601beab
+closeall f4,f5,f6,f8,f9,f10,f12,f13,f14
+= ok
+scenario 36 true -1
+open 0x0
+= err=4
+open 0x2
+= f0
+writeto f0 false 4095
+= 0 err=11 cbf29ce484222325
+open 0x800
+= f1
+ready f1
+= 0x0
+pair 0x800
+= f2 f3
+read f1 8192
+= 0 err=11 cbf29ce484222325
+writeto f0 false 1
+= 0 err=11 cbf29ce484222325
+readfrom f3 7 5
+= 5 ok
+splicefile f0 false 100 8192 10
+= 100 ok file=70000 f325545874fb865
+splicefile f3 false 4096 8192 0
+= 0 err=11 file=70000 f35f1ab8d835abe5
+splice f1 false false 100
+= 0 err=11 other=0x0
+splice f0 true true 70000
+= 105 ok other=0x41
+write f0 1 163
+= 1 ok
+open 0x0
+= f4
+splicefile f2 true 100 4095 10
+= 100 ok file=110 77c4c08566a33e1
+write f2 100 70
+= 0 err=9
+splicefile f1 true 1 4096 -1
+= 1 ok file=1 af64924c860321ce
+open 0x802
+= f5
+ioctl f0 0x5401
+= 0 err=25 00000000
+readfrom f5 4096 100
+= 0 err=11
+writeto f5 false 8192
+= 5 ok 7c5d3205ab68350e
+setsize f2 0
+= 4096 ok size=4096
+splicefile f3 true 1 70000 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+watch f3 0x2017
+  ev f3 0x4
+= ok
+ioctl f0 0x5401
+= 0 err=25 00000000
+ready f3
+= 0x104
+pair 0x800
+= f6 f7
+read f7 8192
+= 0 err=9 cbf29ce484222325
+splicefile f1 false 4096 65537 0
+  ev f3 0x1
+= 4096 ok file=70000 18abb300d453645
+close f6
+  ev f3 0x4
+= ok
+seekish f4
+= 0 err=29 0 err=29 err=9 epollable=true
+read f1 7
+  ev f3 0x4
+= 7 ok 7c532b8eae790e1
+write f2 100 114
+= 0 err=9
+ioctl f4 0x541b
+= 0 ok f90f0000
+watch f0 0x51
+  ev f0 0x41
+= ok
+open 0x801
+= f8
+seekish f1
+= 0 err=29 0 err=29 err=9 epollable=true
+setsize f0 -1
+= 0 err=22 size=4096
+read f0 100
+  ev f3 0x4
+= 100 ok 3bb008c731b18279
+write f2 65536 104
+= 0 err=9
+write f7 1 250
+  ev f3 0x1
+  ev f0 0x41
+= 1 ok
+open 0x800
+= f9
+ioctl f1 0x5401
+= 0 err=25 00000000
+write f3 4097 218
+  ev f3 0x1
+  ev f0 0x41
+= 106 err=11
+write f9 7 209
+= 0 err=9
+splicefile f5 false 1048576 1 10
+= 0 err=11 file=70000 208d13d7f29c7a75
+drain
+= 105 ok bac708ff821cc12a
+splicefile f1 true 1048576 4095 -1
+  ev f3 0x4
+= 4095 ok file=4095 1a84711847a71b0d
+read f3 1
+= 0 err=9 cbf29ce484222325
+read f2 4097
+  ev f3 0x4
+= 1 ok af64344c86028214
+read f1 100
+= 0 err=11 cbf29ce484222325
+open 0x800
+= f10
+watch f10 0x14f
+= ok
+splicefile f7 false 4096 100 -1
+  ev f3 0x1
+  ev f0 0x41
+  ev f10 0x41
+= 100 ok file=69900 46256b15cbfdda65
+read f1 8192
+  ev f3 0x4
+  ev f10 0x104
+= 100 ok a65f77b8229a8f25
+splicefile f2 false 1048576 4097 0
+  ev f3 0x1
+  ev f0 0x41
+  ev f10 0x41
+= 4096 err=11 file=70000 3c5cf0a5d9d4bf25
+splice f4 true false 65536
+= 0 err=11 other=0x0
+write f0 4095 194
+= 0 err=11
+splice f7 true false 1
+= 0 err=11 other=0x0
+setsize f10 65536
+= 65536 ok size=65536
+splicefile f8 true 1 1 -1
+  ev f3 0x4
+  ev f10 0x104
+= 1 ok file=1 af63c44c8601c3c4
+drain
+= 0 err=11 cbf29ce484222325
+write f3 65537 80
+  ev f3 0x1
+  ev f0 0x41
+  ev f10 0x41
+= 61441 err=11
+ready f3
+= 0x0
+write f10 0 60
+= 0 err=9
+write f5 65537 74
+= 0 err=11
+seekish f4
+= 0 err=29 0 err=29 err=9 epollable=true
+ready f3
+= 0x0
+write f7 4096 10
+= 0 err=11
+write f3 65536 183
+= 0 err=11
+read f1 0
+= 0 ok cbf29ce484222325
+ioctl f4 0x541b
+= 0 ok 00000100
+write f9 65536 6
+= 0 err=9
+drain
+= 0 err=11 cbf29ce484222325
+splice f1 false false 4096
+= 0 err=11 other=0x0
+read f7 4095
+= 0 err=9 cbf29ce484222325
+open 0x3
+= err=22
+closeall f0,f1,f2,f3,f4,f5,f7,f8,f9,f10
+= ok
+scenario 37 false 65536
+open 0x802
+= f0
+watch f0 0x46
+  ev f0 0x4
+= ok
+close f0
+= ok
+pair 0x800
+= f1 f2
+splicefile f1 false 4096 70000 -1
+= 4096 ok file=65904 79e860b5965e8865
+pair 0x0
+= f3 f4
+write f4 100 148
+= 100 ok
+write f2 70000 162
+= 61340 err=11
+pair 0x0
+= f5 f6
+open 0x802
+= f7
+read f2 65537
+= 0 err=9 cbf29ce484222325
+setsize f4 0
+= 0 err=16 size=65536
+readfrom f4 0 100
+= 0 err=11
+splice f3 false false 0
+= 0 err=11 other=0x0
+splicefile f5 false 1048576 65537 -1
+= 0 err=11 file=70000 f35f1ab8d835abe5
+splicefile f4 false 1 4097 10
+= 0 err=11 file=70000 4a74a52020713b75
+pair 0x0
+= f8 f9
+open 0x800
+= f10
+writeto f10 false 8192
+= 8192 ok a1e3d1cd7ba60689
+read f3 4097
+= 4097 ok 96bbe908b23f2459
+writeto f7 false 70000
+= 53247 ok f15d40d228de4b21
+splicefile f5 false 1 4095 10
+= 1 ok file=70000 15427fef20413fa5
+write f3 4097 65
+= 0 err=9
+read f4 65537
+= 0 err=9 cbf29ce484222325
+open 0x3
+= err=22
+read f3 70000
+= 1 ok af64044c86023084
+drain
+= 0 err=11 cbf29ce484222325
+watch f9 0x3047
+  ev f9 0x4
+= ok
+splicefile f9 false 1048576 1 -1
+  ev f9 0x41
+= 1 ok file=69999 1697470985598873
+ioctl f2 0x5401
+= 0 err=25 00000000
+writeto f1 false 100
+  ev f9 0x4
+= 1 ok af63b94c8601b113
+ioctl f4 0x541b
+= 0 ok 00000000
+close f2
+  ev f9 0x41
+= ok
+write f1 65536 25
+= 0 err=9
+write f3 1 220
+= 0 err=9
+read f4 0
+= 0 err=9 cbf29ce484222325
+read f1 4097
+= 0 err=11 cbf29ce484222325
+read f3 1
+= 0 err=11 cbf29ce484222325
+write f7 65537 133
+  ev f9 0x41
+= 65536 err=11
+write f8 4096 39
+= 0 err=9
+pair 0x0
+  ev f9 0x1000
+  ev f9 0x1000
+= f11 f12
+ready f11
+= 0x41
+pair 0x0
+  ev f9 0x1000
+  ev f9 0x1000
+= f13 f14
+writeto f4 false 4095
+  ev f9 0x4
+= 4095 ok 9ce6b512107e0bb9
+write f11 65537 61
+= 0 err=9
+setsize f7 65536
+= 65536 ok size=65536
+ready f11
+= 0x41
+splice f9 true false 4096
+= 0 err=11 other=0x0
+splice f7 true false 0
+= 0 ok other=0x0
+ioctl f8 0x541b
+= 0 ok 01f00000
+write f1 4096 6
+= 0 err=9
+ioctl f10 0x5401
+= 0 err=25 00000000
+open 0x801
+  ev f9 0x1000
+= f15
+splicefile f3 false 1 8192 10
+  ev f9 0x41
+= 1 ok file=70000 18abb300d453645
+splice f12 true false 70000
+= 0 err=11 other=0x0
+splicefile f3 false 4096 7 -1
+  ev f9 0x41
+= 7 ok file=69993 ea4c1f6aedd180de
+seekish f1
+= 0 err=29 0 err=29 err=9 epollable=true
+write f12 4096 0
+= 0 err=11
+pair 0x800
+  ev f9 0x1000
+  ev f9 0x1000
+= f16 f17
+ready f3
+= 0x41
+write f15 0 201
+= 0 ok
+close f9
+= ok
+seekish f3
+= 0 err=29 0 err=29 err=9 epollable=true
+setsize f3 65536
+= 65536 ok size=65536
+read f7 1
+= 1 ok af63f34c860213a1
+splice f14 true true 100
+= 100 ok other=0x41
+writeto f16 false 0
+= 0 ok cbf29ce484222325
+seekish f17
+= 0 err=29 0 err=29 err=29 epollable=true
+read f16 4097
+= 4097 ok 79acea80803028e0
+read f11 1
+= 1 ok af64414c8602982b
+splicefile f1 false 4096 100 10
+= 100 ok file=70000 b1f3b545fe383e25
+write f10 4097 167
+= 0 err=9
+ioctl f3 0x5401
+= 0 err=25 00000000
+ready f14
+= 0x104
+drain
+= 100 ok a706225564a5107d
+read f5 100
+= 100 ok b5cbb8052cd7ca59
+splicefile f1 false 1048576 7 -1
+= 7 ok file=69993 6f0316e388bc0c8c
+drain
+= 0 err=11 cbf29ce484222325
+splice f15 false true 4095
+= 4095 ok other=0x41
+seekish f16
+= 0 err=29 0 err=29 err=9 epollable=true
+closeall f1,f3,f4,f5,f6,f7,f8,f10,f11,f12,f13,f14,f15,f16,f17
+= ok
+scenario 38 true 8192
+open 0x3
+= err=22
+pair 0x0
+= f0 f1
+pair 0x0
+= f2 f3
+ready f0
+= 0x0
+ready f3
+= 0x104
+ready f1
+= 0x104
+write f1 4097 166
+= 4097 ok
+splicefile f3 false 100 8192 0
+= 100 ok file=70000 f325545874fb865
+ready f3
+= 0x104
+read f2 4096
+= 4096 ok 96e10a0f42bc2325
+splice f0 true false 4097
+= 0 err=11 other=0x0
+write f0 70000 167
+= 0 err=9
+open 0x3
+= err=22
+close f0
+= ok
+write f3 70000 138
+= 8091 err=11
+watch f3 0x2101
+= ok
+readfrom f2 4095 5
+= 0 err=11
+drain
+= 0 err=11 cbf29ce484222325
+write f3 7 17
+= 0 err=11
+splicefile f3 false 4096 65536 -1
+= 0 err=11 file=70000 f35f1ab8d835abe5
+seekish f1
+= 0 err=29 0 err=29 err=29 epollable=true
+drain
+= 0 err=11 cbf29ce484222325
+setsize f1 100
+= 0 err=16 size=8192
+pair 0x800
+= f4 f5
+read f2 4096
+  ev f3 0x100
+= 4096 ok 5c6b8dc52e0fa7e8
+open 0x2
+= f6
+write f1 1 248
+  ev f3 0x1
+= 1 ok
+open 0x802
+= f7
+write f3 8192 52
+  ev f3 0x1
+= 4095 err=11
+pair 0x0
+= f8 f9
+read f3 65537
+= 0 err=9 cbf29ce484222325
+splice f5 true true 4097
+= 4097 ok other=0x41
+writeto f4 false 4096
+  ev f3 0x100
+= 4096 ok ecf9613ea1be0325
+splicefile f3 true 100 8192 -1
+  ev f3 0x100
+= 100 ok file=100 a73fd3262772ebc
+write f5 4097 174
+  ev f3 0x1
+= 4097 ok
+write f2 65537 99
+= 0 err=9
+ready f9
+= 0x104
+watch f1 0x3046
+  ev f1 0x4
+= ok
+close f7
+  ev f3 0x101
+  ev f1 0x44
+= ok
+read f8 1
+  ev f3 0x100
+  ev f1 0x4
+= 1 ok af64644c8602d3a4
+ready f1
+= 0x104
+ready f1
+= 0x104
+write f9 8192 74
+  ev f3 0x1
+  ev f1 0x40
+= 100 err=11
+write f4 4097 94
+= 0 err=9
+write f1 100 2
+= 0 err=11
+splice f2 true true 100
+= 100 ok other=0x41
+read f3 100
+= 0 err=9 cbf29ce484222325
+read f2 65536
+  ev f3 0x100
+  ev f1 0x4
+= 8192 ok 37fa8cabf96bab4
+pair 0x0
+  ev f1 0x1000
+  ev f1 0x1000
+= f10 f11
+splicefile f8 true 1048576 65536 -1
+= 0 err=11 file=0 cbf29ce484222325
+write f9 4097 9
+  ev f3 0x1
+  ev f1 0x40
+= 4097 ok
+read f9 4097
+= 0 err=9 cbf29ce484222325
+write f11 70000 72
+  ev f3 0x1
+  ev f1 0x40
+= 4095 err=11
+write f8 4096 231
+= 0 err=9
+drain
+= 4197 ok 8e0fd84ff123bab7
+seekish f2
+= 0 err=29 0 err=29 err=9 epollable=true
+readfrom f9 4095 100
+= 0 err=11
+open 0x802
+  ev f1 0x1000
+  ev f1 0x1000
+= f12
+write f1 70000 206
+= 0 err=11
+read f6 7
+  ev f3 0x100
+  ev f1 0x4
+= 7 ok 4e80a4281e85fc2d
+open 0x801
+  ev f1 0x1000
+= f13
+setsize f2 -1
+= 0 err=22 size=8192
+open 0x0
+  ev f1 0x1000
+= f14
+watch f6 0x111c
+  ev f6 0x104
+= ok
+setsize f3 -1
+= 0 err=22 size=8192
+read f10 4095
+  ev f3 0x100
+  ev f1 0x4
+  ev f6 0x104
+= 4095 ok cee29b8ab177b79c
+splice f12 true true 65536
+= 4090 ok other=0x41
+read f3 0
+= 0 err=9 cbf29ce484222325
+readfrom f9 1 5
+  ev f3 0x1
+  ev f1 0x40
+= 1 ok
+write f12 4095 57
+  ev f3 0x1
+  ev f1 0x40
+= 4095 ok
+splicefile f5 false 1 1 0
+  ev f3 0x1
+  ev f1 0x40
+= 1 ok file=70000 8d688ef77133eb45
+ready f4
+= 0x41
+read f11 4095
+= 0 err=9 cbf29ce484222325
+splicefile f9 true 1048576 7 0
+  ev f3 0x100
+  ev f1 0x4
+  ev f6 0x104
+= 7 ok file=7 bdfa984e97f59ab
+ioctl f11 0x541b
+= 0 ok f41f0000
+ready f8
+= 0x41
+write f9 7 76
+  ev f3 0x1
+  ev f1 0x40
+= 7 ok
+close f5
+  ev f3 0x1
+  ev f1 0x40
+  ev f6 0x10
+= ok
+closeall f1,f2,f3,f4,f6,f8,f9,f10,f11,f12,f13,f14
+= ok
+scenario 39 true 4096
+open 0x1
+= err=4
+pair 0x0
+= f0 f1
+setsize f0 100
+= 4096 ok size=4096
+splicefile f1 true 1 4095 -1
+= 0 err=11 file=0 cbf29ce484222325
+writeto f0 false 4097
+= 0 err=11 cbf29ce484222325
+read f0 4097
+= 0 err=11 cbf29ce484222325
+write f0 70000 123
+= 0 err=9
+write f0 100 102
+= 0 err=9
+ioctl f1 0x541b
+= 0 ok 00000000
+ioctl f1 0x5401
+= 0 err=25 00000000
+watch f1 0x201a
+= ok
+read f1 8192
+= 0 err=9 cbf29ce484222325
+open 0x1
+= f2
+close f1
+= ok
+writeto f0 false 65537
+= 0 err=11 cbf29ce484222325
+write f2 65537 61
+= 4096 err=11
+splice f0 true false 4096
+= 0 err=11 other=0x0
+drain
+= 0 err=11 cbf29ce484222325
+ioctl f0 0x541b
+= 0 ok 00100000
+write f2 1 20
+= 0 err=11
+splicefile f2 false 1 70000 0
+= 0 err=11 file=70000 f35f1ab8d835abe5
+write f0 65536 220
+= 0 err=9
+ready f2
+= 0x0
+ready f0
+= 0x41
+close f0
+= ok
+splicefile f2 false 1 4097 -1
+= 0 err=32 file=70000 4a74a52020713b75
+ready f2
+= 0x8
+splicefile f2 false 100 1 10
+= 0 err=32 file=70000 15427fef20413fa5
+writeto f2 true 0
+= 0 ok cbf29ce484222325
+read f2 4095
+= 0 err=9 cbf29ce484222325
+pair 0x800
+= f3 f4
+seekish f4
+= 0 err=29 0 err=29 err=29 epollable=true
+read f3 7
+= 7 ok 5e0701c6dfffd5d9
+splice f3 true true 65537
+= 4089 ok other=0x41
+watch f2 0x2144
+  ev f2 0x104
+= ok
+writeto f2 true 7
+= 7 ok c543368961c5e540
+read f3 0
+= 0 ok cbf29ce484222325
+close f2
+= ok
+ioctl f3 0x5401
+= 0 err=25 00000000
+open 0x2
+= f5
+write f3 0 137
+= 0 err=9
+splicefile f5 true 1 4095 0
+= 1 ok file=1 af63e34c8601f871
+read f4 4095
+= 0 err=9 cbf29ce484222325
+read f4 7
+= 0 err=9 cbf29ce484222325
+read f3 8192
+= 4088 ok 1affc3fb57d4b475
+splice f5 false false 70000
+= 4089 ok other=0x0
+seekish f4
+= 0 err=29 0 err=29 err=29 epollable=true
+drain
+= 0 err=11 cbf29ce484222325
+pair 0x0
+= f6 f7
+splice f5 false false 65536
+= 0 err=11 other=0x0
+open 0x801
+= f8
+readfrom f3 7 70000
+= 7 ok
+read f8 8192
+= 0 err=9 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+close f5
+= ok
+ready f7
+= 0x0
+drain
+= 0 err=11 cbf29ce484222325
+ready f6
+= 0x41
+ready f4
+= 0x0
+write f6 4097 101
+= 0 err=9
+read f7 4097
+= 0 err=9 cbf29ce484222325
+setsize f8 8192
+= 8192 ok size=8192
+write f8 65536 190
+= 4096 err=11
+ioctl f6 0x541b
+= 0 ok 00200000
+read f4 100
+= 0 err=9 cbf29ce484222325
+splice f6 false true 8192
+= 8192 ok other=0x41
+pair 0x0
+= f9 f10
+read f4 1
+= 0 err=9 cbf29ce484222325
+readfrom f9 4096 5
+= 5 ok
+splicefile f3 true 1048576 100 -1
+= 5 ok file=5 443ac335fae03c52
+open 0x1
+= f11
+read f11 0
+= 0 err=9 cbf29ce484222325
+ioctl f8 0x5401
+= 0 err=25 00000000
+splice f3 false false 4096
+= 4096 ok other=0x41
+read f6 4095
+= 4095 ok 29737b9f8f873d78
+open 0x1
+= f12
+ioctl f6 0x5401
+= 0 err=25 00000000
+read f3 65537
+= 1 ok af63a04c86018698
+write f8 4097 151
+= 4097 ok
+open 0x802
+= f13
+closeall f3,f4,f6,f7,f8,f9,f10,f11,f12,f13
+= ok
+scenario 40 false -1
+pair 0x800
+= f0 f1
+read f1 4095
+= 0 err=9 cbf29ce484222325
+watch f1 0x104c
+  ev f1 0x4
+= ok
+close f0
+  ev f1 0xc
+= ok
+read f1 0
+= 0 err=9 cbf29ce484222325
+setsize f1 4096
+= 4096 ok size=4096
+write f1 8192 128
+  sig 13
+= 0 err=32
+close f1
+= ok
+pair 0x0
+= f2 f3
+splice f3 false true 65537
+= 0 err=11 other=0x0
+read f2 1
+= 0 err=11 cbf29ce484222325
+write f2 100 36
+= 0 err=9
+write f2 65537 91
+= 0 err=9
+ready f3
+= 0x104
+open 0x2
+= f4
+ready f3
+= 0x104
+write f3 8192 76
+= 4096 err=11
+splicefile f2 true 1048576 65536 -1
+= 4096 ok file=4096 e23b7c6c26533325
+write f3 100 169
+= 100 ok
+splicefile f2 true 1 8192 0
+= 1 ok file=1 af64244c860266e4
+close f2
+= ok
+setsize f4 100
+= 4096 ok size=4096
+drain
+= 0 err=11 cbf29ce484222325
+splicefile f4 false 1 1 10
+= 1 ok file=70000 4a74a52020713b75
+read f4 8192
+= 100 ok 512654f45cd3cede
+splicefile f3 true 4096 65537 -1
+= 0 err=11 file=0 cbf29ce484222325
+splicefile f3 true 1048576 4097 0
+= 0 err=11 file=0 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+read f3 4095
+= 0 err=9 cbf29ce484222325
+pair 0x0
+= f5 f6
+splice f5 true true 7
+= 0 err=11 other=0x0
+open 0x802
+= f7
+read f4 65537
+= 0 err=11 cbf29ce484222325
+splicefile f3 false 1048576 100 -1
+= 100 ok file=69900 d97760bbaeb6508d
+read f6 1
+= 0 err=9 cbf29ce484222325
+watch f4 0x200b
+  ev f4 0x1
+= ok
+splicefile f5 true 1 4096 0
+= 1 ok file=1 af63b84c8601af60
+read f7 4097
+= 99 ok 83dd7a5893ba6416
+write f5 65537 32
+= 0 err=9
+read f6 65537
+= 0 err=9 cbf29ce484222325
+splice f7 false false 65536
+= 0 err=11 other=0x0
+ioctl f3 0x5401
+= 0 err=25 00000000
+read f7 7
+= 0 err=11 cbf29ce484222325
+pair 0x0
+= f8 f9
+read f7 65536
+= 0 err=11 cbf29ce484222325
+seekish f6
+= 0 err=29 0 err=29 err=29 epollable=true
+open 0x801
+= f10
+drain
+= 0 err=11 cbf29ce484222325
+read f4 4097
+= 0 err=11 cbf29ce484222325
+write f10 4096 104
+  ev f4 0x1
+= 4096 ok
+open 0x801
+= f11
+pair 0x0
+= f12 f13
+splicefile f11 true 4096 4096 -1
+= 4096 ok file=4096 dac043ea83755325
+read f10 4096
+= 0 err=9 cbf29ce484222325
+read f8 4096
+= 0 err=11 cbf29ce484222325
+close f11
+  ev f4 0x1
+= ok
+splicefile f13 true 1 100 -1
+= 0 err=11 file=0 cbf29ce484222325
+close f3
+  ev f4 0x1
+= ok
+readfrom f6 7 100
+  ev f4 0x1
+= 7 ok
+read f7 8192
+= 7 ok 9c6063da7c6cae43
+write f4 65536 108
+  ev f4 0x1
+= 4096 err=11
+ready f10
+= 0x0
+open 0x800
+= f14
+write f13 4095 69
+= 0 err=11
+splicefile f8 true 100 1 -1
+= 1 ok file=1 af63e14c8601f50b
+watch f6 0x1104
+  ev f6 0x104
+= ok
+open 0x801
+  ev f6 0x1000
+= f15
+seekish f9
+= 0 err=29 0 err=29 err=29 epollable=true
+ioctl f10 0x5401
+= 0 err=25 00000000
+read f4 65536
+  ev f6 0x104
+= 4095 ok f6a42a85a2f7cbab
+close f8
+  ev f6 0x104
+= ok
+read f10 4096
+= 0 err=9 cbf29ce484222325
+splice f14 true false 100
+= 0 err=11 other=0x0
+seekish f13
+= 0 err=29 0 err=29 err=29 epollable=true
+writeto f14 true 70000
+= 0 err=11 cbf29ce484222325
+splice f7 true false 4095
+= 0 err=11 other=0x0
+open 0x802
+  ev f6 0x1000
+  ev f6 0x1000
+= f16
+splicefile f16 false 1048576 7 10
+  ev f4 0x1
+= 7 ok file=70000 26a881a961bf1a15
+read f4 7
+  ev f6 0x104
+= 7 ok 47960d184794cfd6
+splice f4 true true 65537
+= 0 err=11 other=0x0
+closeall f4,f5,f6,f7,f9,f10,f12,f13,f14,f15,f16
+= ok
+scenario 41 true 0
+open 0x801
+= err=6
+open 0x2
+= f0
+read f0 4096
+= 0 err=11 cbf29ce484222325
+write f0 65536 182
+= 4096 err=11
+splice f0 false true 100
+= 100 ok other=0x41
+read f0 100
+= 100 ok 4c417b54da8aac51
+drain
+= 100 ok 421fcde17b9a9c79
+write f0 1 132
+= 1 ok
+watch f0 0x3048
+  ev f0 0x40
+= ok
+pair 0x800
+  ev f0 0x1000
+  ev f0 0x1000
+= f1 f2
+open 0x2
+  ev f0 0x1000
+  ev f0 0x1000
+= f3
+watch f2 0x1143
+  ev f2 0x100
+= ok
+open 0x802
+  ev f0 0x1000
+  ev f2 0x1000
+  ev f0 0x1000
+  ev f2 0x1000
+= f4
+read f4 65536
+  ev f2 0x100
+= 3897 ok 426b7f4e9506eb1b
+write f1 4095 180
+= 0 err=9
+read f3 100
+= 0 err=11 cbf29ce484222325
+ready f0
+= 0x104
+splice f1 false true 1
+= 0 err=11 other=0x0
+readfrom f0 8192 70000
+  ev f0 0x40
+  ev f2 0x41
+= 4096 err=11
+close f3
+  ev f0 0x40
+  ev f2 0x141
+= ok
+read f1 0
+= 0 ok cbf29ce484222325
+read f4 100
+  ev f2 0x100
+= 100 ok bfc95364374650f9
+splicefile f1 true 1048576 4097 -1
+  ev f2 0x100
+= 3996 ok file=3996 6535e8994a098ef1
+read f4 1
+= 0 err=11 cbf29ce484222325
+pair 0x0
+  ev f0 0x1000
+  ev f2 0x1000
+  ev f0 0x1000
+  ev f2 0x1000
+= f5 f6
+write f5 8192 145
+= 0 err=9
+readfrom f6 1 100
+  ev f0 0x40
+  ev f2 0x41
+= 1 ok
+splice f5 false true 65537
+  ev f2 0x100
+= 1 ok other=0x41
+write f2 1 191
+  ev f0 0x40
+  ev f2 0x41
+= 1 ok
+read f6 7
+= 0 err=9 cbf29ce484222325
+splicefile f4 true 1 4097 0
+  ev f2 0x100
+= 1 ok file=1 af64324c86027eae
+read f2 100
+= 0 err=9 cbf29ce484222325
+watch f5 0x204f
+= ok
+seekish f4
+= 0 err=29 0 err=29 err=29 epollable=true
+readfrom f0 65537 5
+  ev f0 0x40
+  ev f2 0x41
+  ev f5 0x41
+= 5 ok
+ioctl f2 0x5401
+= 0 err=25 00000000
+close f4
+  ev f0 0x40
+  ev f2 0x141
+  ev f5 0x45
+= ok
+ioctl f5 0x5401
+= 0 err=25 00000000
+drain
+= 1 ok af63be4c8601b992
+write f5 4095 119
+= 0 err=9
+watch f1 0x1013
+  ev f1 0x1
+= ok
+read f6 65537
+= 0 err=9 cbf29ce484222325
+open 0x801
+  ev f0 0x1000
+  ev f2 0x1000
+  ev f1 0x1000
+= f7
+seekish f1
+= 0 err=29 0 err=29 err=9 epollable=true
+close f1
+  ev f2 0x100
+  ev f5 0x4
+= ok
+writeto f6 true 4096
+= 5 ok 443ac335fae03c52
+read f5 8192
+  ev f2 0x100
+  ev f5 0x4
+= 5 ok 443ac335fae03c52
+writeto f0 false 70000
+= 0 err=11 cbf29ce484222325
+write f6 8192 169
+  ev f0 0x40
+  ev f2 0x41
+  ev f5 0x41
+= 4096 err=11
+writeto f6 true 8192
+= 4096 ok 8ae2e003fe508325
+watch f7 0x201e
+= ok
+open 0x801
+  ev f0 0x1000
+  ev f2 0x1000
+= f8
+seekish f6
+= 0 err=29 0 err=29 err=29 epollable=true
+splice f0 true false 1
+= 0 err=11 other=0x0
+read f5 4097
+  ev f2 0x100
+  ev f5 0x4
+  ev f7 0x4
+= 4096 ok 8ae2e003fe508325
+open 0x800
+  ev f0 0x1000
+  ev f2 0x1000
+= f9
+write f9 8192 249
+= 0 err=9
+ioctl f0 0x5401
+= 0 err=25 00000000
+open 0x2
+  ev f0 0x1000
+  ev f2 0x1000
+  ev f0 0x1000
+  ev f2 0x1000
+= f10
+open 0x802
+  ev f0 0x1000
+  ev f2 0x1000
+  ev f0 0x1000
+  ev f2 0x1000
+= f11
+write f10 8192 90
+  ev f0 0x40
+  ev f2 0x41
+  ev f5 0x41
+= 4096 err=11
+read f2 65537
+= 0 err=9 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+setsize f8 0
+= 4096 ok size=4096
+read f5 100
+  ev f2 0x100
+  ev f5 0x4
+  ev f7 0x4
+= 100 ok 98c292d7e0c0b1f1
+read f11 100
+  ev f2 0x100
+  ev f5 0x4
+  ev f7 0x4
+= 100 ok b4796a899a684a39
+read f9 70000
+  ev f2 0x100
+  ev f5 0x4
+  ev f7 0x4
+= 3896 ok a7cf3454d6df5dfd
+ready f9
+= 0x0
+watch f11 0x301f
+  ev f11 0x4
+= ok
+setsize f11 1048576
+= 1048576 ok size=1048576
+read f10 4096
+= 0 err=11 cbf29ce484222325
+write f9 8192 45
+= 0 err=9
+write f10 1 62
+  ev f0 0x40
+  ev f2 0x41
+  ev f5 0x41
+  ev f11 0x1
+= 1 ok
+pair 0x0
+  ev f0 0x1000
+  ev f2 0x1000
+  ev f11 0x1000
+  ev f0 0x1000
+  ev f2 0x1000
+  ev f11 0x1000
+= f12 f13
+drain
+= 0 err=11 cbf29ce484222325
+write f8 65536 144
+  ev f0 0x40
+  ev f2 0x41
+  ev f5 0x41
+  ev f11 0x1
+= 65536 ok
+write f9 8192 221
+= 0 err=9
+close f5
+  ev f2 0x100
+  ev f7 0x4
+  ev f11 0x4
+= ok
+closeall f0,f2,f6,f7,f8,f9,f10,f11,f12,f13
+= ok
+scenario 42 true 0
+open 0x2
+= f0
+read f0 7
+= 0 err=11 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+splicefile f0 false 100 0 -1
+= 0 ok file=70000 f325545874fb865
+read f0 4097
+= 0 err=11 cbf29ce484222325
+ioctl f0 0x5401
+= 0 err=25 00000000
+splice f0 false true 1
+= 0 err=11 other=0x0
+splice f0 true true 1
+= 0 err=11 other=0x0
+drain
+= 0 err=11 cbf29ce484222325
+writeto f0 false 65536
+= 0 err=11 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+ioctl f0 0x5401
+= 0 err=25 00000000
+pair 0x0
+= f1 f2
+read f0 4097
+= 0 err=11 cbf29ce484222325
+writeto f2 false 4095
+= 0 err=11 cbf29ce484222325
+ready f0
+= 0x104
+writeto f0 false 7
+= 0 err=11 cbf29ce484222325
+setsize f2 0
+= 4096 ok size=4096
+drain
+= 0 err=11 cbf29ce484222325
+splicefile f2 false 1048576 4095 -1
+= 4095 ok file=65905 79e6745aa04cb54d
+close f1
+= ok
+write f0 8192 141
+= 1 err=11
+ready f0
+= 0x41
+ioctl f0 0x541b
+= 0 ok 00100000
+write f0 8192 114
+= 0 err=11
+writeto f0 false 4097
+= 4096 ok 7658fdc4c4af3c10
+write f2 4095 115
+= 4095 ok
+read f0 100
+= 100 ok 6c9c7617de1819
+splice f0 true true 65536
+= 3995 ok other=0x41
+splicefile f2 true 4096 4095 0
+= 3995 ok file=3995 69d011f8615d3787
+pair 0x0
+= f3 f4
+read f4 4095
+= 0 err=9 cbf29ce484222325
+ready f0
+= 0x104
+read f3 7
+= 0 err=11 cbf29ce484222325
+drain
+= 3995 ok 69d011f8615d3787
+splicefile f3 true 4096 70000 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+watch f2 0x2154
+  ev f2 0x104
+= ok
+read f4 0
+= 0 err=9 cbf29ce484222325
+write f3 4095 217
+= 0 err=9
+setsize f2 0
+= 4096 ok size=4096
+watch f0 0x104e
+  ev f0 0x4
+= ok
+read f4 65536
+= 0 err=9 cbf29ce484222325
+write f0 65536 211
+  ev f2 0x40
+  ev f0 0x40
+= 4096 err=11
+drain
+= 0 err=11 cbf29ce484222325
+write f4 0 118
+= 0 err=11
+ioctl f3 0x5401
+= 0 err=25 00000000
+setsize f3 8192
+= 8192 ok size=8192
+pair 0x0
+  ev f0 0x1000
+  ev f0 0x1000
+= f5 f6
+write f5 4096 70
+= 0 err=9
+write f3 70000 171
+= 0 err=9
+pair 0x800
+  ev f0 0x1000
+  ev f0 0x1000
+= f7 f8
+pair 0x800
+  ev f0 0x1000
+  ev f0 0x1000
+= f9 f10
+read f4 65537
+= 0 err=9 cbf29ce484222325
+setsize f2 0
+= 4096 ok size=4096
+open 0x800
+  ev f0 0x1000
+= f11
+write f7 65536 91
+= 0 err=9
+read f0 4096
+  ev f2 0x104
+  ev f0 0x4
+= 4096 ok 68e689256ddf4325
+open 0x2
+  ev f0 0x1000
+  ev f0 0x1000
+= f12
+splice f8 true true 4095
+= 0 err=11 other=0x0
+writeto f0 true 4096
+= 0 err=11 cbf29ce484222325
+open 0x2
+  ev f0 0x1000
+  ev f0 0x1000
+= f13
+write f9 70000 29
+= 0 err=9
+ioctl f3 0x541b
+= 0 ok 00000000
+write f9 100 88
+= 0 err=9
+watch f10 0x10a
+  ev f10 0x100
+= ok
+open 0x800
+  ev f0 0x1000
+= f14
+close f6
+  ev f2 0x50
+  ev f0 0x40
+= ok
+pair 0x0
+  ev f0 0x1000
+  ev f0 0x1000
+= f15 f16
+splice f10 true true 4095
+= 0 err=11 other=0x0
+open 0x800
+  ev f0 0x1000
+= f17
+splicefile f16 true 4096 4096 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+open 0x0
+  ev f0 0x1000
+= f18
+write f14 4097 35
+= 0 err=9
+read f14 1
+= 0 err=11 cbf29ce484222325
+writeto f16 true 65537
+= 0 err=11 cbf29ce484222325
+read f15 7
+= 0 err=11 cbf29ce484222325
+read f4 1
+= 0 err=9 cbf29ce484222325
+watch f18 0x116
+= ok
+drain
+= 0 err=11 cbf29ce484222325
+closeall f0,f2,f3,f4,f5,f7,f8,f9,f10,f11,f12,f13,f14,f15,f16,f17,f18
+= ok
+scenario 43 false 1048577
+pair 0x800
+= f0 f1
+read f0 0
+= 0 ok cbf29ce484222325
+read f0 1
+= 0 err=11 cbf29ce484222325
+close f1
+= ok
+close f0
+= ok
+open 0x0
+= f2
+open 0x801
+= f3
+write f3 1 182
+= 1 ok
+drain
+= 0 err=11 cbf29ce484222325
+setsize f2 0
+= 4096 ok size=4096
+splicefile f2 false 4096 0 -1
+= 0 ok file=70000 f325545874fb865
+splicefile f3 true 1048576 70000 0
+= 1 ok file=1 af642b4c860272c9
+drain
+= 0 err=11 cbf29ce484222325
+readfrom f2 65536 0
+= 0 EOF
+writeto f2 true 8192
+= 0 err=11 cbf29ce484222325
+splice f2 true true 4095
+= 0 err=11 other=0x0
+watch f2 0x2057
+= ok
+ioctl f2 0x541b
+= 0 ok 00000000
+watch f3 0x101e
+  ev f3 0x4
+= ok
+splicefile f2 true 1 8192 -1
+= 0 err=11 file=0 cbf29ce484222325
+ready f3
+= 0x104
+close f2
+  ev f3 0xc
+= ok
+write f3 4097 168
+  sig 13
+= 0 err=32
+open 0x800
+  ev f3 0x1000
+= f4
+open 0x3
+= err=22
+write f3 0 237
+= 0 ok
+close f4
+  ev f3 0xc
+= ok
+pair 0x0
+  ev f3 0x1000
+  ev f3 0x1000
+= f5 f6
+close f6
+  ev f3 0x10
+= ok
+splice f3 false true 7
+= 0 err=11 other=0x0
+pair 0x0
+  ev f3 0x1000
+  ev f3 0x1000
+= f7 f8
+write f5 65537 231
+= 0 err=9
+splicefile f7 false 4096 100 0
+= 100 ok file=70000 15427fef20413fa5
+splice f8 false true 4096
+  ev f3 0x4
+= 100 ok other=0x41
+watch f7 0x1046
+= ok
+read f7 7
+= 0 err=11 cbf29ce484222325
+pair 0x800
+  ev f3 0x1000
+  ev f7 0x1000
+  ev f3 0x1000
+  ev f7 0x1000
+= f9 f10
+pair 0x800
+  ev f3 0x1000
+  ev f7 0x1000
+  ev f3 0x1000
+  ev f7 0x1000
+= f11 f12
+read f8 8192
+= 0 err=9 cbf29ce484222325
+splicefile f11 true 1048576 7 0
+= 0 err=11 file=0 cbf29ce484222325
+open 0x1
+  ev f3 0x1000
+  ev f7 0x1000
+= f13
+write f7 70000 70
+= 0 err=9
+ioctl f8 0x541b
+= 0 ok 00000000
+pair 0x800
+  ev f3 0x1000
+  ev f7 0x1000
+  ev f3 0x1000
+  ev f7 0x1000
+= f14 f15
+drain
+= 100 ok bfc95364374650f9
+write f12 100 48
+  ev f7 0x40
+= 100 ok
+drain
+= 0 err=11 cbf29ce484222325
+read f7 65536
+  ev f3 0x4
+  ev f7 0x4
+= 100 ok 26f2904a171cd765
+watch f14 0x2144
+= ok
+open 0x0
+  ev f3 0x1000
+  ev f7 0x1000
+= f16
+write f5 8192 14
+= 0 err=9
+write f10 1 18
+  ev f7 0x40
+  ev f14 0x40
+= 1 ok
+setsize f16 1048577
+= 0 err=1 size=4096
+drain
+= 0 err=11 cbf29ce484222325
+close f3
+  ev f7 0x40
+  ev f14 0x40
+= ok
+close f9
+  ev f7 0x4
+  ev f14 0x104
+= ok
+drain
+= 0 err=11 cbf29ce484222325
+splicefile f11 true 4096 70000 -1
+  ev f7 0x4
+  ev f14 0x104
+= 1 ok file=1 af63cf4c8601d675
+write f8 4097 75
+  ev f7 0x40
+  ev f14 0x40
+= 4096 err=11
+open 0x2
+  ev f7 0x1000
+  ev f7 0x1000
+= f17
+read f5 4095
+  ev f7 0x4
+  ev f14 0x104
+= 4095 ok 8b95b2a642f64b83
+ioctl f8 0x5401
+= 0 err=25 00000000
+write f11 65536 28
+= 0 err=9
+read f8 65537
+= 0 err=9 cbf29ce484222325
+watch f16 0x14e
+  ev f16 0x40
+= ok
+pair 0x0
+  ev f7 0x1000
+  ev f7 0x1000
+= f18 f19
+pair 0x800
+  ev f7 0x1000
+  ev f7 0x1000
+= f20 f21
+close f11
+  ev f7 0x4
+  ev f14 0x104
+  ev f16 0x104
+= ok
+watch f10 0x1151
+  ev f10 0x100
+= ok
+write f19 8192 136
+  ev f7 0x40
+  ev f14 0x40
+  ev f16 0x40
+  ev f10 0x41
+= 4095 err=11
+ioctl f18 0x5401
+= 0 err=25 00000000
+open 0x1
+  ev f7 0x1000
+  ev f10 0x1000
+= f22
+close f19
+  ev f7 0x40
+  ev f14 0x40
+  ev f16 0x40
+  ev f10 0x51
+= ok
+drain
+= 0 err=11 cbf29ce484222325
+seekish f10
+= 0 err=29 0 err=29 err=29 epollable=true
+close f10
+  ev f7 0x40
+  ev f14 0x40
+  ev f16 0x40
+= ok
+setsize f7 -1
+= 0 err=22 size=4096
+read f22 8192
+= 0 err=9 cbf29ce484222325
+close f5
+  ev f7 0x4
+  ev f14 0x104
+  ev f16 0x104
+= ok
+open 0x802
+  ev f7 0x1000
+  ev f7 0x1000
+= f23
+closeall f7,f8,f12,f13,f14,f15,f16,f17,f18,f20,f21,f22,f23
+= ok
+scenario 44 true 65536
+pair 0x800
+= f0 f1
+write f0 7 167
+= 0 err=9
+write f0 70000 227
+= 0 err=9
+drain
+= 0 err=11 cbf29ce484222325
+read f1 8192
+= 0 err=9 cbf29ce484222325
+write f0 100 200
+= 0 err=9
+splice f1 false false 1
+= 0 err=11 other=0x0
+open 0x1
+= f2
+pair 0x0
+= f3 f4
+write f0 1 78
+= 0 err=9
+splicefile f0 false 100 65536 0
+= 100 ok file=70000 f325545874fb865
+write f2 70000 221
+= 65436 err=11
+close f3
+= ok
+splicefile f1 false 4096 8192 -1
+= 0 err=11 file=70000 f35f1ab8d835abe5
+close f0
+= ok
+writeto f4 false 4096
+= 4096 ok 83203b9b4da6288d
+close f2
+= ok
+read f1 7
+= 0 err=9 cbf29ce484222325
+pair 0x0
+= f5 f6
+close f6
+= ok
+read f1 65536
+= 0 err=9 cbf29ce484222325
+splice f1 false true 65536
+= 8192 err=11 other=0x41
+watch f1 0x310c
+  ev f1 0x104
+= ok
+write f1 4095 190
+= 4095 ok
+ioctl f1 0x541b
+= 0 ok ffdf0000
+read f5 100
+  ev f1 0x104
+= 100 ok 6e62b3a2795df49d
+read f5 8192
+  ev f1 0x104
+= 8192 ok ac65041de9292325
+close f5
+  ev f1 0x10c
+= ok
+read f4 4095
+= 0 err=9 cbf29ce484222325
+splice f4 false false 8192
+= 0 err=32 other=0x41
+open 0x2
+  ev f1 0x1000
+  ev f1 0x1000
+= f7
+setsize f4 1048576
+= 1048576 ok size=1048576
+read f7 100
+  ev f1 0x104
+= 100 ok 31ba5b39ad31fffd
+write f7 8192 58
+= 8192 ok
+close f1
+= ok
+splicefile f4 false 1048576 65537 -1
+= 65537 ok file=4463 bd55b0542045fd5
+ioctl f4 0x541b
+= 0 ok 38df0100
+read f7 1
+= 1 ok af64544c8602b874
+splicefile f7 false 100 65536 -1
+= 100 ok file=69900 a1ba38664074ca51
+read f4 4097
+= 0 err=9 cbf29ce484222325
+splice f7 false true 0
+= 0 err=11 other=0x41
+write f4 70000 231
+= 70000 ok
+read f4 4096
+= 0 err=9 cbf29ce484222325
+write f4 0 37
+= 0 ok
+write f4 4095 107
+= 4095 ok
+drain
+= 8192 ok 43304d2d03fca325
+write f4 65536 55
+= 65536 ok
+ready f4
+= 0x104
+write f4 100 229
+= 100 ok
+close f7
+= ok
+open 0x1
+= err=4
+splicefile f4 true 1 8192 -1
+= 1 ok file=1 af641d4c86025aff
+write f4 8192 0
+  sig 13
+= 0 err=32
+setsize f4 -1
+= 0 err=22 size=1048576
+ready f4
+= 0x10c
+splicefile f4 true 1 65537 0
+= 1 ok file=1 af641a4c860255e6
+ioctl f4 0x541b
+= 0 ok 6c010400
+close f4
+= ok
+pair 0x800
+= f8 f9
+write f8 4095 215
+= 0 err=9
+ioctl f8 0x5401
+= 0 err=25 00000000
+ready f8
+= 0x41
+splice f8 true true 65536
+= 8192 err=11 other=0x41
+pair 0x800
+= f10 f11
+write f10 100 249
+= 0 err=9
+pair 0x0
+= f12 f13
+setsize f13 100
+= 0 err=16 size=1048576
+drain
+= 8192 ok 8a813e6a29dfa325
+ioctl f12 0x5401
+= 0 err=25 00000000
+read f12 1
+= 1 ok af64234c86026531
+write f10 65537 47
+= 0 err=9
+writeto f11 false 4095
+= 4095 ok 3a62fe3268d6eb69
+setsize f8 -1
+= 0 err=22 size=1048576
+watch f8 0x111d
+  ev f8 0x1
+= ok
+ioctl f11 0x5401
+= 0 err=25 00000000
+ready f10
+= 0x41
+close f10
+  ev f8 0x104
+= ok
+watch f9 0x215c
+  ev f9 0x104
+= ok
+splicefile f12 true 1 65537 10
+  ev f8 0x104
+  ev f9 0x104
+= 1 ok file=11 c88562dc03985879
+closeall f8,f9,f11,f12,f13
+= ok
+scenario 45 true 65536
+pair 0x0
+= f0 f1
+write f1 65536 12
+= 65536 ok
+splicefile f0 true 1 4097 10
+= 1 ok file=11 c885c0dc0398f833
+drain
+= 0 err=11 cbf29ce484222325
+writeto f0 false 65537
+= 65535 ok 849aa46316eb6bcb
+write f0 8192 130
+= 0 err=9
+seekish f1
+= 0 err=29 0 err=29 err=29 epollable=true
+pair 0x800
+= f2 f3
+setsize f2 100
+= 4096 ok size=4096
+splicefile f1 true 1048576 4096 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+write f1 8192 232
+= 4096 err=11
+setsize f1 0
+= 4096 ok size=4096
+close f2
+= ok
+splicefile f3 true 1 1 -1
+= 1 ok file=1 af64654c8602d557
+drain
+= 0 err=11 cbf29ce484222325
+splicefile f1 false 1 100 -1
+= 1 ok file=69999 2769dfe09c2dc104
+read f3 4096
+= 0 err=9 cbf29ce484222325
+write f3 4096 30
+= 0 err=11
+write f1 70000 88
+= 0 err=11
+pair 0x0
+= f4 f5
+close f1
+= ok
+seekish f3
+= 0 err=29 0 err=29 err=29 epollable=true
+splicefile f0 true 4096 70000 0
+= 4096 ok file=4096 a1309d30a9423bc4
+read f0 70000
+= 0 err=11 cbf29ce484222325
+seekish f0
+= 0 err=29 0 err=29 err=9 epollable=true
+readfrom f5 4097 0
+= 0 EOF
+read f0 65536
+= 0 err=11 cbf29ce484222325
+readfrom f0 0 5
+= 0 ok
+drain
+= 0 err=11 cbf29ce484222325
+write f4 4097 200
+= 0 err=9
+read f4 8192
+= 0 err=11 cbf29ce484222325
+open 0x0
+= f6
+open 0x0
+= f7
+write f6 8192 201
+= 0 err=9
+seekish f3
+= 0 err=29 0 err=29 err=29 epollable=true
+write f3 65536 129
+= 4096 err=11
+seekish f3
+= 0 err=29 0 err=29 err=29 epollable=true
+splice f7 false false 65537
+= 0 err=11 other=0x0
+read f0 4096
+= 4096 ok 16405519aaaf6325
+open 0x802
+= f8
+pair 0x800
+= f9 f10
+writeto f6 false 65536
+= 0 err=11 cbf29ce484222325
+read f4 8192
+= 0 err=11 cbf29ce484222325
+setsize f5 4096
+= 4096 ok size=4096
+read f0 65537
+= 0 err=11 cbf29ce484222325
+splicefile f9 false 4096 4095 -1
+= 4095 ok file=65905 80c6e2f8d80d8be1
+pair 0x800
+= f11 f12
+open 0x3
+= err=22
+splicefile f8 true 4096 4097 10
+= 4095 ok file=4105 989c4f2938366941
+close f3
+= ok
+open 0x3
+= err=22
+open 0x2
+= f13
+ready f10
+= 0x104
+close f6
+= ok
+ready f7
+= 0x0
+ready f4
+= 0x0
+setsize f10 1048577
+= 0 err=1 size=4096
+write f0 4097 240
+= 0 err=9
+read f4 7
+= 0 err=11 cbf29ce484222325
+close f11
+= ok
+drain
+= 0 err=11 cbf29ce484222325
+seekish f7
+= 0 err=29 0 err=29 err=9 epollable=true
+read f8 100
+= 0 err=11 cbf29ce484222325
+splice f4 false false 4096
+= 0 err=11 other=0x0
+read f7 70000
+= 0 err=11 cbf29ce484222325
+splicefile f10 false 4096 1 -1
+= 1 ok file=69999 b924c1768c15c2e0
+read f0 4096
+= 1 ok af63ba4c8601b2c6
+seekish f13
+= 0 err=29 0 err=29 err=29 epollable=true
+write f8 7 95
+= 7 ok
+write f0 4097 224
+= 0 err=9
+open 0x1
+= f14
+read f8 1
+= 1 ok af64124c8602484e
+watch f14 0x111e
+  ev f14 0x104
+= ok
+read f8 70000
+  ev f14 0x104
+= 6 ok 6998101a2ffeda38
+write f12 1 167
+= 1 ok
+writeto f12 false 4097
+  ev f14 0x104
+= 1 ok af641a4c860255e6
+splice f8 true false 100
+= 0 err=11 other=0x0
+ioctl f7 0x5401
+= 0 err=25 00000000
+splicefile f5 false 1 1 10
+= 1 ok file=70000 6dc59c078e908665
+splicefile f9 true 1048576 7 -1
+  ev f14 0x104
+= 1 ok file=1 af64034c86022ed1
+closeall f0,f4,f5,f7,f8,f9,f10,f12,f13,f14
+= ok
+scenario 46 false 1048577
+open 0x801
+= f0
+read f0 4096
+= 0 err=9 cbf29ce484222325
+write f0 70000 233
+  sig 13
+= 0 err=32
+read f0 65537
+= 0 err=9 cbf29ce484222325
+open 0x800
+= f1
+splice f1 true true 65536
+= 0 err=11 other=0x0
+close f1
+= ok
+setsize f0 1048577
+= 0 err=1 size=1048576
+pair 0x800
+= f2 f3
+drain
+= 0 err=11 cbf29ce484222325
+readfrom f3 1 70000
+= 1 ok
+close f2
+= ok
+ready f3
+= 0x10c
+write f0 1 18
+  sig 13
+= 0 err=32
+ready f3
+= 0x10c
+watch f3 0x2056
+  ev f3 0x4
+= ok
+drain
+= 0 err=11 cbf29ce484222325
+read f0 4095
+= 0 err=9 cbf29ce484222325
+write f0 4096 136
+  sig 13
+= 0 err=32
+splicefile f3 false 4096 0 10
+= 0 ok file=70000 f325545874fb865
+open 0x802
+= f4
+splicefile f0 false 4096 65537 -1
+  ev f3 0x40
+= 4096 ok file=65904 a6e72eec95786be5
+splice f3 true true 7
+= 7 ok other=0x41
+write f3 65536 182
+  ev f3 0x40
+= 65536 ok
+splice f4 true false 1
+  ev f3 0x40
+= 1 ok other=0x41
+read f3 0
+= 0 err=9 cbf29ce484222325
+write f4 1 151
+  ev f3 0x40
+= 1 ok
+seekish f3
+= 0 err=29 0 err=29 err=29 epollable=true
+pair 0x0
+= f5 f6
+setsize f6 -1
+= 0 err=22 size=1048576
+close f0
+  ev f3 0x50
+= ok
+read f4 1
+  ev f3 0x4
+= 1 ok af63be4c8601b992
+open 0x0
+= f7
+open 0x800
+= f8
+open 0x801
+= f9
+watch f8 0x3117
+  ev f8 0x1
+= ok
+read f5 100
+  ev f3 0x4
+  ev f8 0x104
+= 100 ok 8ecbec34b719a01d
+write f3 65536 191
+  ev f3 0x40
+  ev f8 0x1
+= 65536 ok
+read f7 0
+= 0 ok cbf29ce484222325
+pair 0x0
+  ev f8 0x1000
+  ev f8 0x1000
+= f10 f11
+read f11 8192
+= 0 err=9 cbf29ce484222325
+splicefile f5 true 1 70000 -1
+  ev f3 0x4
+  ev f8 0x104
+= 1 ok file=1 af64304c86027b48
+ready f7
+= 0x41
+ready f5
+= 0x41
+read f4 4095
+  ev f3 0x4
+  ev f8 0x104
+= 4095 ok 48da85aceb206e26
+writeto f3 true 65537
+= 65537 ok 27c228879cb631c9
+open 0x3
+= err=22
+pair 0x0
+  ev f8 0x1000
+  ev f8 0x1000
+= f12 f13
+ready f11
+= 0x104
+splicefile f3 true 4096 100 10
+  ev f3 0x4
+  ev f8 0x104
+= 100 ok file=110 be4f8185245c73e9
+read f9 100
+= 0 err=9 cbf29ce484222325
+pair 0x0
+  ev f8 0x1000
+  ev f8 0x1000
+= f14 f15
+splicefile f9 true 100 7 -1
+  ev f3 0x4
+  ev f8 0x104
+= 7 ok file=7 f2dfa51050f8ac00
+setsize f15 1048576
+= 1048576 ok size=1048576
+setsize f3 0
+= 0 err=16 size=1048576
+write f12 70000 198
+= 0 err=9
+watch f6 0x305b
+= ok
+write f8 0 147
+= 0 err=9
+read f10 70000
+  ev f3 0x4
+  ev f8 0x104
+= 70000 ok 314236bf02d57599
+pair 0x800
+  ev f8 0x1000
+  ev f6 0x1000
+  ev f8 0x1000
+  ev f6 0x1000
+= f16 f17
+writeto f6 true 7
+= 7 ok 720c89ba3f3c5d54
+read f14 65536
+  ev f3 0x4
+  ev f8 0x104
+= 60867 ok b837618f988e6d54
+open 0x3
+= err=22
+read f9 4097
+= 0 err=9 cbf29ce484222325
+write f14 70000 54
+= 0 err=9
+splice f13 false true 0
+= 0 ok other=0x41
+write f12 1 187
+= 0 err=9
+close f8
+  ev f3 0x4
+= ok
+setsize f17 0
+= 4096 ok size=4096
+open 0x800
+  ev f6 0x1000
+= f18
+close f17
+  ev f3 0x50
+  ev f6 0x51
+= ok
+splice f3 true false 1
+  ev f3 0x40
+  ev f6 0x41
+= 1 ok other=0x41
+pair 0x800
+  ev f6 0x1000
+  ev f6 0x1000
+= f19 f20
+write f11 70000 175
+  ev f3 0x40
+  ev f6 0x41
+= 4095 err=11
+write f5 8192 43
+= 0 err=9
+pair 0x800
+  ev f6 0x1000
+  ev f6 0x1000
+= f21 f22
+open 0x800
+  ev f6 0x1000
+= f23
+splice f6 false true 100
+  ev f3 0x4
+= 100 ok other=0x41
+readfrom f9 0 70000
+= 0 ok
+closeall f3,f4,f5,f6,f7,f9,f10,f11,f12,f13,f14,f15,f16,f18,f19,f20,f21,f22,f23
+= ok
+scenario 47 true 0
+open 0x800
+= f0
+write f0 1 70
+= 0 err=9
+read f0 100
+= 0 EOF cbf29ce484222325
+ready f0
+= 0x0
+setsize f0 4096
+= 4096 ok size=4096
+close f0
+= ok
+pair 0x800
+= f1 f2
+ready f1
+= 0x0
+write f1 4097 182
+= 0 err=9
+drain
+= 0 err=11 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+read f2 7
+= 0 err=9 cbf29ce484222325
+setsize f1 0
+= 4096 ok size=4096
+splice f2 false false 1
+= 0 err=11 other=0x0
+read f1 70000
+= 0 err=11 cbf29ce484222325
+ioctl f2 0x5401
+= 0 err=25 00000000
+open 0x802
+= f3
+ioctl f3 0x5401
+= 0 err=25 00000000
+read f3 1
+= 0 err=11 cbf29ce484222325
+ready f1
+= 0x0
+seekish f1
+= 0 err=29 0 err=29 err=9 epollable=true
+close f1
+= ok
+splice f3 false true 8192
+= 0 err=11 other=0x0
+open 0x1
+= f4
+write f2 8192 107
+= 4096 err=11
+ready f4
+= 0x0
+splice f3 true true 100
+= 100 ok other=0x41
+read f4 8192
+= 0 err=9 cbf29ce484222325
+ioctl f2 0x541b
+= 0 ok 00100000
+drain
+= 100 ok b57bc3307c48e079
+splice f2 true true 4097
+= 4096 ok other=0x41
+read f3 65537
+= 4096 ok 95175afaccaac325
+open 0x0
+= f5
+read f5 1
+= 0 err=11 cbf29ce484222325
+open 0x1
+= f6
+close f3
+= ok
+splicefile f5 false 1048576 70000 -1
+= 4096 err=11 file=65904 79e860b5965e8865
+drain
+= 4096 ok 95175afaccaac325
+open 0x801
+= f7
+read f2 70000
+= 0 err=9 cbf29ce484222325
+splice f5 true true 100
+= 100 ok other=0x41
+pair 0x0
+= f8 f9
+close f6
+= ok
+read f9 1
+= 0 err=9 cbf29ce484222325
+splicefile f7 false 100 1 0
+= 0 err=11 file=70000 f35f1ab8d835abe5
+ioctl f2 0x5401
+= 0 err=25 00000000
+writeto f7 false 0
+= 0 ok cbf29ce484222325
+watch f7 0x204a
+= ok
+write f2 4096 129
+= 0 err=11
+setsize f8 65536
+= 65536 ok size=65536
+pair 0x800
+= f10 f11
+drain
+= 100 ok 77e19fa6f683945
+write f11 65537 113
+  ev f7 0x40
+= 61440 err=11
+splice f8 true true 4096
+= 4096 ok other=0x41
+drain
+= 4096 ok 76145de126bf5325
+writeto f9 true 4097
+= 4097 ok 63eed994d71a97bc
+ready f10
+= 0x41
+writeto f5 false 100
+= 100 ok 77e19fa6f683945
+write f7 4097 57
+  ev f7 0x40
+= 100 err=11
+drain
+= 0 err=11 cbf29ce484222325
+read f10 4097
+= 4097 ok 94e50ffba2d4e770
+read f5 1
+= 1 ok af63a94c860195e3
+write f2 8192 132
+  ev f7 0x40
+= 4098 err=11
+read f10 4096
+= 4096 ok 80319cce6092325
+open 0x801
+= f12
+read f10 1
+= 1 ok af63b64c8601abfa
+open 0x800
+= f13
+open 0x3
+= err=22
+ready f5
+= 0x41
+watch f13 0x154
+  ev f13 0x40
+= ok
+write f5 8192 131
+= 0 err=9
+read f12 7
+= 0 err=9 cbf29ce484222325
+close f4
+  ev f7 0x40
+  ev f13 0x50
+= ok
+pair 0x0
+= f14 f15
+watch f12 0x210f
+  ev f12 0x104
+= ok
+read f9 65537
+= 0 err=9 cbf29ce484222325
+read f15 100
+= 0 err=9 cbf29ce484222325
+write f8 4096 87
+= 0 err=9
+write f2 70000 82
+  ev f7 0x40
+  ev f13 0x40
+  ev f12 0x1
+= 4097 err=11
+read f2 8192
+= 0 err=9 cbf29ce484222325
+closeall f2,f5,f7,f8,f9,f10,f11,f12,f13,f14,f15
+= ok
+scenario 48 false 0
+pair 0x800
+= f0 f1
+read f1 7
+= 0 err=9 cbf29ce484222325
+read f0 7
+= 0 err=11 cbf29ce484222325
+read f0 7
+= 0 err=11 cbf29ce484222325
+writeto f1 false 8192
+= 0 err=11 cbf29ce484222325
+setsize f0 1048576
+= 1048576 ok size=1048576
+open 0x802
+= f2
+close f0
+= ok
+watch f2 0x13
+= ok
+open 0x801
+= f3
+open 0x802
+= f4
+ioctl f1 0x541b
+= 0 ok 00000000
+splice f1 false false 4096
+= 0 err=11 other=0x0
+read f4 65536
+= 0 err=11 cbf29ce484222325
+write f2 4095 39
+  ev f2 0x1
+= 4095 ok
+close f3
+  ev f2 0x11
+= ok
+readfrom f1 4096 100
+  ev f2 0x1
+= 100 ok
+read f4 70000
+= 4195 ok da6af2e046b45d93
+splice f1 false true 70000
+= 0 err=11 other=0x0
+write f2 4097 201
+  ev f2 0x1
+= 4097 ok
+read f1 1
+= 0 err=9 cbf29ce484222325
+read f2 65537
+= 4097 ok 4be7075c2bc02a04
+write f4 0 149
+= 0 ok
+close f1
+  ev f2 0x11
+= ok
+splice f2 true true 65536
+= 0 err=11 other=0x0
+pair 0x0
+= f5 f6
+splice f2 false false 1
+= 0 err=11 other=0x0
+pair 0x0
+= f7 f8
+splice f7 true true 70000
+= 0 err=11 other=0x0
+splicefile f7 true 1048576 7 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+write f4 7 194
+  ev f2 0x1
+= 7 ok
+splice f4 true false 65537
+= 0 err=11 other=0x0
+read f6 0
+= 0 err=9 cbf29ce484222325
+writeto f5 false 4097
+= 7 ok ac99357378f39b8c
+read f6 4096
+= 0 err=9 cbf29ce484222325
+open 0x0
+= f9
+setsize f8 -1
+= 0 err=22 size=1048576
+write f5 4097 191
+= 0 err=9
+seekish f5
+= 0 err=29 0 err=29 err=9 epollable=true
+splicefile f8 false 1 65537 -1
+  ev f2 0x1
+= 1 ok file=69999 7dc564aecdb75b96
+ready f8
+= 0x104
+splicefile f8 true 1 4096 -1
+= 1 ok file=1 af63bc4c8601b62c
+setsize f2 1048576
+= 1048576 ok size=1048576
+ready f4
+= 0x104
+splice f5 true false 65537
+= 0 err=11 other=0x0
+writeto f7 false 65536
+= 0 err=11 cbf29ce484222325
+splice f5 true true 4096
+= 0 err=11 other=0x0
+splicefile f6 true 1 4097 -1
+= 0 err=11 file=0 cbf29ce484222325
+open 0x802
+= f10
+write f8 4095 174
+  ev f2 0x1
+= 4095 ok
+splicefile f6 true 1048576 65536 0
+= 4095 ok file=4095 b83863531a2fab60
+drain
+= 0 err=11 cbf29ce484222325
+read f9 65536
+= 0 err=11 cbf29ce484222325
+writeto f8 false 4096
+= 0 err=11 cbf29ce484222325
+setsize f10 -1
+= 0 err=22 size=1048576
+drain
+= 0 err=11 cbf29ce484222325
+splicefile f5 true 4096 65536 -1
+= 0 err=11 file=0 cbf29ce484222325
+write f2 65536 95
+  ev f2 0x1
+= 65536 ok
+write f10 70000 238
+  ev f2 0x1
+= 70000 ok
+ready f5
+= 0x41
+close f10
+  ev f2 0x11
+= ok
+open 0x2
+= f11
+ioctl f2 0x5401
+= 0 err=25 00000000
+write f2 100 241
+  ev f2 0x1
+= 100 ok
+splice f9 true true 65537
+= 8192 err=11 other=0x41
+read f8 4096
+= 0 err=9 cbf29ce484222325
+close f6
+  ev f2 0x11
+= ok
+open 0x0
+= f12
+pair 0x0
+= f13 f14
+splicefile f9 false 1 7 -1
+  ev f2 0x1
+= 1 ok file=69999 555a265f8ff977b1
+write f5 1 2
+= 0 err=9
+open 0x801
+= f15
+read f9 65537
+= 65537 ok 1fe72335670ed1f1
+close f11
+  ev f2 0x11
+= ok
+ready f9
+= 0x41
+read f13 1
+= 1 ok af64684c8602da70
+close f13
+= ok
+write f2 65537 195
+  ev f2 0x1
+= 65537 ok
+close f15
+  ev f2 0x11
+= ok
+write f12 7 228
+= 0 err=9
+closeall f2,f4,f5,f7,f8,f9,f12,f14
+= ok
+scenario 49 true 1048577
+open 0x802
+= f0
+write f0 0 92
+= 0 ok
+splice f0 true false 4097
+= 0 err=11 other=0x0
+close f0
+= ok
+open 0x0
+= err=4
+open 0x2
+= f1
+ioctl f1 0x5401
+= 0 err=25 00000000
+ioctl f1 0x5401
+= 0 err=25 00000000
+read f1 4095
+= 0 err=11 cbf29ce484222325
+splicefile f1 true 1048576 65537 0
+= 0 err=11 file=0 cbf29ce484222325
+ready f1
+= 0x104
+read f1 65536
+= 0 err=11 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+read f1 1
+= 0 err=11 cbf29ce484222325
+close f1
+= ok
+open 0x801
+= err=6
+pair 0x800
+= f2 f3
+read f2 1
+= 0 err=11 cbf29ce484222325
+write f2 65537 77
+= 0 err=9
+close f2
+= ok
+read f3 4097
+= 0 err=9 cbf29ce484222325
+ioctl f3 0x5401
+= 0 err=25 00000000
+read f3 65537
+= 0 err=9 cbf29ce484222325
+read f3 1
+= 0 err=9 cbf29ce484222325
+read f3 100
+= 0 err=9 cbf29ce484222325
+close f3
+= ok
+open 0x0
+= err=4
+pair 0x800
+= f4 f5
+write f4 8192 143
+= 0 err=9
+open 0x800
+= f6
+close f6
+= ok
+pair 0x800
+= f7 f8
+close f8
+= ok
+splicefile f5 true 1 65536 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+splice f4 true false 1
+= 0 err=11 other=0x0
+write f4 4097 95
+= 0 err=9
+close f4
+= ok
+open 0x800
+= f9
+open 0x1
+= f10
+splicefile f10 true 4096 1 -1
+= 0 err=11 file=0 cbf29ce484222325
+write f5 4096 222
+= 4096 ok
+read f7 100
+= 100 ok adf3ab50a02b64c9
+ready f9
+= 0x41
+write f7 4095 45
+= 0 err=9
+close f7
+= ok
+close f10
+= ok
+pair 0x0
+= f11 f12
+write f5 4096 196
+= 4096 ok
+open 0x802
+= f13
+seekish f13
+= 0 err=29 0 err=29 err=29 epollable=true
+splice f11 true true 70000
+= 8092 ok other=0x41
+read f13 65537
+= 8092 ok de5b103a74ab71e9
+drain
+= 8092 ok de5b103a74ab71e9
+write f9 4096 150
+= 0 err=9
+splice f9 false true 70000
+= 0 err=11 other=0x0
+writeto f9 true 65536
+= 0 err=11 cbf29ce484222325
+read f9 100
+= 0 err=11 cbf29ce484222325
+write f13 70000 250
+= 70000 ok
+close f5
+= ok
+read f9 1
+= 1 ok af64774c8602f3ed
+splicefile f11 false 1 4096 -1
+= 1 ok file=69999 2769dfe09c2dc104
+write f13 65536 114
+= 65536 ok
+writeto f9 true 4096
+= 4096 ok 765914c4c4af6325
+ready f11
+= 0x41
+write f11 1 1
+= 0 err=9
+write f12 65536 132
+= 65536 ok
+open 0x0
+= f14
+read f14 8192
+= 8192 ok eea955c553ca325
+read f14 4096
+= 4096 ok 765914c4c4af6325
+pair 0x0
+= f15 f16
+ioctl f12 0x5401
+= 0 err=25 00000000
+open 0x0
+= f17
+watch f13 0x1005
+  ev f13 0x5
+= ok
+watch f12 0x150
+  ev f12 0x100
+= ok
+seekish f14
+= 0 err=29 0 err=29 err=9 epollable=true
+write f14 65536 68
+= 0 err=9
+read f14 65537
+  ev f13 0x4
+  ev f12 0x100
+= 65537 ok f67214d6bfe10488
+read f9 4097
+  ev f13 0x4
+  ev f12 0x100
+= 4097 ok 3a8f3a9a20ef1a24
+ready f15
+= 0x41
+writeto f17 true 70000
+= 70000 ok d43751617639a08d
+closeall f9,f11,f12,f13,f14,f15,f16,f17
+= ok
+scenario 50 false 1048577
+pair 0x800
+= f0 f1
+readfrom f1 0 5
+= 0 ok
+splicefile f1 false 1 1 10
+= 1 ok file=70000 f325545874fb865
+write f1 70000 49
+= 70000 ok
+read f0 4096
+= 4096 ok 6f85ac472c32349
+pair 0x800
+= f2 f3
+setsize f2 1048576
+= 1048576 ok size=1048576
+write f1 100 168
+= 100 ok
+splicefile f2 true 1048576 4097 -1
+= 4097 ok file=4097 eb811a49c949f27d
+close f3
+= ok
+readfrom f0 65536 100
+= 100 ok
+write f0 1 213
+= 0 err=9
+splice f1 false true 1
+= 1 ok other=0x41
+ready f0
+= 0x41
+drain
+= 1 ok af63ac4c86019afc
+pair 0x0
+= f4 f5
+open 0x3
+= err=22
+close f2
+= ok
+open 0x802
+= f6
+close f0
+= ok
+write f1 70000 0
+= 70000 ok
+setsize f6 1048576
+= 1048576 ok size=1048576
+write f6 0 115
+= 0 ok
+splicefile f1 true 1 100 -1
+= 1 ok file=1 af63b54c8601aa47
+write f4 4095 165
+= 0 err=9
+read f5 100
+= 0 err=9 cbf29ce484222325
+watch f5 0x200d
+  ev f5 0x4
+= ok
+close f4
+  ev f5 0x4
+= ok
+write f6 1 252
+  ev f5 0x1
+= 1 ok
+splicefile f1 true 1048576 65536 0
+  ev f5 0x4
+= 65536 ok file=65536 63d06871cc3741c5
+write f6 0 187
+= 0 ok
+ioctl f1 0x541b
+= 0 ok a7030100
+read f6 7
+  ev f5 0x4
+= 7 ok 78c471a78d71e18
+open 0x0
+= f7
+read f6 4097
+  ev f5 0x4
+= 4097 ok 9712ffa0efc81116
+pair 0x800
+= f8 f9
+watch f8 0x2043
+  ev f8 0x41
+= ok
+drain
+= 0 err=11 cbf29ce484222325
+pair 0x800
+= f10 f11
+close f7
+  ev f5 0x4
+= ok
+write f1 70000 104
+  ev f5 0x1
+  ev f8 0x41
+= 70000 ok
+ready f6
+= 0x145
+readfrom f9 7 100
+  ev f5 0x1
+  ev f8 0x41
+= 7 ok
+write f6 8192 185
+  ev f5 0x1
+  ev f8 0x41
+= 8192 ok
+seekish f9
+= 0 err=29 0 err=29 err=29 epollable=true
+setsize f11 0
+= 0 err=16 size=1048576
+splicefile f8 false 4096 65537 0
+  ev f5 0x1
+  ev f8 0x41
+= 4096 ok file=70000 8d688ef77133eb45
+pair 0x800
+= f12 f13
+open 0x2
+= f14
+pair 0x800
+= f15 f16
+open 0x2
+= f17
+splicefile f14 false 100 4097 0
+  ev f5 0x1
+  ev f8 0x41
+= 100 ok file=70000 18abb300d453645
+open 0x1
+= f18
+write f17 70000 119
+  ev f5 0x1
+  ev f8 0x41
+= 70000 ok
+setsize f14 0
+= 0 err=16 size=1048576
+write f5 65536 109
+  ev f5 0x1
+  ev f8 0x41
+= 65536 ok
+ready f17
+= 0x145
+read f16 65537
+= 0 err=9 cbf29ce484222325
+writeto f8 false 100
+  ev f5 0x4
+= 100 ok c6d847d122839789
+open 0x3
+= err=22
+open 0x800
+= f19
+writeto f19 true 1
+= 1 ok af63f74c86021a6d
+read f6 4095
+  ev f5 0x4
+= 4095 ok e29545e7beeabb4
+splicefile f12 true 1048576 4097 10
+  ev f5 0x4
+= 4097 ok file=4107 58f55eed154d8c9a
+splicefile f5 true 100 100 10
+  ev f5 0x4
+= 100 ok file=110 ce58919228654189
+ready f8
+= 0x41
+read f14 65537
+  ev f5 0x4
+= 65537 ok 4c5cf3965dc74041
+read f16 7
+= 0 err=9 cbf29ce484222325
+splicefile f12 true 1048576 70000 -1
+  ev f5 0x4
+= 70000 ok file=70000 bf241ef484f94ce1
+close f5
+  ev f8 0x41
+= ok
+write f17 100 145
+  ev f8 0x41
+= 100 ok
+read f14 4097
+= 4097 ok 9c42a83a080a576c
+writeto f10 false 4097
+= 4097 ok 9712ffa0efc81116
+close f17
+  ev f8 0x41
+= ok
+ready f19
+= 0x41
+writeto f13 true 1
+= 1 ok af64334c86028061
+write f15 0 66
+= 0 err=9
+close f9
+  ev f8 0x41
+= ok
+splice f1 false false 7
+= 0 err=11 other=0x0
+closeall f1,f6,f8,f10,f11,f12,f13,f14,f15,f16,f18,f19
+= ok
+scenario 51 true 1048576
+open 0x802
+= f0
+ioctl f0 0x541b
+= 0 ok 00000000
+read f0 0
+= 0 ok cbf29ce484222325
+ready f0
+= 0x104
+read f0 8192
+= 0 err=11 cbf29ce484222325
+watch f0 0x4c
+  ev f0 0x4
+= ok
+writeto f0 false 4097
+= 0 err=11 cbf29ce484222325
+write f0 4097 53
+  ev f0 0x40
+= 4097 ok
+ioctl f0 0x5401
+= 0 err=25 00000000
+splice f0 false false 0
+= 0 ok other=0x0
+read f0 65537
+  ev f0 0x4
+= 4097 ok 6dc55694e1cb1430
+read f0 1
+= 0 err=11 cbf29ce484222325
+write f0 0 126
+= 0 ok
+ready f0
+= 0x104
+setsize f0 8192
+= 8192 ok size=8192
+splicefile f0 true 4096 100 -1
+= 0 err=11 file=0 cbf29ce484222325
+splice f0 true false 8192
+= 0 err=11 other=0x0
+ready f0
+= 0x104
+open 0x2
+= f1
+read f0 8192
+= 0 err=11 cbf29ce484222325
+read f1 0
+= 0 ok cbf29ce484222325
+close f1
+  ev f0 0x44
+= ok
+read f0 1
+= 0 err=11 cbf29ce484222325
+ready f0
+= 0x104
+write f0 7 158
+  ev f0 0x40
+= 7 ok
+ready f0
+= 0x145
+open 0x3
+= err=22
+ioctl f0 0x541b
+= 0 ok 07000000
+pair 0x0
+= f2 f3
+write f3 7 234
+  ev f0 0x40
+= 7 ok
+write f2 1 2
+= 0 err=9
+write f0 8192 56
+  ev f0 0x40
+= 8178 err=11
+write f3 65537 206
+= 0 err=11
+read f2 100
+  ev f0 0x4
+= 100 ok 62493be92ac079ea
+splicefile f3 true 1 65537 0
+  ev f0 0x4
+= 1 ok file=1 af644f4c8602aff5
+splicefile f0 false 100 4097 -1
+  ev f0 0x40
+= 100 ok file=69900 f8b6ceec56e84821
+read f3 8192
+= 0 err=9 cbf29ce484222325
+ready f0
+= 0x145
+setsize f2 -1
+= 0 err=22 size=8192
+ioctl f0 0x5401
+= 0 err=25 00000000
+watch f2 0x211b
+  ev f2 0x1
+= ok
+splicefile f0 false 1 70000 10
+  ev f0 0x40
+  ev f2 0x1
+= 1 ok file=70000 15427fef20413fa5
+read f2 70000
+  ev f0 0x4
+  ev f2 0x100
+= 8192 ok 66d7fa65d14d056c
+open 0x802
+= f4
+setsize f4 100
+= 4096 ok size=4096
+close f2
+  ev f0 0x4
+= ok
+write f4 100 149
+  ev f0 0x40
+= 100 ok
+pair 0x800
+= f5 f6
+ioctl f3 0x541b
+= 0 ok 64000000
+open 0x802
+= f7
+open 0x0
+= f8
+setsize f8 4096
+= 4096 ok size=4096
+read f7 4095
+  ev f0 0x4
+= 100 ok 279b371f5dbe943d
+write f7 70000 151
+  ev f0 0x40
+= 4096 err=11
+ioctl f5 0x541b
+= 0 ok 00100000
+readfrom f0 4096 5
+= 0 err=11
+write f4 65537 121
+= 0 err=11
+pair 0x800
+= f9 f10
+pair 0x800
+= f11 f12
+splice f4 true true 1
+= 1 ok other=0x41
+ioctl f0 0x541b
+= 0 ok 00100000
+read f11 1
+  ev f0 0x4
+= 1 ok af644a4c8602a776
+ioctl f7 0x5401
+= 0 err=25 00000000
+write f0 0 49
+= 0 ok
+splice f9 true true 1
+= 1 ok other=0x41
+read f9 4096
+  ev f0 0x4
+= 4095 ok 88ce30097d1aab50
+splicefile f4 true 4096 4095 -1
+= 0 err=11 file=0 cbf29ce484222325
+pair 0x0
+= f13 f14
+close f4
+  ev f0 0x44
+= ok
+setsize f5 1048577
+= 0 err=1 size=4096
+ready f7
+= 0x104
+read f12 100
+= 0 err=9 cbf29ce484222325
+splicefile f8 false 1 1 -1
+  ev f0 0x40
+= 1 ok file=69999 da5a3c471303eaf2
+read f11 7
+  ev f0 0x4
+= 1 ok af63b84c8601af60
+write f8 65537 9
+= 0 err=9
+ioctl f11 0x5401
+= 0 err=25 00000000
+seekish f0
+= 0 err=29 0 err=29 err=29 epollable=true
+read f12 70000
+= 0 err=9 cbf29ce484222325
+closeall f0,f3,f5,f6,f7,f8,f9,f10,f11,f12,f13,f14
+= ok
+scenario 52 false 65536
+pair 0x0
+= f0 f1
+read f0 100
+= 0 err=11 cbf29ce484222325
+readfrom f1 100 70000
+= 100 ok
+open 0x3
+= err=22
+writeto f0 false 4096
+= 100 ok bfc95364374650f9
+open 0x801
+= f2
+setsize f2 8192
+= 8192 ok size=8192
+readfrom f2 7 5
+= 5 ok
+ready f1
+= 0x104
+ready f1
+= 0x104
+write f2 0 228
+= 0 ok
+close f2
+= ok
+splice f1 false true 100
+= 5 ok other=0x41
+close f0
+= ok
+watch f1 0x2048
+  ev f1 0x8
+= ok
+seekish f1
+= 0 err=29 0 err=29 err=29 epollable=true
+splicefile f1 false 1048576 70000 -1
+= 0 err=32 file=70000 f325545874fb865
+open 0x0
+= f3
+pair 0x0
+= f4 f5
+seekish f1
+= 0 err=29 0 err=29 err=29 epollable=true
+drain
+= 5 ok 443ac335fae03c52
+read f3 8192
+= 0 err=11 cbf29ce484222325
+close f1
+= ok
+write f5 0 60
+= 0 ok
+watch f3 0x2047
+= ok
+setsize f3 0
+= 4096 ok size=4096
+open 0x801
+= f6
+write f4 65536 154
+= 0 err=9
+read f6 0
+= 0 err=9 cbf29ce484222325
+splice f6 true true 4097
+= 0 err=11 other=0x0
+close f5
+  ev f3 0x41
+= ok
+read f3 100
+= 0 err=11 cbf29ce484222325
+open 0x800
+= f7
+read f3 4096
+= 0 err=11 cbf29ce484222325
+setsize f3 4096
+= 4096 ok size=4096
+setsize f3 8192
+= 8192 ok size=8192
+write f4 65537 204
+= 0 err=9
+setsize f7 100
+= 4096 ok size=4096
+read f7 8192
+= 0 err=11 cbf29ce484222325
+write f7 65536 6
+= 0 err=9
+writeto f6 false 100
+= 0 err=11 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+write f6 0 75
+= 0 ok
+read f4 7
+= 0 err=11 cbf29ce484222325
+ready f4
+= 0x0
+read f3 65536
+= 0 err=11 cbf29ce484222325
+open 0x0
+= f8
+splice f6 true false 70000
+= 0 err=11 other=0x0
+drain
+= 0 err=11 cbf29ce484222325
+splice f4 false false 8192
+= 0 err=11 other=0x0
+pair 0x800
+= f9 f10
+setsize f3 65536
+= 65536 ok size=65536
+writeto f9 false 0
+= 0 ok cbf29ce484222325
+ioctl f7 0x5401
+= 0 err=25 00000000
+write f3 7 66
+= 0 err=9
+write f10 7 128
+  ev f3 0x41
+= 7 ok
+setsize f7 100
+= 4096 ok size=4096
+ready f10
+= 0x104
+read f3 100
+  ev f3 0x4
+= 7 ok c4a765b5c9e86d86
+open 0x3
+= err=22
+splicefile f7 true 1 100 0
+= 0 err=11 file=0 cbf29ce484222325
+read f3 65537
+= 0 err=11 cbf29ce484222325
+close f6
+  ev f3 0x41
+= ok
+ready f3
+= 0x0
+close f4
+  ev f3 0x4
+= ok
+splicefile f8 false 4096 4097 -1
+  ev f3 0x41
+= 4096 ok file=65904 368e845100f03b75
+writeto f8 true 4095
+= 4095 ok 9c08a52048246b3c
+write f9 7 241
+= 0 err=9
+drain
+= 0 err=11 cbf29ce484222325
+close f7
+  ev f3 0x4
+= ok
+ioctl f10 0x541b
+= 0 ok 00100000
+splicefile f10 true 4096 100 0
+  ev f3 0x4
+= 100 ok file=100 6473bb4ebadcd851
+splicefile f10 false 4096 4095 -1
+= 0 err=11 file=70000 8d688ef77133eb45
+ready f3
+= 0x41
+splicefile f8 false 1048576 4096 -1
+= 0 err=11 file=70000 18abb300d453645
+write f3 1 215
+= 0 err=9
+splice f9 true false 8192
+= 0 err=11 other=0x0
+drain
+= 0 err=11 cbf29ce484222325
+closeall f3,f8,f9,f10
+= ok
+scenario 53 true 0
+open 0x3
+= err=22
+open 0x1
+= err=4
+open 0x0
+= err=4
+open 0x802
+= f0
+splice f0 false false 65536
+= 0 err=11 other=0x0
+readfrom f0 4095 5
+= 5 ok
+splice f0 true true 65537
+= 5 ok other=0x41
+read f0 1
+= 1 ok af63be4c8601b992
+write f0 4095 141
+= 0 err=11
+ioctl f0 0x541b
+= 0 ok 04000000
+close f0
+= ok
+open 0x802
+= f1
+splice f1 true false 100
+= 5 ok other=0x41
+read f1 70000
+= 9 ok a245ead1bfca686e
+drain
+= 5 ok 443ac335fae03c52
+pair 0x800
+= f2 f3
+ioctl f2 0x5401
+= 0 err=25 00000000
+watch f1 0x5c
+  ev f1 0x4
+= ok
+close f2
+  ev f1 0x4
+= ok
+splicefile f3 false 1048576 4096 -1
+  ev f1 0x40
+= 4096 ok file=65904 79e860b5965e8865
+close f3
+  ev f1 0x50
+= ok
+read f1 1
+  ev f1 0x4
+= 1 ok af63bd4c8601b7df
+read f1 8192
+  ev f1 0x4
+= 4095 ok 3c8765f26defcbc7
+write f1 4097 165
+  ev f1 0x40
+= 4096 err=11
+drain
+= 0 err=11 cbf29ce484222325
+close f1
+= ok
+open 0x800
+= f4
+pair 0x0
+= f5 f6
+drain
+= 0 err=11 cbf29ce484222325
+read f5 7
+= 7 ok 1dd286aca2842041
+seekish f4
+= 0 err=29 0 err=29 err=9 epollable=true
+writeto f5 true 1
+= 1 ok af648b4c860315e9
+setsize f5 65536
+= 65536 ok size=65536
+write f4 70000 71
+= 0 err=9
+readfrom f6 100 5
+= 5 ok
+ioctl f4 0x5401
+= 0 err=25 00000000
+read f4 7
+= 7 ok da327f58051e7628
+ioctl f6 0x5401
+= 0 err=25 00000000
+close f6
+= ok
+watch f4 0x2154
+  ev f4 0x50
+= ok
+splice f4 false true 4097
+  ev f4 0x104
+= 4087 ok other=0x41
+writeto f4 false 1
+= 0 EOF cbf29ce484222325
+splice f5 true true 1
+= 0 EOF other=0x41
+drain
+= 4087 ok c14c2497e082ba75
+ready f4
+= 0x10
+write f4 65536 77
+= 0 err=9
+write f5 65537 39
+= 0 err=9
+ready f4
+= 0x10
+close f5
+  ev f4 0x104
+= ok
+write f4 1 12
+= 0 err=9
+splice f4 true false 7
+= 0 err=11 other=0x0
+write f4 65536 141
+= 0 err=9
+close f4
+= ok
+open 0x800
+= f7
+read f7 70000
+= 0 EOF cbf29ce484222325
+ioctl f7 0x5401
+= 0 err=25 00000000
+splicefile f7 false 100 4097 0
+= 100 ok file=70000 f35f1ab8d835abe5
+drain
+= 0 err=11 cbf29ce484222325
+splice f7 false true 4095
+= 100 ok other=0x41
+drain
+= 100 ok 8ecbec34b719a01d
+ioctl f7 0x5401
+= 0 err=25 00000000
+ioctl f7 0x5401
+= 0 err=25 00000000
+open 0x800
+= f8
+splice f8 true true 65537
+= 0 EOF other=0x0
+open 0x802
+= f9
+read f9 4095
+= 0 err=11 cbf29ce484222325
+open 0x800
+= f10
+close f10
+= ok
+splice f9 false false 65537
+= 0 err=11 other=0x0
+splice f7 true true 100
+= 0 err=11 other=0x0
+write f9 65536 117
+= 65536 ok
+open 0x3
+= err=22
+read f7 100
+= 100 ok ea69996e373ca2bd
+drain
+= 0 err=11 cbf29ce484222325
+write f9 65536 168
+= 100 err=11
+read f9 4097
+= 4097 ok 32b4fa5ec0ea9afc
+write f7 65536 34
+= 0 err=9
+open 0x3
+= err=22
+closeall f7,f8,f9
+= ok
+scenario 54 true 8192
+open 0x0
+= err=4
+pair 0x800
+= f0 f1
+open 0x802
+= f2
+read f2 4095
+= 0 err=11 cbf29ce484222325
+read f1 65536
+= 0 err=9 cbf29ce484222325
+splicefile f2 false 1 8192 -1
+= 1 ok file=69999 8adb40b1e3bf64d7
+read f2 70000
+= 1 ok af63bd4c8601b7df
+ready f1
+= 0x104
+readfrom f2 8192 70000
+= 8192 ok
+ioctl f1 0x541b
+= 0 ok 00200000
+open 0x0
+= f3
+read f2 4096
+= 4096 ok e3db629899874325
+write f0 4096 135
+= 0 err=9
+setsize f2 8192
+= 8192 ok size=8192
+pair 0x800
+= f4 f5
+watch f0 0x117
+  ev f0 0x1
+= ok
+setsize f2 8192
+= 8192 ok size=8192
+write f5 4095 55
+  ev f0 0x1
+= 4095 ok
+write f0 4097 198
+= 0 err=9
+splicefile f0 false 1 65536 0
+  ev f0 0x1
+= 1 ok file=70000 f35f1ab8d835abe5
+drain
+= 0 err=11 cbf29ce484222325
+open 0x3
+= err=22
+watch f4 0x3
+  ev f4 0x1
+= ok
+ioctl f5 0x5401
+= 0 err=25 00000000
+splicefile f1 true 1048576 65537 -1
+  ev f0 0x104
+= 8192 ok file=8192 8240a503fdb7302
+seekish f2
+= 0 err=29 0 err=29 err=29 epollable=true
+read f1 8192
+= 0 err=9 cbf29ce484222325
+read f2 4095
+= 0 err=11 cbf29ce484222325
+ioctl f0 0x541b
+= 0 ok 00000000
+splice f1 false true 1
+= 0 err=11 other=0x0
+write f0 100 51
+= 0 err=9
+open 0x801
+= f6
+ready f1
+= 0x104
+splicefile f2 true 1 65536 -1
+= 0 err=11 file=0 cbf29ce484222325
+ready f0
+= 0x0
+read f0 4095
+= 0 err=11 cbf29ce484222325
+read f1 65536
+= 0 err=9 cbf29ce484222325
+read f4 8192
+= 0 err=11 cbf29ce484222325
+splicefile f2 true 100 65537 -1
+= 0 err=11 file=0 cbf29ce484222325
+watch f6 0x45
+  ev f6 0x4
+= ok
+watch f3 0x1046
+= ok
+write f4 4096 212
+= 0 err=9
+open 0x801
+  ev f3 0x1000
+= f7
+open 0x801
+  ev f3 0x1000
+= f8
+setsize f5 65536
+= 65536 ok size=65536
+open 0x2
+  ev f3 0x1000
+  ev f3 0x1000
+= f9
+readfrom f5 100 0
+= 0 EOF
+pair 0x800
+  ev f3 0x1000
+  ev f3 0x1000
+= f10 f11
+splice f11 true false 0
+= 0 ok other=0x0
+splice f1 false true 4096
+= 0 err=11 other=0x0
+write f3 100 55
+= 0 err=9
+write f9 0 8
+= 0 ok
+setsize f10 100
+= 4096 ok size=4096
+setsize f2 -1
+= 0 err=22 size=4096
+read f7 4097
+= 0 err=9 cbf29ce484222325
+write f3 1 137
+= 0 err=9
+ready f5
+= 0x104
+open 0x0
+  ev f3 0x1000
+= f12
+ready f0
+= 0x0
+watch f9 0x2158
+  ev f9 0x100
+= ok
+open 0x2
+  ev f3 0x1000
+  ev f3 0x1000
+= f13
+read f1 1
+= 0 err=9 cbf29ce484222325
+pair 0x0
+  ev f3 0x1000
+  ev f3 0x1000
+= f14 f15
+setsize f1 4096
+= 4096 ok size=4096
+writeto f0 false 1
+= 0 err=11 cbf29ce484222325
+open 0x3
+= err=22
+pair 0x800
+  ev f3 0x1000
+  ev f3 0x1000
+= f16 f17
+splice f5 false true 65536
+= 0 err=11 other=0x0
+write f14 4095 202
+= 0 err=9
+splicefile f15 true 100 7 -1
+= 0 err=11 file=0 cbf29ce484222325
+setsize f17 1048577
+= 0 err=1 size=4096
+ready f3
+= 0x0
+read f12 8192
+= 0 err=11 cbf29ce484222325
+readfrom f8 65536 70000
+  ev f0 0x1
+  ev f4 0x1
+  ev f6 0x41
+  ev f3 0x40
+  ev f9 0x40
+= 4096 err=11
+splice f11 false false 4095
+= 0 err=11 other=0x0
+pair 0x800
+  ev f3 0x1000
+  ev f3 0x1000
+= f18 f19
+read f2 8192
+  ev f0 0x104
+  ev f6 0x4
+  ev f3 0x4
+  ev f9 0x100
+= 4096 ok e3db629899874325
+splice f5 true false 70000
+= 0 err=11 other=0x0
+write f1 65536 199
+  ev f0 0x1
+  ev f4 0x1
+  ev f6 0x41
+  ev f3 0x40
+  ev f9 0x40
+= 4096 err=11
+closeall f0,f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13,f14,f15,f16,f17,f18,f19
+= ok
+scenario 55 true 1048576
+open 0x801
+= err=6
+open 0x802
+= f0
+read f0 4096
+= 0 err=11 cbf29ce484222325
+splice f0 true false 65536
+= 0 err=11 other=0x0
+pair 0x800
+= f1 f2
+splicefile f2 false 1 4096 10
+= 1 ok file=70000 f325545874fb865
+ioctl f0 0x541b
+= 0 ok 01000000
+write f2 4095 119
+= 4095 ok
+write f0 65536 179
+= 65536 ok
+writeto f0 false 4096
+= 4096 ok 3d1a48c6b49d0313
+ready f2
+= 0x104
+write f0 8192 117
+= 8192 ok
+read f0 8192
+= 8192 ok 6ed55e2b62fee325
+read f0 7
+= 7 ok 93167d38da188433
+ready f2
+= 0x104
+pair 0x800
+= f3 f4
+watch f1 0x101b
+  ev f1 0x1
+= ok
+read f4 65537
+= 0 err=9 cbf29ce484222325
+pair 0x0
+  ev f1 0x1000
+  ev f1 0x1000
+= f5 f6
+open 0x800
+  ev f1 0x1000
+= f7
+ioctl f2 0x541b
+= 0 ok f9ff0000
+drain
+= 0 err=11 cbf29ce484222325
+write f5 7 24
+= 0 err=9
+splice f4 true true 4095
+= 4095 ok other=0x41
+writeto f0 false 65536
+= 65529 ok 1e2daca9c9d4f8bb
+splice f3 false false 4097
+  ev f1 0x1
+= 4095 ok other=0x0
+splice f5 false false 65537
+= 0 err=11 other=0x0
+watch f0 0x3145
+  ev f0 0x145
+= ok
+drain
+= 0 err=11 cbf29ce484222325
+splicefile f3 true 4096 0 0
+= 0 ok file=0 cbf29ce484222325
+writeto f1 true 4095
+= 4095 ok fb4452b730c5b1a
+ready f3
+= 0x41
+pair 0x800
+  ev f1 0x1000
+  ev f0 0x1000
+  ev f1 0x1000
+  ev f0 0x1000
+= f8 f9
+open 0x801
+  ev f1 0x1000
+  ev f0 0x1000
+= f10
+watch f3 0x113
+  ev f3 0x1
+= ok
+write f1 7 244
+= 0 err=9
+watch f2 0x210e
+  ev f2 0x104
+= ok
+watch f7 0x100d
+  ev f7 0x1
+= ok
+close f5
+  ev f0 0x104
+  ev f3 0x100
+  ev f2 0x104
+  ev f7 0x4
+= ok
+readfrom f8 70000 70000
+  ev f1 0x1
+  ev f0 0x41
+  ev f3 0x1
+  ev f7 0x1
+= 70000 ok
+seekish f1
+= 0 err=29 0 err=29 err=9 epollable=true
+read f9 70000
+= 0 err=9 cbf29ce484222325
+watch f6 0x3050
+= ok
+writeto f10 true 4095
+= 4095 ok fb4452b730c5b1a
+setsize f9 4096
+= 0 err=16 size=1048576
+write f1 100 157
+= 0 err=9
+close f7
+  ev f0 0x104
+  ev f3 0x100
+  ev f2 0x104
+= ok
+ioctl f6 0x5401
+= 0 err=25 00000000
+write f1 4095 149
+= 0 err=9
+splice f4 true true 100
+= 100 ok other=0x41
+ready f3
+= 0x41
+setsize f6 0
+= 0 err=16 size=1048576
+writeto f2 true 70000
+= 70000 ok a88b5b638d78dceb
+drain
+= 100 ok c3b5db2422b28af5
+read f1 1
+  ev f0 0x104
+  ev f3 0x100
+  ev f2 0x104
+= 1 ok af64594c8602c0f3
+splicefile f2 false 1 70000 -1
+  ev f1 0x1
+  ev f0 0x41
+  ev f3 0x1
+  ev f6 0x40
+= 1 ok file=69999 b66e2575065fd5
+setsize f6 100
+= 0 err=16 size=1048576
+read f10 4097
+= 0 err=9 cbf29ce484222325
+close f10
+  ev f1 0x11
+  ev f0 0x41
+  ev f3 0x11
+  ev f6 0x50
+= ok
+pair 0x0
+  ev f1 0x1000
+  ev f0 0x1000
+  ev f6 0x1000
+  ev f1 0x1000
+  ev f0 0x1000
+  ev f6 0x1000
+= f11 f12
+close f0
+  ev f1 0x11
+  ev f3 0x111
+  ev f2 0x104
+  ev f6 0x50
+= ok
+readfrom f3 100 0
+= 0 EOF
+write f4 8192 215
+  ev f1 0x1
+  ev f3 0x1
+  ev f6 0x40
+= 8192 ok
+drain
+= 0 err=11 cbf29ce484222325
+pair 0x800
+  ev f1 0x1000
+  ev f6 0x1000
+  ev f1 0x1000
+  ev f6 0x1000
+= f13 f14
+write f1 7 157
+= 0 err=9
+pair 0x0
+  ev f1 0x1000
+  ev f6 0x1000
+  ev f1 0x1000
+  ev f6 0x1000
+= f15 f16
+open 0x2
+  ev f1 0x1000
+  ev f6 0x1000
+  ev f1 0x1000
+  ev f6 0x1000
+= f17
+splicefile f13 false 100 1 -1
+  ev f1 0x1
+  ev f3 0x1
+  ev f6 0x40
+= 1 ok file=69999 2769dfe09c2dc104
+pair 0x800
+  ev f1 0x1000
+  ev f6 0x1000
+  ev f1 0x1000
+  ev f6 0x1000
+= f18 f19
+writeto f4 true 4095
+= 4095 ok a9542a7ab22d017d
+splice f16 true true 8192
+= 8192 ok other=0x41
+ready f19
+= 0x104
+open 0x2
+  ev f1 0x1000
+  ev f6 0x1000
+  ev f1 0x1000
+  ev f6 0x1000
+= f20
+open 0x800
+  ev f1 0x1000
+  ev f6 0x1000
+= f21
+close f20
+  ev f1 0x11
+  ev f3 0x111
+  ev f2 0x104
+  ev f6 0x50
+= ok
+seekish f8
+= 0 err=29 0 err=29 err=9 epollable=true
+pair 0x800
+  ev f1 0x1000
+  ev f6 0x1000
+  ev f1 0x1000
+  ev f6 0x1000
+= f22 f23
+closeall f1,f2,f3,f4,f6,f8,f9,f11,f12,f13,f14,f15,f16,f17,f18,f19,f21,f22,f23
+= ok
+scenario 56 false 0
+pair 0x0
+= f0 f1
+write f0 4096 7
+= 0 err=9
+close f1
+= ok
+writeto f0 false 7
+= 0 EOF cbf29ce484222325
+setsize f0 0
+= 4096 ok size=4096
+read f0 4097
+= 0 EOF cbf29ce484222325
+splice f0 true false 4095
+= 0 err=11 other=0x0
+splicefile f0 false 1 4097 10
+= 1 ok file=70000 f325545874fb865
+close f0
+= ok
+pair 0x0
+= f2 f3
+ioctl f2 0x541b
+= 0 ok 01000000
+read f3 4095
+= 0 err=9 cbf29ce484222325
+ready f2
+= 0x41
+ioctl f3 0x5401
+= 0 err=25 00000000
+write f3 8192 189
+= 4095 err=11
+splicefile f2 true 4096 65536 -1
+= 4096 ok file=4096 652ab34d1d95e3d5
+ready f2
+= 0x0
+write f3 4097 123
+= 4096 err=11
+splice f2 true true 0
+= 0 ok other=0x0
+seekish f2
+= 0 err=29 0 err=29 err=9 epollable=true
+ready f2
+= 0x41
+read f3 4096
+= 0 err=9 cbf29ce484222325
+splice f2 false true 0
+= 0 ok other=0x0
+setsize f2 4096
+= 4096 ok size=4096
+ready f2
+= 0x41
+splice f3 true false 4095
+= 0 err=11 other=0x0
+write f2 1 15
+= 0 err=9
+ready f2
+= 0x41
+close f2
+= ok
+ioctl f3 0x541b
+= 0 ok 00100000
+drain
+= 0 err=11 cbf29ce484222325
+read f3 4096
+= 0 err=9 cbf29ce484222325
+splice f3 false false 1
+= 0 err=32 other=0x0
+pair 0x0
+= f4 f5
+splice f4 false true 70000
+= 4096 ok other=0x41
+read f3 4097
+= 0 err=9 cbf29ce484222325
+read f4 7
+= 0 err=11 cbf29ce484222325
+read f5 70000
+= 0 err=9 cbf29ce484222325
+writeto f3 false 7
+= 0 err=11 cbf29ce484222325
+write f3 4095 84
+= 4095 ok
+open 0x800
+= f6
+read f3 7
+= 0 err=9 cbf29ce484222325
+write f3 7 103
+= 0 err=11
+pair 0x800
+= f7 f8
+readfrom f4 7 100
+= 0 err=11
+ready f7
+= 0x41
+pair 0x800
+= f9 f10
+ioctl f3 0x541b
+= 0 ok ff0f0000
+write f3 65537 81
+= 1 err=11
+watch f9 0x110c
+= ok
+open 0x802
+  ev f9 0x1000
+  ev f9 0x1000
+= f11
+close f10
+= ok
+pair 0x800
+  ev f9 0x1000
+  ev f9 0x1000
+= f12 f13
+open 0x0
+  ev f9 0x1000
+= f14
+splicefile f8 true 4096 0 -1
+= 0 ok file=0 cbf29ce484222325
+drain
+= 4096 ok 8bce2a144492325
+splicefile f6 true 4096 100 0
+  ev f9 0x104
+= 100 ok file=100 68325815b9bd2275
+pair 0x800
+  ev f9 0x1000
+  ev f9 0x1000
+= f15 f16
+watch f8 0x1001
+= ok
+readfrom f14 1 5
+  ev f8 0x1
+= 1 ok
+read f16 7
+= 0 err=9 cbf29ce484222325
+write f11 65536 0
+  ev f8 0x1
+= 99 err=11
+ioctl f7 0x5401
+= 0 err=25 00000000
+write f4 4096 145
+= 0 err=9
+read f8 7
+= 0 err=9 cbf29ce484222325
+write f7 1 30
+= 0 err=9
+setsize f6 -1
+= 0 err=22 size=4096
+pair 0x0
+  ev f9 0x1000
+  ev f8 0x1000
+  ev f9 0x1000
+  ev f8 0x1000
+= f17 f18
+read f5 4097
+= 0 err=9 cbf29ce484222325
+ready f4
+= 0x41
+watch f14 0x310d
+  ev f14 0x1
+= ok
+close f8
+  ev f14 0x1
+= ok
+setsize f9 4096
+= 4096 ok size=4096
+open 0x802
+  ev f9 0x1000
+  ev f14 0x1000
+  ev f9 0x1000
+  ev f14 0x1000
+= f19
+open 0x801
+  ev f9 0x1000
+  ev f14 0x1000
+= f20
+write f15 100 177
+= 0 err=9
+readfrom f5 4097 100
+= 0 err=11
+open 0x802
+  ev f9 0x1000
+  ev f14 0x1000
+  ev f9 0x1000
+  ev f14 0x1000
+= f21
+closeall f3,f4,f5,f6,f7,f9,f11,f12,f13,f14,f15,f16,f17,f18,f19,f20,f21
+= ok
+scenario 57 false 1048576
+pair 0x0
+= f0 f1
+write f0 4096 77
+= 0 err=9
+writeto f1 true 65537
+= 0 err=11 cbf29ce484222325
+pair 0x0
+= f2 f3
+setsize f3 8192
+= 8192 ok size=8192
+splicefile f1 true 1048576 4096 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+ready f2
+= 0x0
+splicefile f3 true 1048576 4096 -1
+= 0 err=11 file=0 cbf29ce484222325
+setsize f2 8192
+= 8192 ok size=8192
+readfrom f1 65536 100
+= 100 ok
+read f0 0
+= 0 ok cbf29ce484222325
+pair 0x800
+= f4 f5
+write f2 4096 33
+= 0 err=9
+ioctl f2 0x5401
+= 0 err=25 00000000
+read f5 0
+= 0 err=9 cbf29ce484222325
+splice f5 false false 4097
+= 0 err=11 other=0x0
+splice f2 false false 8192
+= 0 err=11 other=0x0
+write f3 0 97
+= 0 ok
+write f1 0 31
+= 0 ok
+splicefile f1 false 4096 70000 0
+= 4096 ok file=70000 4a74a52020713b75
+watch f5 0x17
+  ev f5 0x4
+= ok
+read f3 1
+= 0 err=9 cbf29ce484222325
+read f0 65536
+  ev f5 0x4
+= 4196 ok 1ea223fe796010f9
+splice f3 true false 8192
+= 0 err=11 other=0x0
+ioctl f1 0x541b
+= 0 ok 00000000
+drain
+= 0 err=11 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+ready f0
+= 0x0
+splicefile f5 true 1 65536 0
+= 0 err=11 file=0 cbf29ce484222325
+read f2 8192
+= 0 err=11 cbf29ce484222325
+splicefile f4 false 100 70000 -1
+  ev f5 0x1
+= 100 ok file=69900 78eb3c43ef0828d5
+open 0x0
+= f6
+splicefile f1 true 1048576 7 -1
+  ev f5 0x4
+= 7 ok file=7 1f995a314ef9dcc2
+read f1 8192
+= 0 err=9 cbf29ce484222325
+ready f5
+= 0x104
+read f5 100
+= 0 err=9 cbf29ce484222325
+splice f3 false true 1
+  ev f5 0x4
+= 1 ok other=0x41
+write f6 65536 250
+= 0 err=9
+watch f3 0x2007
+  ev f3 0x4
+= ok
+write f0 65536 190
+= 0 err=9
+read f0 1
+  ev f5 0x4
+  ev f3 0x4
+= 1 ok af63b14c8601a37b
+splicefile f5 true 4096 8192 -1
+  ev f5 0x4
+  ev f3 0x4
+= 91 ok file=91 779ed4d2ad1b2e73
+read f2 1
+= 0 err=11 cbf29ce484222325
+writeto f4 true 0
+= 0 ok cbf29ce484222325
+setsize f1 8192
+= 8192 ok size=8192
+splice f4 true false 4096
+  ev f5 0x1
+  ev f3 0x1
+= 1 ok other=0x41
+ready f2
+= 0x41
+drain
+= 1 ok af63a84c86019430
+splice f6 true true 4096
+= 1 ok other=0x41
+write f3 1 42
+  ev f5 0x1
+  ev f3 0x1
+= 1 ok
+ready f0
+= 0x41
+write f0 70000 75
+= 0 err=9
+seekish f3
+= 0 err=29 0 err=29 err=29 epollable=true
+setsize f5 -1
+= 0 err=22 size=8192
+ready f5
+= 0x104
+ioctl f4 0x541b
+= 0 ok 02000000
+ready f6
+= 0x41
+open 0x801
+= f7
+ioctl f6 0x5401
+= 0 err=25 00000000
+splice f7 true false 65536
+  ev f5 0x1
+  ev f3 0x1
+= 1 ok other=0x41
+readfrom f4 70000 100
+  ev f5 0x1
+  ev f3 0x1
+= 100 ok
+setsize f4 1048576
+= 1048576 ok size=1048576
+writeto f2 false 4097
+  ev f5 0x4
+  ev f3 0x4
+= 103 ok 1325a4c2c8c00755
+splice f2 false false 70000
+  ev f5 0x1
+  ev f3 0x1
+= 1 ok other=0x0
+open 0x1
+= f8
+open 0x1
+= f9
+splice f6 true true 65537
+= 1 ok other=0x41
+write f4 65536 195
+= 0 err=9
+open 0x802
+= f10
+splicefile f0 false 1 7 10
+  ev f5 0x1
+  ev f3 0x1
+= 1 ok file=70000 b1f3b545fe383e25
+close f4
+  ev f5 0x4
+  ev f3 0x4
+= ok
+write f8 4097 51
+  ev f5 0x1
+  ev f3 0x1
+= 4097 ok
+write f9 7 37
+  ev f5 0x1
+  ev f3 0x1
+= 7 ok
+drain
+= 1 ok af63a84c86019430
+seekish f9
+= 0 err=29 0 err=29 err=29 epollable=true
+close f7
+  ev f5 0x11
+  ev f3 0x1
+= ok
+read f5 7
+= 0 err=9 cbf29ce484222325
+seekish f9
+= 0 err=29 0 err=29 err=29 epollable=true
+splicefile f10 true 100 65536 -1
+  ev f5 0x4
+  ev f3 0x4
+= 100 ok file=100 3e7ba4b039e2f6d2
+closeall f0,f1,f2,f3,f5,f6,f8,f9,f10
+= ok
+scenario 58 true 8192
+open 0x801
+= err=6
+open 0x802
+= f0
+read f0 65536
+= 0 err=11 cbf29ce484222325
+ready f0
+= 0x104
+splicefile f0 true 1 4096 -1
+= 0 err=11 file=0 cbf29ce484222325
+open 0x0
+= f1
+ready f0
+= 0x104
+open 0x1
+= f2
+write f0 100 217
+= 100 ok
+close f2
+= ok
+write f0 0 78
+= 0 ok
+read f0 65536
+= 100 ok 9a7336887e0b6e3d
+read f0 100
+= 0 err=11 cbf29ce484222325
+splicefile f1 false 1048576 4096 10
+= 4096 ok file=70000 f35f1ab8d835abe5
+splice f0 false false 4095
+= 0 err=11 other=0x0
+ioctl f0 0x541b
+= 0 ok 00100000
+close f1
+= ok
+writeto f0 true 8192
+= 4096 ok 3259f4e280be0325
+ready f0
+= 0x145
+ioctl f0 0x541b
+= 0 ok 00100000
+read f0 7
+= 7 ok ed1cd3688a0b03bf
+setsize f0 8192
+= 8192 ok size=8192
+seekish f0
+= 0 err=29 0 err=29 err=29 epollable=true
+drain
+= 0 err=11 cbf29ce484222325
+write f0 0 65
+= 0 ok
+read f0 4095
+= 4089 ok caa9b161a5ff074f
+open 0x3
+= err=22
+drain
+= 0 err=11 cbf29ce484222325
+writeto f0 true 65537
+= 0 err=11 cbf29ce484222325
+writeto f0 false 4097
+= 0 err=11 cbf29ce484222325
+ready f0
+= 0x104
+read f0 1
+= 0 err=11 cbf29ce484222325
+readfrom f0 4095 70000
+= 4095 ok
+pair 0x0
+= f3 f4
+ready f4
+= 0x104
+write f4 7 40
+= 7 ok
+splice f3 true true 65537
+= 4102 ok other=0x41
+close f0
+= ok
+drain
+= 4102 ok a1cae12b5b24c08
+ready f4
+= 0x104
+splice f3 true false 4096
+= 0 err=11 other=0x0
+write f4 70000 33
+= 4090 err=11
+splice f3 true false 0
+= 0 err=11 other=0x0
+write f4 4095 29
+= 0 err=11
+ready f4
+= 0x0
+write f4 4097 227
+= 0 err=11
+write f3 8192 229
+= 0 err=9
+read f3 1
+= 1 ok af63be4c8601b992
+ready f4
+= 0x104
+splicefile f4 true 4096 65536 0
+= 4096 ok file=4096 bea72da087978aa5
+pair 0x0
+= f5 f6
+read f3 4096
+= 4095 ok ebb6fa8ec49dda68
+open 0x801
+= f7
+open 0x0
+= f8
+setsize f8 65536
+= 65536 ok size=65536
+close f5
+= ok
+splice f3 true false 7
+= 0 err=11 other=0x0
+write f6 65537 56
+= 65536 err=11
+ready f4
+= 0x0
+read f4 4096
+= 0 err=9 cbf29ce484222325
+watch f7 0x158
+= ok
+splicefile f6 true 1048576 65536 -1
+  ev f7 0x100
+= 65536 ok file=65536 443c4b2071ab2325
+read f4 4096
+= 0 err=9 cbf29ce484222325
+setsize f4 65536
+= 65536 ok size=65536
+write f4 4095 22
+  ev f7 0x40
+= 4095 ok
+open 0x800
+= f9
+open 0x0
+= f10
+watch f3 0x1f
+  ev f3 0x1
+= ok
+ioctl f3 0x541b
+= 0 ok ff0f0000
+write f6 4096 35
+  ev f7 0x40
+  ev f3 0x1
+= 4096 ok
+splice f8 true true 65537
+= 8191 ok other=0x41
+ioctl f6 0x5401
+= 0 err=25 00000000
+drain
+= 8191 ok 6f0dad30ef890bc8
+splicefile f6 false 4096 65536 10
+  ev f7 0x40
+  ev f3 0x1
+= 4096 ok file=70000 8d688ef77133eb45
+setsize f6 1048576
+= 1048576 ok size=1048576
+splicefile f7 true 1 4095 10
+  ev f7 0x100
+  ev f3 0x4
+= 1 ok file=11 c885dadc03992461
+write f8 7 247
+= 0 err=9
+ready f9
+= 0x41
+write f9 65537 246
+= 0 err=9
+closeall f3,f4,f6,f7,f8,f9,f10
+= ok
+scenario 59 false 65536
+open 0x1
+= f0
+open 0x800
+= f1
+splicefile f0 true 1 0 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+seekish f1
+= 0 err=29 0 err=29 err=9 epollable=true
+ioctl f1 0x5401
+= 0 err=25 00000000
+seekish f1
+= 0 err=29 0 err=29 err=9 epollable=true
+write f1 1 29
+= 0 err=9
+read f1 100
+= 0 err=11 cbf29ce484222325
+splicefile f0 true 1048576 0 10
+= 0 err=11 file=10 69d307cc20f6ef8d
+read f0 100
+= 0 err=9 cbf29ce484222325
+writeto f1 true 8192
+= 0 err=11 cbf29ce484222325
+drain
+= 0 err=11 cbf29ce484222325
+splicefile f1 false 100 4095 -1
+= 100 ok file=69900 f8b6ceec56e84821
+splicefile f1 false 4096 8192 10
+= 4096 ok file=70000 15427fef20413fa5
+open 0x802
+= f2
+watch f1 0x14c
+  ev f1 0x40
+= ok
+splice f1 true false 65537
+= 0 err=11 other=0x0
+ready f1
+= 0x41
+open 0x1
+= f3
+splicefile f3 true 100 70000 -1
+  ev f1 0x104
+= 100 ok file=100 6473bb4ebadcd851
+splice f2 false true 100
+  ev f1 0x104
+= 100 ok other=0x41
+splicefile f1 true 1048576 4095 -1
+  ev f1 0x104
+= 3996 ok file=3996 51e0391651a2670d
+setsize f0 0
+= 4096 ok size=4096
+writeto f1 false 0
+= 0 ok cbf29ce484222325
+read f3 4095
+= 0 err=9 cbf29ce484222325
+splicefile f0 false 100 4095 -1
+  ev f1 0x40
+= 100 ok file=69900 b5b519223c7a7be9
+read f1 0
+= 0 ok cbf29ce484222325
+write f3 7 130
+  ev f1 0x40
+= 7 ok
+splice f3 false false 70000
+  ev f1 0x40
+= 100 ok other=0x0
+ready f3
+= 0x104
+splicefile f3 true 100 0 -1
+= 0 ok file=0 cbf29ce484222325
+watch f3 0x104
+  ev f3 0x104
+= ok
+pair 0x0
+= f4 f5
+ioctl f1 0x541b
+= 0 ok cf000000
+write f5 8192 163
+  ev f1 0x40
+= 3889 err=11
+read f4 70000
+  ev f1 0x104
+  ev f3 0x104
+= 4096 ok 11b2d027348b4b7d
+read f5 8192
+= 0 err=9 cbf29ce484222325
+splicefile f0 false 1 7 0
+  ev f1 0x40
+= 1 ok file=70000 6dc59c078e908665
+ready f5
+= 0x104
+read f4 65537
+  ev f1 0x104
+  ev f3 0x104
+= 1 ok af63c54c8601c577
+write f2 70000 123
+  ev f1 0x40
+= 4096 err=11
+setsize f3 65536
+= 65536 ok size=65536
+setsize f3 1048577
+= 0 err=1 size=65536
+write f5 65537 153
+  ev f1 0x40
+= 61440 err=11
+drain
+= 0 err=11 cbf29ce484222325
+read f0 1
+= 0 err=9 cbf29ce484222325
+open 0x0
+= f6
+open 0x802
+= f7
+write f7 65536 87
+= 0 err=11
+watch f6 0x101d
+  ev f6 0x1
+= ok
+splicefile f6 true 1048576 1 -1
+  ev f1 0x104
+  ev f3 0x104
+  ev f6 0x4
+= 1 ok file=1 af63f64c860218ba
+read f4 65536
+  ev f1 0x104
+  ev f3 0x104
+  ev f6 0x4
+= 65535 ok fb29a1b1d0064bbc
+pair 0x800
+  ev f6 0x1000
+  ev f6 0x1000
+= f8 f9
+read f7 4097
+= 0 err=11 cbf29ce484222325
+read f2 65536
+= 0 err=11 cbf29ce484222325
+write f2 4097 87
+  ev f1 0x40
+  ev f6 0x1
+= 4097 ok
+write f6 65536 178
+= 0 err=9
+ready f0
+= 0x104
+write f5 4096 118
+  ev f1 0x40
+  ev f6 0x1
+= 4096 ok
+ready f8
+= 0x41
+write f7 7 66
+  ev f1 0x40
+  ev f6 0x1
+= 7 ok
+open 0x802
+  ev f6 0x1000
+  ev f6 0x1000
+= f10
+write f6 65537 22
+= 0 err=9
+splicefile f5 true 4096 7 -1
+  ev f1 0x104
+  ev f3 0x104
+  ev f6 0x4
+= 7 ok file=7 a2abcd06af391dcf
+ready f5
+= 0x104
+splicefile f7 true 1048576 4097 10
+  ev f1 0x104
+  ev f3 0x104
+  ev f6 0x4
+= 4097 ok file=4107 4fc4fa1c1ad31957
+ioctl f8 0x541b
+= 0 ok 00100000
+splicefile f6 false 100 1 -1
+  ev f1 0x40
+  ev f6 0x1
+= 1 ok file=69999 7c281a7d399562db
+splice f6 false true 100
+  ev f1 0x104
+  ev f3 0x104
+  ev f6 0x4
+= 100 ok other=0x41
+ready f8
+= 0x41
+write f10 4095 227
+  ev f1 0x40
+  ev f6 0x1
+= 4095 ok
+write f4 4096 29
+= 0 err=9
+setsize f7 1048576
+= 1048576 ok size=1048576
+open 0x800
+  ev f6 0x1000
+= f11
+splice f3 true true 100
+= 100 ok other=0x41
+read f1 4095
+  ev f1 0x104
+  ev f3 0x104
+  ev f6 0x4
+= 4095 ok da82a6a6091fa43e
+ioctl f11 0x541b
+= 0 ok 9d0f0000
+seekish f6
+= 0 err=29 0 err=29 err=9 epollable=true
+write f0 7 221
+  ev f1 0x40
+  ev f6 0x1
+= 7 ok
+write f3 70000 185
+  ev f1 0x40
+  ev f6 0x1
+= 70000 ok
+closeall f0,f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11
+= ok

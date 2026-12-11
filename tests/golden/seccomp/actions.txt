@@ -1,0 +1,19 @@
+a allow|allow|2147418112|allow:002a
+a return_error:0001|return_error:0001|327681|return_error:002a
+a trap|trap|196608|trap:002a
+a kill_thread|kill_thread|0|kill_thread:002a
+a log|log|2147221504|log:002a
+a trace:0005|trace:0005|2146435077|trace:002a
+a -|[default]|327718|[default]:002a
+a user_notify|user_notify|2143289344|user_notify:002a
+a kill_process|kill_process|2147483648|kill_process:002a
+a return_error:0026|return_error:0026|327718|return_error:002a
+a allow:0001|allow:0001|panic WithReturnCode only valid for SECCOMP_RET_ERRNO and SECCOMP_RET_TRACE|allow:002a
+a return_error:zz|return_error:zz|panic failed to parse seccomp action: strconv.ParseUint: parsing "zz": invalid syntax|return_error:002a
+a return_error:10000|return_error:10000|panic failed to parse seccomp action: strconv.ParseUint: parsing "10000": value out of range|return_error:002a
+a bogus|bogus|panic unknown seccomp action: bogus|bogus:002a
+a trace|trace|2146435072|trace:002a
+a trace:ffff|trace:ffff|2146500607|trace:002a
+a return_error:ab:cd|return_error:ab:cd|panic failed to parse seccomp action: strconv.ParseUint: parsing "ab:cd": invalid syntax|return_error:002a
+a :0001|:0001|327681|[default]:002a
+a -:0001|-:0001|panic unknown seccomp action: -|-:002a

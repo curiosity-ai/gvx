@@ -1,0 +1,224 @@
+open apfs => ok
+stat a.txt => mode=100644 size=5
+stat A.TXT => e2
+stat readme.md => e2
+stat Readme.MD => mode=100644 size=9
+create A.txt => ok
+create b.txt => ok
+create B.txt => ok
+stat B.txt => mode=100644 size=0
+ls . => ["A.txt":1:false "B.txt":1:false "Readme.MD":1:false "a.txt":1:false "b.txt":1:false "sub":2:false]
+hostls . => ["Readme.MD" "a.txt" "b.txt" "sub" "~gvx~%41.txt" "~gvx~%42.txt"]
+mkdir Sub => ok
+mkdir dir => ok
+stat Dir => e2
+stat sub/x => mode=100644 size=5
+stat SUB/x => e2
+rename b.txt B.txt => ok
+ls . => ["A.txt":1:false "B.txt":1:false "Readme.MD":1:false "Sub":2:false "a.txt":1:false "dir":2:false "sub":2:false]
+hostls . => ["Readme.MD" "a.txt" "dir" "sub" "~gvx~%41.txt" "~gvx~%42.txt" "~gvx~%53ub"]
+alts => ["."/"A.txt"="~gvx~%41.txt" "."/"B.txt"="~gvx~%42.txt" "."/"Sub"="~gvx~%53ub"]
+rename a.txt A.TXT => ok
+hostls . => ["A.TXT" "Readme.MD" "dir" "sub" "~gvx~%41.txt" "~gvx~%42.txt" "~gvx~%53ub"]
+stat a.txt => e2
+stat A.TXT => mode=100644 size=5
+create caf\xc3\xa9 => ok
+stat cafe\xcc\x81 => mode=100600 size=0
+stat caf\xc3\xa9 => mode=100644 size=0
+hostcreate na\xcc\x88ive => ok
+ls . => ["A.TXT":1:false "A.txt":1:false "B.txt":1:false "Readme.MD":1:false "Sub":2:false "café":1:false "dir":2:false "näive":1:false "sub":2:false]
+stat na\xc3\xafve => e2
+stat na\xcc\x88ive => mode=100644 size=7
+chmod na\xcc\x88ive 600 => ok
+paths => ["A.txt" "B.txt" "Sub" "café" "dir" "näive"]
+ls . => ["A.TXT":1:false "A.txt":1:false "B.txt":1:false "Readme.MD":1:false "Sub":2:false "café":1:false "dir":2:false "näive":1:false "sub":2:false]
+hostcreate .DS_Store => ok
+hostcreate ._x => ok
+hostwrite ._y \x00\x05\x16\x07 => ok
+ls . => ["._x":1:false "A.TXT":1:false "A.txt":1:false "B.txt":1:false "Readme.MD":1:false "Sub":2:false "café":1:false "dir":2:false "näive":1:false "sub":2:false]
+create .DS_Store => ok
+ls . => [".DS_Store":1:false "._x":1:false "A.TXT":1:false "A.txt":1:false "B.txt":1:false "Readme.MD":1:false "Sub":2:false "café":1:false "dir":2:false "näive":1:false "sub":2:false]
+hostls . => [".DS_Store" "._x" "._y" "A.TXT" "Readme.MD" "café" "dir" "näive" "sub" "~gvx~%41.txt" "~gvx~%42.txt" "~gvx~%53ub"]
+unlink b.txt => e2
+unlink B.txt => ok
+ls . => [".DS_Store":1:false "._x":1:false "A.TXT":1:false "A.txt":1:false "Readme.MD":1:false "Sub":2:false "café":1:false "dir":2:false "näive":1:false "sub":2:false]
+symlink a.txt ln => ok
+readlink LN => e2
+readlink ln => "a.txt"
+link A.TXT a2 => ok
+ls . => [".DS_Store":1:false "._x":1:false "A.TXT":1:false "A.txt":1:false "Readme.MD":1:false "Sub":2:false "a2":1:false "café":1:false "dir":2:false "ln":3:true "näive":1:false "sub":2:false]
+rmdir dir => ok
+rmdir sub => e39
+hostls . => [".DS_Store" "._x" "._y" "A.TXT" "Readme.MD" "a2" "café" "näive" "sub" "~gvx~%41.txt" "~gvx~%53ub"]
+alts => ["."/"A.txt"="~gvx~%41.txt" "."/"Sub"="~gvx~%53ub" "."/"café"="café" "."/"näive"="näive"]
+close => ok
+open apfs ids => ok
+chmod Readme.MD 640 => ok
+chmod sub/Deep/y 600 => ok
+hostmv Readme.MD README.md => ok
+stat Readme.MD => mode=100640 size=9
+stat README.md => mode=100640 size=9
+rename sub SUB2 => ok
+stat SUB2/Deep/y => mode=100600 size=10
+stat sub2/deep/y => e2
+ls sub2 => e2
+flush => ok
+reopen apfs ids => ok
+stat SUB2/Deep/y => mode=100600 size=10
+ls . => ["README.md":1:false "SUB2":2:false "a.txt":1:false]
+orphanpass => ok
+count => 2
+close => ok
+open ntfs => ok
+stat a.txt => mode=100644 size=5
+stat A.TXT => e2
+create CON => ok
+create a:b => ok
+create trail. => ok
+create tab\x09x => ok
+create q? => ok
+ls . => ["CON":1:false "Readme.MD":1:false "a.txt":1:false "a:b":1:false "q?":1:false "sub":2:false "tab\tx":1:false "trail.":1:false]
+hostls . => ["Readme.MD" "a.txt" "sub" "~gvx~CON" "~gvx~a%3Ab" "~gvx~q%3F" "~gvx~tab%09x" "~gvx~trail%2E"]
+stat CON => mode=100644 size=0
+stat con => e2
+stat a:b => mode=100644 size=0
+mkdir aux => ok
+mkdir AUX => ok
+create aux/x => ok
+ls aux => ["x":1:false]
+hostls . => ["Readme.MD" "a.txt" "sub" "~gvx~%41%55%58" "~gvx~CON" "~gvx~a%3Ab" "~gvx~aux" "~gvx~q%3F" "~gvx~tab%09x" "~gvx~trail%2E"]
+create A.TXT => ok
+rename a.txt A.TXT => ok
+hostls . => ["Readme.MD" "sub" "~gvx~%41%55%58" "~gvx~%41.%54%58%54" "~gvx~CON" "~gvx~a%3Ab" "~gvx~aux" "~gvx~q%3F" "~gvx~tab%09x" "~gvx~trail%2E"]
+stat a.txt => e2
+stat A.TXT => mode=100644 size=5
+rename CON con => ok
+ls . => ["A.TXT":1:false "AUX":2:false "Readme.MD":1:false "a:b":1:false "aux":2:false "con":1:false "q?":1:false "sub":2:false "tab\tx":1:false "trail.":1:false]
+hostls . => ["Readme.MD" "sub" "~gvx~%41%55%58" "~gvx~%41.%54%58%54" "~gvx~a%3Ab" "~gvx~aux" "~gvx~con" "~gvx~q%3F" "~gvx~tab%09x" "~gvx~trail%2E"]
+alts => ["."/"A.TXT"="~gvx~%41.%54%58%54" "."/"AUX"="~gvx~%41%55%58"]
+hostcreate ~gvx~bogus => ok
+hostcreate ~gvx~a%3Ab => ok
+hostcreate Thumbs.db => ok
+ls . => ["A.TXT":1:false "AUX":2:false "Readme.MD":1:false "a:b":1:false "aux":2:false "bogus":1:false "con":1:false "q?":1:false "sub":2:false "tab\tx":1:false "trail.":1:false]
+paths => ["AUX" "a:b" "aux" "aux/x" "con" "q?" "tab\tx" "trail."]
+unlink a:b => ok
+unlink q? => ok
+rename trail. lpt1 => ok
+ls . => ["A.TXT":1:false "AUX":2:false "Readme.MD":1:false "aux":2:false "bogus":1:false "con":1:false "lpt1":1:false "sub":2:false "tab\tx":1:false]
+hostls . => ["Readme.MD" "Thumbs.db" "sub" "~gvx~%41%55%58" "~gvx~%41.%54%58%54" "~gvx~aux" "~gvx~bogus" "~gvx~con" "~gvx~lpt1" "~gvx~tab%09x"]
+alts => ["."/"A.TXT"="~gvx~%41.%54%58%54" "."/"AUX"="~gvx~%41%55%58" "."/"bogus"="~gvx~bogus"]
+rmdir aux => e39
+create aux/y => ok
+close => ok
+open ntfscs => ok
+create A.txt => ok
+create b<c => ok
+stat a.txt => mode=100644 size=5
+stat A.txt => mode=100644 size=0
+ls . => ["A.txt":1:false "Readme.MD":1:false "a.txt":1:false "b<c":1:false "sub":2:false]
+hostls . => ["A.txt" "Readme.MD" "a.txt" "sub" "~gvx~b%3Cc"]
+symlink b<c ln => ok
+readlink ln => "b<c"
+mknod NUL.x => ok
+stat NUL.x => mode=10644 size=0
+ls . => ["A.txt":1:false "NUL.x":1:false "Readme.MD":1:false "a.txt":1:false "b<c":1:false "ln":3:true "sub":2:false]
+hostls . => ["A.txt" "Readme.MD" "a.txt" "sub" "~gvx~NUL.x" "~gvx~b%3Cc"]
+close => ok
+open apfscs => ok
+create caf\xc3\xa9 => ok
+create Caf\xc3\xa9 => ok
+stat cafe\xcc\x81 => mode=100600 size=0
+hostcreate x\xcc\x81 => ok
+ls . => ["Café":1:false "Readme.MD":1:false "a.txt":1:false "café":1:false "sub":2:false "x́":1:false]
+stat x\xcc\x81 => mode=100644 size=3
+stat \xe1\xba\x8b => e2
+rename caf\xc3\xa9 cafe\xcc\x81 => ok
+hostls . => ["Café" "Readme.MD" "a.txt" "café" "sub" "x́"]
+ls . => ["Café":1:false "Readme.MD":1:false "a.txt":1:false "café":1:false "sub":2:false "x́":1:false]
+alts => ["."/"café"="café"]
+close => ok
+open plain => ok
+create CON => ok
+create a:b => ok
+stat A.TXT => e2
+hostcreate ~gvx~x => ok
+ls . => ["CON":1:false "Readme.MD":1:false "a.txt":1:false "a:b":1:false "sub":2:false "~gvx~x":1:false]
+hostls . => ["CON" "Readme.MD" "a.txt" "a:b" "sub" "~gvx~x"]
+close => ok
+open plain lock => ok
+nreg => 0
+fopen h1 sub/x rw => ok
+fopen h2 sub/Deep/y r => ok
+fcreate h3 sub/Deep/new => ok
+fopen h4 a.txt w => ok
+nreg => 4
+freg h1 => "sub/x" true
+freg h3 => "sub/Deep/new" true
+fwrite h1 0 hello => n=5 ok
+rename sub moved => ok
+freg h1 => "moved/x" true
+freg h2 => "moved/Deep/y" true
+freg h3 => "moved/Deep/new" true
+fread h1 0 16 => "hello" ok
+fread h2 0 16 => "sub/Deep/y" ok
+fwrite h3 0 data => n=4 ok
+fsize h3 => 4
+rename moved/Deep moved/Deep2 => ok
+freg h2 => "moved/Deep2/y" true
+freg h3 => "moved/Deep2/new" true
+rename a.txt b.txt => ok
+freg h4 => "b.txt" true
+fwrite h4 0 zz => n=2 ok
+fread h4 0 4 => "" e9
+create c.txt => ok
+fopen h5 c.txt r => ok
+rename b.txt c.txt => ok
+freg h4 => "c.txt" true
+freg h5 => "c.txt" false
+fread h5 0 4 => "" ok
+fopen h6 moved/x r => ok
+unlink moved/x => ok
+freg h6 => "moved/x" false
+freg h1 => "moved/x" false
+fread h6 0 16 => "hello" ok
+hostrm moved/Deep2/new => ok
+rename moved/Deep2 moved/Deep3 => ok
+freg h3 => "moved/Deep2/new" false
+fread h3 0 4 => "" e5
+fwrite h3 0 x => n=0 e5
+fsize h3 => e5
+fsync h3 => e5
+fread h2 0 16 => "sub/Deep/y" ok
+mkdir other => ok
+fcreate h7 other/in => ok
+mkdir dst => ok
+rename other dst => ok
+freg h7 => "dst/in" true
+fwrite h7 0 ok => n=2 ok
+fsync h7 => ok
+fsync h2 => ok
+nreg => 3
+fclose h1 => ok
+fclose h2 => ok
+fclose h3 => ok
+fclose h4 => ok
+fclose h5 => ok
+fclose h6 => ok
+fclose h7 => ok
+nreg => 0
+stat dst/in => mode=100644 size=2
+ls moved => ["Deep3":2:false]
+close => ok
+open ntfs lock => ok
+mkdir A => ok
+create A/f:x => ok
+fopen h1 A/f:x rw => ok
+fwrite h1 0 abc => n=3 ok
+freg h1 => "A/f:x" true
+rename A B => ok
+freg h1 => "B/f:x" true
+fread h1 0 8 => "abc" ok
+hostls B => ["~gvx~f%3Ax"]
+fclose h1 => ok
+nreg => 0
+close => ok

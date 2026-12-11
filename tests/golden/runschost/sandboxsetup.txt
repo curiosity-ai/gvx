@@ -1,0 +1,148 @@
+{"op":"lockedMountFlags","args":["0","0"],"out":"16777216"}
+{"op":"lockedMountFlags","args":["0","1"],"out":"16777217"}
+{"op":"lockedMountFlags","args":["0","12"],"out":"16777228"}
+{"op":"lockedMountFlags","args":["0","1024"],"out":"1024"}
+{"op":"lockedMountFlags","args":["0","4096"],"out":"2097152"}
+{"op":"lockedMountFlags","args":["0","2049"],"out":"16779265"}
+{"op":"lockedMountFlags","args":["0","5120"],"out":"1024"}
+{"op":"lockedMountFlags","args":["0","2"],"out":"16777216"}
+{"op":"msFlagsToMountAttr","args":["0"],"out":"0 0"}
+{"op":"lockedMountFlags","args":["1","0"],"out":"16777216"}
+{"op":"lockedMountFlags","args":["1","1"],"out":"16777217"}
+{"op":"lockedMountFlags","args":["1","12"],"out":"16777228"}
+{"op":"lockedMountFlags","args":["1","1024"],"out":"1024"}
+{"op":"lockedMountFlags","args":["1","4096"],"out":"2097152"}
+{"op":"lockedMountFlags","args":["1","2049"],"out":"16779265"}
+{"op":"lockedMountFlags","args":["1","5120"],"out":"1024"}
+{"op":"lockedMountFlags","args":["1","2"],"out":"16777216"}
+{"op":"msFlagsToMountAttr","args":["1"],"out":"1 0"}
+{"op":"lockedMountFlags","args":["6","0"],"out":"16777216"}
+{"op":"lockedMountFlags","args":["6","1"],"out":"16777217"}
+{"op":"lockedMountFlags","args":["6","12"],"out":"16777228"}
+{"op":"lockedMountFlags","args":["6","1024"],"out":"1024"}
+{"op":"lockedMountFlags","args":["6","4096"],"out":"2097152"}
+{"op":"lockedMountFlags","args":["6","2049"],"out":"16779265"}
+{"op":"lockedMountFlags","args":["6","5120"],"out":"1024"}
+{"op":"lockedMountFlags","args":["6","2"],"out":"16777216"}
+{"op":"msFlagsToMountAttr","args":["6"],"out":"6 0"}
+{"op":"lockedMountFlags","args":["1032","0"],"out":"0"}
+{"op":"lockedMountFlags","args":["1032","1"],"out":"1"}
+{"op":"lockedMountFlags","args":["1032","12"],"out":"12"}
+{"op":"lockedMountFlags","args":["1032","1024"],"out":"0"}
+{"op":"lockedMountFlags","args":["1032","4096"],"out":"0"}
+{"op":"lockedMountFlags","args":["1032","2049"],"out":"2049"}
+{"op":"lockedMountFlags","args":["1032","5120"],"out":"0"}
+{"op":"lockedMountFlags","args":["1032","2"],"out":"0"}
+{"op":"msFlagsToMountAttr","args":["1032"],"out":"24 112"}
+{"op":"lockedMountFlags","args":["2097152","0"],"out":"0"}
+{"op":"lockedMountFlags","args":["2097152","1"],"out":"1"}
+{"op":"lockedMountFlags","args":["2097152","12"],"out":"12"}
+{"op":"lockedMountFlags","args":["2097152","1024"],"out":"0"}
+{"op":"lockedMountFlags","args":["2097152","4096"],"out":"0"}
+{"op":"lockedMountFlags","args":["2097152","2049"],"out":"2049"}
+{"op":"lockedMountFlags","args":["2097152","5120"],"out":"0"}
+{"op":"lockedMountFlags","args":["2097152","2"],"out":"0"}
+{"op":"msFlagsToMountAttr","args":["2097152"],"out":"0 112"}
+{"op":"lockedMountFlags","args":["16779264","0"],"out":"0"}
+{"op":"lockedMountFlags","args":["16779264","1"],"out":"1"}
+{"op":"lockedMountFlags","args":["16779264","12"],"out":"12"}
+{"op":"lockedMountFlags","args":["16779264","1024"],"out":"0"}
+{"op":"lockedMountFlags","args":["16779264","4096"],"out":"0"}
+{"op":"lockedMountFlags","args":["16779264","2049"],"out":"2049"}
+{"op":"lockedMountFlags","args":["16779264","5120"],"out":"0"}
+{"op":"lockedMountFlags","args":["16779264","2"],"out":"0"}
+{"op":"msFlagsToMountAttr","args":["16779264"],"out":"160 112"}
+{"op":"lockedMountFlags","args":["2098177","0"],"out":"0"}
+{"op":"lockedMountFlags","args":["2098177","1"],"out":"1"}
+{"op":"lockedMountFlags","args":["2098177","12"],"out":"12"}
+{"op":"lockedMountFlags","args":["2098177","1024"],"out":"0"}
+{"op":"lockedMountFlags","args":["2098177","4096"],"out":"0"}
+{"op":"lockedMountFlags","args":["2098177","2049"],"out":"2049"}
+{"op":"lockedMountFlags","args":["2098177","5120"],"out":"0"}
+{"op":"lockedMountFlags","args":["2098177","2"],"out":"0"}
+{"op":"msFlagsToMountAttr","args":["2098177"],"out":"17 112"}
+{"op":"lockedMountFlags","args":["20480","0"],"out":"16777216"}
+{"op":"lockedMountFlags","args":["20480","1"],"out":"16777217"}
+{"op":"lockedMountFlags","args":["20480","12"],"out":"16777228"}
+{"op":"lockedMountFlags","args":["20480","1024"],"out":"1024"}
+{"op":"lockedMountFlags","args":["20480","4096"],"out":"2097152"}
+{"op":"lockedMountFlags","args":["20480","2049"],"out":"16779265"}
+{"op":"lockedMountFlags","args":["20480","5120"],"out":"1024"}
+{"op":"lockedMountFlags","args":["20480","2"],"out":"16777216"}
+{"op":"msFlagsToMountAttr","args":["20480"],"out":"0 0"}
+{"op":"CapFromName","out":"CAP_AUDIT_CONTROL=30 CAP_AUDIT_READ=37 CAP_AUDIT_WRITE=29 CAP_BLOCK_SUSPEND=36 CAP_BPF=39 CAP_CHECKPOINT_RESTORE=40 CAP_CHOWN=0 CAP_DAC_OVERRIDE=1 CAP_DAC_READ_SEARCH=2 CAP_FOWNER=3 CAP_FSETID=4 CAP_IPC_LOCK=14 CAP_IPC_OWNER=15 CAP_KILL=5 CAP_LEASE=28 CAP_LINUX_IMMUTABLE=9 CAP_MAC_ADMIN=33 CAP_MAC_OVERRIDE=32 CAP_MKNOD=27 CAP_NET_ADMIN=12 CAP_NET_BIND_SERVICE=10 CAP_NET_BROADCAST=11 CAP_NET_RAW=13 CAP_PERFMON=38 CAP_SETFCAP=31 CAP_SETGID=6 CAP_SETPCAP=8 CAP_SETUID=7 CAP_SYSLOG=34 CAP_SYS_ADMIN=21 CAP_SYS_BOOT=22 CAP_SYS_CHROOT=18 CAP_SYS_MODULE=16 CAP_SYS_NICE=23 CAP_SYS_PACCT=20 CAP_SYS_PTRACE=19 CAP_SYS_RAWIO=17 CAP_SYS_RESOURCE=24 CAP_SYS_TIME=25 CAP_SYS_TTY_CONFIG=26 CAP_WAKE_ALARM=35"}
+{"op":"CapsFromNames","out":"[]"}
+{"op":"CapsFromNames","args":["CAP_CHOWN","CAP_SYS_ADMIN","CAP_CHECKPOINT_RESTORE"],"out":"[chown sys_admin checkpoint_restore]"}
+{"op":"CapsFromNames","args":["CAP_KILL","CAP_BOGUS"],"out":"[]","err":"invalid capability \"CAP_BOGUS\""}
+{"op":"CapsFromNames","args":["cap_chown"],"out":"[]","err":"invalid capability \"cap_chown\""}
+{"op":"TrimCaps","args":["CAP_CHOWN","CAP_SYS_ADMIN","CAP_BPF","CAP_NET_ADMIN"],"out":"[chown bpf net_admin]"}
+{"op":"TrimCaps","args":["CAP_X"],"out":"[]","err":"invalid capability \"CAP_X\""}
+{"op":"TrimCaps","out":"[]"}
+{"op":"GetCaps","out":"b e p i a"}
+{"op":"IntFlags","args":["1,2,-1"],"out":"1,2,-1 [1 2 -1]"}
+{"op":"IntFlags","args":["3","4,5"],"out":"3,4,5 [3 4 5]"}
+{"op":"IntFlags","args":["-2"],"out":" []","err":"flag value must be \u003e= -1: -2"}
+{"op":"IntFlags","args":["x"],"out":" []","err":"invalid flag value: strconv.Atoi: parsing \"x\": invalid syntax"}
+{"op":"IntFlags","args":[""],"out":" []","err":"invalid flag value: strconv.Atoi: parsing \"\": invalid syntax"}
+{"op":"IntFlags","args":["1,,2"],"out":"1 [1]","err":"invalid flag value: strconv.Atoi: parsing \"\": invalid syntax"}
+{"op":"FDMappings","args":["1:2,3:4"],"out":"1:2,3:4 [{Guest:2 Host:1} {Guest:4 Host:3}]"}
+{"op":"FDMappings","args":["5"],"out":"5:5 [{Guest:5 Host:5}]"}
+{"op":"FDMappings","args":["5,6:7"],"out":"5:5 [{Guest:5 Host:5}]"}
+{"op":"FDMappings","args":["7","8:9"],"out":"7:7,8:9 [{Guest:7 Host:7} {Guest:9 Host:8}]"}
+{"op":"FDMappings","args":["-1:2"],"out":" []","err":"flag host value must be \u003e= 0: -1"}
+{"op":"FDMappings","args":["1:-2"],"out":" []","err":"flag guest value must be \u003e= 0: -2"}
+{"op":"FDMappings","args":["a:1"],"out":" []","err":"invalid flag host value: strconv.Atoi: parsing \"a\": invalid syntax"}
+{"op":"FDMappings","args":["1:b"],"out":" []","err":"invalid flag guest value: strconv.Atoi: parsing \"b\": invalid syntax"}
+{"op":"FDMappings","args":["x"],"out":" []","err":"invalid flag value: must be an integer or a mapping of format M:N"}
+{"op":"FDMappings","args":["1:2:3"],"out":"1:1 [{Guest:1 Host:1}]"}
+{"op":"FDMappings","args":[""],"out":" []","err":"invalid flag value: must be an integer or a mapping of format M:N"}
+{"op":"resolveSymlinks","args":[""],"out":"$T/root dir=true"}
+{"op":"resolveSymlinks","args":["/"],"out":"$T/root nil"}
+{"op":"resolveSymlinks","args":["a"],"out":"$T/root/a dir=true"}
+{"op":"resolveSymlinks","args":["/a/b"],"out":"$T/root/a/b dir=true"}
+{"op":"resolveSymlinks","args":["abs"],"out":"$T/root/a dir=true"}
+{"op":"resolveSymlinks","args":["abs/b"],"out":"$T/root/a/b dir=true"}
+{"op":"resolveSymlinks","args":["rel"],"out":"$T/root/a/b dir=true"}
+{"op":"resolveSymlinks","args":["rel/c/d"],"out":"$T/root/a/b/c/d nil"}
+{"op":"resolveSymlinks","args":["up"],"out":"$T/root nil"}
+{"op":"resolveSymlinks","args":["up/a"],"out":"$T/root/a dir=true"}
+{"op":"resolveSymlinks","args":["a/dot/dot/b"],"out":"$T/root/a/b dir=true"}
+{"op":"resolveSymlinks","args":["loop1"],"out":" nil","err":"too many symlinks to follow, path: \"$T/root/loop2\""}
+{"op":"resolveSymlinks","args":["tofile"],"out":"$T/root/a/file dir=false"}
+{"op":"resolveSymlinks","args":["a/b/back"],"out":"$T/root/a/file dir=false"}
+{"op":"resolveSymlinks","args":["dangling"],"out":"$T/root/missing/x nil"}
+{"op":"resolveSymlinks","args":["dangling/y"],"out":"$T/root/missing/x/y nil"}
+{"op":"resolveSymlinks","args":["../../etc"],"out":"$T/root/etc nil"}
+{"op":"resolveSymlinks","args":["a/../../a"],"out":"$T/root/a dir=true"}
+{"op":"resolveSymlinks","args":["mnt/link"],"out":"$T/root/mnt/data dir=true"}
+{"op":"resolveSymlinks","args":["mnt/link/../x"],"out":"$T/root/mnt/x nil"}
+{"op":"ResolveMounts","out":"[{\"spec\":{\"destination\":\"/proc\",\"type\":\"proc\",\"source\":\"proc\"}},{\"spec\":{\"destination\":\"/mnt/data/sub\",\"type\":\"bind\",\"source\":\"/src1\",\"options\":[\"rbind\",\"ro\"]}},{\"spec\":{\"destination\":\"/img\",\"type\":\"erofs\",\"source\":\"/img.erofs\"}},{\"spec\":{\"destination\":\"/tmpd\",\"type\":\"none\",\"source\":\"/src2\",\"options\":[\"bind\"]}},{\"spec\":{\"destination\":\"/a/file\",\"type\":\"bind\",\"source\":\"/src3\",\"options\":[\"overlayfs_stale_read\"]},\"nonDir\":true}]"}
+{"op":"WriteMounts","out":"[{\"spec\":{\"destination\":\"/proc\",\"type\":\"proc\",\"source\":\"proc\"}},{\"spec\":{\"destination\":\"/mnt/data/sub\",\"type\":\"bind\",\"source\":\"/src1\",\"options\":[\"rbind\",\"ro\"]}},{\"spec\":{\"destination\":\"/img\",\"type\":\"erofs\",\"source\":\"/img.erofs\"}},{\"spec\":{\"destination\":\"/tmpd\",\"type\":\"none\",\"source\":\"/src2\",\"options\":[\"bind\"]}},{\"spec\":{\"destination\":\"/a/file\",\"type\":\"bind\",\"source\":\"/src3\",\"options\":[\"overlayfs_stale_read\"]},\"nonDir\":true}]"}
+{"op":"ResolveMounts.loop","out":"","err":"resolving symlinks to \"loop1/x\": too many symlinks to follow, path: \"$T/root/loop2\""}
+{"op":"AdjustMountOptions.missing","out":"[]","err":"no such file or directory"}
+{"op":"AdjustMountOptions.nil","out":"[]"}
+{"op":"ShouldExposeDevice","args":["/dev/nvidiactl"],"out":"true false false true"}
+{"op":"ShouldExposeDevice","args":["/dev/nvidia-uvm"],"out":"true false false true"}
+{"op":"ShouldExposeDevice","args":["/dev/nvidia-uvm-tools"],"out":"true false false true"}
+{"op":"ShouldExposeDevice","args":["/dev/nvidia0"],"out":"true false false true"}
+{"op":"ShouldExposeDevice","args":["/dev/nvidia12"],"out":"true false false true"}
+{"op":"ShouldExposeDevice","args":["/dev/nvidia"],"out":"false false false false"}
+{"op":"ShouldExposeDevice","args":["/dev/nvidia0x"],"out":"false false false false"}
+{"op":"ShouldExposeDevice","args":["/dev/nvidia-modeset"],"out":"false false false false"}
+{"op":"ShouldExposeDevice","args":["/dev/vfio/0"],"out":"false true false true"}
+{"op":"ShouldExposeDevice","args":["/dev/vfio"],"out":"false true false true"}
+{"op":"ShouldExposeDevice","args":["/dev/accel0"],"out":"false false false false"}
+{"op":"ShouldExposeDevice","args":["/dev/accel99999"],"out":"false false false false"}
+{"op":"ShouldExposeDevice","args":["/dev/infiniband/uverbs0"],"out":"false false true true"}
+{"op":"ShouldExposeDevice","args":["/dev/infiniband/rdma_cm"],"out":"false false false false"}
+{"op":"ShouldExposeDevice","args":["/dev/null"],"out":"false false false false"}
+{"op":"PrepareArgs","out":"[\"runsc\",\"--root=/r\",\"gofer\",\"--a=q\",\"--b=val\",\"--z=true\",\"pos1\",\"pos2\"]"}
+{"op":"PrepareArgs","args":["b=over"],"out":"[\"runsc\",\"--root=/r\",\"gofer\",\"--a=q\",\"--b=over\",\"--z=true\",\"pos1\",\"pos2\"]"}
+{"op":"PrepareArgs","args":["c=new"],"out":"[\"runsc\",\"--root=/r\",\"gofer\",\"--a=q\",\"--b=val\",\"--z=true\",\"--c=new\",\"pos1\",\"pos2\"]"}
+{"op":"PrepareArgs","args":["a=1"],"out":"[\"runsc\",\"--root=/r\",\"gofer\",\"--a=1\",\"--b=val\",\"--z=true\",\"pos1\",\"pos2\"]"}
+{"op":"PrepareArgs.nosub","out":"[\"runsc\",\"--root=/r\"]"}
+{"op":"CopyFile","out":"payload\n"}
+{"op":"CopyFile.missing","out":"","err":"open $T/nope: no such file or directory"}
+{"op":"CopyFile.nodir","out":"","err":"open $T/nodir/dst: no such file or directory"}
+{"op":"WaitForFD","args":[""],"out":""}
+{"op":"WaitForFD","args":["x"],"out":"","err":"failed to sync on sync FD: 1: \u003cnil\u003e"}

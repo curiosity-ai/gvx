@@ -1,0 +1,35 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:?]
+> fread 1 16
+= 4 3533360a
+> fs getdents 0
+= .:4:1 ..:4:2 address:8:3 mtu:8:4 operstate:8:5 ifindex:8:6 statistics:4:7
+> fs openat 0 operstate 0
+= 6
+> fread 6 16
+= 8 756e6b6e6f776e0a
+> fs openat 0 statistics/rx_bytes 0
+= 7
+> fread 7 16
+= 2 300a
+> fs openat 0 ifindex 0
+= 8
+> fread 8 16
+= 2 310a
+> fread 3 32
+= 5 323034380a
+> fread 4 8
+= 2 310a
+> fs getdents 2
+= .:4:1 ..:4:2 dev:8:3 size:8:4 stat:8:5 ro:8:6 removable:8:7 hidden:8:8 alignment_offset:8:9 queue:4:10
+> fs openat 2 queue/scheduler 0
+= 9
+> fread 9 16
+= 7 5b6e6f6e655d0a
+> fs getdents 5
+= .:4:1 ..:4:2
+> fs mkdirat 5 sub 0o755
+= 0
+> fs stat 5 sub
+= mode=040755 nlink=2 uid=0 gid=0 ino=3 size=0 rdev=0:0 dev=0:11
+> fs getdents 5
+= sub:4:3

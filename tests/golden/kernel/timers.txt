@@ -1,0 +1,548 @@
+  clock mono=0 cpu=0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=0,0 tgcpu=0,0
+> sleep 5000000
+  clock mono=5000000 cpu=0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=0,0 tgcpu=0,0
+> sigaction 1 14 h 0x0 0x0
+= 1 0
+  clock mono=5000000 cpu=0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=0,0 tgcpu=0,0
+> setitimer 1 0 30000 0
+= 1 0 old=0:0,0:0
+  clock mono=5000000 cpu=0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=0,0 tgcpu=0,0
+> getitimer 1 0
+= 1 0 cur=0:30000,0:0
+  clock mono=5000000 cpu=0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=0,0 tgcpu=0,0
+> sleep 20000000
+  clock mono=25000000 cpu=20000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=20000000,0 tgcpu=20000000,0
+> getitimer 1 0
+= 1 0 cur=0:10000,0:0
+  clock mono=25000000 cpu=20000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=20000000,0 tgcpu=20000000,0
+> sleep 20000000
+  clock mono=45000000 cpu=40000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x2000 p=0x0 gp=0x0 es=0x0 ip=0x10e00 h=14 si=14,128,0,0,0 um=0x0 onalt=false fds=[] cpu=40000000,0 tgcpu=40000000,0
+> getitimer 1 0
+= 1 0 cur=0:0,0:0
+  clock mono=45000000 cpu=40000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x2000 p=0x0 gp=0x0 es=0x0 ip=0x10e00 h=0 si=0,0,0,0,0 um=0x0 onalt=false fds=[] cpu=40000000,0 tgcpu=40000000,0
+> sigreturn 1
+= 1 0
+  clock mono=45000000 cpu=40000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=40000000,0 tgcpu=40000000,0
+> setitimer 1 0 10000 20000
+= 1 0 old=0:0,0:0
+  clock mono=45000000 cpu=40000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=40000000,0 tgcpu=40000000,0
+> sleep 60000000
+  clock mono=105000000 cpu=100000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x2000 p=0x0 gp=0x2000 es=0x0 ip=0x10e00 h=14 si=14,128,0,0,0 um=0x0 onalt=false fds=[] cpu=100000000,0 tgcpu=100000000,0
+> getitimer 1 0
+= 1 0 cur=0:10000,0:20000
+  clock mono=105000000 cpu=100000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x2000 p=0x0 gp=0x2000 es=0x0 ip=0x10e00 h=0 si=0,0,0,0,0 um=0x0 onalt=false fds=[] cpu=100000000,0 tgcpu=100000000,0
+> sigreturn 1
+= 1 0
+  clock mono=105000000 cpu=100000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x2000 p=0x0 gp=0x0 es=0x0 ip=0x10e00 h=14 si=14,128,0,0,0 um=0x0 onalt=false fds=[] cpu=100000000,0 tgcpu=100000000,0
+> setitimer 1 0 0 0
+= 1 0 old=0:10000,0:20000
+  clock mono=105000000 cpu=100000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x2000 p=0x0 gp=0x0 es=0x0 ip=0x10e00 h=0 si=0,0,0,0,0 um=0x0 onalt=false fds=[] cpu=100000000,0 tgcpu=100000000,0
+> setitimer 1 3 0 0
+= 1 -22
+  clock mono=105000000 cpu=100000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x2000 p=0x0 gp=0x0 es=0x0 ip=0x10e00 h=3 si=0,0,0,0,0 um=0x0 onalt=false fds=[] cpu=100000000,0 tgcpu=100000000,0
+> getitimer 1 5
+= 1 -22
+  clock mono=105000000 cpu=100000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x2000 p=0x0 gp=0x0 es=0x0 ip=0x10e00 h=5 si=0,0,0,0,0 um=0x0 onalt=false fds=[] cpu=100000000,0 tgcpu=100000000,0
+> setitimer 1 0 -1 0
+= 1 -22
+  clock mono=105000000 cpu=100000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x2000 p=0x0 gp=0x0 es=0x0 ip=0x10e00 h=0 si=0,0,0,0,0 um=0x0 onalt=false fds=[] cpu=100000000,0 tgcpu=100000000,0
+> sigreturn 1
+= 1 0
+  clock mono=105000000 cpu=100000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=100000000,0 tgcpu=100000000,0
+> sigaction 1 26 h 0x0 0x0
+= 1 0
+  clock mono=105000000 cpu=100000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=100000000,0 tgcpu=100000000,0
+> sigaction 1 27 h 0x0 0x0
+= 1 0
+  clock mono=105000000 cpu=100000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=100000000,0 tgcpu=100000000,0
+> setitimer 1 1 25000 0
+= 1 0 old=0:0,0:0
+  clock mono=105000000 cpu=100000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=100000000,0 tgcpu=100000000,0
+> sleep 20000000
+  clock mono=125000000 cpu=120000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=120000000,0 tgcpu=120000000,0
+> getitimer 1 1
+= 1 0 cur=0:5000,0:0
+  clock mono=125000000 cpu=120000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=120000000,0 tgcpu=120000000,0
+> sleep 20000000
+  clock mono=145000000 cpu=140000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x2000000 p=0x0 gp=0x0 es=0x0 ip=0x11a00 h=26 si=26,128,0,0,0 um=0x0 onalt=false fds=[] cpu=140000000,0 tgcpu=140000000,0
+> sigreturn 1
+= 1 0
+  clock mono=145000000 cpu=140000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=140000000,0 tgcpu=140000000,0
+> setitimer 1 2 15000 30000
+= 1 0 old=0:0,0:0
+  clock mono=145000000 cpu=140000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=140000000,0 tgcpu=140000000,0
+> sleep 100000000
+  clock mono=245000000 cpu=240000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x4000000 p=0x0 gp=0x4000000 es=0x0 ip=0x11b00 h=27 si=27,128,0,0,0 um=0x0 onalt=false fds=[] cpu=240000000,0 tgcpu=240000000,0
+> getitimer 1 2
+= 1 0 cur=0:5000,0:30000
+  clock mono=245000000 cpu=240000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x4000000 p=0x0 gp=0x4000000 es=0x0 ip=0x11b00 h=2 si=0,0,0,0,0 um=0x0 onalt=false fds=[] cpu=240000000,0 tgcpu=240000000,0
+> sigreturn 1
+= 1 0
+  clock mono=245000000 cpu=240000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x4000000 p=0x0 gp=0x0 es=0x0 ip=0x11b00 h=27 si=27,128,0,0,0 um=0x0 onalt=false fds=[] cpu=240000000,0 tgcpu=240000000,0
+> setitimer 1 2 0 0
+= 1 0 old=0:5000,0:30000
+  clock mono=245000000 cpu=240000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x4000000 p=0x0 gp=0x0 es=0x0 ip=0x11b00 h=2 si=0,0,0,0,0 um=0x0 onalt=false fds=[] cpu=240000000,0 tgcpu=240000000,0
+> sigreturn 1
+= 1 0
+  clock mono=245000000 cpu=240000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=240000000,0 tgcpu=240000000,0
+> fork 1
+= 1 2
+  clock mono=245000000 cpu=240000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=240000000,0 tgcpu=240000000,0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=0,0 tgcpu=0,0
+> sigaction 2 26 h 0x0 0x0
+= 2 72192
+  clock mono=245000000 cpu=240000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=240000000,0 tgcpu=240000000,0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=0,0 tgcpu=0,0
+> setitimer 2 1 45000 0
+= 2 0 old=0:0,0:0
+  clock mono=245000000 cpu=240000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=240000000,0 tgcpu=240000000,0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=0,0 tgcpu=0,0
+> sleep 20000000
+  clock mono=265000000 cpu=260000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=260000000,0 tgcpu=260000000,0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=20000000,0 tgcpu=20000000,0
+> kill 1 2 19
+= 1 0
+  clock mono=265000000 cpu=260000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=260000000,0 tgcpu=260000000,0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="T (stopped)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=20000000,0 tgcpu=20000000,0
+> sleep 50000000
+  clock mono=315000000 cpu=310000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=310000000,0 tgcpu=310000000,0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="T (stopped)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=20000000,0 tgcpu=20000000,0
+> kill 1 2 18
+= 1 0
+  clock mono=315000000 cpu=310000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=310000000,0 tgcpu=310000000,0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=20000000,0 tgcpu=20000000,0
+> getitimer 2 1
+= 2 0 cur=0:25000,0:0
+  clock mono=315000000 cpu=310000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=310000000,0 tgcpu=310000000,0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=20000000,0 tgcpu=20000000,0
+> sleep 30000000
+  clock mono=345000000 cpu=340000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=340000000,0 tgcpu=340000000,0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x2000000 p=0x0 gp=0x0 es=0x0 ip=0x11a00 h=26 si=26,128,0,0,0 um=0x0 onalt=false fds=[] cpu=50000000,0 tgcpu=50000000,0
+> sigreturn 2
+= 2 0
+  clock mono=345000000 cpu=340000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=340000000,0 tgcpu=340000000,0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=50000000,0 tgcpu=50000000,0
+> sigaction 2 24 h 0x0 0x0
+= 2 0
+  clock mono=345000000 cpu=340000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=340000000,0 tgcpu=340000000,0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=50000000,0 tgcpu=50000000,0
+> rlimitcpu 2 1 2
+= 2 0
+  clock mono=345000000 cpu=340000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=340000000,0 tgcpu=340000000,0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=50000000,0 tgcpu=50000000,0
+> sleep 1000000000
+  clock mono=1345000000 cpu=1340000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=1340000000,0 tgcpu=1340000000,0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x800000 p=0x0 gp=0x0 es=0x0 ip=0x11800 h=24 si=24,128,0,0,0 um=0x0 onalt=false fds=[] cpu=1050000000,0 tgcpu=1050000000,0
+> sigreturn 2
+= 2 0
+  clock mono=1345000000 cpu=1340000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=1340000000,0 tgcpu=1340000000,0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=1050000000,0 tgcpu=1050000000,0
+> sleep 1000000000
+  clock mono=2345000000 cpu=2340000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2340000000,0 tgcpu=2340000000,0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x800100 es=0x9
+> wait 1 2 0x0
+= 1 2 status=0x9 event=1 uid=0
+  clock mono=2345000000 cpu=2340000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2340000000,0 tgcpu=2340000000,0
+> fork 1
+= 1 3
+  clock mono=2345000000 cpu=2340000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2340000000,0 tgcpu=2340000000,0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=0,0 tgcpu=0,0
+> kill 1 3 19
+= 1 0
+  clock mono=2345000000 cpu=2340000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2340000000,0 tgcpu=2340000000,0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="T (stopped)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=0,0 tgcpu=0,0
+> setitimer 1 0 30000 0
+= 1 0 old=0:0,0:0
+  clock mono=2345000000 cpu=2340000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2340000000,0 tgcpu=2340000000,0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="T (stopped)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=0,0 tgcpu=0,0
+> wait 1 3 0x0
+  clock mono=2345000000 cpu=2340000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="S (sleeping)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2340000000,0 tgcpu=2340000000,0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="T (stopped)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=0,0 tgcpu=0,0
+> sleep 50000000
+= 1 0
+  clock mono=2395000000 cpu=2370000001
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x2000 p=0x0 gp=0x0 es=0x0 ip=0x10e00 h=14 si=14,128,0,0,0 um=0x0 onalt=false fds=[] cpu=2360000000,0 tgcpu=2360000000,0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="T (stopped)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=0,0 tgcpu=0,0
+> sigreturn 1
+= 1 -4
+  clock mono=2395000000 cpu=2370000001
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2360000000,0 tgcpu=2360000000,0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="T (stopped)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=0,0 tgcpu=0,0
+> kill 1 3 9
+= 1 0
+  clock mono=2395000000 cpu=2370000001
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2360000000,0 tgcpu=2360000000,0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x100 es=0x9
+> wait 1 3 0x0
+= 1 3 status=0x9 event=1 uid=0
+  clock mono=2395000000 cpu=2370000001
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2360000000,0 tgcpu=2360000000,0
+> sleep 30000000
+  clock mono=2425000000 cpu=2400000001
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2390000000,0 tgcpu=2390000000,0
+> setitimer 1 0 30000 0
+= 1 0 old=0:0,0:0
+  clock mono=2425000000 cpu=2400000001
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2390000000,0 tgcpu=2390000000,0
+> pausetime 100000000
+  clock mono=2525000000 cpu=2400000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x2000 p=0x0 gp=0x0 es=0x0 ip=0x10e00 h=14 si=14,128,0,0,0 um=0x0 onalt=false fds=[] cpu=2390000000,0 tgcpu=2390000000,0
+> getitimer 1 0
+= 1 0 cur=0:0,0:0
+  clock mono=2525000000 cpu=2400000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x2000 p=0x0 gp=0x0 es=0x0 ip=0x10e00 h=0 si=0,0,0,0,0 um=0x0 onalt=false fds=[] cpu=2390000000,0 tgcpu=2390000000,0
+> sleep 30000000
+  clock mono=2555000000 cpu=2430000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x2000 p=0x0 gp=0x0 es=0x0 ip=0x10e00 h=0 si=0,0,0,0,0 um=0x0 onalt=false fds=[] cpu=2420000000,0 tgcpu=2420000000,0
+> sigreturn 1
+= 1 0
+  clock mono=2555000000 cpu=2430000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2420000000,0 tgcpu=2420000000,0
+> sigaction 1 10 h 0x0 0x0
+= 1 0
+  clock mono=2555000000 cpu=2430000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2420000000,0 tgcpu=2420000000,0
+> tcreate 1 1 0 10 0 77
+= 1 0
+  clock mono=2555000000 cpu=2430000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2420000000,0 tgcpu=2420000000,0
+> tset 1 0 0 15000000 10000000
+= 1 0 old=0,0
+  clock mono=2555000000 cpu=2430000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2420000000,0 tgcpu=2420000000,0
+> tget 1 0
+= 1 0 cur=15000000,10000000
+  clock mono=2555000000 cpu=2430000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2420000000,0 tgcpu=2420000000,0
+> sleep 20000000
+  clock mono=2575000000 cpu=2450000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x10a00 h=10 si=10,-2,0,0,77 um=0x0 onalt=false fds=[] cpu=2440000000,0 tgcpu=2440000000,0
+> sleep 30000000
+  clock mono=2605000000 cpu=2480000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x200 es=0x0 ip=0x10a00 h=10 si=10,-2,0,0,77 um=0x0 onalt=false fds=[] cpu=2470000000,0 tgcpu=2470000000,0
+> tover 1 0
+= 1 0
+  clock mono=2605000000 cpu=2480000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x200 es=0x0 ip=0x10a00 h=0 si=0,0,0,0,0 um=0x0 onalt=false fds=[] cpu=2470000000,0 tgcpu=2470000000,0
+> sigreturn 1
+= 1 0
+  clock mono=2605000000 cpu=2480000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x10a00 h=10 si=10,-2,0,2,77 um=0x0 onalt=false fds=[] cpu=2470000000,0 tgcpu=2470000000,0
+> tover 1 0
+= 1 2
+  clock mono=2605000000 cpu=2480000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x10a00 h=0 si=0,0,0,0,0 um=0x0 onalt=false fds=[] cpu=2470000000,0 tgcpu=2470000000,0
+> tdel 1 0
+= 1 0
+  clock mono=2605000000 cpu=2480000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x10a00 h=0 si=0,0,0,0,0 um=0x0 onalt=false fds=[] cpu=2470000000,0 tgcpu=2470000000,0
+> sigreturn 1
+= 1 0
+  clock mono=2605000000 cpu=2480000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2470000000,0 tgcpu=2470000000,0
+> tget 1 0
+= 1 -22
+  clock mono=2605000000 cpu=2480000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2470000000,0 tgcpu=2470000000,0
+> tdel 1 0
+= 1 -22
+  clock mono=2605000000 cpu=2480000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2470000000,0 tgcpu=2470000000,0
+> tover 1 0
+= 1 -22
+  clock mono=2605000000 cpu=2480000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2470000000,0 tgcpu=2470000000,0
+> tset 1 0 0 1000 0
+= 1 -22
+  clock mono=2605000000 cpu=2480000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2470000000,0 tgcpu=2470000000,0
+> tcreate 1 1 1 0 0 0
+= 1 1
+  clock mono=2605000000 cpu=2480000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2470000000,0 tgcpu=2470000000,0
+> tset 1 1 0 100000000 0
+= 1 0 old=0,0
+  clock mono=2605000000 cpu=2480000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2470000000,0 tgcpu=2470000000,0
+> sleep 30000000
+  clock mono=2635000000 cpu=2510000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2500000000,0 tgcpu=2500000000,0
+> tget 1 1
+= 1 0 cur=70000000,0
+  clock mono=2635000000 cpu=2510000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2500000000,0 tgcpu=2500000000,0
+> tset 1 1 0 0 0
+= 1 0 old=70000000,0
+  clock mono=2635000000 cpu=2510000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2500000000,0 tgcpu=2500000000,0
+> tcreate 1 1 4 10 99 0
+= 1 -22
+  clock mono=2635000000 cpu=2510000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2500000000,0 tgcpu=2500000000,0
+> tcreate 1 1 4 10 1 5
+= 1 3
+  clock mono=2635000000 cpu=2510000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2500000000,0 tgcpu=2500000000,0
+> tcreate 1 1 -1 0 0 0
+= 1 4
+  clock mono=2635000000 cpu=2510000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2500000000,0 tgcpu=2500000000,0
+> tcreate 1 9 0 10 0 0
+= 1 -22
+  clock mono=2635000000 cpu=2510000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2500000000,0 tgcpu=2500000000,0
+> tcreate 1 1 0 99 0 0
+= 1 -22
+  clock mono=2635000000 cpu=2510000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2500000000,0 tgcpu=2500000000,0
+> tcreate 1 1 7 10 0 0
+= 1 -22
+  clock mono=2635000000 cpu=2510000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2500000000,0 tgcpu=2500000000,0
+> tcreate 1 1 1 99 0 0
+= 1 7
+  clock mono=2635000000 cpu=2510000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2500000000,0 tgcpu=2500000000,0
+> tset 1 3 0 40000000 0
+= 1 0 old=0,0
+  clock mono=2635000000 cpu=2510000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2500000000,0 tgcpu=2500000000,0
+> sleep 50000000
+  clock mono=2685000000 cpu=2560000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x10a00 h=10 si=10,-2,3,0,5 um=0x0 onalt=false fds=[] cpu=2550000000,0 tgcpu=2550000000,0
+> sigreturn 1
+= 1 0
+  clock mono=2685000000 cpu=2560000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2550000000,0 tgcpu=2550000000,0
+> tset 1 4 0 20000000 0
+= 1 0 old=0,0
+  clock mono=2685000000 cpu=2560000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2550000000,0 tgcpu=2550000000,0
+> sleep 30000000
+  clock mono=2715000000 cpu=2590000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x2000 p=0x0 gp=0x0 es=0x0 ip=0x10e00 h=14 si=14,-2,4,0,4 um=0x0 onalt=false fds=[] cpu=2580000000,0 tgcpu=2580000000,0
+> sigreturn 1
+= 1 0
+  clock mono=2715000000 cpu=2590000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2580000000,0 tgcpu=2580000000,0
+> sigaction 1 12 h 0x0 0x0
+= 1 0
+  clock mono=2715000000 cpu=2590000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2580000000,0 tgcpu=2580000000,0
+> tcreate 1 0 0 12 0 3
+= 1 8
+  clock mono=2715000000 cpu=2590000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2580000000,0 tgcpu=2580000000,0
+> tset 1 8 1 946684802735000000 0
+= 1 0 old=0,0
+  clock mono=2715000000 cpu=2590000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2580000000,0 tgcpu=2580000000,0
+> tget 1 8
+= 1 0 cur=20000000,0
+  clock mono=2715000000 cpu=2590000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2580000000,0 tgcpu=2580000000,0
+> sleep 30000000
+  clock mono=2745000000 cpu=2620000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x800 p=0x0 gp=0x0 es=0x0 ip=0x10c00 h=12 si=12,-2,8,0,3 um=0x0 onalt=false fds=[] cpu=2610000000,0 tgcpu=2610000000,0
+> sigreturn 1
+= 1 0
+  clock mono=2745000000 cpu=2620000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2610000000,0 tgcpu=2610000000,0
+> tset 1 8 0 20000000 0
+= 1 0 old=0,0
+  clock mono=2745000000 cpu=2620000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2610000000,0 tgcpu=2610000000,0
+> tget 1 8
+= 1 0 cur=20000000,0
+  clock mono=2745000000 cpu=2620000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2610000000,0 tgcpu=2610000000,0
+> tset 1 8 1 946684800000000000 0
+= 1 0 old=20000000,0
+  clock mono=2745000000 cpu=2620000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x800 p=0x0 gp=0x0 es=0x0 ip=0x10c00 h=12 si=12,-2,8,0,3 um=0x0 onalt=false fds=[] cpu=2610000000,0 tgcpu=2610000000,0
+> sleep 10000000
+  clock mono=2755000000 cpu=2630000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x800 p=0x0 gp=0x0 es=0x0 ip=0x10c00 h=12 si=12,-2,8,0,3 um=0x0 onalt=false fds=[] cpu=2620000000,0 tgcpu=2620000000,0
+> sigreturn 1
+= 1 0
+  clock mono=2755000000 cpu=2630000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2620000000,0 tgcpu=2620000000,0
+> tcreate 1 7 0 12 0 4
+= 1 9
+  clock mono=2755000000 cpu=2630000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2620000000,0 tgcpu=2620000000,0
+> tset 1 9 0 20000000 30000000
+= 1 0 old=0,0
+  clock mono=2755000000 cpu=2630000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2620000000,0 tgcpu=2620000000,0
+> sleep 30000000
+  clock mono=2785000000 cpu=2660000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x800 p=0x0 gp=0x0 es=0x0 ip=0x10c00 h=12 si=12,-2,9,0,4 um=0x0 onalt=false fds=[] cpu=2650000000,0 tgcpu=2650000000,0
+> sigreturn 1
+= 1 0
+  clock mono=2785000000 cpu=2660000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2650000000,0 tgcpu=2650000000,0
+> tdel 1 9
+= 1 0
+  clock mono=2785000000 cpu=2660000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2650000000,0 tgcpu=2650000000,0
+> tset 1 -3 0 1 0
+= 1 -22
+  clock mono=2785000000 cpu=2660000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2650000000,0 tgcpu=2650000000,0
+> tcreate 1 2 0 10 0 8
+= 1 10
+  clock mono=2785000000 cpu=2660000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2650000000,0 tgcpu=2650000000,0
+> tset 1 10 0 35000000 0
+= 1 0 old=0,0
+  clock mono=2785000000 cpu=2660000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2650000000,0 tgcpu=2650000000,0
+> sleep 30000000
+  clock mono=2815000000 cpu=2690000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2680000000,0 tgcpu=2680000000,0
+> tget 1 10
+= 1 0 cur=5000000,0
+  clock mono=2815000000 cpu=2690000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2680000000,0 tgcpu=2680000000,0
+> sleep 30000000
+  clock mono=2845000000 cpu=2720000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x10a00 h=10 si=10,-2,10,0,8 um=0x0 onalt=false fds=[] cpu=2710000000,0 tgcpu=2710000000,0
+> sigreturn 1
+= 1 0
+  clock mono=2845000000 cpu=2720000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2710000000,0 tgcpu=2710000000,0
+> tcreate 1 3 0 10 0 9
+= 1 11
+  clock mono=2845000000 cpu=2720000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2710000000,0 tgcpu=2710000000,0
+> tset 1 11 0 15000000 20000000
+= 1 0 old=0,0
+  clock mono=2845000000 cpu=2720000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2710000000,0 tgcpu=2710000000,0
+> sleep 50000000
+  clock mono=2895000000 cpu=2770000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x200 es=0x0 ip=0x10a00 h=10 si=10,-2,11,0,9 um=0x0 onalt=false fds=[] cpu=2760000000,0 tgcpu=2760000000,0
+> tover 1 11
+= 1 0
+  clock mono=2895000000 cpu=2770000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x200 es=0x0 ip=0x10a00 h=11 si=0,0,0,0,0 um=0x0 onalt=false fds=[] cpu=2760000000,0 tgcpu=2760000000,0
+> sigreturn 1
+= 1 0
+  clock mono=2895000000 cpu=2770000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x10a00 h=10 si=10,-2,11,0,9 um=0x0 onalt=false fds=[] cpu=2760000000,0 tgcpu=2760000000,0
+> tover 1 11
+= 1 0
+  clock mono=2895000000 cpu=2770000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x10a00 h=11 si=0,0,0,0,0 um=0x0 onalt=false fds=[] cpu=2760000000,0 tgcpu=2760000000,0
+> tdel 1 11
+= 1 0
+  clock mono=2895000000 cpu=2770000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x10a00 h=11 si=0,0,0,0,0 um=0x0 onalt=false fds=[] cpu=2760000000,0 tgcpu=2760000000,0
+> sigreturn 1
+= 1 0
+  clock mono=2895000000 cpu=2770000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2760000000,0 tgcpu=2760000000,0
+> tset 1 4 0 20000000 0
+= 1 0 old=0,0
+  clock mono=2895000000 cpu=2770000002
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2760000000,0 tgcpu=2760000000,0
+> pausetime 50000000
+  clock mono=2945000000 cpu=2770000003
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x2000 p=0x0 gp=0x0 es=0x0 ip=0x10e00 h=14 si=14,-2,4,0,4 um=0x0 onalt=false fds=[] cpu=2760000000,0 tgcpu=2760000000,0
+> sigreturn 1
+= 1 0
+  clock mono=2945000000 cpu=2770000003
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2760000000,0 tgcpu=2760000000,0
+> fork 1
+= 1 4
+  clock mono=2945000000 cpu=2770000003
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2760000000,0 tgcpu=2760000000,0
+  t 4 tg=4 nst=4 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=0,0 tgcpu=0,0
+> tget 4 0
+= 4 -22
+  clock mono=2945000000 cpu=2770000003
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2760000000,0 tgcpu=2760000000,0
+  t 4 tg=4 nst=4 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=0,0 tgcpu=0,0
+> tcreate 4 1 0 10 0 0
+= 4 0
+  clock mono=2945000000 cpu=2770000003
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2760000000,0 tgcpu=2760000000,0
+  t 4 tg=4 nst=4 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=0,0 tgcpu=0,0
+> execve 4
+= 4 0
+  clock mono=2945000000 cpu=2770000003
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2760000000,0 tgcpu=2760000000,0
+  t 4 tg=4 nst=4 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=0,0 tgcpu=0,0
+> tget 4 0
+= 4 -22
+  clock mono=2945000000 cpu=2770000003
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2760000000,0 tgcpu=2760000000,0
+  t 4 tg=4 nst=4 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=0,0 tgcpu=0,0
+> tcreate 4 1 0 10 0 0
+= 4 1
+  clock mono=2945000000 cpu=2770000003
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2760000000,0 tgcpu=2760000000,0
+  t 4 tg=4 nst=4 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=0,0 tgcpu=0,0
+> exitgroup 4 0
+  clock mono=2945000000 cpu=2770000003
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2760000000,0 tgcpu=2760000000,0
+  t 4 tg=4 nst=4 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x0
+> wait 1 4 0x0
+= 1 4 status=0x0 event=1 uid=0
+  clock mono=2945000000 cpu=2770000003
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] cpu=2760000000,0 tgcpu=2760000000,0
+> killall 0
+  clock mono=2945000000 cpu=2770000003

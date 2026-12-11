@@ -1,0 +1,23 @@
+newsf => ok
+sockfs => ok mnt=3
+sockd a => ok mnt=3 kino=1 path=socket:[1]
+sockd b => ok mnt=3 kino=2 path=socket:[2]
+sockrefs a => ok 1
+sockfd fa a => ok mnt=3 kino=1 path=socket:[1]
+sockrefs a => ok 2
+sockput a => ok
+sockrefs a => ok 1
+fstat fa => ok ino=1 mode=140777 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+fstatfs fa => ok type=534f434b
+sockstat a => ok ino=1 mode=140777 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff fstype=534f434b namelen=255
+sockstat b => ok ino=2 mode=140777 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff fstype=534f434b namelen=255
+sockpath a => ok socket:[1] getcwd=ok (unreachable)/socket:[1]
+sockpath b => ok socket:[2] getcwd=ok (unreachable)/socket:[2]
+sockopen a => err=6
+fchmod fa 0700 => ok
+fstat fa => ok ino=1 mode=140700 nlink=1 uid=0 gid=0 size=0 mnt=3 dev=0:3 attr=0/2000 mask=11ff
+read fa 4 => err=22 n=0 data=-
+write fa hi => err=22 n=0
+close fa => ok
+sockrefs a => ok -1
+numfiles => ok 0

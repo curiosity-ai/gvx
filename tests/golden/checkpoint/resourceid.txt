@@ -1,0 +1,5 @@
+"" "" false "" {"container_name":"","path":""}
+"" "/a" true "/a" {"container_name":"","path":"/a"}
+"c" "" false "c:" {"container_name":"c","path":""}
+"c" "/x/y" true "c:/x/y" {"container_name":"c","path":"/x/y"}
+"a:b" "é\"\n" true "a:b:é\"\n" {"container_name":"a:b","path":"é\"\n"}

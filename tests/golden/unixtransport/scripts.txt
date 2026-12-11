@@ -1,0 +1,345 @@
+script 0
+pair a b 1 => ok
+state a => 3
+ready a => 0x104
+ready b => 0x104
+addr a => local="" ok remote="" ok
+qsize a => recv=0 ok send=0 ok
+send a hello,world => 10 notify=true ok
+send a ! => 1 notify=true ok
+qsize a => recv=0 ok send=11 ok
+qsize b => recv=11 ok send=0 ok
+ready b => 0x145
+recv b 3 creds=0 rights=0 => recv=3 msg=3 src="" data="hel" ctl=- trunc=false unused= notify=true
+recv b 4,4 creds=0 rights=0 peek=1 => recv=7 msg=7 src="" data="loworld" ctl=- trunc=false unused= notify=false
+recv b 100 creds=0 rights=0 => recv=8 msg=8 src="" data="loworld!" ctl=- trunc=false unused= notify=true
+recv b 10 creds=0 rights=0 => operation would block(11)
+send b x*0 => 0 notify=false ok
+send a - => 0 notify=false ok
+shutdown a w => ok
+ready b => 0x2145
+ready a => 0x104
+recv b 10 creds=0 rights=0 => endpoint is closed for receive(0)
+send a z => 0 notify=false endpoint is closed for send(32)
+shutdown b r => ok
+ready b => 0x2145
+close a => ok
+ready b => 0x2155
+recv b 1 creds=0 rights=0 => endpoint is closed for receive(0)
+close b => ok
+log => -
+endpoints a,b
+script 1
+pair a b 1 => ok
+send a one rights=1 => 3 notify=true ok
+send a two rights=2 => 3 notify=true ok
+send a three => 5 notify=true ok
+recv b 100 creds=0 rights=1 => recv=3 msg=3 src="" data="one" ctl=rights1 trunc=false unused= notify=true
+log => transfer1,transfer2
+recv b 100 creds=0 rights=0 => recv=8 msg=8 src="" data="twothree" ctl=- trunc=true unused=rights2 notify=true
+log => -
+recv b 100 creds=0 rights=1 => operation would block(11)
+recv b 100 creds=0 rights=0 => operation would block(11)
+send a c1 creds=7 => 2 notify=true ok
+send a c2 creds=7 => 2 notify=true ok
+send a c3 creds=8 => 2 notify=true ok
+send a c4 => 2 notify=true ok
+recv b 100 creds=1 rights=0 => recv=4 msg=4 src="" data="c1c2" ctl=creds7 trunc=false unused= notify=true
+recv b 100 creds=1 rights=0 => recv=2 msg=2 src="" data="c3" ctl=creds8 trunc=false unused= notify=true
+recv b 100 creds=1 rights=0 => recv=2 msg=2 src="" data="c4" ctl=- trunc=false unused= notify=false
+recv b 100 creds=0 rights=0 => operation would block(11)
+send a p rights=3 creds=4 => 1 notify=true ok
+recv b 100 creds=1 rights=1 peek=1 => recv=1 msg=1 src="" data="p" ctl=rights3+creds4 trunc=false unused= notify=true
+log => transfer3,clone3
+recv b 100 creds=1 rights=1 => recv=1 msg=1 src="" data="p" ctl=rights3+creds4 trunc=false unused= notify=false
+close a => ok
+close b => ok
+log => -
+endpoints a,b
+script 2
+pair a b 1 => ok
+send a abcdefgh*30000 => 212992 notify=true operation would block(11)
+send a abcdefgh*10000 => 0 notify=false operation would block(11)
+send a q => 0 notify=false operation would block(11)
+ready a => 0x0
+qsize a => recv=0 ok send=212992 ok
+qsize b => recv=212992 ok send=0 ok
+recv b 100000 creds=0 rights=0 => recv=100000 msg=100000 src="" data=len100000/sum280565072 ctl=- trunc=false unused= notify=true
+ready a => 0x104
+recv b 200000 creds=0 rights=0 => recv=112992 msg=112992 src="" data=len112992/sum1627540144 ctl=- trunc=false unused= notify=false
+ready a => 0x104
+sndbuf a 1000 => snd=1000 rcv=212992
+sndbuf a 100000000 => snd=100000000 rcv=212992
+send a abcdefgh*30000 => 240000 notify=true ok
+recv b 10 creds=0 rights=0 => recv=10 msg=10 src="" data="abcdefghab" ctl=- trunc=false unused= notify=true
+close b => ok
+send a again => 0 notify=false endpoint is closed for send(32)
+ready a => 0x2155
+lasterr a => ok
+close a => ok
+endpoints a,b
+script 3
+pair a b 5 => ok
+send a first => 5 notify=true ok
+send a second,part => 10 notify=true ok
+send a - => 0 notify=true ok
+recv b 3 creds=0 rights=0 => recv=3 msg=5 src="" data="fir" ctl=- trunc=false unused= notify=true
+recv b 100 creds=0 rights=0 peek=1 => recv=10 msg=10 src="" data="secondpart" ctl=- trunc=false unused= notify=false
+recv b 3,3 creds=0 rights=0 => recv=6 msg=10 src="" data="second" ctl=- trunc=false unused= notify=true
+recv b 10 creds=0 rights=0 => recv=0 msg=0 src="" data="" ctl=- trunc=false unused= notify=true
+recv b 10 creds=0 rights=0 => operation would block(11)
+send a x*300000 => 0 notify=false message too long(90)
+send a m rights=5 => 1 notify=true ok
+recv b 10 creds=0 rights=0 => recv=1 msg=1 src="" data="m" ctl=rights5 trunc=false unused= notify=true
+log => transfer5
+shutdown b w => ok
+ready a => 0x2145
+recv a 1 creds=0 rights=0 => endpoint is closed for receive(0)
+send b x => 0 notify=false endpoint is closed for send(32)
+close b => ok
+ready a => 0x2155
+recv a 1 creds=0 rights=0 => endpoint is closed for receive(0)
+send a y => 0 notify=false endpoint is closed for send(32)
+close a => ok
+log => -
+endpoints a,b
+script 4
+pair a b 2 => ok
+send a d1 => 2 notify=true ok
+send a - => 0 notify=true ok
+recv b 10 creds=0 rights=0 => recv=2 msg=2 src="" data="d1" ctl=- trunc=false unused= notify=true
+recv b 10 creds=0 rights=0 => recv=0 msg=0 src="" data="" ctl=- trunc=false unused= notify=true
+recv b 10 creds=0 rights=0 => operation would block(11)
+shutdown a rw => ok
+ready a => 0x2155
+ready b => 0x104
+close a => ok
+close b => ok
+endpoints a,b
+script 5
+connless s => ok
+connless c => ok
+state s => 4
+ready s => 0x0
+addr s => local="" ok remote="" endpoint not connected
+bind s /tmp/srv => ok
+bind s /tmp/x => endpoint already bound(22)
+bind c - => bad local address(99)
+state s => 1
+addr s => local="/tmp/srv" ok remote="" endpoint not connected
+send c hi to=s => 2 notify=true ok
+send c hi => 0 notify=false transport endpoint is not connected(107)
+recv s 10 creds=0 rights=0 => recv=2 msg=2 src="" data="hi" ctl=- trunc=false unused= notify=true
+bind c /tmp/cli => ok
+send c msg rights=9 to=s => 3 notify=true ok
+recv s 2 creds=0 rights=1 => recv=2 msg=3 src="/tmp/cli" data="ms" ctl=rights9 trunc=false unused= notify=true
+log => transfer9
+connect c s => ok
+state c => 1
+addr c => local="/tmp/cli" ok remote="/tmp/srv" ok
+ready c => 0x104
+send c connected => 9 notify=true ok
+qsize c => recv=0 ok send=9 ok
+qsize s => recv=-1 endpoint not connected send=-1 endpoint not connected
+recv s 100 creds=0 rights=0 => recv=9 msg=9 src="/tmp/cli" data="connected" ctl=- trunc=false unused= notify=true
+listen s 5 => operation not supported(95)
+accept s x => operation not supported(95)
+shutdown c w => ok
+send c late => 0 notify=false endpoint is closed for send(32)
+ready c => 0x104
+connless d => ok
+send d direct to=s => 6 notify=true ok
+close s => ok
+send d after to=s => 0 notify=false endpoint is in invalid state(22)
+connect d s => connection refused(111)
+recv s 1 creds=0 rights=0 => transport endpoint is not connected(107)
+close c => ok
+close d => ok
+log => -
+endpoints c,d,s
+script 6
+conn srv 1 => ok
+listen srv 2 => endpoint is in invalid state(22)
+bind srv /sock => ok
+listen srv 2 => ok
+bind srv /other => endpoint already bound(22)
+state srv => 1
+ready srv => 0x0
+addr srv => local="/sock" ok remote="" endpoint not connected
+conn c1 1 => ok
+conn c2 1 => ok
+conn c3 1 => ok
+conn d 2 => ok
+connect c1 srv => ok
+connect c2 srv => ok
+connect c3 srv => try again(11)
+connect d srv => protocol wrong type for socket(91)
+ready srv => 0x41
+state c1 => 3
+addr c1 => local="" ok remote="/sock" ok
+accept srv s1 => ok ""
+addr s1 => local="/sock" ok remote="" ok
+connect c1 srv => transport endpoint is already connected(106)
+send c1 ping => 4 notify=true ok
+recv s1 10 creds=0 rights=0 => recv=4 msg=4 src="" data="ping" ctl=- trunc=false unused= notify=true
+send s1 pong => 4 notify=true ok
+recv c1 10 creds=0 rights=0 => recv=4 msg=4 src="/sock" data="pong" ctl=- trunc=false unused= notify=true
+listen srv 0 => endpoint is in invalid state(22)
+listen srv 1 => ok
+accept srv s2 => ok ""
+accept srv s3 => operation would block(11)
+connect srv c1 => endpoint is in invalid state(22)
+conn e 1 => ok
+connect e e => endpoint is in invalid state(22)
+close c2 => ok
+ready c1 => 0x104
+close srv => ok
+ready c1 => 0x104
+close c1 => ok
+ready s1 => 0x2155
+recv s1 1 creds=0 rights=0 => endpoint is closed for receive(0)
+close s1 => ok
+close c3 => ok
+close e => ok
+close d => ok
+log => -
+endpoints c1,c2,c3,d,e,s1,s2,srv
+script 7
+conn srv 5 => ok
+bind srv /p => ok
+passcred srv 1 => ok
+listen srv 1 => ok
+conn c 5 => ok
+creds c => passcred=false connected=false
+connect c srv => ok
+accept srv s => ok ""
+creds s => passcred=true connected=false
+creds c => passcred=false connected=true
+passcred c 1 => ok
+creds s => passcred=true connected=true
+creds c => passcred=true connected=true
+send c x creds=3 => 1 notify=true ok
+recv s 10 creds=1 rights=0 => recv=1 msg=1 src="" data="x" ctl=creds3 trunc=false unused= notify=true
+send c a,b,c => 3 notify=true ok
+recv s 2,1 creds=0 rights=0 => recv=3 msg=3 src="" data="abc" ctl=- trunc=false unused= notify=true
+close s => ok
+close c => ok
+close srv => ok
+endpoints c,s,srv
+script 8
+pair a b 1 => ok
+send a unread => 6 notify=true ok
+close b => ok
+recv a 10 creds=0 rights=0 => connection reset by peer(104)
+send a x => 0 notify=false endpoint is closed for send(32)
+ready a => 0x2155
+close a => ok
+pair c d 5 => ok
+send d data => 4 notify=true ok
+close c => ok
+recv d 1 creds=0 rights=0 => connection reset by peer(104)
+close d => ok
+endpoints a,b,c,d
+script 9
+hostpair a p 1 => ok
+state a => 3
+ready a => 0x104
+addr a => local="" ok remote="/host/a" ok
+qsize a => recv=-1 queue size querying not supported send=-1 queue size querying not supported
+creds a => passcred=false connected=false
+send a hello,world => 10 notify=false ok
+hostread p 100 => 10 "helloworld"
+hostwrite p reply => 5
+ready a => 0x145
+recv a 3 creds=0 rights=0 => recv=3 msg=3 src="/host/a" data="rep" ctl=- trunc=false unused= notify=false
+recv a 2,10 creds=0 rights=0 peek=1 => recv=2 msg=2 src="/host/a" data="ly" ctl=- trunc=false unused= notify=false
+recv a 100 creds=0 rights=0 => recv=2 msg=2 src="/host/a" data="ly" ctl=- trunc=false unused= notify=false
+recv a 10 creds=0 rights=0 => try again(11)
+send a x rights=1 => 0 notify=false endpoint is in invalid state(22)
+log => -
+send a - => 0 notify=false ok
+hostsendfd p fdmsg 2 => ok
+recv a 100 creds=0 rights=1 => recv=5 msg=5 src="/host/a" data="fdmsg" ctl=hostrights2 trunc=false unused= notify=false
+hostsendfd p more 1 => ok
+recv a 100 creds=0 rights=0 => recv=4 msg=4 src="/host/a" data="more" ctl=- trunc=true unused= notify=false
+hostwrite p tail => 4
+recv a 2,2,2 creds=0 rights=0 => recv=4 msg=4 src="/host/a" data="tail" ctl=- trunc=false unused= notify=false
+shutdown a w => ok
+hostread p 10 => 0 ""
+ready a => 0x104
+send a late => 0 notify=false endpoint is closed for send(32)
+hostwrite p after => 5
+shutdown a r => ok
+ready a => 0x2155
+recv a 10 creds=0 rights=0 => recv=5 msg=5 src="/host/a" data="after" ctl=- trunc=false unused= notify=false
+hostclose p => ok
+ready a => 0x2155
+recv a 10 creds=0 rights=0 => recv=0 msg=0 src="/host/a" data="" ctl=- trunc=false unused= notify=false
+close a => ok
+log => -
+endpoints a
+script 10
+hostpair a p 5 => ok
+send a m1 => 2 notify=false ok
+send a m2,m3 => 4 notify=false ok
+hostread p 1 => 1 "m"
+hostread p 10 => 4 "m2m3"
+hostwrite p longmessage => 11
+recv a 4 creds=0 rights=0 => recv=4 msg=11 src="/host/a" data="long" ctl=- trunc=false unused= notify=false
+recv a 4 creds=0 rights=0 => try again(11)
+send a x*5000000 => 0 notify=false message too long(90)
+hostwrite p z => 1
+recv a 1 creds=0 rights=0 peek=1 => recv=1 msg=1 src="/host/a" data="z" ctl=- trunc=false unused= notify=false
+recv a 10 creds=0 rights=0 => recv=1 msg=1 src="/host/a" data="z" ctl=- trunc=false unused= notify=false
+close a => ok
+hostread p 10 => 0 ""
+hostclose p => ok
+hostpair c q 2 => ok
+send c d1 => 2 notify=false ok
+hostread q 10 => 2 "d1"
+hostwrite q d2 => 2
+hostwrite q d3 => 2
+ready c => 0x145
+recv c 1 creds=0 rights=0 => recv=1 msg=2 src="/host/c" data="d" ctl=- trunc=false unused= notify=false
+recv c 10 creds=0 rights=0 => recv=2 msg=2 src="/host/c" data="d3" ctl=- trunc=false unused= notify=false
+recv c 10 creds=0 rights=0 => try again(11)
+shutdown c rw => ok
+ready c => 0x2155
+close c => ok
+hostread q 10 => errno=11
+hostclose q => ok
+endpoints a,c
+script 11
+conn srv 1 => ok
+hostbound srv => ok
+hostbound srv => errno=22
+log => bsclose-srv
+hostpending srv p 1 => ok
+hostpending srv p2 1 => ok
+bind srv /hsock => ok
+listen srv 3 => ok
+log => bslisten-srv-3
+ready srv => 0x41
+accept srv s => ok "/hsock"
+addr s => local="" ok remote="/hsock" ok
+ready srv => 0x41
+accept srv s2 => ok "/hsock"
+ready srv => 0x0
+accept srv s3 => operation would block(11)
+listen srv 4 => ok
+log => bslisten-srv-4
+send s ping => 4 notify=false ok
+hostread p 10 => 4 "ping"
+hostwrite p pong => 4
+recv s 10 creds=0 rights=0 => recv=4 msg=4 src="/hsock" data="pong" ctl=- trunc=false unused= notify=false
+creds s => passcred=false connected=false
+close s => ok
+hostread p 10 => 0 ""
+send s2 two => 3 notify=false ok
+hostread p2 10 => 3 "two"
+close s2 => ok
+close srv => ok
+log => bsclose-srv
+hostclose p => ok
+hostclose p2 => ok
+endpoints s,s2,srv

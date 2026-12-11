@@ -1,0 +1,5 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:?]
+> fs openat 0 route_localnet 0
+= 2
+> fread 2 16
+= 2 300a

@@ -1,0 +1,23 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:?]
+> vfs wait 4 4
+= 0x4:9 0x1:7
+> fread 1 8
+= 8 0100000000000000
+> fread 1 8
+= 8 0100000000000000
+> fread 0 8
+= 8 0800000000000000
+> send 3 0 6869
+= 2
+> vfs wait 4 4
+= 0x4:9 0x1:8
+> fwrite 1 0100000000000000
+= 8
+> fread 1 8
+= 8 0100000000000000
+> kill 1 1 64
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x8000000000000000 p=0x0 gp=0x0 es=0x0 ip=0x14000 h=64 si=64,0,1,0,0 um=0x0 onalt=false fds=[0:? 1:? 2:? 3:? 4:?]
+> sigreturn 1
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:?]

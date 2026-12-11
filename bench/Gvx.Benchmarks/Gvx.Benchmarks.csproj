@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsBenchmarkProject>true</IsBenchmarkProject>
+    <OutputType>Exe</OutputType>
+    <Optimize>true</Optimize>
+    <IsPackable>false</IsPackable>
+    <!-- BenchmarkDotNet generated code trips some analyzers. -->
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- The pkg/state fixture types; the generator emits their code here too. -->
+    <Compile Include="..\..\tests\Gvx.Tests\StateFixture.cs" Link="StateFixture.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="BenchmarkDotNet" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The seccomp rule text parser shared with the golden tests. -->
+    <Compile Include="..\..\tests\Gvx.Tests\SeccompText.cs" Link="SeccompText.cs" />
+    <!-- The in-memory lisafs server fixture shared with the server golden tests. -->
+    <Compile Include="..\..\tests\Gvx.Tests\LisafsMemFS.cs" Link="LisafsMemFS.cs" />
+    <!-- The ptrace platform fakes shared with the ptrace golden tests. -->
+    <Compile Include="..\..\tests\Gvx.Tests\PtraceTestEnv.cs" Link="PtraceTestEnv.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Gvx.Base\Gvx.Base.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Buffer\Gvx.Buffer.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Wireguard\Gvx.Wireguard.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Tcpip\Gvx.Tcpip.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Erofs\Gvx.Erofs.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Memory\Gvx.Memory.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Oci\Gvx.Oci.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Proto\Gvx.Proto.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Platform\Gvx.Platform.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Metric\Gvx.Metric.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Gofer\Gvx.Gofer.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Prometheus\Gvx.Prometheus.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Sentry\Gvx.Sentry.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Shim\Gvx.Shim.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Urpc\Gvx.Urpc.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Control\Gvx.Control.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Runsc\Gvx.Runsc.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.Netbackend\Gvx.Netbackend.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.State\Gvx.State.csproj" />
+    <ProjectReference Include="..\..\src\Gvx.State.Generators\Gvx.State.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\..\tests\Gvx.Tests\StackTestNet.cs" Link="StackTestNet.cs" />
+    <ProjectReference Include="..\..\src\Gvx.Host\Gvx.Host.csproj" />
+    <Compile Include="..\..\tests\Gvx.Tests\IPTablesTestNet.cs" Link="IPTablesTestNet.cs" />
+    <!-- vtfs and the vfs script interpreter shared with the golden tests. -->
+    <Compile Include="..\..\tests\Gvx.Tests\VfsTestFs.cs" Link="VfsTestFs.cs" />
+    <Compile Include="..\..\tests\Gvx.Tests\VfsTestState.cs" Link="VfsTestState.cs" />
+    <Compile Include="..\..\tests\Gvx.Tests\HostfsTestState.cs" Link="HostfsTestState.cs" />
+    <Compile Include="..\..\tests\Gvx.Tests\KernfsTestFs.cs" Link="KernfsTestFs.cs" />
+    <Compile Include="..\..\tests\Gvx.Tests\TmpfsTestState.cs" Link="TmpfsTestState.cs" />
+    <Compile Include="..\..\tests\Gvx.Tests\OverlayTestState.cs" Link="OverlayTestState.cs" />
+    <Compile Include="..\..\tests\Gvx.Tests\GoferClientTestState.cs" Link="GoferClientTestState.cs" />
+    <Compile Include="..\..\tests\Gvx.Tests\ErofsfsTestState.cs" Link="ErofsfsTestState.cs" />
+    <Compile Include="..\..\tests\Gvx.Tests\Ext4liteTestState.cs" Link="Ext4liteTestState.cs" />
+    <Compile Include="..\..\tests\Gvx.Tests\Golden.cs" Link="Golden.cs" />
+    <Compile Include="..\..\tests\Gvx.Tests\SentryFsTestState.cs" Link="SentryFsTestState.cs" />
+  </ItemGroup>
+</Project>

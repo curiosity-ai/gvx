@@ -1,0 +1,33 @@
+mkfile a 1 10 | 0
+mkfile b 2 20 | 0
+mkdir sub | 0
+dir d | 0
+dirnames d | 3 a,b,sub
+statat d a | 0100000 0644 10 1
+statat d sub | 040000
+statat d missing | 2
+statat d @300 | 36
+renameat d a d c 0 | 0
+exists a | false
+exists c | true
+renameat d c d b 1 | 17
+renameat d c d b 2 | 0
+exists c | true
+renameat d missing d x 0 | 2
+renameat d c d sub 0 | 21
+dirnames d | 3 b,c,sub
+mkfile b 2 20 | 0
+utimens d b 1000 5 0 | 0
+statat d b | 0100000 0644 20 1
+mtimeat d b | 1000.000000005
+utimens d b 2000 0x3ffffffe 0 | 0
+mtimeat d b | 1000.000000005
+utimens d b 7 1000000000 0 | 22
+utimens d missing 1 1 0 | 2
+open f b 0 0 | 0
+utimens f - 3000 9 0 | 0
+mtimeat d b | 3000.000000009
+mkfile e 3 0 | 0
+dirnames d | 4 b,c,e,sub
+open g a 0 0 | 2
+dirnames f | 20

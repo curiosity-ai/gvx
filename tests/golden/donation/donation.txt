@@ -1,0 +1,5 @@
+{"op":"Transfer","out":"7 [\"runsc\",\"boot\",\"--one=3\",\"--one=-1\",\"--one=4\",\"--three=5\",\"--debug-log=6\"] [\"f1\",\"f2\",\"f3\",\"runsc.log.20250102-030405.000006.boot.txt\"]"}
+{"op":"Transfer.again","out":"7 [\"runsc\",\"boot\",\"--one=3\",\"--one=-1\",\"--one=4\",\"--three=5\",\"--debug-log=6\"] [\"f1\",\"f2\",\"f3\",\"runsc.log.20250102-030405.000006.boot.txt\"]"}
+{"op":"DonateAndTransferCustomFiles","out":"8 [\"runsc\",\"boot\",\"--one=3\",\"--one=-1\",\"--one=4\",\"--three=5\",\"--debug-log=6\",\"--pass-fd=7:9\"] [\"f1\",\"f2\",\"f3\",\"runsc.log.20250102-030405.000006.boot.txt\",\"custom\"]"}
+{"op":"Close","out":"true false"}
+{"op":"DebugLogFile","out":"runsc.log.20250102-030405.000006.boot.txt"}

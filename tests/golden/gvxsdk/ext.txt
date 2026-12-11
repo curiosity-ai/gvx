@@ -1,0 +1,20 @@
+validate none err="" invalid=false env=
+validate one err="" invalid=false env=gpu:linux/amd64/systrap/none/false/false
+validate trimmed err="" invalid=false env=  gpu  :linux/amd64/auto/nat/true/true,tpu:linux/amd64/auto/nat/true/true
+validate nil err="gvx: invalid configuration: extension[1] is nil" invalid=true env=a:linux/amd64///false/false
+validate empty err="gvx: invalid configuration: extension[1] has an empty name" invalid=true env=a:linux/amd64///false/false
+validate dup err="gvx: invalid configuration: duplicate extension \"a\"" invalid=true env=a:linux/amd64///false/false,b:linux/amd64///false/false
+validate fails err="gvx: validate extension \"b\": boom" invalid=false env=a:linux/amd64///false/false,b:linux/amd64///false/false
+align "hvf" 16384
+align "whpx" 4096
+align "systrap" 4096
+align "kvm" 4096
+align "" 4096
+grant empty-before true
+grant fd3-before false
+grant empty true
+grant fd3 true
+grant fd3-5 true
+grant fd4 false
+grant fd-1 false
+grant fd4-after-second-record false

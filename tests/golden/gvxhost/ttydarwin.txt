@@ -1,0 +1,85 @@
+setup term1 tty=true iflag=0xffff00000000ab02 oflag=0x8000000000000003 cflag=0x4b00 lflag=0x200005cb cc=030a11181f262d343b424950575e656c737a8188 ws=24x80 wserr=false path="/nonexistent-gvx/ttys001" patherr=false setfail=false
+setup term2 tty=true iflag=0x2b02 oflag=0x3 cflag=0x4b00 lflag=0x5cb cc=030a11181f262d343b424950575e656c737a8188 ws=50x132 wserr=false path="/dev/null" patherr=false setfail=false
+setup pipe tty=false iflag=0x0 oflag=0x0 cflag=0x0 lflag=0x0 cc=030a11181f262d343b424950575e656c737a8188 ws=0x0 wserr=false path="" patherr=false setfail=false
+setup flat tty=true iflag=0x2b02 oflag=0x3 cflag=0x4b00 lflag=0x5cb cc=030a11181f262d343b424950575e656c737a8188 ws=0x80 wserr=false path="" patherr=false setfail=false
+setup stuck tty=true iflag=0x2b02 oflag=0x3 cflag=0x4b00 lflag=0x5cb cc=030a11181f262d343b424950575e656c737a8188 ws=30x100 wserr=false path="" patherr=true setfail=true
+setup nows tty=true iflag=0x1 oflag=0x0 cflag=0x0 lflag=0x0 cc=030a11181f262d343b424950575e656c737a8188 ws=0x0 wserr=true path="/nonexistent-gvx/ttys009" patherr=false setfail=false
+case normal in=term1 out=term2
+isterm true true calls=getattr(term1,0x40487413),getattr(term2,0x40487413)
+path "/nonexistent-gvx/ttys001" calls=getattr(term1,0x40487413),fcntl(term1,50)
+size 50 132 true calls=getwinsz(term2,0x40087468)
+raw true calls=getattr(term1,0x40487413),setattr(term1,0x80487414)
+state term1 iflag=0xffff00000000a800 oflag=0x8000000000000002 cflag=0x4b00 lflag=0x20000043 cc=030a11181f262d343b424950575e656c01008188
+restore calls=setattr(term1,0x80487414)
+state term1 iflag=0xffff00000000ab02 oflag=0x8000000000000003 cflag=0x4b00 lflag=0x200005cb cc=030a11181f262d343b424950575e656c737a8188
+watch calls=getattr(term1,0x40487413)
+case pipein in=pipe out=term2
+isterm false true calls=getattr(pipe,0x40487413),getattr(term2,0x40487413)
+path "/dev/null" calls=getattr(pipe,0x40487413),getattr(term2,0x40487413),fcntl(term2,50)
+size 50 132 true calls=getwinsz(term2,0x40087468)
+raw false calls=getattr(pipe,0x40487413)
+state pipe iflag=0x0 oflag=0x0 cflag=0x0 lflag=0x0 cc=030a11181f262d343b424950575e656c737a8188
+restore calls=
+state pipe iflag=0x0 oflag=0x0 cflag=0x0 lflag=0x0 cc=030a11181f262d343b424950575e656c737a8188
+watch calls=getattr(pipe,0x40487413),getattr(term2,0x40487413)
+case flatsize in=flat out=pipe
+isterm true false calls=getattr(flat,0x40487413),getattr(pipe,0x40487413)
+path "" calls=getattr(flat,0x40487413),fcntl(flat,50),getattr(pipe,0x40487413)
+size 0 0 false calls=getwinsz(pipe,0x40087468),getwinsz(flat,0x40087468)
+raw true calls=getattr(flat,0x40487413),setattr(flat,0x80487414)
+state flat iflag=0x2800 oflag=0x2 cflag=0x4b00 lflag=0x43 cc=030a11181f262d343b424950575e656c01008188
+restore calls=setattr(flat,0x80487414)
+state flat iflag=0x2b02 oflag=0x3 cflag=0x4b00 lflag=0x5cb cc=030a11181f262d343b424950575e656c737a8188
+watch calls=getattr(flat,0x40487413)
+case setfail in=stuck out=term1
+isterm true true calls=getattr(stuck,0x40487413),getattr(term1,0x40487413)
+path "/nonexistent-gvx/ttys001" calls=getattr(stuck,0x40487413),fcntl(stuck,50),getattr(term1,0x40487413),fcntl(term1,50)
+size 24 80 true calls=getwinsz(term1,0x40087468)
+raw false calls=getattr(stuck,0x40487413),setattr(stuck,0x80487414)
+state stuck iflag=0x2b02 oflag=0x3 cflag=0x4b00 lflag=0x5cb cc=030a11181f262d343b424950575e656c737a8188
+restore calls=
+state stuck iflag=0x2b02 oflag=0x3 cflag=0x4b00 lflag=0x5cb cc=030a11181f262d343b424950575e656c737a8188
+watch calls=getattr(stuck,0x40487413)
+case nopath in=stuck out=flat
+isterm true true calls=getattr(stuck,0x40487413),getattr(flat,0x40487413)
+path "" calls=getattr(stuck,0x40487413),fcntl(stuck,50),getattr(flat,0x40487413),fcntl(flat,50)
+size 30 100 true calls=getwinsz(flat,0x40087468),getwinsz(stuck,0x40087468)
+raw false calls=getattr(stuck,0x40487413),setattr(stuck,0x80487414)
+state stuck iflag=0x2b02 oflag=0x3 cflag=0x4b00 lflag=0x5cb cc=030a11181f262d343b424950575e656c737a8188
+restore calls=
+state stuck iflag=0x2b02 oflag=0x3 cflag=0x4b00 lflag=0x5cb cc=030a11181f262d343b424950575e656c737a8188
+watch calls=getattr(stuck,0x40487413)
+case nonfile in=reader out=nilfile
+isterm false false calls=
+path "" calls=
+size 0 0 false calls=
+raw false calls=
+restore calls=
+watch calls=
+case devnull in=term2 out=none
+isterm true false calls=getattr(term2,0x40487413)
+path "/dev/null" calls=getattr(term2,0x40487413),fcntl(term2,50)
+size 50 132 true calls=getwinsz(term2,0x40087468)
+raw true calls=getattr(term2,0x40487413),setattr(term2,0x80487414)
+state term2 iflag=0x2800 oflag=0x2 cflag=0x4b00 lflag=0x43 cc=030a11181f262d343b424950575e656c01008188
+restore calls=setattr(term2,0x80487414)
+state term2 iflag=0x2b02 oflag=0x3 cflag=0x4b00 lflag=0x5cb cc=030a11181f262d343b424950575e656c737a8188
+watch calls=getattr(term2,0x40487413)
+case wserr in=nows out=term1
+isterm true true calls=getattr(nows,0x40487413),getattr(term1,0x40487413)
+path "/nonexistent-gvx/ttys009" calls=getattr(nows,0x40487413),fcntl(nows,50)
+size 24 80 true calls=getwinsz(term1,0x40087468)
+raw true calls=getattr(nows,0x40487413),setattr(nows,0x80487414)
+state nows iflag=0x0 oflag=0x0 cflag=0x300 lflag=0x0 cc=030a11181f262d343b424950575e656c01008188
+restore calls=setattr(nows,0x80487414)
+state nows iflag=0x1 oflag=0x0 cflag=0x0 lflag=0x0 cc=030a11181f262d343b424950575e656c737a8188
+watch calls=getattr(nows,0x40487413)
+case bothpipe in=pipe out=pipe
+isterm false false calls=getattr(pipe,0x40487413),getattr(pipe,0x40487413)
+path "" calls=getattr(pipe,0x40487413),getattr(pipe,0x40487413)
+size 0 0 false calls=getwinsz(pipe,0x40087468),getwinsz(pipe,0x40087468)
+raw false calls=getattr(pipe,0x40487413)
+state pipe iflag=0x0 oflag=0x0 cflag=0x0 lflag=0x0 cc=030a11181f262d343b424950575e656c737a8188
+restore calls=
+state pipe iflag=0x0 oflag=0x0 cflag=0x0 lflag=0x0 cc=030a11181f262d343b424950575e656c737a8188
+watch calls=getattr(pipe,0x40487413),getattr(pipe,0x40487413)

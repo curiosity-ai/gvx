@@ -1,0 +1,2857 @@
+case allow-default
+json {"defaultAction":"SCMP_ACT_ALLOW"}
+default allow
+actions
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7fff0000 (allow): syscalls 0-2000
+No fixed action: syscalls none
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 2 [4]
+2: A <- P[0:4]
+3: ret 2147418112
+4: ret 0
+filter-end
+bpf 2000000004000000150000023e0000c02000000000000000060000000000ff7f0600000000000000
+end
+case allow-default-errnoret-ignored
+json {"defaultAction":"SCMP_ACT_ALLOW","defaultErrnoRet":5}
+default allow
+actions
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7fff0000 (allow): syscalls 0-2000
+No fixed action: syscalls none
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 2 [4]
+2: A <- P[0:4]
+3: ret 2147418112
+4: ret 0
+filter-end
+bpf 2000000004000000150000023e0000c02000000000000000060000000000ff7f0600000000000000
+end
+case empty-action
+json {"defaultAction":""}
+default err invalid action: 
+filter err seccomp default action: invalid action: 
+end
+case notify-action
+json {"defaultAction":"SCMP_ACT_NOTIFY"}
+default err invalid action: SCMP_ACT_NOTIFY
+filter err seccomp default action: invalid action: SCMP_ACT_NOTIFY
+end
+case errno-default
+json {"defaultAction":"SCMP_ACT_ERRNO","defaultErrnoRet":38,"architectures":["SCMP_ARCH_X86_64","SCMP_ARCH_X86","SCMP_ARCH_X32"],"syscalls":[{"names":["read","write","close","exit_group","nonexistent_call","chown32"],"action":"SCMP_ACT_ALLOW"},{"names":["getpid"],"action":"SCMP_ACT_ERRNO"},{"names":["getppid"],"action":"SCMP_ACT_ERRNO","errnoRet":13},{"names":["gettid"],"action":"SCMP_ACT_TRACE"},{"names":["getuid"],"action":"SCMP_ACT_TRACE","errnoRet":7},{"names":["getgid"],"action":"SCMP_ACT_TRAP","errnoRet":9},{"names":["geteuid"],"action":"SCMP_ACT_LOG"},{"names":["getegid"],"action":"SCMP_ACT_KILL_PROCESS"},{"names":["getpgrp"],"action":"SCMP_ACT_KILL_THREAD"},{"names":["setsid"],"action":"SCMP_ACT_KILL"}]}
+default return_error:0026
+rule allow 0,1,3,231 A
+rule return_error:0001 39 A
+rule return_error:000d 110 A
+rule trace:0001 186 A
+rule trace:0007 102 A
+rule trap 104 A
+rule log 107 A
+rule kill_process 108 A
+rule kill_thread 111 A
+rule kill_thread 112 A
+actions 0:7fff0000:true:true 1:7fff0000:true:true 3:7fff0000:true:true 39:50001:true:true 102:7ff00007:true:true 104:30000:true:true 107:7ffc0000:true:true 108:80000000:true:true 110:5000d:true:true 111:0:true:true 112:0:true:true 186:7ff00001:true:true 231:7fff0000:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7fff0000 (allow): syscalls 0-1, 3, 231
+  0x50026 (return errno=0x26): syscalls 2, 4-38, 40-101, 103, 105-106, 109, 113-185, 187-230, 232-2000
+  0x50001 (return errno=0x1): syscalls 39
+  0x7ff00007 (trace (data=0x7)): syscalls 102
+  0x30000 (trap): syscalls 104
+  0x7ffc0000 (log): syscalls 107
+  0x80000000 (kill process): syscalls 108
+  0x5000d (return errno=0xd): syscalls 110
+  0x0 (kill thread): syscalls 111-112
+  0x7ff00001 (trace (data=0x1)): syscalls 186
+No fixed action: syscalls none
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 2 [4]
+2: A <- P[0:4]
+3: ret 327718
+4: ret 0
+filter-end
+bpf 2000000004000000150000023e0000c0200000000000000006000000260005000600000000000000
+end
+case errnoret-too-big
+json {"defaultAction":"SCMP_ACT_ALLOW","syscalls":[{"names":["read"],"action":"SCMP_ACT_ERRNO","errnoRet":65536}]}
+default allow
+rules err errnoRet 65536 does not fit in 16 bits
+filter err invalid seccomp rules: errnoRet 65536 does not fit in 16 bits
+end
+case default-errnoret-too-big
+json {"defaultAction":"SCMP_ACT_TRACE","defaultErrnoRet":1048576}
+default err errnoRet 1048576 does not fit in 16 bits
+filter err seccomp default action: errnoRet 1048576 does not fit in 16 bits
+end
+case errnoret-max
+json {"defaultAction":"SCMP_ACT_ALLOW","syscalls":[{"names":["read"],"action":"SCMP_ACT_ERRNO","errnoRet":65535}]}
+default allow
+rule return_error:ffff 0 A
+actions 0:5ffff:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x5ffff (return errno=0xffff): syscalls 0
+  0x7fff0000 (allow): syscalls 1-2000
+No fixed action: syscalls none
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 2 [4]
+2: A <- P[0:4]
+3: ret 2147418112
+4: ret 0
+filter-end
+bpf 2000000004000000150000023e0000c02000000000000000060000000000ff7f0600000000000000
+end
+case bad-rule-action
+json {"defaultAction":"SCMP_ACT_ALLOW","syscalls":[{"names":["read"],"action":"SCMP_ACT_BOGUS"}]}
+default allow
+rules err invalid action: SCMP_ACT_BOGUS
+filter err invalid seccomp rules: invalid action: SCMP_ACT_BOGUS
+end
+case args-and
+json {"defaultAction":"SCMP_ACT_ERRNO","syscalls":[{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":0,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":8,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":4294967295,"op":"SCMP_CMP_EQ"}]},{"names":["socket"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":16,"op":"SCMP_CMP_NE"},{"index":1,"value":3,"op":"SCMP_CMP_GT"},{"index":2,"value":4,"op":"SCMP_CMP_GE"},{"index":3,"value":5,"op":"SCMP_CMP_LT"},{"index":4,"value":6,"op":"SCMP_CMP_LE"},{"index":5,"value":2114060288,"op":"SCMP_CMP_MASKED_EQ"}]},{"names":["clone"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":2114060288,"op":"SCMP_CMP_MASKED_EQ"}]},{"names":["mmap"],"action":"SCMP_ACT_ALLOW","args":[{"index":2,"value":4294967296,"op":"SCMP_CMP_LT"}]}]}
+default return_error:0001
+rule allow 135 P(eq0,_,_,_,_,_,_)
+rule allow 135 P(eq8,_,_,_,_,_,_)
+rule allow 135 P(eqffffffff,_,_,_,_,_,_)
+rule allow 41 P(ne10,gt3,ge4,lt5,le6,me7e020000/0,_)
+rule allow 56 P(me7e020000/0,_,_,_,_,_,_)
+rule allow 9 P(_,_,lt100000000,_,_,_,_)
+actions 9:7fff0000:false:false 41:7fff0000:false:false 56:7fff0000:false:false 135:7fff0000:false:false
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x50001 (return errno=0x1): syscalls 0-8, 10-40, 42-55, 57-134, 136-2000
+No fixed action: syscalls 9, 41, 56, 135
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 48 [50]
+2: A <- P[0:4]
+3: pc += (A >= 56) ? 0 [4] : 1 [5]
+4: pc += (A > 56) ? 3 [8] : 4 [9]
+5: pc += (A >= 41) ? 0 [6] : 1 [7]
+6: pc += (A == 41) ? 4 [11] : 42 [49]
+7: pc += (A == 9) ? 29 [37] : 41 [49]
+8: pc += (A == 135) ? 33 [42] : 40 [49]
+9: A <- P[16:4]
+10: pc += (A & 2114060288) ? 38 [49] : 37 [48]
+11: A <- P[16:4]
+12: pc += (A == 16) ? 0 [13] : 2 [15]
+13: A <- P[20:4]
+14: pc += (A == 0) ? 34 [49] : 0 [15]
+15: A <- P[28:4]
+16: pc += (A >= 0) ? 0 [17] : 32 [49]
+17: pc += (A == 0) ? 0 [18] : 2 [20]
+18: A <- P[24:4]
+19: pc += (A > 3) ? 0 [20] : 29 [49]
+20: A <- P[36:4]
+21: pc += (A >= 0) ? 0 [22] : 27 [49]
+22: pc += (A == 0) ? 0 [23] : 2 [25]
+23: A <- P[32:4]
+24: pc += (A >= 4) ? 0 [25] : 24 [49]
+25: A <- P[44:4]
+26: pc += (A > 0) ? 22 [49] : 0 [27]
+27: pc += (A == 0) ? 0 [28] : 2 [30]
+28: A <- P[40:4]
+29: pc += (A >= 5) ? 19 [49] : 0 [30]
+30: A <- P[52:4]
+31: pc += (A > 0) ? 17 [49] : 0 [32]
+32: pc += (A == 0) ? 0 [33] : 2 [35]
+33: A <- P[48:4]
+34: pc += (A > 6) ? 14 [49] : 0 [35]
+35: A <- P[56:4]
+36: pc += (A & 2114060288) ? 12 [49] : 11 [48]
+37: A <- P[36:4]
+38: pc += (A > 1) ? 10 [49] : 0 [39]
+39: pc += (A == 1) ? 0 [40] : 8 [48]
+40: A <- P[32:4]
+41: pc += (A >= 0) ? 7 [49] : 6 [48]
+42: A <- P[20:4]
+43: pc += (A == 0) ? 0 [44] : 5 [49]
+44: A <- P[16:4]
+45: pc += (A == 0) ? 2 [48] : 0 [46]
+46: pc += (A == 8) ? 1 [48] : 0 [47]
+47: pc += (A == 4294967295) ? 0 [48] : 1 [49]
+48: ret 2147418112
+49: ret 327681
+50: ret 0
+filter-end
+bpf 2000000004000000150000303e0000c020000000000000003500000138000000250003043800000035000001290000001500042a2900000015001d290900000015002128870000002000000010000000450026250000027e2000000010000000150000021000000020000000140000001500220000000000200000001c0000003500002000000000150000020000000020000000180000002500001d0300000020000000240000003500001b00000000150000020000000020000000200000003500001804000000200000002c0000002500160000000000150000020000000020000000280000003500130005000000200000003400000025001100000000001500000200000000200000003000000025000e0006000000200000003800000045000c0b0000027e200000002400000025000a00010000001500000801000000200000002000000035000706000000002000000014000000150000050000000020000000100000001500020000000000150001000800000015000001ffffffff060000000000ff7f06000000010005000600000000000000
+end
+case args-or
+json {"defaultAction":"SCMP_ACT_KILL_PROCESS","syscalls":[{"names":["ioctl","fcntl"],"action":"SCMP_ACT_ALLOW","args":[{"index":1,"value":21505,"op":"SCMP_CMP_EQ"},{"index":1,"value":21523,"op":"SCMP_CMP_EQ"},{"index":0,"value":2,"op":"SCMP_CMP_LE"}]},{"names":["read","write"],"action":"SCMP_ACT_ALLOW"}]}
+default kill_process
+rule allow 16,72 O(P(_,eq5401,_,_,_,_,_),P(_,eq5413,_,_,_,_,_),P(le2,_,_,_,_,_,_))
+rule allow 0,1 A
+actions 0:7fff0000:true:true 1:7fff0000:true:true 16:7fff0000:false:false 72:7fff0000:false:false
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7fff0000 (allow): syscalls 0-1
+  0x80000000 (kill process): syscalls 2-15, 17-71, 73-2000
+No fixed action: syscalls 16, 72
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 32 [34]
+2: A <- P[0:4]
+3: pc += (A >= 72) ? 0 [4] : 1 [5]
+4: pc += (A == 72) ? 1 [6] : 28 [33]
+5: pc += (A == 16) ? 13 [19] : 27 [33]
+6: A <- P[24:4]
+7: pc += (A == 21505) ? 0 [8] : 2 [10]
+8: A <- P[28:4]
+9: pc += (A == 0) ? 22 [32] : 0 [10]
+10: A <- P[24:4]
+11: pc += (A == 21523) ? 0 [12] : 2 [14]
+12: A <- P[28:4]
+13: pc += (A == 0) ? 18 [32] : 0 [14]
+14: A <- P[20:4]
+15: pc += (A > 0) ? 17 [33] : 0 [16]
+16: pc += (A == 0) ? 0 [17] : 15 [32]
+17: A <- P[16:4]
+18: pc += (A > 2) ? 14 [33] : 13 [32]
+19: A <- P[24:4]
+20: pc += (A == 21505) ? 0 [21] : 2 [23]
+21: A <- P[28:4]
+22: pc += (A == 0) ? 9 [32] : 0 [23]
+23: A <- P[24:4]
+24: pc += (A == 21523) ? 0 [25] : 2 [27]
+25: A <- P[28:4]
+26: pc += (A == 0) ? 5 [32] : 0 [27]
+27: A <- P[20:4]
+28: pc += (A > 0) ? 4 [33] : 0 [29]
+29: pc += (A == 0) ? 0 [30] : 2 [32]
+30: A <- P[16:4]
+31: pc += (A > 2) ? 1 [33] : 0 [32]
+32: ret 2147418112
+33: ret 2147483648
+34: ret 0
+filter-end
+bpf 2000000004000000150000203e0000c0200000000000000035000001480000001500011c4800000015000d1b1000000020000000180000001500000201540000200000001c000000150016000000000020000000180000001500000213540000200000001c0000001500120000000000200000001400000025001100000000001500000f00000000200000001000000025000e0d0200000020000000180000001500000201540000200000001c000000150009000000000020000000180000001500000213540000200000001c000000150005000000000020000000140000002500040000000000150000020000000020000000100000002500010002000000060000000000ff7f06000000000000800600000000000000
+end
+case bad-index
+json {"defaultAction":"SCMP_ACT_ALLOW","syscalls":[{"names":["read"],"action":"SCMP_ACT_ERRNO","args":[{"index":6,"value":0,"op":"SCMP_CMP_EQ"}]}]}
+default allow
+rules err invalid index: 6
+filter err invalid seccomp rules: invalid index: 6
+end
+case bad-op
+json {"defaultAction":"SCMP_ACT_ALLOW","syscalls":[{"names":["read"],"action":"SCMP_ACT_ERRNO","args":[{"index":0,"value":0,"op":"SCMP_CMP_BOGUS"}]}]}
+default allow
+rules err unsupported operand: "SCMP_CMP_BOGUS"
+filter err invalid seccomp rules: unsupported operand: "SCMP_CMP_BOGUS"
+end
+case bad-op-or
+json {"defaultAction":"SCMP_ACT_ALLOW","syscalls":[{"names":["read"],"action":"SCMP_ACT_ERRNO","args":[{"index":0,"value":0,"op":"SCMP_CMP_EQ"},{"index":0,"value":0,"op":""}]}]}
+default allow
+rules err unsupported operand: ""
+filter err invalid seccomp rules: unsupported operand: ""
+end
+case fixed-and-final
+json {"defaultAction":"SCMP_ACT_ERRNO","syscalls":[{"names":["read"],"action":"SCMP_ACT_ALLOW"},{"names":["read"],"action":"SCMP_ACT_KILL_PROCESS"},{"names":["write"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":1,"op":"SCMP_CMP_EQ"}]},{"names":["write"],"action":"SCMP_ACT_ALLOW"},{"names":["openat"],"action":"SCMP_ACT_ERRNO","args":[{"index":0,"value":1,"op":"SCMP_CMP_EQ"}]},{"names":["close"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":1,"op":"SCMP_CMP_EQ"}]},{"names":["close"],"action":"SCMP_ACT_ERRNO"},{"names":["dup"],"action":"SCMP_ACT_ERRNO","errnoRet":1},{"names":["dup2"],"action":"SCMP_ACT_TRACE","args":[{"index":0,"value":1,"op":"SCMP_CMP_EQ"}]},{"names":["dup2"],"action":"SCMP_ACT_TRACE","args":[{"index":0,"value":2,"op":"SCMP_CMP_EQ"}]},{"names":[],"action":"SCMP_ACT_ALLOW"},{"names":["nonexistent_only"],"action":"SCMP_ACT_ALLOW"}]}
+default return_error:0001
+rule allow 0 A
+rule kill_process 0 A
+rule allow 1 P(eq1,_,_,_,_,_,_)
+rule allow 1 A
+rule return_error:0001 257 P(eq1,_,_,_,_,_,_)
+rule allow 3 P(eq1,_,_,_,_,_,_)
+rule return_error:0001 3 A
+rule return_error:0001 32 A
+rule trace:0001 33 P(eq1,_,_,_,_,_,_)
+rule trace:0001 33 P(eq2,_,_,_,_,_,_)
+rule allow - A
+rule allow - A
+actions 0:7fff0000:true:true 1:7fff0000:true:true 3:7fff0000:false:true 32:50001:true:true 33:7ff00001:false:false 257:50001:true:false
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7fff0000 (allow): syscalls 0-1
+  0x50001 (return errno=0x1): syscalls 2, 4-32, 34-2000
+No fixed action: syscalls 3, 33
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 16 [18]
+2: A <- P[0:4]
+3: pc += (A >= 33) ? 0 [4] : 1 [5]
+4: pc += (A == 33) ? 1 [6] : 12 [17]
+5: pc += (A == 3) ? 6 [12] : 11 [17]
+6: A <- P[20:4]
+7: pc += (A == 0) ? 0 [8] : 9 [17]
+8: A <- P[16:4]
+9: pc += (A == 1) ? 1 [11] : 0 [10]
+10: pc += (A == 2) ? 0 [11] : 6 [17]
+11: ret 2146435073
+12: A <- P[16:4]
+13: pc += (A == 1) ? 0 [14] : 3 [17]
+14: A <- P[20:4]
+15: pc += (A == 0) ? 0 [16] : 1 [17]
+16: ret 2147418112
+17: ret 327681
+18: ret 0
+filter-end
+bpf 2000000004000000150000103e0000c0200000000000000035000001210000001500010c210000001500060b0300000020000000140000001500000900000000200000001000000015000100010000001500000602000000060000000100f07f2000000010000000150000030100000020000000140000001500000100000000060000000000ff7f06000000010005000600000000000000
+end
+case flags-and-listener
+json {"defaultAction":"SCMP_ACT_LOG","flags":["SECCOMP_FILTER_FLAG_LOG","SECCOMP_FILTER_FLAG_SPEC_ALLOW"],"listenerPath":"/run/listener.sock","listenerMetadata":"meta","syscalls":[{"names":["kill","tgkill"],"action":"SCMP_ACT_TRAP"}]}
+default log
+rule trap 62,234 A
+actions 62:30000:true:true 234:30000:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7ffc0000 (log): syscalls 0-61, 63-233, 235-2000
+  0x30000 (trap): syscalls 62, 234
+No fixed action: syscalls none
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 2 [4]
+2: A <- P[0:4]
+3: ret 2147221504
+4: ret 0
+filter-end
+bpf 2000000004000000150000023e0000c02000000000000000060000000000fc7f0600000000000000
+end
+case containerd-default
+json {"defaultAction":"SCMP_ACT_ERRNO","architectures":["SCMP_ARCH_X86_64","SCMP_ARCH_X86","SCMP_ARCH_X32"],"syscalls":[{"names":["accept","accept4","access","adjtimex","alarm","bind","brk","cachestat","capget","capset","chdir","chmod","chown","chown32","clock_adjtime","clock_adjtime64","clock_getres","clock_getres_time64","clock_gettime","clock_gettime64","clock_nanosleep","clock_nanosleep_time64","close","close_range","connect","copy_file_range","creat","dup","dup2","dup3","epoll_create","epoll_create1","epoll_ctl","epoll_ctl_old","epoll_pwait","epoll_pwait2","epoll_wait","epoll_wait_old","eventfd","eventfd2","execve","execveat","exit","exit_group","faccessat","faccessat2","fadvise64","fadvise64_64","fallocate","fanotify_mark","fchdir","fchmod","fchmodat","fchmodat2","fchown","fchown32","fchownat","fcntl","fcntl64","fdatasync","fgetxattr","flistxattr","flock","fork","fremovexattr","fsetxattr","fstat","fstat64","fstatat64","fstatfs","fstatfs64","fsync","ftruncate","ftruncate64","futex","futex_requeue","futex_time64","futex_wait","futex_waitv","futex_wake","futimesat","getcpu","getcwd","getdents","getdents64","getegid","getegid32","geteuid","geteuid32","getgid","getgid32","getgroups","getgroups32","getitimer","getpeername","getpgid","getpgrp","getpid","getppid","getpriority","getrandom","getresgid","getresgid32","getresuid","getresuid32","getrlimit","get_robust_list","getrusage","getsid","getsockname","getsockopt","get_thread_area","gettid","gettimeofday","getuid","getuid32","getxattr","inotify_add_watch","inotify_init","inotify_init1","inotify_rm_watch","io_cancel","ioctl","io_destroy","io_getevents","io_pgetevents","io_pgetevents_time64","ioprio_get","ioprio_set","io_setup","io_submit","ipc","kill","landlock_add_rule","landlock_create_ruleset","landlock_restrict_self","lchown","lchown32","lgetxattr","link","linkat","listen","listxattr","llistxattr","_llseek","lremovexattr","lseek","lsetxattr","lstat","lstat64","madvise","membarrier","memfd_create","memfd_secret","mincore","mkdir","mkdirat","mknod","mknodat","mlock","mlock2","mlockall","map_shadow_stack","mmap","mmap2","mprotect","mq_getsetattr","mq_notify","mq_open","mq_timedreceive","mq_timedreceive_time64","mq_timedsend","mq_timedsend_time64","mq_unlink","mremap","msgctl","msgget","msgrcv","msgsnd","msync","munlock","munlockall","munmap","name_to_handle_at","nanosleep","newfstatat","_newselect","open","openat","openat2","pause","pidfd_open","pidfd_send_signal","pipe","pipe2","pkey_alloc","pkey_free","pkey_mprotect","poll","ppoll","ppoll_time64","prctl","pread64","preadv","preadv2","prlimit64","process_mrelease","pselect6","pselect6_time64","pwrite64","pwritev","pwritev2","read","readahead","readlink","readlinkat","readv","recv","recvfrom","recvmmsg","recvmmsg_time64","recvmsg","remap_file_pages","removexattr","rename","renameat","renameat2","restart_syscall","rmdir","rseq","rt_sigaction","rt_sigpending","rt_sigprocmask","rt_sigqueueinfo","rt_sigreturn","rt_sigsuspend","rt_sigtimedwait","rt_sigtimedwait_time64","rt_tgsigqueueinfo","sched_getaffinity","sched_getattr","sched_getparam","sched_get_priority_max","sched_get_priority_min","sched_getscheduler","sched_rr_get_interval","sched_rr_get_interval_time64","sched_setaffinity","sched_setattr","sched_setparam","sched_setscheduler","sched_yield","seccomp","select","semctl","semget","semop","semtimedop","semtimedop_time64","send","sendfile","sendfile64","sendmmsg","sendmsg","sendto","setfsgid","setfsgid32","setfsuid","setfsuid32","setgid","setgid32","setgroups","setgroups32","setitimer","setpgid","setpriority","setregid","setregid32","setresgid","setresgid32","setresuid","setresuid32","setreuid","setreuid32","setrlimit","set_robust_list","setsid","setsockopt","set_thread_area","set_tid_address","setuid","setuid32","setxattr","shmat","shmctl","shmdt","shmget","shutdown","sigaltstack","signalfd","signalfd4","sigprocmask","sigreturn","socketcall","socketpair","splice","stat","stat64","statfs","statfs64","statx","symlink","symlinkat","sync","sync_file_range","syncfs","sysinfo","tee","tgkill","time","timer_create","timer_delete","timer_getoverrun","timer_gettime","timer_gettime64","timer_settime","timer_settime64","timerfd_create","timerfd_gettime","timerfd_gettime64","timerfd_settime","timerfd_settime64","times","tkill","truncate","truncate64","ugetrlimit","umask","uname","unlink","unlinkat","utime","utimensat","utimensat_time64","utimes","vfork","vmsplice","wait4","waitid","waitpid","write","writev"],"action":"SCMP_ACT_ALLOW"},{"names":["socket"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":40,"op":"SCMP_CMP_NE"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":0,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":8,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":131072,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":131080,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":4294967295,"op":"SCMP_CMP_EQ"}]},{"names":["process_vm_readv","process_vm_writev","ptrace"],"action":"SCMP_ACT_ALLOW"},{"names":["arch_prctl","modify_ldt"],"action":"SCMP_ACT_ALLOW"},{"names":["clone"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":2114060288,"op":"SCMP_CMP_MASKED_EQ"}]},{"names":["clone3"],"action":"SCMP_ACT_ERRNO","errnoRet":38}]}
+default return_error:0001
+rule allow 43,288,21,159,37,49,12,451,125,126,80,90,92,305,229,228,230,3,436,42,326,85,32,33,292,213,291,233,214,281,441,232,215,284,290,59,322,60,231,269,439,221,285,301,81,91,268,452,93,260,72,75,193,196,73,57,199,190,5,138,74,77,202,456,455,449,454,261,309,79,78,217,108,107,104,115,36,52,121,111,39,110,140,318,120,118,97,274,98,124,51,55,211,186,96,102,191,254,253,294,255,210,16,207,208,333,252,251,206,209,62,445,444,446,94,192,86,265,50,194,195,198,8,189,6,28,324,319,447,27,83,258,133,259,149,325,151,453,9,10,245,244,240,243,242,241,25,71,68,70,69,26,150,152,11,303,35,262,2,257,437,34,434,424,22,293,330,331,329,7,271,157,17,295,327,302,448,270,18,296,328,0,187,89,267,19,45,299,47,216,197,82,264,316,219,84,334,13,127,14,129,15,130,128,297,204,315,143,146,147,145,148,203,314,142,144,24,317,23,66,64,65,220,40,307,46,44,123,122,106,116,38,109,141,114,119,117,113,160,273,112,54,205,218,105,188,30,31,67,29,48,131,282,289,53,275,4,137,332,88,266,162,277,306,99,276,234,201,222,226,225,224,223,283,287,286,100,200,76,95,63,87,263,132,280,235,58,278,61,247,1,20 A
+rule allow 41 P(ne28,_,_,_,_,_,_)
+rule allow 135 P(eq0,_,_,_,_,_,_)
+rule allow 135 P(eq8,_,_,_,_,_,_)
+rule allow 135 P(eq20000,_,_,_,_,_,_)
+rule allow 135 P(eq20008,_,_,_,_,_,_)
+rule allow 135 P(eqffffffff,_,_,_,_,_,_)
+rule allow 310,311,101 A
+rule allow 158,154 A
+rule allow 56 P(me7e020000/0,_,_,_,_,_,_)
+rule return_error:0026 435 A
+actions 0:7fff0000:true:true 1:7fff0000:true:true 2:7fff0000:true:true 3:7fff0000:true:true 4:7fff0000:true:true 5:7fff0000:true:true 6:7fff0000:true:true 7:7fff0000:true:true 8:7fff0000:true:true 9:7fff0000:true:true 10:7fff0000:true:true 11:7fff0000:true:true 12:7fff0000:true:true 13:7fff0000:true:true 14:7fff0000:true:true 15:7fff0000:true:true 16:7fff0000:true:true 17:7fff0000:true:true 18:7fff0000:true:true 19:7fff0000:true:true 20:7fff0000:true:true 21:7fff0000:true:true 22:7fff0000:true:true 23:7fff0000:true:true 24:7fff0000:true:true 25:7fff0000:true:true 26:7fff0000:true:true 27:7fff0000:true:true 28:7fff0000:true:true 29:7fff0000:true:true 30:7fff0000:true:true 31:7fff0000:true:true 32:7fff0000:true:true 33:7fff0000:true:true 34:7fff0000:true:true 35:7fff0000:true:true 36:7fff0000:true:true 37:7fff0000:true:true 38:7fff0000:true:true 39:7fff0000:true:true 40:7fff0000:true:true 41:7fff0000:false:false 42:7fff0000:true:true 43:7fff0000:true:true 44:7fff0000:true:true 45:7fff0000:true:true 46:7fff0000:true:true 47:7fff0000:true:true 48:7fff0000:true:true 49:7fff0000:true:true 50:7fff0000:true:true 51:7fff0000:true:true 52:7fff0000:true:true 53:7fff0000:true:true 54:7fff0000:true:true 55:7fff0000:true:true 56:7fff0000:false:false 57:7fff0000:true:true 58:7fff0000:true:true 59:7fff0000:true:true 60:7fff0000:true:true 61:7fff0000:true:true 62:7fff0000:true:true 63:7fff0000:true:true 64:7fff0000:true:true 65:7fff0000:true:true 66:7fff0000:true:true 67:7fff0000:true:true 68:7fff0000:true:true 69:7fff0000:true:true 70:7fff0000:true:true 71:7fff0000:true:true 72:7fff0000:true:true 73:7fff0000:true:true 74:7fff0000:true:true 75:7fff0000:true:true 76:7fff0000:true:true 77:7fff0000:true:true 78:7fff0000:true:true 79:7fff0000:true:true 80:7fff0000:true:true 81:7fff0000:true:true 82:7fff0000:true:true 83:7fff0000:true:true 84:7fff0000:true:true 85:7fff0000:true:true 86:7fff0000:true:true 87:7fff0000:true:true 88:7fff0000:true:true 89:7fff0000:true:true 90:7fff0000:true:true 91:7fff0000:true:true 92:7fff0000:true:true 93:7fff0000:true:true 94:7fff0000:true:true 95:7fff0000:true:true 96:7fff0000:true:true 97:7fff0000:true:true 98:7fff0000:true:true 99:7fff0000:true:true 100:7fff0000:true:true 101:7fff0000:true:true 102:7fff0000:true:true 104:7fff0000:true:true 105:7fff0000:true:true 106:7fff0000:true:true 107:7fff0000:true:true 108:7fff0000:true:true 109:7fff0000:true:true 110:7fff0000:true:true 111:7fff0000:true:true 112:7fff0000:true:true 113:7fff0000:true:true 114:7fff0000:true:true 115:7fff0000:true:true 116:7fff0000:true:true 117:7fff0000:true:true 118:7fff0000:true:true 119:7fff0000:true:true 120:7fff0000:true:true 121:7fff0000:true:true 122:7fff0000:true:true 123:7fff0000:true:true 124:7fff0000:true:true 125:7fff0000:true:true 126:7fff0000:true:true 127:7fff0000:true:true 128:7fff0000:true:true 129:7fff0000:true:true 130:7fff0000:true:true 131:7fff0000:true:true 132:7fff0000:true:true 133:7fff0000:true:true 135:7fff0000:false:false 137:7fff0000:true:true 138:7fff0000:true:true 140:7fff0000:true:true 141:7fff0000:true:true 142:7fff0000:true:true 143:7fff0000:true:true 144:7fff0000:true:true 145:7fff0000:true:true 146:7fff0000:true:true 147:7fff0000:true:true 148:7fff0000:true:true 149:7fff0000:true:true 150:7fff0000:true:true 151:7fff0000:true:true 152:7fff0000:true:true 154:7fff0000:true:true 157:7fff0000:true:true 158:7fff0000:true:true 159:7fff0000:true:true 160:7fff0000:true:true 162:7fff0000:true:true 186:7fff0000:true:true 187:7fff0000:true:true 188:7fff0000:true:true 189:7fff0000:true:true 190:7fff0000:true:true 191:7fff0000:true:true 192:7fff0000:true:true 193:7fff0000:true:true 194:7fff0000:true:true 195:7fff0000:true:true 196:7fff0000:true:true 197:7fff0000:true:true 198:7fff0000:true:true 199:7fff0000:true:true 200:7fff0000:true:true 201:7fff0000:true:true 202:7fff0000:true:true 203:7fff0000:true:true 204:7fff0000:true:true 205:7fff0000:true:true 206:7fff0000:true:true 207:7fff0000:true:true 208:7fff0000:true:true 209:7fff0000:true:true 210:7fff0000:true:true 211:7fff0000:true:true 213:7fff0000:true:true 214:7fff0000:true:true 215:7fff0000:true:true 216:7fff0000:true:true 217:7fff0000:true:true 218:7fff0000:true:true 219:7fff0000:true:true 220:7fff0000:true:true 221:7fff0000:true:true 222:7fff0000:true:true 223:7fff0000:true:true 224:7fff0000:true:true 225:7fff0000:true:true 226:7fff0000:true:true 228:7fff0000:true:true 229:7fff0000:true:true 230:7fff0000:true:true 231:7fff0000:true:true 232:7fff0000:true:true 233:7fff0000:true:true 234:7fff0000:true:true 235:7fff0000:true:true 240:7fff0000:true:true 241:7fff0000:true:true 242:7fff0000:true:true 243:7fff0000:true:true 244:7fff0000:true:true 245:7fff0000:true:true 247:7fff0000:true:true 251:7fff0000:true:true 252:7fff0000:true:true 253:7fff0000:true:true 254:7fff0000:true:true 255:7fff0000:true:true 257:7fff0000:true:true 258:7fff0000:true:true 259:7fff0000:true:true 260:7fff0000:true:true 261:7fff0000:true:true 262:7fff0000:true:true 263:7fff0000:true:true 264:7fff0000:true:true 265:7fff0000:true:true 266:7fff0000:true:true 267:7fff0000:true:true 268:7fff0000:true:true 269:7fff0000:true:true 270:7fff0000:true:true 271:7fff0000:true:true 273:7fff0000:true:true 274:7fff0000:true:true 275:7fff0000:true:true 276:7fff0000:true:true 277:7fff0000:true:true 278:7fff0000:true:true 280:7fff0000:true:true 281:7fff0000:true:true 282:7fff0000:true:true 283:7fff0000:true:true 284:7fff0000:true:true 285:7fff0000:true:true 286:7fff0000:true:true 287:7fff0000:true:true 288:7fff0000:true:true 289:7fff0000:true:true 290:7fff0000:true:true 291:7fff0000:true:true 292:7fff0000:true:true 293:7fff0000:true:true 294:7fff0000:true:true 295:7fff0000:true:true 296:7fff0000:true:true 297:7fff0000:true:true 299:7fff0000:true:true 301:7fff0000:true:true 302:7fff0000:true:true 303:7fff0000:true:true 305:7fff0000:true:true 306:7fff0000:true:true 307:7fff0000:true:true 309:7fff0000:true:true 310:7fff0000:true:true 311:7fff0000:true:true 314:7fff0000:true:true 315:7fff0000:true:true 316:7fff0000:true:true 317:7fff0000:true:true 318:7fff0000:true:true 319:7fff0000:true:true 322:7fff0000:true:true 324:7fff0000:true:true 325:7fff0000:true:true 326:7fff0000:true:true 327:7fff0000:true:true 328:7fff0000:true:true 329:7fff0000:true:true 330:7fff0000:true:true 331:7fff0000:true:true 332:7fff0000:true:true 333:7fff0000:true:true 334:7fff0000:true:true 424:7fff0000:true:true 434:7fff0000:true:true 435:50026:true:true 436:7fff0000:true:true 437:7fff0000:true:true 439:7fff0000:true:true 441:7fff0000:true:true 444:7fff0000:true:true 445:7fff0000:true:true 446:7fff0000:true:true 447:7fff0000:true:true 448:7fff0000:true:true 449:7fff0000:true:true 451:7fff0000:true:true 452:7fff0000:true:true 453:7fff0000:true:true 454:7fff0000:true:true 455:7fff0000:true:true 456:7fff0000:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7fff0000 (allow): syscalls 0-40, 42-55, 57-102, 104-133, 137-138, 140-152, 154, 157-160, 162, 186-211, 213-226, 228-235, 240-245, 247, 251-255, 257-271, 273-278, 280-297, 299, 301-303, 305-307, 309-311, 314-319, 322, 324-334, 424, 434, 436-437, 439, 441, 444-449, 451-456
+  0x50001 (return errno=0x1): syscalls 103, 134, 136, 139, 153, 155-156, 161, 163-185, 212, 227, 236-239, 246, 248-250, 256, 272, 279, 298, 300, 304, 308, 312-313, 320-321, 323, 335-423, 425-433, 438, 440, 442-443, 450, 457-2000
+  0x50026 (return errno=0x26): syscalls 435
+No fixed action: syscalls 41, 56, 135
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 21 [23]
+2: A <- P[0:4]
+3: pc += (A >= 56) ? 0 [4] : 1 [5]
+4: pc += (A > 56) ? 1 [6] : 2 [7]
+5: pc += (A == 41) ? 3 [9] : 16 [22]
+6: pc += (A == 135) ? 6 [13] : 15 [22]
+7: A <- P[16:4]
+8: pc += (A & 2114060288) ? 13 [22] : 12 [21]
+9: A <- P[16:4]
+10: pc += (A == 40) ? 0 [11] : 10 [21]
+11: A <- P[20:4]
+12: pc += (A == 0) ? 9 [22] : 8 [21]
+13: A <- P[20:4]
+14: pc += (A == 0) ? 0 [15] : 7 [22]
+15: A <- P[16:4]
+16: pc += (A == 0) ? 4 [21] : 0 [17]
+17: pc += (A == 8) ? 3 [21] : 0 [18]
+18: pc += (A == 131072) ? 2 [21] : 0 [19]
+19: pc += (A == 131080) ? 1 [21] : 0 [20]
+20: pc += (A == 4294967295) ? 0 [21] : 1 [22]
+21: ret 2147418112
+22: ret 327681
+23: ret 0
+filter-end
+bpf 2000000004000000150000153e0000c020000000000000003500000138000000250001023800000015000310290000001500060f87000000200000001000000045000d0c0000027e20000000100000001500000a2800000020000000140000001500090800000000200000001400000015000007000000002000000010000000150004000000000015000300080000001500020000000200150001000800020015000001ffffffff060000000000ff7f06000000010005000600000000000000
+end
+case containerd-allcaps
+json {"defaultAction":"SCMP_ACT_ERRNO","architectures":["SCMP_ARCH_X86_64","SCMP_ARCH_X86","SCMP_ARCH_X32"],"syscalls":[{"names":["accept","accept4","access","adjtimex","alarm","bind","brk","cachestat","capget","capset","chdir","chmod","chown","chown32","clock_adjtime","clock_adjtime64","clock_getres","clock_getres_time64","clock_gettime","clock_gettime64","clock_nanosleep","clock_nanosleep_time64","close","close_range","connect","copy_file_range","creat","dup","dup2","dup3","epoll_create","epoll_create1","epoll_ctl","epoll_ctl_old","epoll_pwait","epoll_pwait2","epoll_wait","epoll_wait_old","eventfd","eventfd2","execve","execveat","exit","exit_group","faccessat","faccessat2","fadvise64","fadvise64_64","fallocate","fanotify_mark","fchdir","fchmod","fchmodat","fchmodat2","fchown","fchown32","fchownat","fcntl","fcntl64","fdatasync","fgetxattr","flistxattr","flock","fork","fremovexattr","fsetxattr","fstat","fstat64","fstatat64","fstatfs","fstatfs64","fsync","ftruncate","ftruncate64","futex","futex_requeue","futex_time64","futex_wait","futex_waitv","futex_wake","futimesat","getcpu","getcwd","getdents","getdents64","getegid","getegid32","geteuid","geteuid32","getgid","getgid32","getgroups","getgroups32","getitimer","getpeername","getpgid","getpgrp","getpid","getppid","getpriority","getrandom","getresgid","getresgid32","getresuid","getresuid32","getrlimit","get_robust_list","getrusage","getsid","getsockname","getsockopt","get_thread_area","gettid","gettimeofday","getuid","getuid32","getxattr","inotify_add_watch","inotify_init","inotify_init1","inotify_rm_watch","io_cancel","ioctl","io_destroy","io_getevents","io_pgetevents","io_pgetevents_time64","ioprio_get","ioprio_set","io_setup","io_submit","ipc","kill","landlock_add_rule","landlock_create_ruleset","landlock_restrict_self","lchown","lchown32","lgetxattr","link","linkat","listen","listxattr","llistxattr","_llseek","lremovexattr","lseek","lsetxattr","lstat","lstat64","madvise","membarrier","memfd_create","memfd_secret","mincore","mkdir","mkdirat","mknod","mknodat","mlock","mlock2","mlockall","map_shadow_stack","mmap","mmap2","mprotect","mq_getsetattr","mq_notify","mq_open","mq_timedreceive","mq_timedreceive_time64","mq_timedsend","mq_timedsend_time64","mq_unlink","mremap","msgctl","msgget","msgrcv","msgsnd","msync","munlock","munlockall","munmap","name_to_handle_at","nanosleep","newfstatat","_newselect","open","openat","openat2","pause","pidfd_open","pidfd_send_signal","pipe","pipe2","pkey_alloc","pkey_free","pkey_mprotect","poll","ppoll","ppoll_time64","prctl","pread64","preadv","preadv2","prlimit64","process_mrelease","pselect6","pselect6_time64","pwrite64","pwritev","pwritev2","read","readahead","readlink","readlinkat","readv","recv","recvfrom","recvmmsg","recvmmsg_time64","recvmsg","remap_file_pages","removexattr","rename","renameat","renameat2","restart_syscall","rmdir","rseq","rt_sigaction","rt_sigpending","rt_sigprocmask","rt_sigqueueinfo","rt_sigreturn","rt_sigsuspend","rt_sigtimedwait","rt_sigtimedwait_time64","rt_tgsigqueueinfo","sched_getaffinity","sched_getattr","sched_getparam","sched_get_priority_max","sched_get_priority_min","sched_getscheduler","sched_rr_get_interval","sched_rr_get_interval_time64","sched_setaffinity","sched_setattr","sched_setparam","sched_setscheduler","sched_yield","seccomp","select","semctl","semget","semop","semtimedop","semtimedop_time64","send","sendfile","sendfile64","sendmmsg","sendmsg","sendto","setfsgid","setfsgid32","setfsuid","setfsuid32","setgid","setgid32","setgroups","setgroups32","setitimer","setpgid","setpriority","setregid","setregid32","setresgid","setresgid32","setresuid","setresuid32","setreuid","setreuid32","setrlimit","set_robust_list","setsid","setsockopt","set_thread_area","set_tid_address","setuid","setuid32","setxattr","shmat","shmctl","shmdt","shmget","shutdown","sigaltstack","signalfd","signalfd4","sigprocmask","sigreturn","socketcall","socketpair","splice","stat","stat64","statfs","statfs64","statx","symlink","symlinkat","sync","sync_file_range","syncfs","sysinfo","tee","tgkill","time","timer_create","timer_delete","timer_getoverrun","timer_gettime","timer_gettime64","timer_settime","timer_settime64","timerfd_create","timerfd_gettime","timerfd_gettime64","timerfd_settime","timerfd_settime64","times","tkill","truncate","truncate64","ugetrlimit","umask","uname","unlink","unlinkat","utime","utimensat","utimensat_time64","utimes","vfork","vmsplice","wait4","waitid","waitpid","write","writev"],"action":"SCMP_ACT_ALLOW"},{"names":["socket"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":40,"op":"SCMP_CMP_NE"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":0,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":8,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":131072,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":131080,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":4294967295,"op":"SCMP_CMP_EQ"}]},{"names":["process_vm_readv","process_vm_writev","ptrace"],"action":"SCMP_ACT_ALLOW"},{"names":["arch_prctl","modify_ldt"],"action":"SCMP_ACT_ALLOW"},{"names":["open_by_handle_at"],"action":"SCMP_ACT_ALLOW"},{"names":["bpf","clone","clone3","fanotify_init","fsconfig","fsmount","fsopen","fspick","lookup_dcookie","mount","mount_setattr","move_mount","open_tree","perf_event_open","quotactl","quotactl_fd","setdomainname","sethostname","setns","syslog","umount","umount2","unshare"],"action":"SCMP_ACT_ALLOW"},{"names":["reboot"],"action":"SCMP_ACT_ALLOW"},{"names":["chroot"],"action":"SCMP_ACT_ALLOW"},{"names":["delete_module","init_module","finit_module"],"action":"SCMP_ACT_ALLOW"},{"names":["acct"],"action":"SCMP_ACT_ALLOW"},{"names":["kcmp","pidfd_getfd","process_madvise","process_vm_readv","process_vm_writev","ptrace"],"action":"SCMP_ACT_ALLOW"},{"names":["iopl","ioperm"],"action":"SCMP_ACT_ALLOW"},{"names":["settimeofday","stime","clock_settime","clock_settime64"],"action":"SCMP_ACT_ALLOW"},{"names":["vhangup"],"action":"SCMP_ACT_ALLOW"},{"names":["get_mempolicy","mbind","set_mempolicy","set_mempolicy_home_node"],"action":"SCMP_ACT_ALLOW"},{"names":["syslog"],"action":"SCMP_ACT_ALLOW"},{"names":["bpf"],"action":"SCMP_ACT_ALLOW"},{"names":["perf_event_open"],"action":"SCMP_ACT_ALLOW"}]}
+default return_error:0001
+rule allow 43,288,21,159,37,49,12,451,125,126,80,90,92,305,229,228,230,3,436,42,326,85,32,33,292,213,291,233,214,281,441,232,215,284,290,59,322,60,231,269,439,221,285,301,81,91,268,452,93,260,72,75,193,196,73,57,199,190,5,138,74,77,202,456,455,449,454,261,309,79,78,217,108,107,104,115,36,52,121,111,39,110,140,318,120,118,97,274,98,124,51,55,211,186,96,102,191,254,253,294,255,210,16,207,208,333,252,251,206,209,62,445,444,446,94,192,86,265,50,194,195,198,8,189,6,28,324,319,447,27,83,258,133,259,149,325,151,453,9,10,245,244,240,243,242,241,25,71,68,70,69,26,150,152,11,303,35,262,2,257,437,34,434,424,22,293,330,331,329,7,271,157,17,295,327,302,448,270,18,296,328,0,187,89,267,19,45,299,47,216,197,82,264,316,219,84,334,13,127,14,129,15,130,128,297,204,315,143,146,147,145,148,203,314,142,144,24,317,23,66,64,65,220,40,307,46,44,123,122,106,116,38,109,141,114,119,117,113,160,273,112,54,205,218,105,188,30,31,67,29,48,131,282,289,53,275,4,137,332,88,266,162,277,306,99,276,234,201,222,226,225,224,223,283,287,286,100,200,76,95,63,87,263,132,280,235,58,278,61,247,1,20 A
+rule allow 41 P(ne28,_,_,_,_,_,_)
+rule allow 135 P(eq0,_,_,_,_,_,_)
+rule allow 135 P(eq8,_,_,_,_,_,_)
+rule allow 135 P(eq20000,_,_,_,_,_,_)
+rule allow 135 P(eq20008,_,_,_,_,_,_)
+rule allow 135 P(eqffffffff,_,_,_,_,_,_)
+rule allow 310,311,101 A
+rule allow 158,154 A
+rule allow 304 A
+rule allow 321,56,435,300,431,432,430,433,212,165,442,429,428,298,179,443,171,170,308,103,166,272 A
+rule allow 169 A
+rule allow 161 A
+rule allow 176,175,313 A
+rule allow 163 A
+rule allow 312,438,440,310,311,101 A
+rule allow 172,173 A
+rule allow 164,227 A
+rule allow 153 A
+rule allow 239,237,238,450 A
+rule allow 103 A
+rule allow 321 A
+rule allow 298 A
+actions 0:7fff0000:true:true 1:7fff0000:true:true 2:7fff0000:true:true 3:7fff0000:true:true 4:7fff0000:true:true 5:7fff0000:true:true 6:7fff0000:true:true 7:7fff0000:true:true 8:7fff0000:true:true 9:7fff0000:true:true 10:7fff0000:true:true 11:7fff0000:true:true 12:7fff0000:true:true 13:7fff0000:true:true 14:7fff0000:true:true 15:7fff0000:true:true 16:7fff0000:true:true 17:7fff0000:true:true 18:7fff0000:true:true 19:7fff0000:true:true 20:7fff0000:true:true 21:7fff0000:true:true 22:7fff0000:true:true 23:7fff0000:true:true 24:7fff0000:true:true 25:7fff0000:true:true 26:7fff0000:true:true 27:7fff0000:true:true 28:7fff0000:true:true 29:7fff0000:true:true 30:7fff0000:true:true 31:7fff0000:true:true 32:7fff0000:true:true 33:7fff0000:true:true 34:7fff0000:true:true 35:7fff0000:true:true 36:7fff0000:true:true 37:7fff0000:true:true 38:7fff0000:true:true 39:7fff0000:true:true 40:7fff0000:true:true 41:7fff0000:false:false 42:7fff0000:true:true 43:7fff0000:true:true 44:7fff0000:true:true 45:7fff0000:true:true 46:7fff0000:true:true 47:7fff0000:true:true 48:7fff0000:true:true 49:7fff0000:true:true 50:7fff0000:true:true 51:7fff0000:true:true 52:7fff0000:true:true 53:7fff0000:true:true 54:7fff0000:true:true 55:7fff0000:true:true 56:7fff0000:true:true 57:7fff0000:true:true 58:7fff0000:true:true 59:7fff0000:true:true 60:7fff0000:true:true 61:7fff0000:true:true 62:7fff0000:true:true 63:7fff0000:true:true 64:7fff0000:true:true 65:7fff0000:true:true 66:7fff0000:true:true 67:7fff0000:true:true 68:7fff0000:true:true 69:7fff0000:true:true 70:7fff0000:true:true 71:7fff0000:true:true 72:7fff0000:true:true 73:7fff0000:true:true 74:7fff0000:true:true 75:7fff0000:true:true 76:7fff0000:true:true 77:7fff0000:true:true 78:7fff0000:true:true 79:7fff0000:true:true 80:7fff0000:true:true 81:7fff0000:true:true 82:7fff0000:true:true 83:7fff0000:true:true 84:7fff0000:true:true 85:7fff0000:true:true 86:7fff0000:true:true 87:7fff0000:true:true 88:7fff0000:true:true 89:7fff0000:true:true 90:7fff0000:true:true 91:7fff0000:true:true 92:7fff0000:true:true 93:7fff0000:true:true 94:7fff0000:true:true 95:7fff0000:true:true 96:7fff0000:true:true 97:7fff0000:true:true 98:7fff0000:true:true 99:7fff0000:true:true 100:7fff0000:true:true 101:7fff0000:true:true 102:7fff0000:true:true 103:7fff0000:true:true 104:7fff0000:true:true 105:7fff0000:true:true 106:7fff0000:true:true 107:7fff0000:true:true 108:7fff0000:true:true 109:7fff0000:true:true 110:7fff0000:true:true 111:7fff0000:true:true 112:7fff0000:true:true 113:7fff0000:true:true 114:7fff0000:true:true 115:7fff0000:true:true 116:7fff0000:true:true 117:7fff0000:true:true 118:7fff0000:true:true 119:7fff0000:true:true 120:7fff0000:true:true 121:7fff0000:true:true 122:7fff0000:true:true 123:7fff0000:true:true 124:7fff0000:true:true 125:7fff0000:true:true 126:7fff0000:true:true 127:7fff0000:true:true 128:7fff0000:true:true 129:7fff0000:true:true 130:7fff0000:true:true 131:7fff0000:true:true 132:7fff0000:true:true 133:7fff0000:true:true 135:7fff0000:false:false 137:7fff0000:true:true 138:7fff0000:true:true 140:7fff0000:true:true 141:7fff0000:true:true 142:7fff0000:true:true 143:7fff0000:true:true 144:7fff0000:true:true 145:7fff0000:true:true 146:7fff0000:true:true 147:7fff0000:true:true 148:7fff0000:true:true 149:7fff0000:true:true 150:7fff0000:true:true 151:7fff0000:true:true 152:7fff0000:true:true 153:7fff0000:true:true 154:7fff0000:true:true 157:7fff0000:true:true 158:7fff0000:true:true 159:7fff0000:true:true 160:7fff0000:true:true 161:7fff0000:true:true 162:7fff0000:true:true 163:7fff0000:true:true 164:7fff0000:true:true 165:7fff0000:true:true 166:7fff0000:true:true 169:7fff0000:true:true 170:7fff0000:true:true 171:7fff0000:true:true 172:7fff0000:true:true 173:7fff0000:true:true 175:7fff0000:true:true 176:7fff0000:true:true 179:7fff0000:true:true 186:7fff0000:true:true 187:7fff0000:true:true 188:7fff0000:true:true 189:7fff0000:true:true 190:7fff0000:true:true 191:7fff0000:true:true 192:7fff0000:true:true 193:7fff0000:true:true 194:7fff0000:true:true 195:7fff0000:true:true 196:7fff0000:true:true 197:7fff0000:true:true 198:7fff0000:true:true 199:7fff0000:true:true 200:7fff0000:true:true 201:7fff0000:true:true 202:7fff0000:true:true 203:7fff0000:true:true 204:7fff0000:true:true 205:7fff0000:true:true 206:7fff0000:true:true 207:7fff0000:true:true 208:7fff0000:true:true 209:7fff0000:true:true 210:7fff0000:true:true 211:7fff0000:true:true 212:7fff0000:true:true 213:7fff0000:true:true 214:7fff0000:true:true 215:7fff0000:true:true 216:7fff0000:true:true 217:7fff0000:true:true 218:7fff0000:true:true 219:7fff0000:true:true 220:7fff0000:true:true 221:7fff0000:true:true 222:7fff0000:true:true 223:7fff0000:true:true 224:7fff0000:true:true 225:7fff0000:true:true 226:7fff0000:true:true 227:7fff0000:true:true 228:7fff0000:true:true 229:7fff0000:true:true 230:7fff0000:true:true 231:7fff0000:true:true 232:7fff0000:true:true 233:7fff0000:true:true 234:7fff0000:true:true 235:7fff0000:true:true 237:7fff0000:true:true 238:7fff0000:true:true 239:7fff0000:true:true 240:7fff0000:true:true 241:7fff0000:true:true 242:7fff0000:true:true 243:7fff0000:true:true 244:7fff0000:true:true 245:7fff0000:true:true 247:7fff0000:true:true 251:7fff0000:true:true 252:7fff0000:true:true 253:7fff0000:true:true 254:7fff0000:true:true 255:7fff0000:true:true 257:7fff0000:true:true 258:7fff0000:true:true 259:7fff0000:true:true 260:7fff0000:true:true 261:7fff0000:true:true 262:7fff0000:true:true 263:7fff0000:true:true 264:7fff0000:true:true 265:7fff0000:true:true 266:7fff0000:true:true 267:7fff0000:true:true 268:7fff0000:true:true 269:7fff0000:true:true 270:7fff0000:true:true 271:7fff0000:true:true 272:7fff0000:true:true 273:7fff0000:true:true 274:7fff0000:true:true 275:7fff0000:true:true 276:7fff0000:true:true 277:7fff0000:true:true 278:7fff0000:true:true 280:7fff0000:true:true 281:7fff0000:true:true 282:7fff0000:true:true 283:7fff0000:true:true 284:7fff0000:true:true 285:7fff0000:true:true 286:7fff0000:true:true 287:7fff0000:true:true 288:7fff0000:true:true 289:7fff0000:true:true 290:7fff0000:true:true 291:7fff0000:true:true 292:7fff0000:true:true 293:7fff0000:true:true 294:7fff0000:true:true 295:7fff0000:true:true 296:7fff0000:true:true 297:7fff0000:true:true 298:7fff0000:true:true 299:7fff0000:true:true 300:7fff0000:true:true 301:7fff0000:true:true 302:7fff0000:true:true 303:7fff0000:true:true 304:7fff0000:true:true 305:7fff0000:true:true 306:7fff0000:true:true 307:7fff0000:true:true 308:7fff0000:true:true 309:7fff0000:true:true 310:7fff0000:true:true 311:7fff0000:true:true 312:7fff0000:true:true 313:7fff0000:true:true 314:7fff0000:true:true 315:7fff0000:true:true 316:7fff0000:true:true 317:7fff0000:true:true 318:7fff0000:true:true 319:7fff0000:true:true 321:7fff0000:true:true 322:7fff0000:true:true 324:7fff0000:true:true 325:7fff0000:true:true 326:7fff0000:true:true 327:7fff0000:true:true 328:7fff0000:true:true 329:7fff0000:true:true 330:7fff0000:true:true 331:7fff0000:true:true 332:7fff0000:true:true 333:7fff0000:true:true 334:7fff0000:true:true 424:7fff0000:true:true 428:7fff0000:true:true 429:7fff0000:true:true 430:7fff0000:true:true 431:7fff0000:true:true 432:7fff0000:true:true 433:7fff0000:true:true 434:7fff0000:true:true 435:7fff0000:true:true 436:7fff0000:true:true 437:7fff0000:true:true 438:7fff0000:true:true 439:7fff0000:true:true 440:7fff0000:true:true 441:7fff0000:true:true 442:7fff0000:true:true 443:7fff0000:true:true 444:7fff0000:true:true 445:7fff0000:true:true 446:7fff0000:true:true 447:7fff0000:true:true 448:7fff0000:true:true 449:7fff0000:true:true 450:7fff0000:true:true 451:7fff0000:true:true 452:7fff0000:true:true 453:7fff0000:true:true 454:7fff0000:true:true 455:7fff0000:true:true 456:7fff0000:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7fff0000 (allow): syscalls 0-40, 42-133, 137-138, 140-154, 157-166, 169-173, 175-176, 179, 186-235, 237-245, 247, 251-255, 257-278, 280-319, 321-322, 324-334, 424, 428-456
+  0x50001 (return errno=0x1): syscalls 134, 136, 139, 155-156, 167-168, 174, 177-178, 180-185, 236, 246, 248-250, 256, 279, 320, 323, 335-423, 425-427, 457-2000
+No fixed action: syscalls 41, 135
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 19 [21]
+2: A <- P[0:4]
+3: pc += (A >= 135) ? 0 [4] : 1 [5]
+4: pc += (A == 135) ? 1 [6] : 15 [20]
+5: pc += (A == 41) ? 9 [15] : 14 [20]
+6: A <- P[20:4]
+7: pc += (A == 0) ? 0 [8] : 12 [20]
+8: A <- P[16:4]
+9: pc += (A == 0) ? 4 [14] : 0 [10]
+10: pc += (A == 8) ? 3 [14] : 0 [11]
+11: pc += (A == 131072) ? 2 [14] : 0 [12]
+12: pc += (A == 131080) ? 1 [14] : 0 [13]
+13: pc += (A == 4294967295) ? 0 [14] : 6 [20]
+14: ret 2147418112
+15: A <- P[16:4]
+16: pc += (A == 40) ? 0 [17] : 2 [19]
+17: A <- P[20:4]
+18: pc += (A == 0) ? 1 [20] : 0 [19]
+19: ret 2147418112
+20: ret 327681
+21: ret 0
+filter-end
+bpf 2000000004000000150000133e0000c0200000000000000035000001870000001500010f870000001500090e2900000020000000140000001500000c000000002000000010000000150004000000000015000300080000001500020000000200150001000800020015000006ffffffff060000000000ff7f2000000010000000150000022800000020000000140000001500010000000000060000000000ff7f06000000010005000600000000000000
+end
+case containerd-sysadmin
+json {"defaultAction":"SCMP_ACT_ERRNO","architectures":["SCMP_ARCH_X86_64","SCMP_ARCH_X86","SCMP_ARCH_X32"],"syscalls":[{"names":["accept","accept4","access","adjtimex","alarm","bind","brk","cachestat","capget","capset","chdir","chmod","chown","chown32","clock_adjtime","clock_adjtime64","clock_getres","clock_getres_time64","clock_gettime","clock_gettime64","clock_nanosleep","clock_nanosleep_time64","close","close_range","connect","copy_file_range","creat","dup","dup2","dup3","epoll_create","epoll_create1","epoll_ctl","epoll_ctl_old","epoll_pwait","epoll_pwait2","epoll_wait","epoll_wait_old","eventfd","eventfd2","execve","execveat","exit","exit_group","faccessat","faccessat2","fadvise64","fadvise64_64","fallocate","fanotify_mark","fchdir","fchmod","fchmodat","fchmodat2","fchown","fchown32","fchownat","fcntl","fcntl64","fdatasync","fgetxattr","flistxattr","flock","fork","fremovexattr","fsetxattr","fstat","fstat64","fstatat64","fstatfs","fstatfs64","fsync","ftruncate","ftruncate64","futex","futex_requeue","futex_time64","futex_wait","futex_waitv","futex_wake","futimesat","getcpu","getcwd","getdents","getdents64","getegid","getegid32","geteuid","geteuid32","getgid","getgid32","getgroups","getgroups32","getitimer","getpeername","getpgid","getpgrp","getpid","getppid","getpriority","getrandom","getresgid","getresgid32","getresuid","getresuid32","getrlimit","get_robust_list","getrusage","getsid","getsockname","getsockopt","get_thread_area","gettid","gettimeofday","getuid","getuid32","getxattr","inotify_add_watch","inotify_init","inotify_init1","inotify_rm_watch","io_cancel","ioctl","io_destroy","io_getevents","io_pgetevents","io_pgetevents_time64","ioprio_get","ioprio_set","io_setup","io_submit","ipc","kill","landlock_add_rule","landlock_create_ruleset","landlock_restrict_self","lchown","lchown32","lgetxattr","link","linkat","listen","listxattr","llistxattr","_llseek","lremovexattr","lseek","lsetxattr","lstat","lstat64","madvise","membarrier","memfd_create","memfd_secret","mincore","mkdir","mkdirat","mknod","mknodat","mlock","mlock2","mlockall","map_shadow_stack","mmap","mmap2","mprotect","mq_getsetattr","mq_notify","mq_open","mq_timedreceive","mq_timedreceive_time64","mq_timedsend","mq_timedsend_time64","mq_unlink","mremap","msgctl","msgget","msgrcv","msgsnd","msync","munlock","munlockall","munmap","name_to_handle_at","nanosleep","newfstatat","_newselect","open","openat","openat2","pause","pidfd_open","pidfd_send_signal","pipe","pipe2","pkey_alloc","pkey_free","pkey_mprotect","poll","ppoll","ppoll_time64","prctl","pread64","preadv","preadv2","prlimit64","process_mrelease","pselect6","pselect6_time64","pwrite64","pwritev","pwritev2","read","readahead","readlink","readlinkat","readv","recv","recvfrom","recvmmsg","recvmmsg_time64","recvmsg","remap_file_pages","removexattr","rename","renameat","renameat2","restart_syscall","rmdir","rseq","rt_sigaction","rt_sigpending","rt_sigprocmask","rt_sigqueueinfo","rt_sigreturn","rt_sigsuspend","rt_sigtimedwait","rt_sigtimedwait_time64","rt_tgsigqueueinfo","sched_getaffinity","sched_getattr","sched_getparam","sched_get_priority_max","sched_get_priority_min","sched_getscheduler","sched_rr_get_interval","sched_rr_get_interval_time64","sched_setaffinity","sched_setattr","sched_setparam","sched_setscheduler","sched_yield","seccomp","select","semctl","semget","semop","semtimedop","semtimedop_time64","send","sendfile","sendfile64","sendmmsg","sendmsg","sendto","setfsgid","setfsgid32","setfsuid","setfsuid32","setgid","setgid32","setgroups","setgroups32","setitimer","setpgid","setpriority","setregid","setregid32","setresgid","setresgid32","setresuid","setresuid32","setreuid","setreuid32","setrlimit","set_robust_list","setsid","setsockopt","set_thread_area","set_tid_address","setuid","setuid32","setxattr","shmat","shmctl","shmdt","shmget","shutdown","sigaltstack","signalfd","signalfd4","sigprocmask","sigreturn","socketcall","socketpair","splice","stat","stat64","statfs","statfs64","statx","symlink","symlinkat","sync","sync_file_range","syncfs","sysinfo","tee","tgkill","time","timer_create","timer_delete","timer_getoverrun","timer_gettime","timer_gettime64","timer_settime","timer_settime64","timerfd_create","timerfd_gettime","timerfd_gettime64","timerfd_settime","timerfd_settime64","times","tkill","truncate","truncate64","ugetrlimit","umask","uname","unlink","unlinkat","utime","utimensat","utimensat_time64","utimes","vfork","vmsplice","wait4","waitid","waitpid","write","writev"],"action":"SCMP_ACT_ALLOW"},{"names":["socket"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":40,"op":"SCMP_CMP_NE"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":0,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":8,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":131072,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":131080,"op":"SCMP_CMP_EQ"}]},{"names":["personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":4294967295,"op":"SCMP_CMP_EQ"}]},{"names":["process_vm_readv","process_vm_writev","ptrace"],"action":"SCMP_ACT_ALLOW"},{"names":["arch_prctl","modify_ldt"],"action":"SCMP_ACT_ALLOW"},{"names":["bpf","clone","clone3","fanotify_init","fsconfig","fsmount","fsopen","fspick","lookup_dcookie","mount","mount_setattr","move_mount","open_tree","perf_event_open","quotactl","quotactl_fd","setdomainname","sethostname","setns","syslog","umount","umount2","unshare"],"action":"SCMP_ACT_ALLOW"},{"names":["kcmp","pidfd_getfd","process_madvise","process_vm_readv","process_vm_writev","ptrace"],"action":"SCMP_ACT_ALLOW"}]}
+default return_error:0001
+rule allow 43,288,21,159,37,49,12,451,125,126,80,90,92,305,229,228,230,3,436,42,326,85,32,33,292,213,291,233,214,281,441,232,215,284,290,59,322,60,231,269,439,221,285,301,81,91,268,452,93,260,72,75,193,196,73,57,199,190,5,138,74,77,202,456,455,449,454,261,309,79,78,217,108,107,104,115,36,52,121,111,39,110,140,318,120,118,97,274,98,124,51,55,211,186,96,102,191,254,253,294,255,210,16,207,208,333,252,251,206,209,62,445,444,446,94,192,86,265,50,194,195,198,8,189,6,28,324,319,447,27,83,258,133,259,149,325,151,453,9,10,245,244,240,243,242,241,25,71,68,70,69,26,150,152,11,303,35,262,2,257,437,34,434,424,22,293,330,331,329,7,271,157,17,295,327,302,448,270,18,296,328,0,187,89,267,19,45,299,47,216,197,82,264,316,219,84,334,13,127,14,129,15,130,128,297,204,315,143,146,147,145,148,203,314,142,144,24,317,23,66,64,65,220,40,307,46,44,123,122,106,116,38,109,141,114,119,117,113,160,273,112,54,205,218,105,188,30,31,67,29,48,131,282,289,53,275,4,137,332,88,266,162,277,306,99,276,234,201,222,226,225,224,223,283,287,286,100,200,76,95,63,87,263,132,280,235,58,278,61,247,1,20 A
+rule allow 41 P(ne28,_,_,_,_,_,_)
+rule allow 135 P(eq0,_,_,_,_,_,_)
+rule allow 135 P(eq8,_,_,_,_,_,_)
+rule allow 135 P(eq20000,_,_,_,_,_,_)
+rule allow 135 P(eq20008,_,_,_,_,_,_)
+rule allow 135 P(eqffffffff,_,_,_,_,_,_)
+rule allow 310,311,101 A
+rule allow 158,154 A
+rule allow 321,56,435,300,431,432,430,433,212,165,442,429,428,298,179,443,171,170,308,103,166,272 A
+rule allow 312,438,440,310,311,101 A
+actions 0:7fff0000:true:true 1:7fff0000:true:true 2:7fff0000:true:true 3:7fff0000:true:true 4:7fff0000:true:true 5:7fff0000:true:true 6:7fff0000:true:true 7:7fff0000:true:true 8:7fff0000:true:true 9:7fff0000:true:true 10:7fff0000:true:true 11:7fff0000:true:true 12:7fff0000:true:true 13:7fff0000:true:true 14:7fff0000:true:true 15:7fff0000:true:true 16:7fff0000:true:true 17:7fff0000:true:true 18:7fff0000:true:true 19:7fff0000:true:true 20:7fff0000:true:true 21:7fff0000:true:true 22:7fff0000:true:true 23:7fff0000:true:true 24:7fff0000:true:true 25:7fff0000:true:true 26:7fff0000:true:true 27:7fff0000:true:true 28:7fff0000:true:true 29:7fff0000:true:true 30:7fff0000:true:true 31:7fff0000:true:true 32:7fff0000:true:true 33:7fff0000:true:true 34:7fff0000:true:true 35:7fff0000:true:true 36:7fff0000:true:true 37:7fff0000:true:true 38:7fff0000:true:true 39:7fff0000:true:true 40:7fff0000:true:true 41:7fff0000:false:false 42:7fff0000:true:true 43:7fff0000:true:true 44:7fff0000:true:true 45:7fff0000:true:true 46:7fff0000:true:true 47:7fff0000:true:true 48:7fff0000:true:true 49:7fff0000:true:true 50:7fff0000:true:true 51:7fff0000:true:true 52:7fff0000:true:true 53:7fff0000:true:true 54:7fff0000:true:true 55:7fff0000:true:true 56:7fff0000:true:true 57:7fff0000:true:true 58:7fff0000:true:true 59:7fff0000:true:true 60:7fff0000:true:true 61:7fff0000:true:true 62:7fff0000:true:true 63:7fff0000:true:true 64:7fff0000:true:true 65:7fff0000:true:true 66:7fff0000:true:true 67:7fff0000:true:true 68:7fff0000:true:true 69:7fff0000:true:true 70:7fff0000:true:true 71:7fff0000:true:true 72:7fff0000:true:true 73:7fff0000:true:true 74:7fff0000:true:true 75:7fff0000:true:true 76:7fff0000:true:true 77:7fff0000:true:true 78:7fff0000:true:true 79:7fff0000:true:true 80:7fff0000:true:true 81:7fff0000:true:true 82:7fff0000:true:true 83:7fff0000:true:true 84:7fff0000:true:true 85:7fff0000:true:true 86:7fff0000:true:true 87:7fff0000:true:true 88:7fff0000:true:true 89:7fff0000:true:true 90:7fff0000:true:true 91:7fff0000:true:true 92:7fff0000:true:true 93:7fff0000:true:true 94:7fff0000:true:true 95:7fff0000:true:true 96:7fff0000:true:true 97:7fff0000:true:true 98:7fff0000:true:true 99:7fff0000:true:true 100:7fff0000:true:true 101:7fff0000:true:true 102:7fff0000:true:true 103:7fff0000:true:true 104:7fff0000:true:true 105:7fff0000:true:true 106:7fff0000:true:true 107:7fff0000:true:true 108:7fff0000:true:true 109:7fff0000:true:true 110:7fff0000:true:true 111:7fff0000:true:true 112:7fff0000:true:true 113:7fff0000:true:true 114:7fff0000:true:true 115:7fff0000:true:true 116:7fff0000:true:true 117:7fff0000:true:true 118:7fff0000:true:true 119:7fff0000:true:true 120:7fff0000:true:true 121:7fff0000:true:true 122:7fff0000:true:true 123:7fff0000:true:true 124:7fff0000:true:true 125:7fff0000:true:true 126:7fff0000:true:true 127:7fff0000:true:true 128:7fff0000:true:true 129:7fff0000:true:true 130:7fff0000:true:true 131:7fff0000:true:true 132:7fff0000:true:true 133:7fff0000:true:true 135:7fff0000:false:false 137:7fff0000:true:true 138:7fff0000:true:true 140:7fff0000:true:true 141:7fff0000:true:true 142:7fff0000:true:true 143:7fff0000:true:true 144:7fff0000:true:true 145:7fff0000:true:true 146:7fff0000:true:true 147:7fff0000:true:true 148:7fff0000:true:true 149:7fff0000:true:true 150:7fff0000:true:true 151:7fff0000:true:true 152:7fff0000:true:true 154:7fff0000:true:true 157:7fff0000:true:true 158:7fff0000:true:true 159:7fff0000:true:true 160:7fff0000:true:true 162:7fff0000:true:true 165:7fff0000:true:true 166:7fff0000:true:true 170:7fff0000:true:true 171:7fff0000:true:true 179:7fff0000:true:true 186:7fff0000:true:true 187:7fff0000:true:true 188:7fff0000:true:true 189:7fff0000:true:true 190:7fff0000:true:true 191:7fff0000:true:true 192:7fff0000:true:true 193:7fff0000:true:true 194:7fff0000:true:true 195:7fff0000:true:true 196:7fff0000:true:true 197:7fff0000:true:true 198:7fff0000:true:true 199:7fff0000:true:true 200:7fff0000:true:true 201:7fff0000:true:true 202:7fff0000:true:true 203:7fff0000:true:true 204:7fff0000:true:true 205:7fff0000:true:true 206:7fff0000:true:true 207:7fff0000:true:true 208:7fff0000:true:true 209:7fff0000:true:true 210:7fff0000:true:true 211:7fff0000:true:true 212:7fff0000:true:true 213:7fff0000:true:true 214:7fff0000:true:true 215:7fff0000:true:true 216:7fff0000:true:true 217:7fff0000:true:true 218:7fff0000:true:true 219:7fff0000:true:true 220:7fff0000:true:true 221:7fff0000:true:true 222:7fff0000:true:true 223:7fff0000:true:true 224:7fff0000:true:true 225:7fff0000:true:true 226:7fff0000:true:true 228:7fff0000:true:true 229:7fff0000:true:true 230:7fff0000:true:true 231:7fff0000:true:true 232:7fff0000:true:true 233:7fff0000:true:true 234:7fff0000:true:true 235:7fff0000:true:true 240:7fff0000:true:true 241:7fff0000:true:true 242:7fff0000:true:true 243:7fff0000:true:true 244:7fff0000:true:true 245:7fff0000:true:true 247:7fff0000:true:true 251:7fff0000:true:true 252:7fff0000:true:true 253:7fff0000:true:true 254:7fff0000:true:true 255:7fff0000:true:true 257:7fff0000:true:true 258:7fff0000:true:true 259:7fff0000:true:true 260:7fff0000:true:true 261:7fff0000:true:true 262:7fff0000:true:true 263:7fff0000:true:true 264:7fff0000:true:true 265:7fff0000:true:true 266:7fff0000:true:true 267:7fff0000:true:true 268:7fff0000:true:true 269:7fff0000:true:true 270:7fff0000:true:true 271:7fff0000:true:true 272:7fff0000:true:true 273:7fff0000:true:true 274:7fff0000:true:true 275:7fff0000:true:true 276:7fff0000:true:true 277:7fff0000:true:true 278:7fff0000:true:true 280:7fff0000:true:true 281:7fff0000:true:true 282:7fff0000:true:true 283:7fff0000:true:true 284:7fff0000:true:true 285:7fff0000:true:true 286:7fff0000:true:true 287:7fff0000:true:true 288:7fff0000:true:true 289:7fff0000:true:true 290:7fff0000:true:true 291:7fff0000:true:true 292:7fff0000:true:true 293:7fff0000:true:true 294:7fff0000:true:true 295:7fff0000:true:true 296:7fff0000:true:true 297:7fff0000:true:true 298:7fff0000:true:true 299:7fff0000:true:true 300:7fff0000:true:true 301:7fff0000:true:true 302:7fff0000:true:true 303:7fff0000:true:true 305:7fff0000:true:true 306:7fff0000:true:true 307:7fff0000:true:true 308:7fff0000:true:true 309:7fff0000:true:true 310:7fff0000:true:true 311:7fff0000:true:true 312:7fff0000:true:true 314:7fff0000:true:true 315:7fff0000:true:true 316:7fff0000:true:true 317:7fff0000:true:true 318:7fff0000:true:true 319:7fff0000:true:true 321:7fff0000:true:true 322:7fff0000:true:true 324:7fff0000:true:true 325:7fff0000:true:true 326:7fff0000:true:true 327:7fff0000:true:true 328:7fff0000:true:true 329:7fff0000:true:true 330:7fff0000:true:true 331:7fff0000:true:true 332:7fff0000:true:true 333:7fff0000:true:true 334:7fff0000:true:true 424:7fff0000:true:true 428:7fff0000:true:true 429:7fff0000:true:true 430:7fff0000:true:true 431:7fff0000:true:true 432:7fff0000:true:true 433:7fff0000:true:true 434:7fff0000:true:true 435:7fff0000:true:true 436:7fff0000:true:true 437:7fff0000:true:true 438:7fff0000:true:true 439:7fff0000:true:true 440:7fff0000:true:true 441:7fff0000:true:true 442:7fff0000:true:true 443:7fff0000:true:true 444:7fff0000:true:true 445:7fff0000:true:true 446:7fff0000:true:true 447:7fff0000:true:true 448:7fff0000:true:true 449:7fff0000:true:true 451:7fff0000:true:true 452:7fff0000:true:true 453:7fff0000:true:true 454:7fff0000:true:true 455:7fff0000:true:true 456:7fff0000:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7fff0000 (allow): syscalls 0-40, 42-133, 137-138, 140-152, 154, 157-160, 162, 165-166, 170-171, 179, 186-226, 228-235, 240-245, 247, 251-255, 257-278, 280-303, 305-312, 314-319, 321-322, 324-334, 424, 428-449, 451-456
+  0x50001 (return errno=0x1): syscalls 134, 136, 139, 153, 155-156, 161, 163-164, 167-169, 172-178, 180-185, 227, 236-239, 246, 248-250, 256, 279, 304, 313, 320, 323, 335-423, 425-427, 450, 457-2000
+No fixed action: syscalls 41, 135
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 19 [21]
+2: A <- P[0:4]
+3: pc += (A >= 135) ? 0 [4] : 1 [5]
+4: pc += (A == 135) ? 1 [6] : 15 [20]
+5: pc += (A == 41) ? 9 [15] : 14 [20]
+6: A <- P[20:4]
+7: pc += (A == 0) ? 0 [8] : 12 [20]
+8: A <- P[16:4]
+9: pc += (A == 0) ? 4 [14] : 0 [10]
+10: pc += (A == 8) ? 3 [14] : 0 [11]
+11: pc += (A == 131072) ? 2 [14] : 0 [12]
+12: pc += (A == 131080) ? 1 [14] : 0 [13]
+13: pc += (A == 4294967295) ? 0 [14] : 6 [20]
+14: ret 2147418112
+15: A <- P[16:4]
+16: pc += (A == 40) ? 0 [17] : 2 [19]
+17: A <- P[20:4]
+18: pc += (A == 0) ? 1 [20] : 0 [19]
+19: ret 2147418112
+20: ret 327681
+21: ret 0
+filter-end
+bpf 2000000004000000150000133e0000c0200000000000000035000001870000001500010f870000001500090e2900000020000000140000001500000c000000002000000010000000150004000000000015000300080000001500020000000200150001000800020015000006ffffffff060000000000ff7f2000000010000000150000022800000020000000140000001500010000000000060000000000ff7f06000000010005000600000000000000
+end
+case random-00
+json {"defaultAction":"SCMP_ACT_KILL_PROCESS","defaultErrnoRet":42,"syscalls":[{"names":["unshare"],"action":"SCMP_ACT_ALLOW"},{"names":["umount2","read","mount"],"action":"SCMP_ACT_TRAP"},{"names":["fstat"],"action":"SCMP_ACT_LOG","errnoRet":51},{"names":["kill"],"action":"SCMP_ACT_KILL_PROCESS"},{"names":["_llseek","openat"],"action":"SCMP_ACT_ALLOW"},{"names":["execve","mount","futex"],"action":"SCMP_ACT_KILL"},{"names":["nosuchcall","open","perf_event_open"],"action":"SCMP_ACT_KILL_THREAD","args":[{"index":1,"value":18446744069414584320,"valueTwo":4294967296,"op":"SCMP_CMP_MASKED_EQ"}]}]}
+default kill_process
+rule allow 272 A
+rule trap 166,0,165 A
+rule log 5 A
+rule kill_process 62 A
+rule allow 257 A
+rule kill_thread 59,165,202 A
+rule kill_thread 2,298 P(_,meffffffff00000000/100000000,_,_,_,_,_)
+actions 0:30000:true:true 2:0:false:false 5:7ffc0000:true:true 59:0:true:true 62:80000000:true:true 165:30000:true:true 166:30000:true:true 202:0:true:true 257:7fff0000:true:true 272:7fff0000:true:true 298:0:false:false
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x30000 (trap): syscalls 0, 165-166
+  0x80000000 (kill process): syscalls 1, 3-4, 6-58, 60-164, 167-201, 203-256, 258-271, 273-297, 299-2000
+  0x7ffc0000 (log): syscalls 5
+  0x0 (kill thread): syscalls 59, 202
+  0x7fff0000 (allow): syscalls 257, 272
+No fixed action: syscalls 2, 298
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 9 [11]
+2: A <- P[0:4]
+3: pc += (A >= 298) ? 0 [4] : 1 [5]
+4: pc += (A == 298) ? 1 [6] : 5 [10]
+5: pc += (A == 2) ? 2 [8] : 4 [10]
+6: A <- P[28:4]
+7: pc += (A == 1) ? 3 [11] : 2 [10]
+8: A <- P[28:4]
+9: pc += (A == 1) ? 1 [11] : 0 [10]
+10: ret 2147483648
+11: ret 0
+filter-end
+bpf 2000000004000000150000093e0000c02000000000000000350000012a010000150001052a0100001500020402000000200000001c0000001500030201000000200000001c000000150001000100000006000000000000800600000000000000
+end
+case random-01
+json {"defaultAction":"SCMP_ACT_ALLOW","defaultErrnoRet":94,"syscalls":[{"names":["write"],"action":"SCMP_ACT_KILL_THREAD"},{"names":["clone"],"action":"SCMP_ACT_KILL_THREAD"},{"names":["openat2"],"action":"SCMP_ACT_TRAP","errnoRet":95}]}
+default allow
+rule kill_thread 1 A
+rule kill_thread 56 A
+rule trap 437 A
+actions 1:0:true:true 56:0:true:true 437:30000:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7fff0000 (allow): syscalls 0, 2-55, 57-436, 438-2000
+  0x0 (kill thread): syscalls 1, 56
+  0x30000 (trap): syscalls 437
+No fixed action: syscalls none
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 2 [4]
+2: A <- P[0:4]
+3: ret 2147418112
+4: ret 0
+filter-end
+bpf 2000000004000000150000023e0000c02000000000000000060000000000ff7f0600000000000000
+end
+case random-02
+json {"defaultAction":"SCMP_ACT_TRACE","syscalls":[{"names":["clone3","openat"],"action":"SCMP_ACT_TRAP","args":[{"index":3,"value":1,"valueTwo":1,"op":"SCMP_CMP_MASKED_EQ"},{"index":3,"value":18446744073709551615,"valueTwo":65535,"op":"SCMP_CMP_GE"}]},{"names":["write"],"action":"SCMP_ACT_TRACE","args":[{"index":2,"value":1,"valueTwo":18446744069414584320,"op":"SCMP_CMP_GE"},{"index":2,"value":2147483647,"valueTwo":18446744073709551615,"op":"SCMP_CMP_NE"}]},{"names":["perf_event_open","unshare","_llseek","clone"],"action":"SCMP_ACT_KILL"}]}
+default trace:0001
+rule trap 435,257 O(P(_,_,_,me1/1,_,_,_),P(_,_,_,geffffffffffffffff,_,_,_))
+rule trace:0001 1 O(P(_,_,ge1,_,_,_,_),P(_,_,ne7fffffff,_,_,_,_))
+rule kill_thread 298,272,56 A
+actions 1:7ff00001:true:false 56:0:true:true 257:30000:false:false 272:0:true:true 298:0:true:true 435:30000:false:false
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7ff00001 (trace (data=0x1)): syscalls 0-55, 57-256, 258-271, 273-297, 299-434, 436-2000
+  0x0 (kill thread): syscalls 56, 272, 298
+No fixed action: syscalls 257, 435
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 22 [24]
+2: A <- P[0:4]
+3: pc += (A >= 435) ? 0 [4] : 1 [5]
+4: pc += (A == 435) ? 1 [6] : 18 [23]
+5: pc += (A == 257) ? 8 [14] : 17 [23]
+6: A <- P[40:4]
+7: A <- A & 1
+8: pc += (A == 1) ? 13 [22] : 0 [9]
+9: A <- P[44:4]
+10: pc += (A >= 4294967295) ? 0 [11] : 12 [23]
+11: pc += (A == 4294967295) ? 0 [12] : 10 [22]
+12: A <- P[40:4]
+13: pc += (A >= 4294967295) ? 8 [22] : 9 [23]
+14: A <- P[40:4]
+15: A <- A & 1
+16: pc += (A == 1) ? 5 [22] : 0 [17]
+17: A <- P[44:4]
+18: pc += (A >= 4294967295) ? 0 [19] : 4 [23]
+19: pc += (A == 4294967295) ? 0 [20] : 2 [22]
+20: A <- P[40:4]
+21: pc += (A >= 4294967295) ? 0 [22] : 1 [23]
+22: ret 196608
+23: ret 2146435073
+24: ret 0
+filter-end
+bpf 2000000004000000150000163e0000c0200000000000000035000001b301000015000112b301000015000811010100002000000028000000540000000100000015000d0001000000200000002c0000003500000cffffffff1500000affffffff200000002800000035000809ffffffff200000002800000054000000010000001500050001000000200000002c00000035000004ffffffff15000002ffffffff200000002800000035000001ffffffff0600000000000300060000000100f07f0600000000000000
+end
+case random-03
+json {"defaultAction":"SCMP_ACT_TRACE","syscalls":[{"names":["stat","ptrace","openat"],"action":"SCMP_ACT_KILL","errnoRet":93},{"names":["clone3","getpid"],"action":"SCMP_ACT_ERRNO","args":[{"index":4,"value":2147483648,"valueTwo":127,"op":"SCMP_CMP_NE"},{"index":1,"value":3,"valueTwo":18446744073709551615,"op":"SCMP_CMP_NE"},{"index":3,"value":4294967296,"valueTwo":127,"op":"SCMP_CMP_EQ"}]},{"names":["kill","ioctl","ptrace"],"action":"SCMP_ACT_TRACE","errnoRet":152,"args":[{"index":1,"value":18446744073709551615,"valueTwo":65535,"op":"SCMP_CMP_LT"}]}]}
+default trace:0001
+rule kill_thread 4,101,257 A
+rule return_error:0001 435,39 P(_,ne3,_,eq100000000,ne80000000,_,_)
+rule trace:0098 62,16,101 P(_,ltffffffffffffffff,_,_,_,_,_)
+actions 4:0:true:true 16:7ff00098:false:false 39:50001:false:false 62:7ff00098:false:false 101:0:true:true 257:0:true:true 435:50001:false:false
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7ff00001 (trace (data=0x1)): syscalls 0-3, 5-15, 17-38, 40-61, 63-100, 102-256, 258-434, 436-2000
+  0x0 (kill thread): syscalls 4, 101, 257
+No fixed action: syscalls 16, 39, 62, 435
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 44 [46]
+2: A <- P[0:4]
+3: pc += (A >= 62) ? 0 [4] : 1 [5]
+4: pc += (A > 62) ? 3 [8] : 4 [9]
+5: pc += (A >= 39) ? 0 [6] : 1 [7]
+6: pc += (A == 39) ? 7 [14] : 38 [45]
+7: pc += (A == 16) ? 18 [26] : 37 [45]
+8: pc += (A == 435) ? 23 [32] : 36 [45]
+9: A <- P[28:4]
+10: pc += (A > 4294967295) ? 34 [45] : 0 [11]
+11: pc += (A == 4294967295) ? 0 [12] : 19 [31]
+12: A <- P[24:4]
+13: pc += (A >= 4294967295) ? 31 [45] : 17 [31]
+14: A <- P[24:4]
+15: pc += (A == 3) ? 0 [16] : 2 [18]
+16: A <- P[28:4]
+17: pc += (A == 0) ? 27 [45] : 0 [18]
+18: A <- P[40:4]
+19: pc += (A == 0) ? 0 [20] : 25 [45]
+20: A <- P[44:4]
+21: pc += (A == 1) ? 0 [22] : 23 [45]
+22: A <- P[48:4]
+23: pc += (A == 2147483648) ? 0 [24] : 20 [44]
+24: A <- P[52:4]
+25: pc += (A == 0) ? 19 [45] : 18 [44]
+26: A <- P[28:4]
+27: pc += (A > 4294967295) ? 17 [45] : 0 [28]
+28: pc += (A == 4294967295) ? 0 [29] : 2 [31]
+29: A <- P[24:4]
+30: pc += (A >= 4294967295) ? 14 [45] : 0 [31]
+31: ret 2146435224
+32: A <- P[24:4]
+33: pc += (A == 3) ? 0 [34] : 2 [36]
+34: A <- P[28:4]
+35: pc += (A == 0) ? 9 [45] : 0 [36]
+36: A <- P[40:4]
+37: pc += (A == 0) ? 0 [38] : 7 [45]
+38: A <- P[44:4]
+39: pc += (A == 1) ? 0 [40] : 5 [45]
+40: A <- P[48:4]
+41: pc += (A == 2147483648) ? 0 [42] : 2 [44]
+42: A <- P[52:4]
+43: pc += (A == 0) ? 1 [45] : 0 [44]
+44: ret 327681
+45: ret 2146435073
+46: ret 0
+filter-end
+bpf 20000000040000001500002c3e0000c02000000000000000350000013e000000250003043e00000035000001270000001500072627000000150012251000000015001724b3010000200000001c00000025002200ffffffff15000013ffffffff200000001800000035001f11ffffffff20000000180000001500000203000000200000001c00000015001b000000000020000000280000001500001900000000200000002c00000015000017010000002000000030000000150000140000008020000000340000001500131200000000200000001c00000025001100ffffffff15000002ffffffff200000001800000035000e00ffffffff060000009800f07f20000000180000001500000203000000200000001c000000150009000000000020000000280000001500000700000000200000002c000000150000050100000020000000300000001500000200000080200000003400000015000100000000000600000001000500060000000100f07f0600000000000000
+end
+case random-04
+json {"defaultAction":"SCMP_ACT_KILL_THREAD","syscalls":[{"names":["umount2"],"action":"SCMP_ACT_KILL"}]}
+default kill_thread
+rule kill_thread 166 A
+actions 166:0:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x0 (kill thread): syscalls 0-2000
+No fixed action: syscalls none
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 1 [3]
+2: A <- P[0:4]
+3: ret 0
+filter-end
+bpf 2000000004000000150000013e0000c020000000000000000600000000000000
+end
+case random-05
+json {"defaultAction":"SCMP_ACT_KILL","syscalls":[{"names":["munmap","clone","clone3","clone"],"action":"SCMP_ACT_TRAP","errnoRet":104,"args":[{"index":5,"value":1,"valueTwo":2147483647,"op":"SCMP_CMP_LT"},{"index":2,"value":4294967296,"valueTwo":1,"op":"SCMP_CMP_GT"},{"index":0,"value":18446744073709551615,"valueTwo":4294967295,"op":"SCMP_CMP_LE"}]},{"names":["ptrace","personality","perf_event_open"],"action":"SCMP_ACT_KILL","args":[{"index":1,"value":2,"valueTwo":2147483647,"op":"SCMP_CMP_LT"}]},{"names":["write","mount"],"action":"SCMP_ACT_ALLOW"},{"names":["personality"],"action":"SCMP_ACT_ALLOW","errnoRet":52,"args":[{"index":1,"value":3,"valueTwo":4294967295,"op":"SCMP_CMP_GE"}]},{"names":["openat2"],"action":"SCMP_ACT_TRACE"},{"names":["setns","ptrace","setns"],"action":"SCMP_ACT_LOG"},{"names":["io_uring_setup","ptrace"],"action":"SCMP_ACT_KILL_PROCESS","errnoRet":173,"args":[{"index":2,"value":4294967296,"valueTwo":4294967295,"op":"SCMP_CMP_GT"},{"index":4,"value":2147483648,"valueTwo":127,"op":"SCMP_CMP_GE"}]}]}
+default kill_thread
+rule trap 11,56,435,56 P(leffffffffffffffff,_,gt100000000,_,_,lt1,_)
+rule kill_thread 101,135,298 P(_,lt2,_,_,_,_,_)
+rule allow 1,165 A
+rule allow 135 P(_,ge3,_,_,_,_,_)
+rule trace:0001 437 A
+rule log 308,101,308 A
+rule kill_process 425,101 P(_,_,gt100000000,_,ge80000000,_,_)
+actions 1:7fff0000:true:true 11:30000:false:false 56:30000:false:false 101:0:false:true 135:0:false:false 165:7fff0000:true:true 298:0:true:false 308:7ffc0000:true:true 425:80000000:false:false 435:30000:false:false 437:7ff00001:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x0 (kill thread): syscalls 0, 2-10, 12-55, 57-100, 102-134, 136-164, 166-307, 309-424, 426-434, 436, 438-2000
+  0x7fff0000 (allow): syscalls 1, 165
+  0x7ffc0000 (log): syscalls 308
+  0x7ff00001 (trace (data=0x1)): syscalls 437
+No fixed action: syscalls 11, 56, 101, 135, 425, 435
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 84 [86]
+2: A <- P[0:4]
+3: pc += (A >= 135) ? 0 [4] : 1 [5]
+4: pc += (A > 135) ? 4 [9] : 7 [12]
+5: pc += (A >= 56) ? 0 [6] : 1 [7]
+6: pc += (A > 56) ? 1 [8] : 16 [23]
+7: pc += (A == 11) ? 30 [38] : 78 [86]
+8: pc += (A == 101) ? 44 [53] : 77 [86]
+9: pc += (A >= 435) ? 0 [10] : 1 [11]
+10: pc += (A == 435) ? 48 [59] : 75 [86]
+11: pc += (A == 425) ? 63 [75] : 74 [86]
+12: A <- P[28:4]
+13: pc += (A > 0) ? 3 [17] : 0 [14]
+14: pc += (A == 0) ? 0 [15] : 71 [86]
+15: A <- P[24:4]
+16: pc += (A >= 2) ? 0 [17] : 69 [86]
+17: A <- P[28:4]
+18: pc += (A >= 0) ? 0 [19] : 67 [86]
+19: pc += (A == 0) ? 0 [20] : 2 [22]
+20: A <- P[24:4]
+21: pc += (A >= 3) ? 0 [22] : 64 [86]
+22: ret 2147418112
+23: A <- P[20:4]
+24: pc += (A > 4294967295) ? 61 [86] : 0 [25]
+25: pc += (A == 4294967295) ? 0 [26] : 2 [28]
+26: A <- P[16:4]
+27: pc += (A > 4294967295) ? 58 [86] : 0 [28]
+28: A <- P[36:4]
+29: pc += (A >= 1) ? 0 [30] : 56 [86]
+30: pc += (A == 1) ? 0 [31] : 2 [33]
+31: A <- P[32:4]
+32: pc += (A > 0) ? 0 [33] : 53 [86]
+33: A <- P[60:4]
+34: pc += (A > 0) ? 51 [86] : 0 [35]
+35: pc += (A == 0) ? 0 [36] : 38 [74]
+36: A <- P[56:4]
+37: pc += (A >= 1) ? 48 [86] : 36 [74]
+38: A <- P[20:4]
+39: pc += (A > 4294967295) ? 46 [86] : 0 [40]
+40: pc += (A == 4294967295) ? 0 [41] : 2 [43]
+41: A <- P[16:4]
+42: pc += (A > 4294967295) ? 43 [86] : 0 [43]
+43: A <- P[36:4]
+44: pc += (A >= 1) ? 0 [45] : 41 [86]
+45: pc += (A == 1) ? 0 [46] : 2 [48]
+46: A <- P[32:4]
+47: pc += (A > 0) ? 0 [48] : 38 [86]
+48: A <- P[60:4]
+49: pc += (A > 0) ? 36 [86] : 0 [50]
+50: pc += (A == 0) ? 0 [51] : 23 [74]
+51: A <- P[56:4]
+52: pc += (A >= 1) ? 33 [86] : 21 [74]
+53: A <- P[28:4]
+54: pc += (A > 0) ? 3 [58] : 0 [55]
+55: pc += (A == 0) ? 0 [56] : 30 [86]
+56: A <- P[24:4]
+57: pc += (A >= 2) ? 0 [58] : 28 [86]
+58: ret 2147221504
+59: A <- P[20:4]
+60: pc += (A > 4294967295) ? 25 [86] : 0 [61]
+61: pc += (A == 4294967295) ? 0 [62] : 2 [64]
+62: A <- P[16:4]
+63: pc += (A > 4294967295) ? 22 [86] : 0 [64]
+64: A <- P[36:4]
+65: pc += (A >= 1) ? 0 [66] : 20 [86]
+66: pc += (A == 1) ? 0 [67] : 2 [69]
+67: A <- P[32:4]
+68: pc += (A > 0) ? 0 [69] : 17 [86]
+69: A <- P[60:4]
+70: pc += (A > 0) ? 15 [86] : 0 [71]
+71: pc += (A == 0) ? 0 [72] : 2 [74]
+72: A <- P[56:4]
+73: pc += (A >= 1) ? 12 [86] : 0 [74]
+74: ret 196608
+75: A <- P[36:4]
+76: pc += (A >= 1) ? 0 [77] : 9 [86]
+77: pc += (A == 1) ? 0 [78] : 2 [80]
+78: A <- P[32:4]
+79: pc += (A > 0) ? 0 [80] : 6 [86]
+80: A <- P[52:4]
+81: pc += (A >= 0) ? 0 [82] : 4 [86]
+82: pc += (A == 0) ? 0 [83] : 2 [85]
+83: A <- P[48:4]
+84: pc += (A >= 2147483648) ? 0 [85] : 1 [86]
+85: ret 2147483648
+86: ret 0
+filter-end
+bpf 2000000004000000150000543e0000c02000000000000000350000018700000025000407870000003500000138000000250001103800000015001e4e0b00000015002c4d6500000035000001b30100001500304bb301000015003f4aa9010000200000001c0000002500030000000000150000470000000020000000180000003500004502000000200000001c0000003500004300000000150000020000000020000000180000003500004003000000060000000000ff7f200000001400000025003d00ffffffff15000002ffffffff200000001000000025003a00ffffffff20000000240000003500003801000000150000020100000020000000200000002500003500000000200000003c0000002500330000000000150000260000000020000000380000003500302401000000200000001400000025002e00ffffffff15000002ffffffff200000001000000025002b00ffffffff20000000240000003500002901000000150000020100000020000000200000002500002600000000200000003c0000002500240000000000150000170000000020000000380000003500211501000000200000001c00000025000300000000001500001e0000000020000000180000003500001c02000000060000000000fc7f200000001400000025001900ffffffff15000002ffffffff200000001000000025001600ffffffff20000000240000003500001401000000150000020100000020000000200000002500001100000000200000003c00000025000f00000000001500000200000000200000003800000035000c00010000000600000000000300200000002400000035000009010000001500000201000000200000002000000025000006000000002000000034000000350000040000000015000002000000002000000030000000350000010000008006000000000000800600000000000000
+end
+case random-06
+json {"defaultAction":"SCMP_ACT_KILL_PROCESS","syscalls":[{"names":["read","_llseek","add_key"],"action":"SCMP_ACT_TRAP","args":[{"index":4,"value":18446744069414584320,"valueTwo":2,"op":"SCMP_CMP_GE"},{"index":4,"value":18446744073709551615,"valueTwo":128,"op":"SCMP_CMP_LT"},{"index":1,"value":3,"valueTwo":127,"op":"SCMP_CMP_GE"},{"index":4,"value":4294967296,"valueTwo":1,"op":"SCMP_CMP_LT"}]},{"names":["bpf","socketcall","nosuchcall","umount2"],"action":"SCMP_ACT_LOG"},{"names":["mount","mmap","clone"],"action":"SCMP_ACT_ALLOW","args":[{"index":3,"value":0,"valueTwo":1,"op":"SCMP_CMP_NE"},{"index":0,"value":2147483648,"valueTwo":65535,"op":"SCMP_CMP_MASKED_EQ"},{"index":2,"value":2,"op":"SCMP_CMP_GT"},{"index":2,"value":0,"valueTwo":4294967295,"op":"SCMP_CMP_GT"}]}]}
+default kill_process
+rule trap 0,248 O(P(_,_,_,_,geffffffff00000000,_,_),P(_,_,_,_,ltffffffffffffffff,_,_),P(_,ge3,_,_,_,_,_),P(_,_,_,_,lt100000000,_,_))
+rule log 321,166 A
+rule allow 165,9,56 O(P(_,_,_,ne0,_,_,_),P(me80000000/ffff,_,_,_,_,_,_),P(_,_,gt2,_,_,_,_),P(_,_,gt0,_,_,_,_))
+actions 0:30000:false:false 9:7fff0000:false:false 56:7fff0000:false:false 165:7fff0000:false:false 166:7ffc0000:true:true 248:30000:false:false 321:7ffc0000:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x80000000 (kill process): syscalls 1-8, 10-55, 57-164, 167-247, 249-320, 322-2000
+  0x7ffc0000 (log): syscalls 166, 321
+No fixed action: syscalls 0, 9, 56, 165, 248
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 1 [3] : 0 [2]
+2: ret 0
+3: A <- P[0:4]
+4: pc += (A >= 56) ? 0 [5] : 1 [6]
+5: pc += (A > 56) ? 3 [9] : 6 [12]
+6: pc += (A >= 9) ? 0 [7] : 1 [8]
+7: pc += (A == 9) ? 21 [29] : 97 [105]
+8: pc += (A == 0) ? 37 [46] : 96 [105]
+9: pc += (A >= 248) ? 0 [10] : 1 [11]
+10: pc += (A == 248) ? 55 [66] : 94 [105]
+11: pc += (A == 165) ? 75 [87] : 93 [105]
+12: A <- P[40:4]
+13: pc += (A == 0) ? 0 [14] : 90 [104]
+14: A <- P[44:4]
+15: pc += (A == 0) ? 0 [16] : 88 [104]
+16: A <- P[16:4]
+17: A <- A & 2147483648
+18: pc += (A == 65535) ? 85 [104] : 0 [19]
+19: A <- P[36:4]
+20: pc += (A >= 0) ? 0 [21] : 3 [24]
+21: pc += (A == 0) ? 0 [22] : 82 [104]
+22: A <- P[32:4]
+23: pc += (A > 2) ? 80 [104] : 0 [24]
+24: A <- P[36:4]
+25: pc += (A >= 0) ? 0 [26] : 79 [105]
+26: pc += (A == 0) ? 0 [27] : 77 [104]
+27: A <- P[32:4]
+28: pc += (A > 0) ? 75 [104] : 76 [105]
+29: A <- P[40:4]
+30: pc += (A == 0) ? 0 [31] : 73 [104]
+31: A <- P[44:4]
+32: pc += (A == 0) ? 0 [33] : 71 [104]
+33: A <- P[16:4]
+34: A <- A & 2147483648
+35: pc += (A == 65535) ? 68 [104] : 0 [36]
+36: A <- P[36:4]
+37: pc += (A >= 0) ? 0 [38] : 3 [41]
+38: pc += (A == 0) ? 0 [39] : 65 [104]
+39: A <- P[32:4]
+40: pc += (A > 2) ? 63 [104] : 0 [41]
+41: A <- P[36:4]
+42: pc += (A >= 0) ? 0 [43] : 62 [105]
+43: pc += (A == 0) ? 0 [44] : 60 [104]
+44: A <- P[32:4]
+45: pc += (A > 0) ? 58 [104] : 59 [105]
+46: A <- P[52:4]
+47: pc += (A >= 4294967295) ? 0 [48] : 3 [51]
+48: pc += (A == 4294967295) ? 0 [49] : 37 [86]
+49: A <- P[48:4]
+50: pc += (A >= 0) ? 35 [86] : 0 [51]
+51: A <- P[52:4]
+52: pc += (A > 4294967295) ? 3 [56] : 0 [53]
+53: pc += (A == 4294967295) ? 0 [54] : 32 [86]
+54: A <- P[48:4]
+55: pc += (A >= 4294967295) ? 0 [56] : 30 [86]
+56: A <- P[28:4]
+57: pc += (A >= 0) ? 0 [58] : 3 [61]
+58: pc += (A == 0) ? 0 [59] : 27 [86]
+59: A <- P[24:4]
+60: pc += (A >= 3) ? 25 [86] : 0 [61]
+61: A <- P[52:4]
+62: pc += (A > 1) ? 42 [105] : 0 [63]
+63: pc += (A == 1) ? 0 [64] : 22 [86]
+64: A <- P[48:4]
+65: pc += (A >= 0) ? 39 [105] : 20 [86]
+66: A <- P[52:4]
+67: pc += (A >= 4294967295) ? 0 [68] : 3 [71]
+68: pc += (A == 4294967295) ? 0 [69] : 17 [86]
+69: A <- P[48:4]
+70: pc += (A >= 0) ? 15 [86] : 0 [71]
+71: A <- P[52:4]
+72: pc += (A > 4294967295) ? 3 [76] : 0 [73]
+73: pc += (A == 4294967295) ? 0 [74] : 12 [86]
+74: A <- P[48:4]
+75: pc += (A >= 4294967295) ? 0 [76] : 10 [86]
+76: A <- P[28:4]
+77: pc += (A >= 0) ? 0 [78] : 3 [81]
+78: pc += (A == 0) ? 0 [79] : 7 [86]
+79: A <- P[24:4]
+80: pc += (A >= 3) ? 5 [86] : 0 [81]
+81: A <- P[52:4]
+82: pc += (A > 1) ? 22 [105] : 0 [83]
+83: pc += (A == 1) ? 0 [84] : 2 [86]
+84: A <- P[48:4]
+85: pc += (A >= 0) ? 19 [105] : 0 [86]
+86: ret 196608
+87: A <- P[40:4]
+88: pc += (A == 0) ? 0 [89] : 15 [104]
+89: A <- P[44:4]
+90: pc += (A == 0) ? 0 [91] : 13 [104]
+91: A <- P[16:4]
+92: A <- A & 2147483648
+93: pc += (A == 65535) ? 10 [104] : 0 [94]
+94: A <- P[36:4]
+95: pc += (A >= 0) ? 0 [96] : 3 [99]
+96: pc += (A == 0) ? 0 [97] : 7 [104]
+97: A <- P[32:4]
+98: pc += (A > 2) ? 5 [104] : 0 [99]
+99: A <- P[36:4]
+100: pc += (A >= 0) ? 0 [101] : 4 [105]
+101: pc += (A == 0) ? 0 [102] : 2 [104]
+102: A <- P[32:4]
+103: pc += (A > 0) ? 0 [104] : 1 [105]
+104: ret 2147418112
+105: ret 2147483648
+filter-end
+bpf 2000000004000000150001003e0000c0060000000000000020000000000000003500000138000000250003063800000035000001090000001500156109000000150025600000000035000001f80000001500375ef800000015004b5da500000020000000280000001500005a00000000200000002c00000015000058000000002000000010000000540000000000008015005500ffff00002000000024000000350000030000000015000052000000002000000020000000250050000200000020000000240000003500004f000000001500004d00000000200000002000000025004b4c0000000020000000280000001500004900000000200000002c00000015000047000000002000000010000000540000000000008015004400ffff0000200000002400000035000003000000001500004100000000200000002000000025003f000200000020000000240000003500003e000000001500003c00000000200000002000000025003a3b00000000200000003400000035000003ffffffff15000025ffffffff20000000300000003500230000000000200000003400000025000300ffffffff15000020ffffffff20000000300000003500001effffffff200000001c00000035000003000000001500001b0000000020000000180000003500190003000000200000003400000025002a0001000000150000160100000020000000300000003500271400000000200000003400000035000003ffffffff15000011ffffffff200000003000000035000f0000000000200000003400000025000300ffffffff1500000cffffffff20000000300000003500000affffffff200000001c000000350000030000000015000007000000002000000018000000350005000300000020000000340000002500160001000000150000020100000020000000300000003500130000000000060000000000030020000000280000001500000f00000000200000002c0000001500000d000000002000000010000000540000000000008015000a00ffff00002000000024000000350000030000000015000007000000002000000020000000250005000200000020000000240000003500000400000000150000020000000020000000200000002500000100000000060000000000ff7f0600000000000080
+end
+case random-07
+json {"defaultAction":"SCMP_ACT_ALLOW","syscalls":[{"names":["setns","socketcall","futex","setns"],"action":"SCMP_ACT_KILL_PROCESS"},{"names":["clone3","write"],"action":"SCMP_ACT_TRAP","args":[{"index":5,"value":2147483648,"valueTwo":65535,"op":"SCMP_CMP_GE"},{"index":4,"value":4294967295,"valueTwo":2147483647,"op":"SCMP_CMP_EQ"},{"index":2,"value":1,"valueTwo":4294967296,"op":"SCMP_CMP_GT"}]},{"names":["ptrace"],"action":"SCMP_ACT_KILL_PROCESS","args":[{"index":2,"value":4294967295,"valueTwo":2,"op":"SCMP_CMP_GT"},{"index":0,"value":2147483647,"valueTwo":1,"op":"SCMP_CMP_EQ"}]},{"names":["clone3","munmap"],"action":"SCMP_ACT_KILL","args":[{"index":1,"value":18446744073709551615,"valueTwo":4294967296,"op":"SCMP_CMP_GT"},{"index":3,"value":18446744069414584320,"valueTwo":4294967295,"op":"SCMP_CMP_GE"},{"index":3,"value":65535,"valueTwo":127,"op":"SCMP_CMP_LE"}]},{"names":["kill","bpf"],"action":"SCMP_ACT_KILL","errnoRet":13,"args":[{"index":5,"value":1,"valueTwo":2,"op":"SCMP_CMP_GE"},{"index":5,"value":2147483648,"valueTwo":4294967296,"op":"SCMP_CMP_NE"}]},{"names":["openat","io_uring_setup"],"action":"SCMP_ACT_KILL","args":[{"index":0,"value":2147483648,"valueTwo":2,"op":"SCMP_CMP_LE"},{"index":4,"value":65535,"valueTwo":4294967296,"op":"SCMP_CMP_NE"},{"index":0,"value":2147483648,"valueTwo":128,"op":"SCMP_CMP_MASKED_EQ"}]}]}
+default allow
+rule kill_process 308,202,308 A
+rule trap 435,1 P(_,_,gt1,_,eqffffffff,ge80000000,_)
+rule kill_process 101 P(eq7fffffff,_,gtffffffff,_,_,_,_)
+rule kill_thread 435,11 O(P(_,gtffffffffffffffff,_,_,_,_,_),P(_,_,_,geffffffff00000000,_,_,_),P(_,_,_,leffff,_,_,_))
+rule kill_thread 62,321 O(P(_,_,_,_,_,ge1,_),P(_,_,_,_,_,ne80000000,_))
+rule kill_thread 257,425 O(P(le80000000,_,_,_,_,_,_),P(_,_,_,_,neffff,_,_),P(me80000000/80,_,_,_,_,_,_))
+actions 1:30000:false:false 11:0:false:false 62:0:false:false 101:80000000:false:false 202:80000000:true:true 257:0:false:false 308:80000000:true:true 321:0:false:false 425:0:false:false 435:30000:false:false
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7fff0000 (allow): syscalls 0, 2-10, 12-61, 63-100, 102-201, 203-256, 258-307, 309-320, 322-424, 426-434, 436-2000
+  0x80000000 (kill process): syscalls 202, 308
+No fixed action: syscalls 1, 11, 62, 101, 257, 321, 425, 435
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 124 [126]
+2: A <- P[0:4]
+3: pc += (A >= 257) ? 0 [4] : 1 [5]
+4: pc += (A > 257) ? 6 [11] : 10 [15]
+5: pc += (A >= 62) ? 0 [6] : 1 [7]
+6: pc += (A > 62) ? 3 [10] : 20 [27]
+7: pc += (A >= 11) ? 0 [8] : 1 [9]
+8: pc += (A == 11) ? 27 [36] : 118 [127]
+9: pc += (A == 1) ? 41 [51] : 117 [127]
+10: pc += (A == 101) ? 54 [65] : 116 [127]
+11: pc += (A >= 425) ? 0 [12] : 1 [13]
+12: pc += (A > 425) ? 1 [14] : 62 [75]
+13: pc += (A == 321) ? 73 [87] : 113 [127]
+14: pc += (A == 435) ? 81 [96] : 112 [127]
+15: A <- P[20:4]
+16: pc += (A > 0) ? 3 [20] : 0 [17]
+17: pc += (A == 0) ? 0 [18] : 108 [126]
+18: A <- P[16:4]
+19: pc += (A > 2147483648) ? 0 [20] : 106 [126]
+20: A <- P[48:4]
+21: pc += (A == 65535) ? 0 [22] : 104 [126]
+22: A <- P[52:4]
+23: pc += (A == 0) ? 0 [24] : 102 [126]
+24: A <- P[16:4]
+25: A <- A & 2147483648
+26: pc += (A == 128) ? 99 [126] : 100 [127]
+27: A <- P[60:4]
+28: pc += (A >= 0) ? 0 [29] : 3 [32]
+29: pc += (A == 0) ? 0 [30] : 96 [126]
+30: A <- P[56:4]
+31: pc += (A >= 1) ? 94 [126] : 0 [32]
+32: A <- P[56:4]
+33: pc += (A == 2147483648) ? 0 [34] : 92 [126]
+34: A <- P[60:4]
+35: pc += (A == 0) ? 91 [127] : 90 [126]
+36: A <- P[28:4]
+37: pc += (A >= 4294967295) ? 0 [38] : 3 [41]
+38: pc += (A == 4294967295) ? 0 [39] : 87 [126]
+39: A <- P[24:4]
+40: pc += (A > 4294967295) ? 85 [126] : 0 [41]
+41: A <- P[44:4]
+42: pc += (A >= 4294967295) ? 0 [43] : 3 [46]
+43: pc += (A == 4294967295) ? 0 [44] : 82 [126]
+44: A <- P[40:4]
+45: pc += (A >= 0) ? 80 [126] : 0 [46]
+46: A <- P[44:4]
+47: pc += (A > 0) ? 79 [127] : 0 [48]
+48: pc += (A == 0) ? 0 [49] : 77 [126]
+49: A <- P[40:4]
+50: pc += (A > 65535) ? 76 [127] : 75 [126]
+51: A <- P[36:4]
+52: pc += (A >= 0) ? 0 [53] : 74 [127]
+53: pc += (A == 0) ? 0 [54] : 2 [56]
+54: A <- P[32:4]
+55: pc += (A > 1) ? 0 [56] : 71 [127]
+56: A <- P[48:4]
+57: pc += (A == 4294967295) ? 0 [58] : 69 [127]
+58: A <- P[52:4]
+59: pc += (A == 0) ? 0 [60] : 67 [127]
+60: A <- P[60:4]
+61: pc += (A >= 0) ? 0 [62] : 65 [127]
+62: pc += (A == 0) ? 0 [63] : 47 [110]
+63: A <- P[56:4]
+64: pc += (A >= 2147483648) ? 45 [110] : 62 [127]
+65: A <- P[16:4]
+66: pc += (A == 2147483647) ? 0 [67] : 60 [127]
+67: A <- P[20:4]
+68: pc += (A == 0) ? 0 [69] : 58 [127]
+69: A <- P[36:4]
+70: pc += (A >= 0) ? 0 [71] : 56 [127]
+71: pc += (A == 0) ? 0 [72] : 2 [74]
+72: A <- P[32:4]
+73: pc += (A > 4294967295) ? 0 [74] : 53 [127]
+74: ret 2147483648
+75: A <- P[20:4]
+76: pc += (A > 0) ? 3 [80] : 0 [77]
+77: pc += (A == 0) ? 0 [78] : 48 [126]
+78: A <- P[16:4]
+79: pc += (A > 2147483648) ? 0 [80] : 46 [126]
+80: A <- P[48:4]
+81: pc += (A == 65535) ? 0 [82] : 44 [126]
+82: A <- P[52:4]
+83: pc += (A == 0) ? 0 [84] : 42 [126]
+84: A <- P[16:4]
+85: A <- A & 2147483648
+86: pc += (A == 128) ? 39 [126] : 40 [127]
+87: A <- P[60:4]
+88: pc += (A >= 0) ? 0 [89] : 3 [92]
+89: pc += (A == 0) ? 0 [90] : 36 [126]
+90: A <- P[56:4]
+91: pc += (A >= 1) ? 34 [126] : 0 [92]
+92: A <- P[56:4]
+93: pc += (A == 2147483648) ? 0 [94] : 32 [126]
+94: A <- P[60:4]
+95: pc += (A == 0) ? 31 [127] : 30 [126]
+96: A <- P[36:4]
+97: pc += (A >= 0) ? 0 [98] : 13 [111]
+98: pc += (A == 0) ? 0 [99] : 2 [101]
+99: A <- P[32:4]
+100: pc += (A > 1) ? 0 [101] : 10 [111]
+101: A <- P[48:4]
+102: pc += (A == 4294967295) ? 0 [103] : 8 [111]
+103: A <- P[52:4]
+104: pc += (A == 0) ? 0 [105] : 6 [111]
+105: A <- P[60:4]
+106: pc += (A >= 0) ? 0 [107] : 4 [111]
+107: pc += (A == 0) ? 0 [108] : 2 [110]
+108: A <- P[56:4]
+109: pc += (A >= 2147483648) ? 0 [110] : 1 [111]
+110: ret 196608
+111: A <- P[28:4]
+112: pc += (A >= 4294967295) ? 0 [113] : 3 [116]
+113: pc += (A == 4294967295) ? 0 [114] : 12 [126]
+114: A <- P[24:4]
+115: pc += (A > 4294967295) ? 10 [126] : 0 [116]
+116: A <- P[44:4]
+117: pc += (A >= 4294967295) ? 0 [118] : 3 [121]
+118: pc += (A == 4294967295) ? 0 [119] : 7 [126]
+119: A <- P[40:4]
+120: pc += (A >= 0) ? 5 [126] : 0 [121]
+121: A <- P[44:4]
+122: pc += (A > 0) ? 4 [127] : 0 [123]
+123: pc += (A == 0) ? 0 [124] : 2 [126]
+124: A <- P[40:4]
+125: pc += (A > 65535) ? 1 [127] : 0 [126]
+126: ret 0
+127: ret 2147418112
+filter-end
+bpf 20000000040000001500007c3e0000c0200000000000000035000001010100002500060a01010000350000013e000000250003143e000000350000010b00000015001b760b0000001500297501000000150036746500000035000001a90100002500013ea9010000150049714101000015005170b3010000200000001400000025000300000000001500006c0000000020000000100000002500006a00000080200000003000000015000068ffff000020000000340000001500006600000000200000001000000054000000000000801500636480000000200000003c00000035000003000000001500006000000000200000003800000035005e000100000020000000380000001500005c00000080200000003c00000015005b5a00000000200000001c00000035000003ffffffff15000057ffffffff200000001800000025005500ffffffff200000002c00000035000003ffffffff15000052ffffffff20000000280000003500500000000000200000002c00000025004f00000000001500004d00000000200000002800000025004c4bffff000020000000240000003500004a00000000150000020000000020000000200000002500004701000000200000003000000015000045ffffffff20000000340000001500004300000000200000003c00000035000041000000001500002f00000000200000003800000035002d3e0000008020000000100000001500003cffffff7f20000000140000001500003a00000000200000002400000035000038000000001500000200000000200000002000000025000035ffffffff060000000000008020000000140000002500030000000000150000300000000020000000100000002500002e0000008020000000300000001500002cffff000020000000340000001500002a00000000200000001000000054000000000000801500272880000000200000003c000000350000030000000015000024000000002000000038000000350022000100000020000000380000001500002000000080200000003c00000015001f1e0000000020000000240000003500000d00000000150000020000000020000000200000002500000a01000000200000003000000015000008ffffffff20000000340000001500000600000000200000003c00000035000004000000001500000200000000200000003800000035000001000000800600000000000300200000001c00000035000003ffffffff1500000cffffffff200000001800000025000a00ffffffff200000002c00000035000003ffffffff15000007ffffffff20000000280000003500050000000000200000002c00000025000400000000001500000200000000200000002800000025000100ffff00000600000000000000060000000000ff7f
+end
+case random-08
+json {"defaultAction":"SCMP_ACT_LOG","syscalls":[{"names":["mmap","openat2"],"action":"SCMP_ACT_TRAP","errnoRet":190},{"names":["socketcall"],"action":"SCMP_ACT_TRAP","errnoRet":138,"args":[{"index":4,"value":128,"valueTwo":2147483648,"op":"SCMP_CMP_MASKED_EQ"},{"index":1,"value":65535,"valueTwo":3,"op":"SCMP_CMP_EQ"},{"index":5,"value":0,"valueTwo":3,"op":"SCMP_CMP_GE"}]}]}
+default log
+rule trap 9,437 A
+rule trap - P(_,eqffff,_,_,me80/80000000,ge0,_)
+actions 9:30000:true:true 437:30000:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7ffc0000 (log): syscalls 0-8, 10-436, 438-2000
+  0x30000 (trap): syscalls 9, 437
+No fixed action: syscalls none
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 2 [4]
+2: A <- P[0:4]
+3: ret 2147221504
+4: ret 0
+filter-end
+bpf 2000000004000000150000023e0000c02000000000000000060000000000fc7f0600000000000000
+end
+case random-09
+json {"defaultAction":"SCMP_ACT_KILL_PROCESS","syscalls":[{"names":["personality","epoll_wait"],"action":"SCMP_ACT_KILL_THREAD"},{"names":["openat","execve","clone"],"action":"SCMP_ACT_TRACE","args":[{"index":0,"value":1,"valueTwo":65535,"op":"SCMP_CMP_GE"}]},{"names":["epoll_wait","perf_event_open","execve"],"action":"SCMP_ACT_KILL_PROCESS"},{"names":["openat"],"action":"SCMP_ACT_KILL","errnoRet":100,"args":[{"index":1,"value":18446744073709551615,"valueTwo":4294967296,"op":"SCMP_CMP_GE"},{"index":1,"value":2,"valueTwo":2147483647,"op":"SCMP_CMP_LT"},{"index":3,"value":4294967295,"valueTwo":2,"op":"SCMP_CMP_LE"}]},{"names":["read","mmap"],"action":"SCMP_ACT_KILL_THREAD","errnoRet":26},{"names":["clone3","execve"],"action":"SCMP_ACT_TRACE","errnoRet":74},{"names":["ioctl","openat"],"action":"SCMP_ACT_LOG","errnoRet":133}]}
+default kill_process
+rule kill_thread 135,232 A
+rule trace:0001 257,59,56 P(ge1,_,_,_,_,_,_)
+rule kill_process 232,298,59 A
+rule kill_thread 257 O(P(_,geffffffffffffffff,_,_,_,_,_),P(_,lt2,_,_,_,_,_),P(_,_,_,leffffffff,_,_,_))
+rule kill_thread 0,9 A
+rule trace:004a 435,59 A
+rule log 16,257 A
+actions 0:0:true:true 9:0:true:true 16:7ffc0000:true:true 56:7ff00001:false:false 59:7ff00001:false:true 135:0:true:true 232:0:true:true 257:7ff00001:false:true 298:80000000:true:true 435:7ff0004a:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x0 (kill thread): syscalls 0, 9, 135, 232
+  0x80000000 (kill process): syscalls 1-8, 10-15, 17-55, 57-58, 60-134, 136-231, 233-256, 258-434, 436-2000
+  0x7ffc0000 (log): syscalls 16
+  0x7ff0004a (trace (data=0x4a)): syscalls 435
+No fixed action: syscalls 56, 59, 257
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 36 [38]
+2: A <- P[0:4]
+3: pc += (A >= 59) ? 0 [4] : 1 [5]
+4: pc += (A > 59) ? 1 [6] : 2 [7]
+5: pc += (A == 56) ? 6 [12] : 34 [40]
+6: pc += (A == 257) ? 10 [17] : 33 [40]
+7: A <- P[20:4]
+8: pc += (A >= 0) ? 0 [9] : 31 [40]
+9: pc += (A == 0) ? 0 [10] : 12 [22]
+10: A <- P[16:4]
+11: pc += (A >= 1) ? 10 [22] : 28 [40]
+12: A <- P[20:4]
+13: pc += (A >= 0) ? 0 [14] : 26 [40]
+14: pc += (A == 0) ? 0 [15] : 7 [22]
+15: A <- P[16:4]
+16: pc += (A >= 1) ? 5 [22] : 23 [40]
+17: A <- P[20:4]
+18: pc += (A >= 0) ? 0 [19] : 4 [23]
+19: pc += (A == 0) ? 0 [20] : 2 [22]
+20: A <- P[16:4]
+21: pc += (A >= 1) ? 0 [22] : 1 [23]
+22: ret 2146435073
+23: A <- P[28:4]
+24: pc += (A >= 4294967295) ? 0 [25] : 3 [28]
+25: pc += (A == 4294967295) ? 0 [26] : 12 [38]
+26: A <- P[24:4]
+27: pc += (A >= 4294967295) ? 10 [38] : 0 [28]
+28: A <- P[28:4]
+29: pc += (A > 0) ? 3 [33] : 0 [30]
+30: pc += (A == 0) ? 0 [31] : 7 [38]
+31: A <- P[24:4]
+32: pc += (A >= 2) ? 0 [33] : 5 [38]
+33: A <- P[44:4]
+34: pc += (A > 0) ? 4 [39] : 0 [35]
+35: pc += (A == 0) ? 0 [36] : 2 [38]
+36: A <- P[40:4]
+37: pc += (A > 4294967295) ? 1 [39] : 0 [38]
+38: ret 0
+39: ret 2147221504
+40: ret 2147483648
+filter-end
+bpf 2000000004000000150000243e0000c02000000000000000350000013b000000250001023b000000150006223800000015000a210101000020000000140000003500001f000000001500000c00000000200000001000000035000a1c0100000020000000140000003500001a0000000015000007000000002000000010000000350005170100000020000000140000003500000400000000150000020000000020000000100000003500000101000000060000000100f07f200000001c00000035000003ffffffff1500000cffffffff200000001800000035000a00ffffffff200000001c0000002500030000000000150000070000000020000000180000003500000502000000200000002c00000025000400000000001500000200000000200000002800000025000100ffffffff0600000000000000060000000000fc7f0600000000000080
+end
+case random-10
+json {"defaultAction":"SCMP_ACT_ERRNO","defaultErrnoRet":62,"syscalls":[{"names":["read","umount2","openat2","close"],"action":"SCMP_ACT_TRAP","errnoRet":69},{"names":["openat2","nosuchcall","epoll_wait","unshare"],"action":"SCMP_ACT_ALLOW","errnoRet":87},{"names":["munmap","_llseek","epoll_wait","read"],"action":"SCMP_ACT_KILL_THREAD","args":[{"index":4,"value":18446744073709551615,"valueTwo":2147483648,"op":"SCMP_CMP_LE"},{"index":2,"value":1,"valueTwo":3,"op":"SCMP_CMP_MASKED_EQ"}]},{"names":["clone3","setns","umount2"],"action":"SCMP_ACT_KILL","errnoRet":33}]}
+default return_error:003e
+rule trap 0,166,437,3 A
+rule allow 437,232,272 A
+rule kill_thread 11,232,0 P(_,_,me1/3,_,leffffffffffffffff,_,_)
+rule kill_thread 435,308,166 A
+actions 0:30000:true:true 3:30000:true:true 11:0:false:false 166:30000:true:true 232:7fff0000:true:true 272:7fff0000:true:true 308:0:true:true 435:0:true:true 437:30000:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x30000 (trap): syscalls 0, 3, 166, 437
+  0x5003e (return errno=0x3e): syscalls 1-2, 4-10, 12-165, 167-231, 233-271, 273-307, 309-434, 436, 438-2000
+  0x7fff0000 (allow): syscalls 232, 272
+  0x0 (kill thread): syscalls 308, 435
+No fixed action: syscalls 11
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 10 [12]
+2: A <- P[0:4]
+3: pc += (A == 11) ? 0 [4] : 9 [13]
+4: A <- P[32:4]
+5: A <- A & 1
+6: pc += (A == 3) ? 0 [7] : 6 [13]
+7: A <- P[52:4]
+8: pc += (A > 4294967295) ? 4 [13] : 0 [9]
+9: pc += (A == 4294967295) ? 0 [10] : 2 [12]
+10: A <- P[48:4]
+11: pc += (A > 4294967295) ? 1 [13] : 0 [12]
+12: ret 0
+13: ret 327742
+filter-end
+bpf 20000000040000001500000a3e0000c02000000000000000150000090b000000200000002000000054000000010000001500000603000000200000003400000025000400ffffffff15000002ffffffff200000003000000025000100ffffffff0600000000000000060000003e000500
+end
+case random-11
+json {"defaultAction":"SCMP_ACT_ALLOW","defaultErrnoRet":55}
+default allow
+actions
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7fff0000 (allow): syscalls 0-2000
+No fixed action: syscalls none
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 2 [4]
+2: A <- P[0:4]
+3: ret 2147418112
+4: ret 0
+filter-end
+bpf 2000000004000000150000023e0000c02000000000000000060000000000ff7f0600000000000000
+end
+case random-12
+json {"defaultAction":"SCMP_ACT_KILL_THREAD","syscalls":[{"names":["socketcall","mmap","perf_event_open"],"action":"SCMP_ACT_KILL","errnoRet":197,"args":[{"index":3,"value":18446744073709551615,"valueTwo":2147483647,"op":"SCMP_CMP_MASKED_EQ"}]}]}
+default kill_thread
+rule kill_thread 9,298 P(_,_,_,meffffffffffffffff/7fffffff,_,_,_)
+actions 9:0:true:false 298:0:true:false
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x0 (kill thread): syscalls 0-2000
+No fixed action: syscalls none
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 1 [3]
+2: A <- P[0:4]
+3: ret 0
+filter-end
+bpf 2000000004000000150000013e0000c020000000000000000600000000000000
+end
+case random-13
+json {"defaultAction":"SCMP_ACT_KILL_THREAD","defaultErrnoRet":3,"syscalls":[{"names":["futex","fstat"],"action":"SCMP_ACT_KILL_PROCESS","errnoRet":50},{"names":["write","ptrace","_llseek","munmap"],"action":"SCMP_ACT_TRACE"},{"names":["mount","setns","munmap"],"action":"SCMP_ACT_TRAP","errnoRet":166,"args":[{"index":3,"value":127,"op":"SCMP_CMP_LT"}]},{"names":["unshare","keyctl"],"action":"SCMP_ACT_KILL_PROCESS","errnoRet":21},{"names":["futex","io_uring_setup","ptrace","perf_event_open"],"action":"SCMP_ACT_TRAP","args":[{"index":3,"value":18446744073709551615,"op":"SCMP_CMP_LT"}]},{"names":["epoll_wait","io_uring_setup"],"action":"SCMP_ACT_LOG"},{"names":["socketcall"],"action":"SCMP_ACT_KILL_PROCESS"}]}
+default kill_thread
+rule kill_process 202,5 A
+rule trace:0001 1,101,11 A
+rule trap 165,308,11 P(_,_,_,lt7f,_,_,_)
+rule kill_process 272,250 A
+rule trap 202,425,101,298 P(_,_,_,ltffffffffffffffff,_,_,_)
+rule log 232,425 A
+rule kill_process - A
+actions 1:7ff00001:true:true 5:80000000:true:true 11:7ff00001:true:true 101:7ff00001:true:true 165:30000:false:false 202:80000000:true:true 232:7ffc0000:true:true 250:80000000:true:true 272:80000000:true:true 298:30000:false:false 308:30000:false:false 425:30000:false:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x0 (kill thread): syscalls 0, 2-4, 6-10, 12-100, 102-164, 166-201, 203-231, 233-249, 251-271, 273-297, 299-307, 309-424, 426-2000
+  0x7ff00001 (trace (data=0x1)): syscalls 1, 11, 101
+  0x80000000 (kill process): syscalls 5, 202, 250, 272
+  0x7ffc0000 (log): syscalls 232
+No fixed action: syscalls 165, 298, 308, 425
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 29 [31]
+2: A <- P[0:4]
+3: pc += (A >= 308) ? 0 [4] : 1 [5]
+4: pc += (A > 308) ? 3 [8] : 4 [9]
+5: pc += (A >= 298) ? 0 [6] : 1 [7]
+6: pc += (A == 298) ? 7 [14] : 24 [31]
+7: pc += (A == 165) ? 11 [19] : 23 [31]
+8: pc += (A == 425) ? 15 [24] : 22 [31]
+9: A <- P[44:4]
+10: pc += (A > 0) ? 20 [31] : 0 [11]
+11: pc += (A == 0) ? 0 [12] : 17 [29]
+12: A <- P[40:4]
+13: pc += (A >= 127) ? 17 [31] : 15 [29]
+14: A <- P[44:4]
+15: pc += (A > 4294967295) ? 15 [31] : 0 [16]
+16: pc += (A == 4294967295) ? 0 [17] : 12 [29]
+17: A <- P[40:4]
+18: pc += (A >= 4294967295) ? 12 [31] : 10 [29]
+19: A <- P[44:4]
+20: pc += (A > 0) ? 10 [31] : 0 [21]
+21: pc += (A == 0) ? 0 [22] : 7 [29]
+22: A <- P[40:4]
+23: pc += (A >= 127) ? 7 [31] : 5 [29]
+24: A <- P[44:4]
+25: pc += (A > 4294967295) ? 4 [30] : 0 [26]
+26: pc += (A == 4294967295) ? 0 [27] : 2 [29]
+27: A <- P[40:4]
+28: pc += (A >= 4294967295) ? 1 [30] : 0 [29]
+29: ret 196608
+30: ret 2147221504
+31: ret 0
+filter-end
+bpf 20000000040000001500001d3e0000c0200000000000000035000001340100002500030434010000350000012a010000150007182a01000015000b17a500000015000f16a9010000200000002c0000002500140000000000150000110000000020000000280000003500110f7f000000200000002c00000025000f00ffffffff1500000cffffffff200000002800000035000c0affffffff200000002c00000025000a000000000015000007000000002000000028000000350007057f000000200000002c00000025000400ffffffff15000002ffffffff200000002800000035000100ffffffff0600000000000300060000000000fc7f0600000000000000
+end
+case random-14
+json {"defaultAction":"SCMP_ACT_ALLOW","syscalls":[{"names":["mount","epoll_wait","chown32"],"action":"SCMP_ACT_ERRNO","args":[{"index":0,"value":127,"valueTwo":18446744069414584320,"op":"SCMP_CMP_LE"}]},{"names":["socket","nosuchcall"],"action":"SCMP_ACT_TRACE","args":[{"index":5,"value":2147483647,"valueTwo":4294967296,"op":"SCMP_CMP_LT"}]},{"names":["openat2","fstat"],"action":"SCMP_ACT_KILL_THREAD","args":[{"index":2,"value":2147483648,"op":"SCMP_CMP_MASKED_EQ"},{"index":2,"value":18446744073709551615,"valueTwo":2,"op":"SCMP_CMP_NE"},{"index":4,"value":2147483647,"valueTwo":3,"op":"SCMP_CMP_MASKED_EQ"},{"index":2,"value":127,"valueTwo":127,"op":"SCMP_CMP_NE"}]},{"names":["close","socketcall"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":2147483647,"valueTwo":18446744069414584320,"op":"SCMP_CMP_LT"},{"index":2,"value":18446744073709551615,"op":"SCMP_CMP_GT"},{"index":2,"value":2,"valueTwo":1,"op":"SCMP_CMP_GE"},{"index":1,"value":2,"valueTwo":65535,"op":"SCMP_CMP_NE"}]}]}
+default allow
+rule return_error:0001 165,232 P(le7f,_,_,_,_,_,_)
+rule trace:0001 41 P(_,_,_,_,_,lt7fffffff,_)
+rule kill_thread 437,5 O(P(_,_,me80000000/0,_,_,_,_),P(_,_,neffffffffffffffff,_,_,_,_),P(_,_,_,_,me7fffffff/3,_,_),P(_,_,ne7f,_,_,_,_))
+rule allow 3 O(P(lt7fffffff,_,_,_,_,_,_),P(_,_,gtffffffffffffffff,_,_,_,_),P(_,_,ge2,_,_,_,_),P(_,ne2,_,_,_,_,_))
+actions 3:7fff0000:true:false 5:0:false:false 41:7ff00001:false:false 165:50001:false:false 232:50001:false:false 437:0:false:false
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7fff0000 (allow): syscalls 0-4, 6-40, 42-164, 166-231, 233-436, 438-2000
+No fixed action: syscalls 5, 41, 165, 232, 437
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 44 [46]
+2: A <- P[0:4]
+3: pc += (A >= 165) ? 0 [4] : 1 [5]
+4: pc += (A > 165) ? 3 [8] : 6 [11]
+5: pc += (A >= 41) ? 0 [6] : 1 [7]
+6: pc += (A == 41) ? 9 [16] : 46 [53]
+7: pc += (A == 5) ? 14 [22] : 45 [53]
+8: pc += (A >= 437) ? 0 [9] : 1 [10]
+9: pc += (A == 437) ? 24 [34] : 43 [53]
+10: pc += (A == 232) ? 36 [47] : 42 [53]
+11: A <- P[20:4]
+12: pc += (A > 0) ? 40 [53] : 0 [13]
+13: pc += (A == 0) ? 0 [14] : 38 [52]
+14: A <- P[16:4]
+15: pc += (A > 127) ? 37 [53] : 36 [52]
+16: A <- P[60:4]
+17: pc += (A > 0) ? 35 [53] : 0 [18]
+18: pc += (A == 0) ? 0 [19] : 2 [21]
+19: A <- P[56:4]
+20: pc += (A >= 2147483647) ? 32 [53] : 0 [21]
+21: ret 2146435073
+22: A <- P[32:4]
+23: pc += (A & 2147483648) ? 0 [24] : 22 [46]
+24: pc += (A == 4294967295) ? 0 [25] : 21 [46]
+25: A <- P[36:4]
+26: pc += (A == 4294967295) ? 0 [27] : 19 [46]
+27: A <- P[48:4]
+28: A <- A & 2147483647
+29: pc += (A == 3) ? 16 [46] : 0 [30]
+30: A <- P[32:4]
+31: pc += (A == 127) ? 0 [32] : 14 [46]
+32: A <- P[36:4]
+33: pc += (A == 0) ? 19 [53] : 12 [46]
+34: A <- P[32:4]
+35: pc += (A & 2147483648) ? 0 [36] : 10 [46]
+36: pc += (A == 4294967295) ? 0 [37] : 9 [46]
+37: A <- P[36:4]
+38: pc += (A == 4294967295) ? 0 [39] : 7 [46]
+39: A <- P[48:4]
+40: A <- A & 2147483647
+41: pc += (A == 3) ? 4 [46] : 0 [42]
+42: A <- P[32:4]
+43: pc += (A == 127) ? 0 [44] : 2 [46]
+44: A <- P[36:4]
+45: pc += (A == 0) ? 7 [53] : 0 [46]
+46: ret 0
+47: A <- P[20:4]
+48: pc += (A > 0) ? 4 [53] : 0 [49]
+49: pc += (A == 0) ? 0 [50] : 2 [52]
+50: A <- P[16:4]
+51: pc += (A > 127) ? 1 [53] : 0 [52]
+52: ret 327681
+53: ret 2147418112
+filter-end
+bpf 20000000040000001500002c3e0000c0200000000000000035000001a500000025000306a500000035000001290000001500092e2900000015000e2d0500000035000001b50100001500182bb50100001500242ae80000002000000014000000250028000000000015000026000000002000000010000000250025247f000000200000003c00000025002300000000001500000200000000200000003800000035002000ffffff7f060000000100f07f2000000020000000450000160000008015000015ffffffff200000002400000015000013ffffffff200000003000000054000000ffffff7f150010000300000020000000200000001500000e7f00000020000000240000001500130c0000000020000000200000004500000a0000008015000009ffffffff200000002400000015000007ffffffff200000003000000054000000ffffff7f15000400030000002000000020000000150000027f0000002000000024000000150007000000000006000000000000002000000014000000250004000000000015000002000000002000000010000000250001007f0000000600000001000500060000000000ff7f
+end
+case random-15
+json {"defaultAction":"SCMP_ACT_TRACE","syscalls":[{"names":["read","keyctl","futex"],"action":"SCMP_ACT_KILL_THREAD","args":[{"index":4,"value":18446744069414584320,"valueTwo":4294967295,"op":"SCMP_CMP_MASKED_EQ"}]},{"names":["clone3","_llseek"],"action":"SCMP_ACT_ALLOW"},{"names":["execve","mmap"],"action":"SCMP_ACT_TRACE"}]}
+default trace:0001
+rule kill_thread 0,250,202 P(_,_,_,_,meffffffff00000000/ffffffff,_,_)
+rule allow 435 A
+rule trace:0001 59,9 A
+actions 0:0:false:false 9:7ff00001:true:true 59:7ff00001:true:true 202:0:false:false 250:0:false:false 435:7fff0000:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7ff00001 (trace (data=0x1)): syscalls 1-201, 203-249, 251-434, 436-2000
+  0x7fff0000 (allow): syscalls 435
+No fixed action: syscalls 0, 202, 250
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 21 [23]
+2: A <- P[0:4]
+3: pc += (A >= 202) ? 0 [4] : 1 [5]
+4: pc += (A > 202) ? 1 [6] : 2 [7]
+5: pc += (A == 0) ? 6 [12] : 16 [22]
+6: pc += (A == 250) ? 10 [17] : 15 [22]
+7: A <- P[48:4]
+8: A <- A & 0
+9: pc += (A == 4294967295) ? 0 [10] : 12 [22]
+10: A <- P[52:4]
+11: pc += (A == 0) ? 11 [23] : 10 [22]
+12: A <- P[48:4]
+13: A <- A & 0
+14: pc += (A == 4294967295) ? 0 [15] : 7 [22]
+15: A <- P[52:4]
+16: pc += (A == 0) ? 6 [23] : 5 [22]
+17: A <- P[48:4]
+18: A <- A & 0
+19: pc += (A == 4294967295) ? 0 [20] : 2 [22]
+20: A <- P[52:4]
+21: pc += (A == 0) ? 1 [23] : 0 [22]
+22: ret 2146435073
+23: ret 0
+filter-end
+bpf 2000000004000000150000153e0000c0200000000000000035000001ca00000025000102ca000000150006100000000015000a0ffa000000200000003000000054000000000000001500000cffffffff200000003400000015000b0a000000002000000030000000540000000000000015000007ffffffff200000003400000015000605000000002000000030000000540000000000000015000002ffffffff20000000340000001500010000000000060000000100f07f0600000000000000
+end
+case random-16
+json {"defaultAction":"SCMP_ACT_LOG","syscalls":[{"names":["epoll_wait","chown32","munmap","umount2"],"action":"SCMP_ACT_ALLOW","errnoRet":28},{"names":["kill"],"action":"SCMP_ACT_TRAP","errnoRet":111,"args":[{"index":3,"value":18446744073709551615,"op":"SCMP_CMP_MASKED_EQ"},{"index":4,"value":1,"valueTwo":4294967296,"op":"SCMP_CMP_GE"},{"index":5,"value":4294967295,"valueTwo":127,"op":"SCMP_CMP_NE"},{"index":2,"value":18446744069414584320,"valueTwo":4294967295,"op":"SCMP_CMP_LE"}]},{"names":["add_key","mount","socketcall","io_uring_setup"],"action":"SCMP_ACT_KILL"},{"names":["fstat","clone","clone","_llseek"],"action":"SCMP_ACT_KILL","args":[{"index":2,"value":1,"valueTwo":128,"op":"SCMP_CMP_GE"},{"index":4,"value":128,"valueTwo":2,"op":"SCMP_CMP_NE"},{"index":0,"value":128,"valueTwo":3,"op":"SCMP_CMP_NE"},{"index":2,"value":2147483647,"valueTwo":65535,"op":"SCMP_CMP_GT"}]},{"names":["epoll_wait","add_key","mmap"],"action":"SCMP_ACT_KILL_THREAD"},{"names":["close","read","ioctl","ioctl"],"action":"SCMP_ACT_TRACE","args":[{"index":3,"value":127,"valueTwo":18446744069414584320,"op":"SCMP_CMP_EQ"},{"index":1,"value":127,"valueTwo":4294967295,"op":"SCMP_CMP_MASKED_EQ"},{"index":0,"value":4294967295,"valueTwo":3,"op":"SCMP_CMP_LE"},{"index":0,"value":0,"valueTwo":2147483647,"op":"SCMP_CMP_GT"}]}]}
+default log
+rule allow 232,11,166 A
+rule trap 62 P(_,_,leffffffff00000000,meffffffffffffffff/0,ge1,neffffffff,_)
+rule kill_thread 248,165,425 A
+rule kill_thread 5,56,56 O(P(_,_,ge1,_,_,_,_),P(_,_,_,_,ne80,_,_),P(ne80,_,_,_,_,_,_),P(_,_,gt7fffffff,_,_,_,_))
+rule kill_thread 232,248,9 A
+rule trace:0001 3,0,16,16 O(P(_,_,_,eq7f,_,_,_),P(_,me7f/ffffffff,_,_,_,_,_),P(leffffffff,_,_,_,_,_,_),P(gt0,_,_,_,_,_,_))
+actions 0:7ff00001:false:false 3:7ff00001:false:false 5:0:false:false 9:0:true:true 11:7fff0000:true:true 16:7ff00001:false:false 56:0:false:false 62:30000:false:false 165:0:true:true 166:7fff0000:true:true 232:7fff0000:true:true 248:0:true:true 425:0:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7ffc0000 (log): syscalls 1-2, 4, 6-8, 10, 12-15, 17-55, 57-61, 63-164, 167-231, 233-247, 249-424, 426-2000
+  0x0 (kill thread): syscalls 9, 165, 248, 425
+  0x7fff0000 (allow): syscalls 11, 166, 232
+No fixed action: syscalls 0, 3, 5, 16, 56, 62
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 117 [119]
+2: A <- P[0:4]
+3: pc += (A >= 16) ? 0 [4] : 1 [5]
+4: pc += (A > 16) ? 4 [9] : 7 [12]
+5: pc += (A >= 3) ? 0 [6] : 1 [7]
+6: pc += (A > 3) ? 1 [8] : 22 [29]
+7: pc += (A == 0) ? 38 [46] : 112 [120]
+8: pc += (A == 5) ? 55 [64] : 111 [120]
+9: pc += (A >= 62) ? 0 [10] : 1 [11]
+10: pc += (A == 62) ? 71 [82] : 109 [120]
+11: pc += (A == 56) ? 89 [101] : 108 [120]
+12: A <- P[40:4]
+13: pc += (A == 127) ? 0 [14] : 2 [16]
+14: A <- P[44:4]
+15: pc += (A == 0) ? 47 [63] : 0 [16]
+16: A <- P[24:4]
+17: A <- A & 127
+18: pc += (A == 4294967295) ? 44 [63] : 0 [19]
+19: A <- P[20:4]
+20: pc += (A > 0) ? 3 [24] : 0 [21]
+21: pc += (A == 0) ? 0 [22] : 41 [63]
+22: A <- P[16:4]
+23: pc += (A > 4294967295) ? 0 [24] : 39 [63]
+24: A <- P[20:4]
+25: pc += (A >= 0) ? 0 [26] : 94 [120]
+26: pc += (A == 0) ? 0 [27] : 36 [63]
+27: A <- P[16:4]
+28: pc += (A > 0) ? 34 [63] : 91 [120]
+29: A <- P[40:4]
+30: pc += (A == 127) ? 0 [31] : 2 [33]
+31: A <- P[44:4]
+32: pc += (A == 0) ? 30 [63] : 0 [33]
+33: A <- P[24:4]
+34: A <- A & 127
+35: pc += (A == 4294967295) ? 27 [63] : 0 [36]
+36: A <- P[20:4]
+37: pc += (A > 0) ? 3 [41] : 0 [38]
+38: pc += (A == 0) ? 0 [39] : 24 [63]
+39: A <- P[16:4]
+40: pc += (A > 4294967295) ? 0 [41] : 22 [63]
+41: A <- P[20:4]
+42: pc += (A >= 0) ? 0 [43] : 77 [120]
+43: pc += (A == 0) ? 0 [44] : 19 [63]
+44: A <- P[16:4]
+45: pc += (A > 0) ? 17 [63] : 74 [120]
+46: A <- P[40:4]
+47: pc += (A == 127) ? 0 [48] : 2 [50]
+48: A <- P[44:4]
+49: pc += (A == 0) ? 13 [63] : 0 [50]
+50: A <- P[24:4]
+51: A <- A & 127
+52: pc += (A == 4294967295) ? 10 [63] : 0 [53]
+53: A <- P[20:4]
+54: pc += (A > 0) ? 3 [58] : 0 [55]
+55: pc += (A == 0) ? 0 [56] : 7 [63]
+56: A <- P[16:4]
+57: pc += (A > 4294967295) ? 0 [58] : 5 [63]
+58: A <- P[20:4]
+59: pc += (A >= 0) ? 0 [60] : 60 [120]
+60: pc += (A == 0) ? 0 [61] : 2 [63]
+61: A <- P[16:4]
+62: pc += (A > 0) ? 0 [63] : 57 [120]
+63: ret 2146435073
+64: A <- P[36:4]
+65: pc += (A >= 0) ? 0 [66] : 3 [69]
+66: pc += (A == 0) ? 0 [67] : 52 [119]
+67: A <- P[32:4]
+68: pc += (A >= 1) ? 50 [119] : 0 [69]
+69: A <- P[48:4]
+70: pc += (A == 128) ? 0 [71] : 48 [119]
+71: A <- P[52:4]
+72: pc += (A == 0) ? 0 [73] : 46 [119]
+73: A <- P[16:4]
+74: pc += (A == 128) ? 0 [75] : 44 [119]
+75: A <- P[20:4]
+76: pc += (A == 0) ? 0 [77] : 42 [119]
+77: A <- P[36:4]
+78: pc += (A >= 0) ? 0 [79] : 41 [120]
+79: pc += (A == 0) ? 0 [80] : 39 [119]
+80: A <- P[32:4]
+81: pc += (A > 2147483647) ? 37 [119] : 38 [120]
+82: A <- P[36:4]
+83: pc += (A > 4294967295) ? 36 [120] : 0 [84]
+84: pc += (A == 4294967295) ? 0 [85] : 2 [87]
+85: A <- P[32:4]
+86: pc += (A > 0) ? 33 [120] : 0 [87]
+87: A <- P[40:4]
+88: pc += (A == 0) ? 0 [89] : 31 [120]
+89: A <- P[44:4]
+90: pc += (A == 0) ? 0 [91] : 29 [120]
+91: A <- P[52:4]
+92: pc += (A >= 0) ? 0 [93] : 27 [120]
+93: pc += (A == 0) ? 0 [94] : 2 [96]
+94: A <- P[48:4]
+95: pc += (A >= 1) ? 0 [96] : 24 [120]
+96: A <- P[56:4]
+97: pc += (A == 4294967295) ? 0 [98] : 2 [100]
+98: A <- P[60:4]
+99: pc += (A == 0) ? 20 [120] : 0 [100]
+100: ret 196608
+101: A <- P[36:4]
+102: pc += (A >= 0) ? 0 [103] : 3 [106]
+103: pc += (A == 0) ? 0 [104] : 15 [119]
+104: A <- P[32:4]
+105: pc += (A >= 1) ? 13 [119] : 0 [106]
+106: A <- P[48:4]
+107: pc += (A == 128) ? 0 [108] : 11 [119]
+108: A <- P[52:4]
+109: pc += (A == 0) ? 0 [110] : 9 [119]
+110: A <- P[16:4]
+111: pc += (A == 128) ? 0 [112] : 7 [119]
+112: A <- P[20:4]
+113: pc += (A == 0) ? 0 [114] : 5 [119]
+114: A <- P[36:4]
+115: pc += (A >= 0) ? 0 [116] : 4 [120]
+116: pc += (A == 0) ? 0 [117] : 2 [119]
+117: A <- P[32:4]
+118: pc += (A > 2147483647) ? 0 [119] : 1 [120]
+119: ret 0
+120: ret 2147221504
+filter-end
+bpf 2000000004000000150000753e0000c02000000000000000350000011000000025000407100000003500000103000000250001160300000015002670000000001500376f05000000350000013e0000001500476d3e0000001500596c380000002000000028000000150000027f000000200000002c00000015002f00000000002000000018000000540000007f00000015002c00ffffffff200000001400000025000300000000001500002900000000200000001000000025000027ffffffff20000000140000003500005e00000000150000240000000020000000100000002500225b000000002000000028000000150000027f000000200000002c00000015001e00000000002000000018000000540000007f00000015001b00ffffffff200000001400000025000300000000001500001800000000200000001000000025000016ffffffff20000000140000003500004d00000000150000130000000020000000100000002500114a000000002000000028000000150000027f000000200000002c00000015000d00000000002000000018000000540000007f00000015000a00ffffffff200000001400000025000300000000001500000700000000200000001000000025000005ffffffff20000000140000003500003c00000000150000020000000020000000100000002500003900000000060000000100f07f200000002400000035000003000000001500003400000000200000002000000035003200010000002000000030000000150000308000000020000000340000001500002e0000000020000000100000001500002c8000000020000000140000001500002a00000000200000002400000035000029000000001500002700000000200000002000000025002526ffffff7f200000002400000025002400ffffffff15000002ffffffff2000000020000000250021000000000020000000280000001500001f00000000200000002c0000001500001d0000000020000000340000003500001b00000000150000020000000020000000300000003500001801000000200000003800000015000002ffffffff200000003c00000015001400000000000600000000000300200000002400000035000003000000001500000f00000000200000002000000035000d000100000020000000300000001500000b80000000200000003400000015000009000000002000000010000000150000078000000020000000140000001500000500000000200000002400000035000004000000001500000200000000200000002000000025000001ffffff7f0600000000000000060000000000fc7f
+end
+case random-17
+json {"defaultAction":"SCMP_ACT_ALLOW"}
+default allow
+actions
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7fff0000 (allow): syscalls 0-2000
+No fixed action: syscalls none
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 2 [4]
+2: A <- P[0:4]
+3: ret 2147418112
+4: ret 0
+filter-end
+bpf 2000000004000000150000023e0000c02000000000000000060000000000ff7f0600000000000000
+end
+case random-18
+json {"defaultAction":"SCMP_ACT_ERRNO","syscalls":[{"names":["read","munmap"],"action":"SCMP_ACT_KILL_PROCESS","args":[{"index":5,"value":2,"valueTwo":127,"op":"SCMP_CMP_GT"},{"index":0,"value":127,"valueTwo":18446744073709551615,"op":"SCMP_CMP_NE"},{"index":0,"value":128,"valueTwo":3,"op":"SCMP_CMP_GE"},{"index":2,"value":2147483647,"valueTwo":65535,"op":"SCMP_CMP_LT"}]}]}
+default return_error:0001
+rule kill_process 0,11 O(P(_,_,_,_,_,gt2,_),P(ne7f,_,_,_,_,_,_),P(ge80,_,_,_,_,_,_),P(_,_,lt7fffffff,_,_,_,_))
+actions 0:80000000:false:false 11:80000000:false:false
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x50001 (return errno=0x1): syscalls 1-10, 12-2000
+No fixed action: syscalls 0, 11
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 42 [44]
+2: A <- P[0:4]
+3: pc += (A >= 11) ? 0 [4] : 1 [5]
+4: pc += (A == 11) ? 1 [6] : 38 [43]
+5: pc += (A == 0) ? 18 [24] : 37 [43]
+6: A <- P[60:4]
+7: pc += (A >= 0) ? 0 [8] : 3 [11]
+8: pc += (A == 0) ? 0 [9] : 33 [42]
+9: A <- P[56:4]
+10: pc += (A > 2) ? 31 [42] : 0 [11]
+11: A <- P[16:4]
+12: pc += (A == 127) ? 0 [13] : 29 [42]
+13: A <- P[20:4]
+14: pc += (A == 0) ? 0 [15] : 27 [42]
+15: pc += (A >= 0) ? 0 [16] : 3 [19]
+16: pc += (A == 0) ? 0 [17] : 25 [42]
+17: A <- P[16:4]
+18: pc += (A >= 128) ? 23 [42] : 0 [19]
+19: A <- P[36:4]
+20: pc += (A > 0) ? 22 [43] : 0 [21]
+21: pc += (A == 0) ? 0 [22] : 20 [42]
+22: A <- P[32:4]
+23: pc += (A >= 2147483647) ? 19 [43] : 18 [42]
+24: A <- P[60:4]
+25: pc += (A >= 0) ? 0 [26] : 3 [29]
+26: pc += (A == 0) ? 0 [27] : 15 [42]
+27: A <- P[56:4]
+28: pc += (A > 2) ? 13 [42] : 0 [29]
+29: A <- P[16:4]
+30: pc += (A == 127) ? 0 [31] : 11 [42]
+31: A <- P[20:4]
+32: pc += (A == 0) ? 0 [33] : 9 [42]
+33: pc += (A >= 0) ? 0 [34] : 3 [37]
+34: pc += (A == 0) ? 0 [35] : 7 [42]
+35: A <- P[16:4]
+36: pc += (A >= 128) ? 5 [42] : 0 [37]
+37: A <- P[36:4]
+38: pc += (A > 0) ? 4 [43] : 0 [39]
+39: pc += (A == 0) ? 0 [40] : 2 [42]
+40: A <- P[32:4]
+41: pc += (A >= 2147483647) ? 1 [43] : 0 [42]
+42: ret 2147483648
+43: ret 327681
+44: ret 0
+filter-end
+bpf 20000000040000001500002a3e0000c02000000000000000350000010b000000150001260b0000001500122500000000200000003c00000035000003000000001500002100000000200000003800000025001f000200000020000000100000001500001d7f00000020000000140000001500001b000000003500000300000000150000190000000020000000100000003500170080000000200000002400000025001600000000001500001400000000200000002000000035001312ffffff7f200000003c00000035000003000000001500000f00000000200000003800000025000d000200000020000000100000001500000b7f000000200000001400000015000009000000003500000300000000150000070000000020000000100000003500050080000000200000002400000025000400000000001500000200000000200000002000000035000100ffffff7f060000000000008006000000010005000600000000000000
+end
+case random-19
+json {"defaultAction":"SCMP_ACT_KILL","syscalls":[{"names":["perf_event_open"],"action":"SCMP_ACT_KILL","errnoRet":30,"args":[{"index":1,"value":0,"valueTwo":18446744069414584320,"op":"SCMP_CMP_GT"},{"index":3,"value":2147483647,"valueTwo":3,"op":"SCMP_CMP_LT"}]},{"names":["perf_event_open","perf_event_open","open"],"action":"SCMP_ACT_KILL_THREAD","errnoRet":151},{"names":["kill","mmap","perf_event_open","fstat"],"action":"SCMP_ACT_KILL_THREAD"},{"names":["execve","perf_event_open","epoll_wait"],"action":"SCMP_ACT_TRACE"}]}
+default kill_thread
+rule kill_thread 298 P(_,gt0,_,lt7fffffff,_,_,_)
+rule kill_thread 298,298,2 A
+rule kill_thread 62,9,298,5 A
+rule trace:0001 59,298,232 A
+actions 2:0:true:true 5:0:true:true 9:0:true:true 59:7ff00001:true:true 62:0:true:true 232:7ff00001:true:true 298:0:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x0 (kill thread): syscalls 0-58, 60-231, 233-2000
+  0x7ff00001 (trace (data=0x1)): syscalls 59, 232
+No fixed action: syscalls none
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 1 [3]
+2: A <- P[0:4]
+3: ret 0
+filter-end
+bpf 2000000004000000150000013e0000c020000000000000000600000000000000
+end
+case random-20
+json {"defaultAction":"SCMP_ACT_TRAP","syscalls":[{"names":["unshare","munmap"],"action":"SCMP_ACT_TRACE","errnoRet":112,"args":[{"index":2,"value":2147483647,"valueTwo":127,"op":"SCMP_CMP_LE"}]},{"names":["fstat"],"action":"SCMP_ACT_TRACE","args":[{"index":1,"value":2147483647,"valueTwo":65535,"op":"SCMP_CMP_LE"},{"index":2,"value":127,"valueTwo":128,"op":"SCMP_CMP_MASKED_EQ"}]},{"names":["unshare"],"action":"SCMP_ACT_KILL_THREAD","errnoRet":110,"args":[{"index":1,"value":2,"valueTwo":2147483648,"op":"SCMP_CMP_GE"}]},{"names":["clone3","nosuchcall","setns","keyctl"],"action":"SCMP_ACT_ERRNO"},{"names":["unshare","fstat","socket"],"action":"SCMP_ACT_ERRNO","errnoRet":68},{"names":["munmap","openat2","openat","close"],"action":"SCMP_ACT_KILL_THREAD","errnoRet":59}]}
+default trap
+rule trace:0070 272,11 P(_,_,le7fffffff,_,_,_,_)
+rule trace:0001 5 P(_,le7fffffff,me7f/80,_,_,_,_)
+rule kill_thread 272 P(_,ge2,_,_,_,_,_)
+rule return_error:0001 435,308,250 A
+rule return_error:0044 272,5,41 A
+rule kill_thread 11,437,257,3 A
+actions 3:0:true:true 5:7ff00001:false:true 11:7ff00070:false:true 41:50044:true:true 250:50001:true:true 257:0:true:true 272:7ff00070:false:true 308:50001:true:true 435:50001:true:true 437:0:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x30000 (trap): syscalls 0-2, 4, 6-10, 12-40, 42-249, 251-256, 258-271, 273-307, 309-434, 436, 438-2000
+  0x0 (kill thread): syscalls 3, 257, 437
+  0x50044 (return errno=0x44): syscalls 41
+  0x50001 (return errno=0x1): syscalls 250, 308, 435
+No fixed action: syscalls 5, 11, 272
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 31 [33]
+2: A <- P[0:4]
+3: pc += (A >= 11) ? 0 [4] : 1 [5]
+4: pc += (A > 11) ? 1 [6] : 2 [7]
+5: pc += (A == 5) ? 6 [12] : 29 [35]
+6: pc += (A == 272) ? 15 [22] : 28 [35]
+7: A <- P[36:4]
+8: pc += (A > 0) ? 24 [33] : 0 [9]
+9: pc += (A == 0) ? 0 [10] : 17 [27]
+10: A <- P[32:4]
+11: pc += (A > 2147483647) ? 21 [33] : 15 [27]
+12: A <- P[28:4]
+13: pc += (A > 0) ? 7 [21] : 0 [14]
+14: pc += (A == 0) ? 0 [15] : 2 [17]
+15: A <- P[24:4]
+16: pc += (A > 2147483647) ? 4 [21] : 0 [17]
+17: A <- P[32:4]
+18: A <- A & 127
+19: pc += (A == 128) ? 0 [20] : 1 [21]
+20: ret 2146435073
+21: ret 327748
+22: A <- P[36:4]
+23: pc += (A > 0) ? 4 [28] : 0 [24]
+24: pc += (A == 0) ? 0 [25] : 2 [27]
+25: A <- P[32:4]
+26: pc += (A > 2147483647) ? 1 [28] : 0 [27]
+27: ret 2146435184
+28: A <- P[28:4]
+29: pc += (A >= 0) ? 0 [30] : 4 [34]
+30: pc += (A == 0) ? 0 [31] : 2 [33]
+31: A <- P[24:4]
+32: pc += (A >= 2) ? 0 [33] : 1 [34]
+33: ret 0
+34: ret 327748
+35: ret 196608
+filter-end
+bpf 20000000040000001500001f3e0000c02000000000000000350000010b000000250001020b0000001500061d0500000015000f1c1001000020000000240000002500180000000000150000110000000020000000200000002500150fffffff7f200000001c00000025000700000000001500000200000000200000001800000025000400ffffff7f2000000020000000540000007f0000001500000180000000060000000100f07f0600000044000500200000002400000025000400000000001500000200000000200000002000000025000100ffffff7f060000007000f07f200000001c0000003500000400000000150000020000000020000000180000003500000102000000060000000000000006000000440005000600000000000300
+end
+case random-21
+json {"defaultAction":"SCMP_ACT_KILL_THREAD","syscalls":[{"names":["open","munmap"],"action":"SCMP_ACT_KILL_THREAD","args":[{"index":0,"value":2147483647,"valueTwo":128,"op":"SCMP_CMP_LE"},{"index":0,"value":1,"valueTwo":3,"op":"SCMP_CMP_NE"}]},{"names":["add_key","ptrace"],"action":"SCMP_ACT_LOG"},{"names":["bpf"],"action":"SCMP_ACT_KILL_PROCESS","args":[{"index":0,"value":18446744069414584320,"valueTwo":3,"op":"SCMP_CMP_GT"}]},{"names":["read","ptrace","socket","_llseek"],"action":"SCMP_ACT_ALLOW","args":[{"index":5,"value":18446744069414584320,"op":"SCMP_CMP_MASKED_EQ"},{"index":5,"value":4294967295,"op":"SCMP_CMP_MASKED_EQ"},{"index":2,"value":2147483648,"valueTwo":18446744073709551615,"op":"SCMP_CMP_EQ"}]},{"names":["setns"],"action":"SCMP_ACT_ALLOW"},{"names":["umount2","unshare","personality"],"action":"SCMP_ACT_ALLOW","args":[{"index":3,"value":1,"valueTwo":18446744073709551615,"op":"SCMP_CMP_NE"},{"index":2,"value":18446744073709551615,"valueTwo":128,"op":"SCMP_CMP_MASKED_EQ"},{"index":0,"value":4294967295,"valueTwo":65535,"op":"SCMP_CMP_NE"}]}]}
+default kill_thread
+rule kill_thread 2,11 O(P(le7fffffff,_,_,_,_,_,_),P(ne1,_,_,_,_,_,_))
+rule log 248,101 A
+rule kill_process 321 P(gtffffffff00000000,_,_,_,_,_,_)
+rule allow 0,101,41 O(P(_,_,_,_,_,meffffffff00000000/0,_),P(_,_,_,_,_,meffffffff/0,_),P(_,_,eq80000000,_,_,_,_))
+rule allow 308 A
+rule allow 166,272,135 P(neffffffff,_,meffffffffffffffff/80,ne1,_,_,_)
+actions 0:7fff0000:false:false 2:0:true:false 11:0:true:false 41:7fff0000:false:false 101:7ffc0000:true:true 135:7fff0000:false:false 166:7fff0000:false:false 248:7ffc0000:true:true 272:7fff0000:false:false 308:7fff0000:true:true 321:80000000:false:false
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x0 (kill thread): syscalls 1-40, 42-100, 102-134, 136-165, 167-247, 249-271, 273-307, 309-320, 322-2000
+  0x7ffc0000 (log): syscalls 101, 248
+  0x7fff0000 (allow): syscalls 308
+No fixed action: syscalls 0, 41, 135, 166, 272, 321
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 70 [72]
+2: A <- P[0:4]
+3: pc += (A >= 166) ? 0 [4] : 1 [5]
+4: pc += (A > 166) ? 4 [9] : 7 [12]
+5: pc += (A >= 41) ? 0 [6] : 1 [7]
+6: pc += (A > 41) ? 1 [8] : 17 [24]
+7: pc += (A == 0) ? 24 [32] : 64 [72]
+8: pc += (A == 135) ? 32 [41] : 63 [72]
+9: pc += (A >= 321) ? 0 [10] : 1 [11]
+10: pc += (A == 321) ? 42 [53] : 61 [72]
+11: pc += (A == 272) ? 47 [59] : 60 [72]
+12: A <- P[16:4]
+13: pc += (A == 4294967295) ? 0 [14] : 2 [16]
+14: A <- P[20:4]
+15: pc += (A == 0) ? 56 [72] : 0 [16]
+16: A <- P[32:4]
+17: pc += (A == 128) ? 0 [18] : 54 [72]
+18: A <- P[36:4]
+19: pc += (A == 0) ? 0 [20] : 52 [72]
+20: A <- P[40:4]
+21: pc += (A == 1) ? 0 [22] : 18 [40]
+22: A <- P[44:4]
+23: pc += (A == 0) ? 48 [72] : 16 [40]
+24: A <- P[60:4]
+25: pc += (A == 0) ? 14 [40] : 0 [26]
+26: A <- P[56:4]
+27: pc += (A == 0) ? 12 [40] : 0 [28]
+28: A <- P[32:4]
+29: pc += (A == 2147483648) ? 0 [30] : 42 [72]
+30: A <- P[36:4]
+31: pc += (A == 0) ? 8 [40] : 40 [72]
+32: A <- P[60:4]
+33: pc += (A == 0) ? 6 [40] : 0 [34]
+34: A <- P[56:4]
+35: pc += (A == 0) ? 4 [40] : 0 [36]
+36: A <- P[32:4]
+37: pc += (A == 2147483648) ? 0 [38] : 34 [72]
+38: A <- P[36:4]
+39: pc += (A == 0) ? 0 [40] : 32 [72]
+40: ret 2147418112
+41: A <- P[16:4]
+42: pc += (A == 4294967295) ? 0 [43] : 2 [45]
+43: A <- P[20:4]
+44: pc += (A == 0) ? 27 [72] : 0 [45]
+45: A <- P[32:4]
+46: pc += (A == 128) ? 0 [47] : 25 [72]
+47: A <- P[36:4]
+48: pc += (A == 0) ? 0 [49] : 23 [72]
+49: A <- P[40:4]
+50: pc += (A == 1) ? 0 [51] : 20 [71]
+51: A <- P[44:4]
+52: pc += (A == 0) ? 19 [72] : 18 [71]
+53: A <- P[20:4]
+54: pc += (A >= 4294967295) ? 0 [55] : 17 [72]
+55: pc += (A == 4294967295) ? 0 [56] : 2 [58]
+56: A <- P[16:4]
+57: pc += (A > 0) ? 0 [58] : 14 [72]
+58: ret 2147483648
+59: A <- P[16:4]
+60: pc += (A == 4294967295) ? 0 [61] : 2 [63]
+61: A <- P[20:4]
+62: pc += (A == 0) ? 9 [72] : 0 [63]
+63: A <- P[32:4]
+64: pc += (A == 128) ? 0 [65] : 7 [72]
+65: A <- P[36:4]
+66: pc += (A == 0) ? 0 [67] : 5 [72]
+67: A <- P[40:4]
+68: pc += (A == 1) ? 0 [69] : 2 [71]
+69: A <- P[44:4]
+70: pc += (A == 0) ? 1 [72] : 0 [71]
+71: ret 2147418112
+72: ret 0
+filter-end
+bpf 2000000004000000150000463e0000c0200000000000000035000001a600000025000407a60000003500000129000000250001112900000015001840000000001500203f87000000350000014101000015002a3d4101000015002f3c10010000200000001000000015000002ffffffff20000000140000001500380000000000200000002000000015000036800000002000000024000000150000340000000020000000280000001500001201000000200000002c0000001500301000000000200000003c00000015000e0000000000200000003800000015000c000000000020000000200000001500002a0000008020000000240000001500082800000000200000003c0000001500060000000000200000003800000015000400000000002000000020000000150000220000008020000000240000001500002000000000060000000000ff7f200000001000000015000002ffffffff200000001400000015001b0000000000200000002000000015000019800000002000000024000000150000170000000020000000280000001500001401000000200000002c0000001500131200000000200000001400000035000011ffffffff15000002ffffffff20000000100000002500000e000000000600000000000080200000001000000015000002ffffffff20000000140000001500090000000000200000002000000015000007800000002000000024000000150000050000000020000000280000001500000201000000200000002c0000001500010000000000060000000000ff7f0600000000000000
+end
+case random-22
+json {"defaultAction":"SCMP_ACT_KILL_THREAD","syscalls":[{"names":["ioctl","read","futex"],"action":"SCMP_ACT_LOG","errnoRet":58}]}
+default kill_thread
+rule log 16,0,202 A
+actions 0:7ffc0000:true:true 16:7ffc0000:true:true 202:7ffc0000:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7ffc0000 (log): syscalls 0, 16, 202
+  0x0 (kill thread): syscalls 1-15, 17-201, 203-2000
+No fixed action: syscalls none
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 1 [3]
+2: A <- P[0:4]
+3: ret 0
+filter-end
+bpf 2000000004000000150000013e0000c020000000000000000600000000000000
+end
+case random-23
+json {"defaultAction":"SCMP_ACT_KILL","syscalls":[{"names":["stat","keyctl","umount2","read"],"action":"SCMP_ACT_TRACE"},{"names":["mount","stat"],"action":"SCMP_ACT_ALLOW","args":[{"index":1,"value":18446744073709551615,"valueTwo":2,"op":"SCMP_CMP_LT"},{"index":0,"value":1,"valueTwo":4294967296,"op":"SCMP_CMP_GT"},{"index":4,"value":2147483648,"valueTwo":127,"op":"SCMP_CMP_GT"}]},{"names":["clone","write","epoll_wait"],"action":"SCMP_ACT_KILL_PROCESS"},{"names":["epoll_wait","socket","perf_event_open","open"],"action":"SCMP_ACT_ALLOW","args":[{"index":5,"value":2,"valueTwo":18446744069414584320,"op":"SCMP_CMP_NE"},{"index":1,"value":2147483647,"valueTwo":3,"op":"SCMP_CMP_GT"},{"index":3,"value":18446744073709551615,"valueTwo":1,"op":"SCMP_CMP_LE"}]},{"names":["_llseek"],"action":"SCMP_ACT_TRAP","args":[{"index":2,"value":18446744069414584320,"valueTwo":127,"op":"SCMP_CMP_LT"}]},{"names":["close","socketcall","write","munmap"],"action":"SCMP_ACT_KILL_THREAD"},{"names":["chown32"],"action":"SCMP_ACT_ALLOW","args":[{"index":1,"value":18446744073709551615,"valueTwo":2147483648,"op":"SCMP_CMP_GT"},{"index":0,"value":2147483647,"valueTwo":4294967295,"op":"SCMP_CMP_MASKED_EQ"}]}]}
+default kill_thread
+rule trace:0001 4,250,166,0 A
+rule allow 165,4 P(gt1,ltffffffffffffffff,_,_,gt80000000,_,_)
+rule kill_process 56,1,232 A
+rule allow 232,41,298,2 P(_,gt7fffffff,_,leffffffffffffffff,_,ne2,_)
+rule trap - P(_,_,ltffffffff00000000,_,_,_,_)
+rule kill_thread 3,1,11 A
+rule allow - P(me7fffffff/ffffffff,gtffffffffffffffff,_,_,_,_,_)
+actions 0:7ff00001:true:true 1:80000000:true:true 2:7fff0000:false:false 3:0:true:true 4:7ff00001:true:true 11:0:true:true 41:7fff0000:false:false 56:80000000:true:true 165:7fff0000:false:false 166:7ff00001:true:true 232:80000000:true:true 250:7ff00001:true:true 298:7fff0000:false:false
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7ff00001 (trace (data=0x1)): syscalls 0, 4, 166, 250
+  0x80000000 (kill process): syscalls 1, 56, 232
+  0x0 (kill thread): syscalls 3, 5-40, 42-55, 57-164, 167-231, 233-249, 251-297, 299-2000
+No fixed action: syscalls 2, 41, 165, 298
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 65 [67]
+2: A <- P[0:4]
+3: pc += (A >= 165) ? 0 [4] : 1 [5]
+4: pc += (A > 165) ? 3 [8] : 4 [9]
+5: pc += (A >= 41) ? 0 [6] : 1 [7]
+6: pc += (A == 41) ? 17 [24] : 60 [67]
+7: pc += (A == 2) ? 30 [38] : 59 [67]
+8: pc += (A == 298) ? 43 [52] : 58 [67]
+9: A <- P[20:4]
+10: pc += (A >= 0) ? 0 [11] : 56 [67]
+11: pc += (A == 0) ? 0 [12] : 2 [14]
+12: A <- P[16:4]
+13: pc += (A > 1) ? 0 [14] : 53 [67]
+14: A <- P[28:4]
+15: pc += (A > 4294967295) ? 51 [67] : 0 [16]
+16: pc += (A == 4294967295) ? 0 [17] : 2 [19]
+17: A <- P[24:4]
+18: pc += (A >= 4294967295) ? 48 [67] : 0 [19]
+19: A <- P[52:4]
+20: pc += (A >= 0) ? 0 [21] : 46 [67]
+21: pc += (A == 0) ? 0 [22] : 44 [66]
+22: A <- P[48:4]
+23: pc += (A > 2147483648) ? 42 [66] : 43 [67]
+24: A <- P[28:4]
+25: pc += (A >= 0) ? 0 [26] : 41 [67]
+26: pc += (A == 0) ? 0 [27] : 2 [29]
+27: A <- P[24:4]
+28: pc += (A > 2147483647) ? 0 [29] : 38 [67]
+29: A <- P[44:4]
+30: pc += (A > 4294967295) ? 36 [67] : 0 [31]
+31: pc += (A == 4294967295) ? 0 [32] : 2 [34]
+32: A <- P[40:4]
+33: pc += (A > 4294967295) ? 33 [67] : 0 [34]
+34: A <- P[56:4]
+35: pc += (A == 2) ? 0 [36] : 30 [66]
+36: A <- P[60:4]
+37: pc += (A == 0) ? 29 [67] : 28 [66]
+38: A <- P[28:4]
+39: pc += (A >= 0) ? 0 [40] : 27 [67]
+40: pc += (A == 0) ? 0 [41] : 2 [43]
+41: A <- P[24:4]
+42: pc += (A > 2147483647) ? 0 [43] : 24 [67]
+43: A <- P[44:4]
+44: pc += (A > 4294967295) ? 22 [67] : 0 [45]
+45: pc += (A == 4294967295) ? 0 [46] : 2 [48]
+46: A <- P[40:4]
+47: pc += (A > 4294967295) ? 19 [67] : 0 [48]
+48: A <- P[56:4]
+49: pc += (A == 2) ? 0 [50] : 16 [66]
+50: A <- P[60:4]
+51: pc += (A == 0) ? 15 [67] : 14 [66]
+52: A <- P[28:4]
+53: pc += (A >= 0) ? 0 [54] : 13 [67]
+54: pc += (A == 0) ? 0 [55] : 2 [57]
+55: A <- P[24:4]
+56: pc += (A > 2147483647) ? 0 [57] : 10 [67]
+57: A <- P[44:4]
+58: pc += (A > 4294967295) ? 8 [67] : 0 [59]
+59: pc += (A == 4294967295) ? 0 [60] : 2 [62]
+60: A <- P[40:4]
+61: pc += (A > 4294967295) ? 5 [67] : 0 [62]
+62: A <- P[56:4]
+63: pc += (A == 2) ? 0 [64] : 2 [66]
+64: A <- P[60:4]
+65: pc += (A == 0) ? 1 [67] : 0 [66]
+66: ret 2147418112
+67: ret 0
+filter-end
+bpf 2000000004000000150000413e0000c0200000000000000035000001a500000025000304a500000035000001290000001500113c2900000015001e3b0200000015002b3a2a01000020000000140000003500003800000000150000020000000020000000100000002500003501000000200000001c00000025003300ffffffff15000002ffffffff200000001800000035003000ffffffff20000000340000003500002e000000001500002c00000000200000003000000025002a2b00000080200000001c00000035000029000000001500000200000000200000001800000025000026ffffff7f200000002c00000025002400ffffffff15000002ffffffff200000002800000025002100ffffffff20000000380000001500001e02000000200000003c00000015001d1c00000000200000001c0000003500001b000000001500000200000000200000001800000025000018ffffff7f200000002c00000025001600ffffffff15000002ffffffff200000002800000025001300ffffffff20000000380000001500001002000000200000003c00000015000f0e00000000200000001c0000003500000d00000000150000020000000020000000180000002500000affffff7f200000002c00000025000800ffffffff15000002ffffffff200000002800000025000500ffffffff20000000380000001500000202000000200000003c0000001500010000000000060000000000ff7f0600000000000000
+end
+case random-24
+json {"defaultAction":"SCMP_ACT_ERRNO","defaultErrnoRet":171,"syscalls":[{"names":["clone","perf_event_open"],"action":"SCMP_ACT_KILL_PROCESS","errnoRet":5,"args":[{"index":1,"value":1,"valueTwo":4294967296,"op":"SCMP_CMP_MASKED_EQ"},{"index":1,"value":3,"valueTwo":2147483648,"op":"SCMP_CMP_EQ"}]},{"names":["getpid","ptrace"],"action":"SCMP_ACT_TRAP","args":[{"index":4,"value":2147483648,"valueTwo":127,"op":"SCMP_CMP_LT"},{"index":0,"value":128,"valueTwo":4294967295,"op":"SCMP_CMP_EQ"}]},{"names":["clone","socket","munmap","nosuchcall"],"action":"SCMP_ACT_KILL_PROCESS","args":[{"index":4,"value":0,"valueTwo":3,"op":"SCMP_CMP_GE"},{"index":5,"value":18446744069414584320,"valueTwo":128,"op":"SCMP_CMP_NE"}]},{"names":["stat","ptrace"],"action":"SCMP_ACT_ERRNO","args":[{"index":4,"value":2147483647,"valueTwo":18446744069414584320,"op":"SCMP_CMP_GT"},{"index":2,"value":2147483648,"valueTwo":18446744069414584320,"op":"SCMP_CMP_GT"}]},{"names":["socket","_llseek"],"action":"SCMP_ACT_TRAP"},{"names":["getpid","execve","socket"],"action":"SCMP_ACT_ALLOW","args":[{"index":0,"value":4294967296,"valueTwo":127,"op":"SCMP_CMP_EQ"},{"index":4,"value":2147483647,"valueTwo":2147483647,"op":"SCMP_CMP_LT"}]},{"names":["add_key","clone","epoll_wait","fstat"],"action":"SCMP_ACT_LOG"}]}
+default return_error:00ab
+rule kill_process 56,298 O(P(_,me1/100000000,_,_,_,_,_),P(_,eq3,_,_,_,_,_))
+rule trap 39,101 P(eq80,_,_,_,lt80000000,_,_)
+rule kill_process 56,41,11 P(_,_,_,_,ge0,neffffffff00000000,_)
+rule return_error:0001 4,101 P(_,_,gt80000000,_,gt7fffffff,_,_)
+rule trap 41 A
+rule allow 39,59,41 P(eq100000000,_,_,_,lt7fffffff,_,_)
+rule log 248,56,232,5 A
+actions 4:50001:false:false 5:7ffc0000:true:true 11:80000000:false:false 39:30000:false:false 41:80000000:false:true 56:80000000:false:true 59:7fff0000:false:false 101:30000:false:false 232:7ffc0000:true:true 248:7ffc0000:true:true 298:80000000:false:false
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x500ab (return errno=0xab): syscalls 0-3, 6-10, 12-38, 40, 42-55, 57-58, 60-100, 102-231, 233-247, 249-297, 299-2000
+  0x7ffc0000 (log): syscalls 5, 232, 248
+No fixed action: syscalls 4, 11, 39, 41, 56, 59, 101, 298
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 1 [3] : 0 [2]
+2: ret 0
+3: A <- P[0:4]
+4: pc += (A >= 56) ? 0 [5] : 1 [6]
+5: pc += (A > 56) ? 6 [12] : 10 [16]
+6: pc += (A >= 39) ? 0 [7] : 1 [8]
+7: pc += (A > 39) ? 3 [11] : 27 [35]
+8: pc += (A >= 11) ? 0 [9] : 1 [10]
+9: pc += (A == 11) ? 43 [53] : 113 [123]
+10: pc += (A == 4) ? 51 [62] : 112 [123]
+11: pc += (A == 41) ? 60 [72] : 111 [123]
+12: pc += (A >= 101) ? 0 [13] : 1 [14]
+13: pc += (A > 101) ? 1 [15] : 68 [82]
+14: pc += (A == 59) ? 88 [103] : 108 [123]
+15: pc += (A == 298) ? 97 [113] : 107 [123]
+16: A <- P[24:4]
+17: pc += (A & 1) ? 3 [21] : 0 [18]
+18: A <- P[28:4]
+19: A <- A & 0
+20: pc += (A == 1) ? 101 [122] : 0 [21]
+21: A <- P[24:4]
+22: pc += (A == 3) ? 0 [23] : 2 [25]
+23: A <- P[28:4]
+24: pc += (A == 0) ? 97 [122] : 0 [25]
+25: A <- P[52:4]
+26: pc += (A >= 0) ? 0 [27] : 7 [34]
+27: pc += (A == 0) ? 0 [28] : 2 [30]
+28: A <- P[48:4]
+29: pc += (A >= 0) ? 0 [30] : 4 [34]
+30: A <- P[56:4]
+31: pc += (A == 0) ? 0 [32] : 90 [122]
+32: A <- P[60:4]
+33: pc += (A == 4294967295) ? 0 [34] : 88 [122]
+34: ret 2147221504
+35: A <- P[16:4]
+36: pc += (A == 128) ? 0 [37] : 7 [44]
+37: A <- P[20:4]
+38: pc += (A == 0) ? 0 [39] : 5 [44]
+39: A <- P[52:4]
+40: pc += (A > 0) ? 3 [44] : 0 [41]
+41: pc += (A == 0) ? 0 [42] : 39 [81]
+42: A <- P[48:4]
+43: pc += (A >= 2147483648) ? 0 [44] : 37 [81]
+44: A <- P[16:4]
+45: pc += (A == 0) ? 0 [46] : 77 [123]
+46: A <- P[20:4]
+47: pc += (A == 1) ? 0 [48] : 75 [123]
+48: A <- P[52:4]
+49: pc += (A > 0) ? 73 [123] : 0 [50]
+50: pc += (A == 0) ? 0 [51] : 61 [112]
+51: A <- P[48:4]
+52: pc += (A >= 2147483647) ? 70 [123] : 59 [112]
+53: A <- P[52:4]
+54: pc += (A >= 0) ? 0 [55] : 68 [123]
+55: pc += (A == 0) ? 0 [56] : 2 [58]
+56: A <- P[48:4]
+57: pc += (A >= 0) ? 0 [58] : 65 [123]
+58: A <- P[56:4]
+59: pc += (A == 0) ? 0 [60] : 62 [122]
+60: A <- P[60:4]
+61: pc += (A == 4294967295) ? 61 [123] : 60 [122]
+62: A <- P[36:4]
+63: pc += (A >= 0) ? 0 [64] : 59 [123]
+64: pc += (A == 0) ? 0 [65] : 2 [67]
+65: A <- P[32:4]
+66: pc += (A > 2147483648) ? 0 [67] : 56 [123]
+67: A <- P[52:4]
+68: pc += (A >= 0) ? 0 [69] : 54 [123]
+69: pc += (A == 0) ? 0 [70] : 32 [102]
+70: A <- P[48:4]
+71: pc += (A > 2147483647) ? 30 [102] : 51 [123]
+72: A <- P[52:4]
+73: pc += (A >= 0) ? 0 [74] : 7 [81]
+74: pc += (A == 0) ? 0 [75] : 2 [77]
+75: A <- P[48:4]
+76: pc += (A >= 0) ? 0 [77] : 4 [81]
+77: A <- P[56:4]
+78: pc += (A == 0) ? 0 [79] : 43 [122]
+79: A <- P[60:4]
+80: pc += (A == 4294967295) ? 0 [81] : 41 [122]
+81: ret 196608
+82: A <- P[16:4]
+83: pc += (A == 128) ? 0 [84] : 8 [92]
+84: A <- P[20:4]
+85: pc += (A == 0) ? 0 [86] : 6 [92]
+86: A <- P[52:4]
+87: pc += (A > 0) ? 4 [92] : 0 [88]
+88: pc += (A == 0) ? 0 [89] : 2 [91]
+89: A <- P[48:4]
+90: pc += (A >= 2147483648) ? 1 [92] : 0 [91]
+91: ret 196608
+92: A <- P[36:4]
+93: pc += (A >= 0) ? 0 [94] : 29 [123]
+94: pc += (A == 0) ? 0 [95] : 2 [97]
+95: A <- P[32:4]
+96: pc += (A > 2147483648) ? 0 [97] : 26 [123]
+97: A <- P[52:4]
+98: pc += (A >= 0) ? 0 [99] : 24 [123]
+99: pc += (A == 0) ? 0 [100] : 2 [102]
+100: A <- P[48:4]
+101: pc += (A > 2147483647) ? 0 [102] : 21 [123]
+102: ret 327681
+103: A <- P[16:4]
+104: pc += (A == 0) ? 0 [105] : 18 [123]
+105: A <- P[20:4]
+106: pc += (A == 1) ? 0 [107] : 16 [123]
+107: A <- P[52:4]
+108: pc += (A > 0) ? 14 [123] : 0 [109]
+109: pc += (A == 0) ? 0 [110] : 2 [112]
+110: A <- P[48:4]
+111: pc += (A >= 2147483647) ? 11 [123] : 0 [112]
+112: ret 2147418112
+113: A <- P[24:4]
+114: pc += (A & 1) ? 3 [118] : 0 [115]
+115: A <- P[28:4]
+116: A <- A & 0
+117: pc += (A == 1) ? 4 [122] : 0 [118]
+118: A <- P[24:4]
+119: pc += (A == 3) ? 0 [120] : 3 [123]
+120: A <- P[28:4]
+121: pc += (A == 0) ? 0 [122] : 1 [123]
+122: ret 2147483648
+123: ret 327851
+filter-end
+bpf 2000000004000000150001003e0000c00600000000000000200000000000000035000001380000002500060a3800000035000001270000002500031b27000000350000010b00000015002b710b000000150033700400000015003c6f29000000350000016500000025000144650000001500586c3b0000001500616b2a01000020000000180000004500030001000000200000001c0000005400000000000000150065000100000020000000180000001500000203000000200000001c00000015006100000000002000000034000000350000070000000015000002000000002000000030000000350000040000000020000000380000001500005a00000000200000003c00000015000058ffffffff060000000000fc7f20000000100000001500000780000000200000001400000015000005000000002000000034000000250003000000000015000027000000002000000030000000350000250000008020000000100000001500004d0000000020000000140000001500004b01000000200000003400000025004900000000001500003d0000000020000000300000003500463bffffff7f2000000034000000350000440000000015000002000000002000000030000000350000410000000020000000380000001500003e00000000200000003c00000015003d3cffffffff20000000240000003500003b00000000150000020000000020000000200000002500003800000080200000003400000035000036000000001500002000000000200000003000000025001e33ffffff7f2000000034000000350000070000000015000002000000002000000030000000350000040000000020000000380000001500002b00000000200000003c00000015000029ffffffff0600000000000300200000001000000015000008800000002000000014000000150000060000000020000000340000002500040000000000150000020000000020000000300000003500010000000080060000000000030020000000240000003500001d00000000150000020000000020000000200000002500001a00000080200000003400000035000018000000001500000200000000200000003000000025000015ffffff7f06000000010005002000000010000000150000120000000020000000140000001500001001000000200000003400000025000e00000000001500000200000000200000003000000035000b00ffffff7f060000000000ff7f20000000180000004500030001000000200000001c0000005400000000000000150004000100000020000000180000001500000303000000200000001c0000001500000100000000060000000000008006000000ab000500
+end
+case random-25
+json {"defaultAction":"SCMP_ACT_KILL_PROCESS","defaultErrnoRet":85}
+default kill_process
+actions
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x80000000 (kill process): syscalls 0-2000
+No fixed action: syscalls none
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 2 [4]
+2: A <- P[0:4]
+3: ret 2147483648
+4: ret 0
+filter-end
+bpf 2000000004000000150000023e0000c0200000000000000006000000000000800600000000000000
+end
+case random-26
+json {"defaultAction":"SCMP_ACT_TRAP","defaultErrnoRet":35,"syscalls":[{"names":["open"],"action":"SCMP_ACT_KILL"},{"names":["epoll_wait","execve","ptrace"],"action":"SCMP_ACT_TRAP","errnoRet":130,"args":[{"index":1,"value":65535,"valueTwo":2147483648,"op":"SCMP_CMP_LT"},{"index":3,"value":2,"valueTwo":2147483647,"op":"SCMP_CMP_EQ"},{"index":1,"value":1,"valueTwo":2147483648,"op":"SCMP_CMP_NE"}]}]}
+default trap
+rule kill_thread 2 A
+rule trap 232,59,101 O(P(_,ltffff,_,_,_,_,_),P(_,_,_,eq2,_,_,_),P(_,ne1,_,_,_,_,_))
+actions 2:0:true:true 59:30000:true:false 101:30000:true:false 232:30000:true:false
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x30000 (trap): syscalls 0-1, 3-2000
+  0x0 (kill thread): syscalls 2
+No fixed action: syscalls none
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 2 [4]
+2: A <- P[0:4]
+3: ret 196608
+4: ret 0
+filter-end
+bpf 2000000004000000150000023e0000c0200000000000000006000000000003000600000000000000
+end
+case random-27
+json {"defaultAction":"SCMP_ACT_TRAP","defaultErrnoRet":41,"syscalls":[{"names":["munmap","execve","_llseek","open"],"action":"SCMP_ACT_KILL_PROCESS"},{"names":["mmap","execve","io_uring_setup"],"action":"SCMP_ACT_KILL"},{"names":["munmap","open","socket","futex"],"action":"SCMP_ACT_KILL"},{"names":["write","perf_event_open"],"action":"SCMP_ACT_LOG"},{"names":["setns"],"action":"SCMP_ACT_KILL","args":[{"index":0,"value":127,"valueTwo":127,"op":"SCMP_CMP_LE"},{"index":5,"value":127,"valueTwo":2,"op":"SCMP_CMP_MASKED_EQ"},{"index":0,"value":3,"valueTwo":4294967295,"op":"SCMP_CMP_GT"}]},{"names":["epoll_wait","clone","add_key","perf_event_open"],"action":"SCMP_ACT_LOG","errnoRet":50},{"names":["stat"],"action":"SCMP_ACT_KILL_PROCESS","args":[{"index":0,"value":18446744069414584320,"valueTwo":4294967296,"op":"SCMP_CMP_LT"},{"index":5,"value":4294967295,"valueTwo":18446744069414584320,"op":"SCMP_CMP_NE"}]}]}
+default trap
+rule kill_process 11,59,2 A
+rule kill_thread 9,59,425 A
+rule kill_thread 11,2,41,202 A
+rule log 1,298 A
+rule kill_thread 308 O(P(le7f,_,_,_,_,_,_),P(_,_,_,_,_,me7f/2,_),P(gt3,_,_,_,_,_,_))
+rule log 232,56,248,298 A
+rule kill_process 4 P(ltffffffff00000000,_,_,_,_,neffffffff,_)
+actions 1:7ffc0000:true:true 2:80000000:true:true 4:80000000:false:false 9:0:true:true 11:80000000:true:true 41:0:true:true 56:7ffc0000:true:true 59:80000000:true:true 202:0:true:true 232:7ffc0000:true:true 248:7ffc0000:true:true 298:7ffc0000:true:true 308:0:false:false 425:0:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x30000 (trap): syscalls 0, 3, 5-8, 10, 12-40, 42-55, 57-58, 60-201, 203-231, 233-247, 249-297, 299-307, 309-424, 426-2000
+  0x7ffc0000 (log): syscalls 1, 56, 232, 248, 298
+  0x80000000 (kill process): syscalls 2, 11, 59
+  0x0 (kill thread): syscalls 9, 41, 202, 425
+No fixed action: syscalls 4, 308
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 17 [19]
+2: A <- P[0:4]
+3: pc += (A >= 308) ? 0 [4] : 1 [5]
+4: pc += (A == 308) ? 1 [6] : 25 [30]
+5: pc += (A == 4) ? 14 [20] : 24 [30]
+6: A <- P[20:4]
+7: pc += (A > 0) ? 3 [11] : 0 [8]
+8: pc += (A == 0) ? 0 [9] : 10 [19]
+9: A <- P[16:4]
+10: pc += (A > 127) ? 0 [11] : 8 [19]
+11: A <- P[56:4]
+12: A <- A & 127
+13: pc += (A == 2) ? 5 [19] : 0 [14]
+14: A <- P[20:4]
+15: pc += (A >= 0) ? 0 [16] : 14 [30]
+16: pc += (A == 0) ? 0 [17] : 2 [19]
+17: A <- P[16:4]
+18: pc += (A > 3) ? 0 [19] : 11 [30]
+19: ret 0
+20: A <- P[20:4]
+21: pc += (A > 4294967295) ? 8 [30] : 0 [22]
+22: pc += (A == 4294967295) ? 0 [23] : 2 [25]
+23: A <- P[16:4]
+24: pc += (A >= 0) ? 5 [30] : 0 [25]
+25: A <- P[56:4]
+26: pc += (A == 4294967295) ? 0 [27] : 2 [29]
+27: A <- P[60:4]
+28: pc += (A == 0) ? 1 [30] : 0 [29]
+29: ret 2147483648
+30: ret 196608
+filter-end
+bpf 2000000004000000150000113e0000c020000000000000003500000134010000150001193401000015000e1804000000200000001400000025000300000000001500000a000000002000000010000000250000087f0000002000000038000000540000007f000000150005000200000020000000140000003500000e00000000150000020000000020000000100000002500000b030000000600000000000000200000001400000025000800ffffffff15000002ffffffff20000000100000003500050000000000200000003800000015000002ffffffff200000003c000000150001000000000006000000000000800600000000000300
+end
+case random-28
+json {"defaultAction":"SCMP_ACT_KILL_PROCESS"}
+default kill_process
+actions
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x80000000 (kill process): syscalls 0-2000
+No fixed action: syscalls none
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 2 [4]
+2: A <- P[0:4]
+3: ret 2147483648
+4: ret 0
+filter-end
+bpf 2000000004000000150000023e0000c0200000000000000006000000000000800600000000000000
+end
+case random-29
+json {"defaultAction":"SCMP_ACT_KILL","defaultErrnoRet":155,"syscalls":[{"names":["futex","umount2"],"action":"SCMP_ACT_ALLOW","args":[{"index":5,"value":1,"valueTwo":2147483648,"op":"SCMP_CMP_NE"},{"index":2,"value":4294967295,"valueTwo":3,"op":"SCMP_CMP_EQ"}]},{"names":["open","futex"],"action":"SCMP_ACT_LOG","args":[{"index":3,"value":2147483647,"valueTwo":2147483648,"op":"SCMP_CMP_GE"},{"index":3,"value":4294967295,"valueTwo":128,"op":"SCMP_CMP_GE"}]}]}
+default kill_thread
+rule allow 202,166 P(_,_,eqffffffff,_,_,ne1,_)
+rule log 2,202 O(P(_,_,_,ge7fffffff,_,_,_),P(_,_,_,geffffffff,_,_,_))
+actions 2:7ffc0000:false:false 166:7fff0000:false:false 202:7fff0000:false:false
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x0 (kill thread): syscalls 0-1, 3-165, 167-201, 203-2000
+No fixed action: syscalls 2, 166, 202
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 43 [45]
+2: A <- P[0:4]
+3: pc += (A >= 166) ? 0 [4] : 1 [5]
+4: pc += (A > 166) ? 1 [6] : 2 [7]
+5: pc += (A == 2) ? 9 [15] : 39 [45]
+6: pc += (A == 202) ? 18 [25] : 38 [45]
+7: A <- P[32:4]
+8: pc += (A == 4294967295) ? 0 [9] : 36 [45]
+9: A <- P[36:4]
+10: pc += (A == 0) ? 0 [11] : 34 [45]
+11: A <- P[56:4]
+12: pc += (A == 1) ? 0 [13] : 20 [33]
+13: A <- P[60:4]
+14: pc += (A == 0) ? 30 [45] : 18 [33]
+15: A <- P[44:4]
+16: pc += (A >= 0) ? 0 [17] : 3 [20]
+17: pc += (A == 0) ? 0 [18] : 26 [44]
+18: A <- P[40:4]
+19: pc += (A >= 2147483647) ? 24 [44] : 0 [20]
+20: A <- P[44:4]
+21: pc += (A >= 0) ? 0 [22] : 23 [45]
+22: pc += (A == 0) ? 0 [23] : 21 [44]
+23: A <- P[40:4]
+24: pc += (A >= 4294967295) ? 19 [44] : 20 [45]
+25: A <- P[32:4]
+26: pc += (A == 4294967295) ? 0 [27] : 7 [34]
+27: A <- P[36:4]
+28: pc += (A == 0) ? 0 [29] : 5 [34]
+29: A <- P[56:4]
+30: pc += (A == 1) ? 0 [31] : 2 [33]
+31: A <- P[60:4]
+32: pc += (A == 0) ? 1 [34] : 0 [33]
+33: ret 2147418112
+34: A <- P[44:4]
+35: pc += (A >= 0) ? 0 [36] : 3 [39]
+36: pc += (A == 0) ? 0 [37] : 7 [44]
+37: A <- P[40:4]
+38: pc += (A >= 2147483647) ? 5 [44] : 0 [39]
+39: A <- P[44:4]
+40: pc += (A >= 0) ? 0 [41] : 4 [45]
+41: pc += (A == 0) ? 0 [42] : 2 [44]
+42: A <- P[40:4]
+43: pc += (A >= 4294967295) ? 0 [44] : 1 [45]
+44: ret 2147221504
+45: ret 0
+filter-end
+bpf 20000000040000001500002b3e0000c0200000000000000035000001a600000025000102a6000000150009270200000015001226ca000000200000002000000015000024ffffffff2000000024000000150000220000000020000000380000001500001401000000200000003c00000015001e1200000000200000002c00000035000003000000001500001a00000000200000002800000035001800ffffff7f200000002c00000035000017000000001500001500000000200000002800000035001314ffffffff200000002000000015000007ffffffff2000000024000000150000050000000020000000380000001500000201000000200000003c0000001500010000000000060000000000ff7f200000002c00000035000003000000001500000700000000200000002800000035000500ffffff7f200000002c00000035000004000000001500000200000000200000002800000035000001ffffffff060000000000fc7f0600000000000000
+end
+case random-30
+json {"defaultAction":"SCMP_ACT_TRAP","syscalls":[{"names":["write","socket","io_uring_setup"],"action":"SCMP_ACT_TRACE","errnoRet":187,"args":[{"index":0,"value":4294967296,"valueTwo":65535,"op":"SCMP_CMP_NE"}]},{"names":["bpf"],"action":"SCMP_ACT_LOG","errnoRet":185},{"names":["bpf","perf_event_open","execve","clone"],"action":"SCMP_ACT_LOG","errnoRet":9},{"names":["openat2"],"action":"SCMP_ACT_TRAP","errnoRet":26,"args":[{"index":2,"value":3,"valueTwo":2147483647,"op":"SCMP_CMP_NE"},{"index":0,"value":127,"valueTwo":18446744073709551615,"op":"SCMP_CMP_GT"}]},{"names":["unshare"],"action":"SCMP_ACT_LOG","args":[{"index":1,"value":127,"op":"SCMP_CMP_LE"},{"index":1,"value":2147483648,"valueTwo":1,"op":"SCMP_CMP_EQ"},{"index":3,"value":4294967295,"valueTwo":128,"op":"SCMP_CMP_NE"},{"index":3,"value":4294967295,"valueTwo":2,"op":"SCMP_CMP_LE"}]}]}
+default trap
+rule trace:00bb 1,41,425 P(ne100000000,_,_,_,_,_,_)
+rule log 321 A
+rule log 321,298,59,56 A
+rule trap 437 P(gt7f,_,ne3,_,_,_,_)
+rule log 272 O(P(_,le7f,_,_,_,_,_),P(_,eq80000000,_,_,_,_,_),P(_,_,_,neffffffff,_,_,_),P(_,_,_,leffffffff,_,_,_))
+actions 1:7ff000bb:false:false 41:7ff000bb:false:false 56:7ffc0000:true:true 59:7ffc0000:true:true 272:7ffc0000:false:false 298:7ffc0000:true:true 321:7ffc0000:true:true 425:7ff000bb:false:false 437:30000:true:false
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x30000 (trap): syscalls 0, 2-40, 42-55, 57-58, 60-271, 273-297, 299-320, 322-424, 426-2000
+  0x7ffc0000 (log): syscalls 56, 59, 298, 321
+No fixed action: syscalls 1, 41, 272, 425
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 39 [41]
+2: A <- P[0:4]
+3: pc += (A >= 272) ? 0 [4] : 1 [5]
+4: pc += (A > 272) ? 3 [8] : 4 [9]
+5: pc += (A >= 41) ? 0 [6] : 1 [7]
+6: pc += (A == 41) ? 20 [27] : 33 [40]
+7: pc += (A == 1) ? 23 [31] : 32 [40]
+8: pc += (A == 425) ? 26 [35] : 31 [40]
+9: A <- P[28:4]
+10: pc += (A > 0) ? 3 [14] : 0 [11]
+11: pc += (A == 0) ? 0 [12] : 14 [26]
+12: A <- P[24:4]
+13: pc += (A > 127) ? 0 [14] : 12 [26]
+14: A <- P[24:4]
+15: pc += (A == 2147483648) ? 0 [16] : 2 [18]
+16: A <- P[28:4]
+17: pc += (A == 0) ? 8 [26] : 0 [18]
+18: A <- P[40:4]
+19: pc += (A == 4294967295) ? 0 [20] : 6 [26]
+20: A <- P[44:4]
+21: pc += (A == 0) ? 0 [22] : 4 [26]
+22: pc += (A > 0) ? 17 [40] : 0 [23]
+23: pc += (A == 0) ? 0 [24] : 2 [26]
+24: A <- P[40:4]
+25: pc += (A > 4294967295) ? 14 [40] : 0 [26]
+26: ret 2147221504
+27: A <- P[16:4]
+28: pc += (A == 0) ? 0 [29] : 10 [39]
+29: A <- P[20:4]
+30: pc += (A == 1) ? 9 [40] : 8 [39]
+31: A <- P[16:4]
+32: pc += (A == 0) ? 0 [33] : 6 [39]
+33: A <- P[20:4]
+34: pc += (A == 1) ? 5 [40] : 4 [39]
+35: A <- P[16:4]
+36: pc += (A == 0) ? 0 [37] : 2 [39]
+37: A <- P[20:4]
+38: pc += (A == 1) ? 1 [40] : 0 [39]
+39: ret 2146435259
+40: ret 196608
+41: ret 0
+filter-end
+bpf 2000000004000000150000273e0000c020000000000000003500000110010000250003041001000035000001290000001500142129000000150017200100000015001a1fa9010000200000001c00000025000300000000001500000e0000000020000000180000002500000c7f00000020000000180000001500000200000080200000001c0000001500080000000000200000002800000015000006ffffffff200000002c000000150000040000000025001100000000001500000200000000200000002800000025000e00ffffffff060000000000fc7f20000000100000001500000a00000000200000001400000015000908010000002000000010000000150000060000000020000000140000001500050401000000200000001000000015000002000000002000000014000000150001000100000006000000bb00f07f06000000000003000600000000000000
+end
+case random-31
+json {"defaultAction":"SCMP_ACT_KILL_THREAD"}
+default kill_thread
+actions
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x0 (kill thread): syscalls 0-2000
+No fixed action: syscalls none
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 1 [3]
+2: A <- P[0:4]
+3: ret 0
+filter-end
+bpf 2000000004000000150000013e0000c020000000000000000600000000000000
+end
+case random-32
+json {"defaultAction":"SCMP_ACT_LOG","defaultErrnoRet":31,"syscalls":[{"names":["nosuchcall","open"],"action":"SCMP_ACT_ALLOW","errnoRet":60},{"names":["ptrace","chown32","clone3"],"action":"SCMP_ACT_ALLOW","args":[{"index":5,"value":128,"valueTwo":18446744073709551615,"op":"SCMP_CMP_NE"}]},{"names":["close","futex","ptrace","personality"],"action":"SCMP_ACT_KILL_PROCESS","errnoRet":166,"args":[{"index":4,"value":2,"valueTwo":3,"op":"SCMP_CMP_EQ"},{"index":5,"value":18446744069414584320,"valueTwo":18446744069414584320,"op":"SCMP_CMP_GE"},{"index":3,"value":18446744069414584320,"valueTwo":18446744073709551615,"op":"SCMP_CMP_MASKED_EQ"}]},{"names":["ioctl"],"action":"SCMP_ACT_KILL_THREAD","args":[{"index":3,"value":18446744069414584320,"valueTwo":18446744073709551615,"op":"SCMP_CMP_GT"},{"index":1,"value":1,"valueTwo":65535,"op":"SCMP_CMP_GE"},{"index":3,"value":65535,"valueTwo":128,"op":"SCMP_CMP_MASKED_EQ"}]}]}
+default log
+rule allow 2 A
+rule allow 101,435 P(_,_,_,_,_,ne80,_)
+rule kill_process 3,202,101,135 P(_,_,_,meffffffff00000000/ffffffffffffffff,eq2,geffffffff00000000,_)
+rule kill_thread 16 O(P(_,_,_,gtffffffff00000000,_,_,_),P(_,ge1,_,_,_,_,_),P(_,_,_,meffff/80,_,_,_))
+actions 2:7fff0000:true:true 3:80000000:false:false 16:0:false:false 101:7fff0000:false:false 135:80000000:false:false 202:80000000:false:false 435:7fff0000:false:false
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7ffc0000 (log): syscalls 0-1, 4-15, 17-100, 102-134, 136-201, 203-434, 436-2000
+  0x7fff0000 (allow): syscalls 2
+No fixed action: syscalls 3, 16, 101, 135, 202, 435
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 37 [39]
+2: A <- P[0:4]
+3: pc += (A >= 135) ? 0 [4] : 1 [5]
+4: pc += (A > 135) ? 4 [9] : 7 [12]
+5: pc += (A >= 16) ? 0 [6] : 1 [7]
+6: pc += (A > 16) ? 1 [8] : 19 [26]
+7: pc += (A == 3) ? 32 [40] : 84 [92]
+8: pc += (A == 101) ? 45 [54] : 83 [92]
+9: pc += (A >= 435) ? 0 [10] : 1 [11]
+10: pc += (A == 435) ? 61 [72] : 81 [92]
+11: pc += (A == 202) ? 65 [77] : 80 [92]
+12: A <- P[40:4]
+13: A <- A & 0
+14: pc += (A == 4294967295) ? 0 [15] : 77 [92]
+15: A <- P[44:4]
+16: pc += (A == 4294967295) ? 0 [17] : 75 [92]
+17: A <- P[48:4]
+18: pc += (A == 2) ? 0 [19] : 73 [92]
+19: A <- P[52:4]
+20: pc += (A == 0) ? 0 [21] : 71 [92]
+21: A <- P[60:4]
+22: pc += (A >= 4294967295) ? 0 [23] : 69 [92]
+23: pc += (A == 4294967295) ? 0 [24] : 67 [91]
+24: A <- P[56:4]
+25: pc += (A >= 0) ? 65 [91] : 66 [92]
+26: A <- P[44:4]
+27: pc += (A >= 4294967295) ? 0 [28] : 3 [31]
+28: pc += (A == 4294967295) ? 0 [29] : 10 [39]
+29: A <- P[40:4]
+30: pc += (A > 0) ? 8 [39] : 0 [31]
+31: A <- P[28:4]
+32: pc += (A >= 0) ? 0 [33] : 3 [36]
+33: pc += (A == 0) ? 0 [34] : 5 [39]
+34: A <- P[24:4]
+35: pc += (A >= 1) ? 3 [39] : 0 [36]
+36: A <- P[40:4]
+37: A <- A & 65535
+38: pc += (A == 128) ? 0 [39] : 53 [92]
+39: ret 0
+40: A <- P[40:4]
+41: A <- A & 0
+42: pc += (A == 4294967295) ? 0 [43] : 49 [92]
+43: A <- P[44:4]
+44: pc += (A == 4294967295) ? 0 [45] : 47 [92]
+45: A <- P[48:4]
+46: pc += (A == 2) ? 0 [47] : 45 [92]
+47: A <- P[52:4]
+48: pc += (A == 0) ? 0 [49] : 43 [92]
+49: A <- P[60:4]
+50: pc += (A >= 4294967295) ? 0 [51] : 41 [92]
+51: pc += (A == 4294967295) ? 0 [52] : 39 [91]
+52: A <- P[56:4]
+53: pc += (A >= 0) ? 37 [91] : 38 [92]
+54: A <- P[56:4]
+55: pc += (A == 128) ? 0 [56] : 20 [76]
+56: A <- P[60:4]
+57: pc += (A == 0) ? 0 [58] : 18 [76]
+58: A <- P[40:4]
+59: A <- A & 0
+60: pc += (A == 4294967295) ? 0 [61] : 31 [92]
+61: A <- P[44:4]
+62: pc += (A == 4294967295) ? 0 [63] : 29 [92]
+63: A <- P[48:4]
+64: pc += (A == 2) ? 0 [65] : 27 [92]
+65: A <- P[52:4]
+66: pc += (A == 0) ? 0 [67] : 25 [92]
+67: A <- P[60:4]
+68: pc += (A >= 4294967295) ? 0 [69] : 23 [92]
+69: pc += (A == 4294967295) ? 0 [70] : 21 [91]
+70: A <- P[56:4]
+71: pc += (A >= 0) ? 19 [91] : 20 [92]
+72: A <- P[56:4]
+73: pc += (A == 128) ? 0 [74] : 2 [76]
+74: A <- P[60:4]
+75: pc += (A == 0) ? 16 [92] : 0 [76]
+76: ret 2147418112
+77: A <- P[40:4]
+78: A <- A & 0
+79: pc += (A == 4294967295) ? 0 [80] : 12 [92]
+80: A <- P[44:4]
+81: pc += (A == 4294967295) ? 0 [82] : 10 [92]
+82: A <- P[48:4]
+83: pc += (A == 2) ? 0 [84] : 8 [92]
+84: A <- P[52:4]
+85: pc += (A == 0) ? 0 [86] : 6 [92]
+86: A <- P[60:4]
+87: pc += (A >= 4294967295) ? 0 [88] : 4 [92]
+88: pc += (A == 4294967295) ? 0 [89] : 2 [91]
+89: A <- P[56:4]
+90: pc += (A >= 0) ? 0 [91] : 1 [92]
+91: ret 2147483648
+92: ret 2147221504
+filter-end
+bpf 2000000004000000150000253e0000c020000000000000003500000187000000250004078700000035000001100000002500011310000000150020540300000015002d536500000035000001b301000015003d51b301000015004150ca000000200000002800000054000000000000001500004dffffffff200000002c0000001500004bffffffff2000000030000000150000490200000020000000340000001500004700000000200000003c00000035000045ffffffff15000043ffffffff20000000380000003500414200000000200000002c00000035000003ffffffff1500000affffffff20000000280000002500080000000000200000001c0000003500000300000000150000050000000020000000180000003500030001000000200000002800000054000000ffff0000150000358000000006000000000000002000000028000000540000000000000015000031ffffffff200000002c0000001500002fffffffff20000000300000001500002d0200000020000000340000001500002b00000000200000003c00000035000029ffffffff15000027ffffffff2000000038000000350025260000000020000000380000001500001480000000200000003c0000001500001200000000200000002800000054000000000000001500001fffffffff200000002c0000001500001dffffffff20000000300000001500001b0200000020000000340000001500001900000000200000003c00000035000017ffffffff15000015ffffffff2000000038000000350013140000000020000000380000001500000280000000200000003c0000001500100000000000060000000000ff7f200000002800000054000000000000001500000cffffffff200000002c0000001500000affffffff2000000030000000150000080200000020000000340000001500000600000000200000003c00000035000004ffffffff15000002ffffffff200000003800000035000001000000000600000000000080060000000000fc7f
+end
+case random-33
+json {"defaultAction":"SCMP_ACT_KILL_THREAD","syscalls":[{"names":["openat2","ioctl","clone","add_key"],"action":"SCMP_ACT_TRAP"},{"names":["socket","ptrace"],"action":"SCMP_ACT_TRAP","errnoRet":115},{"names":["io_uring_setup","io_uring_setup","stat"],"action":"SCMP_ACT_KILL_THREAD","args":[{"index":1,"value":2,"valueTwo":4294967295,"op":"SCMP_CMP_EQ"},{"index":2,"value":65535,"valueTwo":4294967296,"op":"SCMP_CMP_LE"}]},{"names":["kill","socket"],"action":"SCMP_ACT_ALLOW"},{"names":["openat"],"action":"SCMP_ACT_KILL_THREAD"},{"names":["io_uring_setup"],"action":"SCMP_ACT_KILL_PROCESS"},{"names":["personality","ioctl","add_key"],"action":"SCMP_ACT_TRACE","errnoRet":91,"args":[{"index":4,"value":65535,"valueTwo":4294967295,"op":"SCMP_CMP_LT"},{"index":0,"value":3,"valueTwo":2147483648,"op":"SCMP_CMP_GE"},{"index":1,"value":127,"valueTwo":1,"op":"SCMP_CMP_MASKED_EQ"}]}]}
+default kill_thread
+rule trap 437,16,56,248 A
+rule trap 41,101 A
+rule kill_thread 425,425,4 P(_,eq2,leffff,_,_,_,_)
+rule allow 62,41 A
+rule kill_thread 257 A
+rule kill_process 425 A
+rule trace:005b 135,16,248 P(ge3,me7f/1,_,_,ltffff,_,_)
+actions 4:0:true:false 16:30000:true:true 41:30000:true:true 56:30000:true:true 62:7fff0000:true:true 101:30000:true:true 135:7ff0005b:false:false 248:30000:true:true 257:0:true:true 425:0:false:true 437:30000:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x0 (kill thread): syscalls 0-15, 17-40, 42-55, 57-61, 63-100, 102-134, 136-247, 249-424, 426-436, 438-2000
+  0x30000 (trap): syscalls 16, 41, 56, 101, 248, 437
+  0x7fff0000 (allow): syscalls 62
+No fixed action: syscalls 135, 425
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 28 [30]
+2: A <- P[0:4]
+3: pc += (A >= 425) ? 0 [4] : 1 [5]
+4: pc += (A == 425) ? 1 [6] : 25 [30]
+5: pc += (A == 135) ? 10 [16] : 24 [30]
+6: A <- P[24:4]
+7: pc += (A == 2) ? 0 [8] : 7 [15]
+8: A <- P[28:4]
+9: pc += (A == 0) ? 0 [10] : 5 [15]
+10: A <- P[36:4]
+11: pc += (A > 0) ? 3 [15] : 0 [12]
+12: pc += (A == 0) ? 0 [13] : 17 [30]
+13: A <- P[32:4]
+14: pc += (A > 65535) ? 0 [15] : 15 [30]
+15: ret 2147483648
+16: A <- P[20:4]
+17: pc += (A >= 0) ? 0 [18] : 12 [30]
+18: pc += (A == 0) ? 0 [19] : 2 [21]
+19: A <- P[16:4]
+20: pc += (A >= 3) ? 0 [21] : 9 [30]
+21: A <- P[24:4]
+22: A <- A & 127
+23: pc += (A == 1) ? 0 [24] : 6 [30]
+24: A <- P[52:4]
+25: pc += (A > 0) ? 4 [30] : 0 [26]
+26: pc += (A == 0) ? 0 [27] : 2 [29]
+27: A <- P[48:4]
+28: pc += (A >= 65535) ? 1 [30] : 0 [29]
+29: ret 2146435163
+30: ret 0
+filter-end
+bpf 20000000040000001500001c3e0000c0200000000000000035000001a901000015000119a901000015000a188700000020000000180000001500000702000000200000001c000000150000050000000020000000240000002500030000000000150000110000000020000000200000002500000fffff0000060000000000008020000000140000003500000c000000001500000200000000200000001000000035000009030000002000000018000000540000007f0000001500000601000000200000003400000025000400000000001500000200000000200000003000000035000100ffff0000060000005b00f07f0600000000000000
+end
+case random-34
+json {"defaultAction":"SCMP_ACT_ALLOW","syscalls":[{"names":["openat2","munmap","mount"],"action":"SCMP_ACT_LOG","errnoRet":35,"args":[{"index":3,"value":2147483648,"valueTwo":65535,"op":"SCMP_CMP_EQ"},{"index":1,"value":0,"valueTwo":18446744073709551615,"op":"SCMP_CMP_LE"},{"index":4,"value":18446744069414584320,"valueTwo":18446744069414584320,"op":"SCMP_CMP_NE"}]},{"names":["write","io_uring_setup","openat"],"action":"SCMP_ACT_TRACE","args":[{"index":2,"value":18446744073709551615,"valueTwo":1,"op":"SCMP_CMP_LE"},{"index":3,"value":1,"valueTwo":18446744069414584320,"op":"SCMP_CMP_MASKED_EQ"},{"index":5,"value":18446744069414584320,"valueTwo":3,"op":"SCMP_CMP_MASKED_EQ"}]},{"names":["umount2","socket","socket","unshare"],"action":"SCMP_ACT_TRAP","args":[{"index":4,"value":2147483647,"valueTwo":128,"op":"SCMP_CMP_LE"},{"index":2,"value":0,"valueTwo":2,"op":"SCMP_CMP_MASKED_EQ"},{"index":1,"value":65535,"valueTwo":18446744069414584320,"op":"SCMP_CMP_GT"}]},{"names":["socket"],"action":"SCMP_ACT_KILL_THREAD","args":[{"index":1,"value":18446744073709551615,"valueTwo":2147483647,"op":"SCMP_CMP_EQ"},{"index":3,"value":127,"valueTwo":18446744073709551615,"op":"SCMP_CMP_NE"}]},{"names":["openat","setns","_llseek"],"action":"SCMP_ACT_ALLOW","args":[{"index":4,"value":65535,"valueTwo":1,"op":"SCMP_CMP_LT"},{"index":3,"value":18446744073709551615,"valueTwo":4294967296,"op":"SCMP_CMP_GT"}]}]}
+default allow
+rule log 437,11,165 P(_,le0,_,eq80000000,neffffffff00000000,_,_)
+rule trace:0001 1,425,257 P(_,_,leffffffffffffffff,me1/ffffffff00000000,_,meffffffff00000000/3,_)
+rule trap 166,41,41,272 P(_,gtffff,me0/2,_,le7fffffff,_,_)
+rule kill_thread 41 P(_,eqffffffffffffffff,_,ne7f,_,_,_)
+rule allow 257,308 P(_,_,_,gtffffffffffffffff,ltffff,_,_)
+actions 1:7ff00001:false:false 11:7ffc0000:false:false 41:30000:false:false 165:7ffc0000:false:false 166:30000:false:false 257:7ff00001:false:false 272:30000:false:false 308:7fff0000:true:false 425:7ff00001:false:false 437:7ffc0000:false:false
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7fff0000 (allow): syscalls 0, 2-10, 12-40, 42-164, 167-256, 258-271, 273-424, 426-436, 438-2000
+No fixed action: syscalls 1, 11, 41, 165-166, 257, 272, 425, 437
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 49 [51]
+2: A <- P[0:4]
+3: pc += (A >= 166) ? 0 [4] : 1 [5]
+4: pc += (A > 166) ? 6 [11] : 12 [17]
+5: pc += (A >= 41) ? 0 [6] : 1 [7]
+6: pc += (A > 41) ? 3 [10] : 23 [30]
+7: pc += (A >= 11) ? 0 [8] : 1 [9]
+8: pc += (A == 11) ? 43 [52] : 153 [162]
+9: pc += (A == 1) ? 55 [65] : 152 [162]
+10: pc += (A == 165) ? 69 [80] : 151 [162]
+11: pc += (A >= 425) ? 0 [12] : 1 [13]
+12: pc += (A > 425) ? 3 [16] : 80 [93]
+13: pc += (A >= 272) ? 0 [14] : 1 [15]
+14: pc += (A == 272) ? 93 [108] : 147 [162]
+15: pc += (A == 257) ? 106 [122] : 146 [162]
+16: pc += (A == 437) ? 131 [148] : 145 [162]
+17: A <- P[28:4]
+18: pc += (A >= 0) ? 0 [19] : 143 [162]
+19: pc += (A == 0) ? 0 [20] : 2 [22]
+20: A <- P[24:4]
+21: pc += (A > 65535) ? 0 [22] : 140 [162]
+22: A <- P[32:4]
+23: A <- A & 0
+24: pc += (A == 2) ? 0 [25] : 137 [162]
+25: A <- P[52:4]
+26: pc += (A > 0) ? 135 [162] : 0 [27]
+27: pc += (A == 0) ? 0 [28] : 93 [121]
+28: A <- P[48:4]
+29: pc += (A > 2147483647) ? 132 [162] : 91 [121]
+30: A <- P[28:4]
+31: pc += (A >= 0) ? 0 [32] : 11 [43]
+32: pc += (A == 0) ? 0 [33] : 2 [35]
+33: A <- P[24:4]
+34: pc += (A > 65535) ? 0 [35] : 8 [43]
+35: A <- P[32:4]
+36: A <- A & 0
+37: pc += (A == 2) ? 0 [38] : 5 [43]
+38: A <- P[52:4]
+39: pc += (A > 0) ? 3 [43] : 0 [40]
+40: pc += (A == 0) ? 0 [41] : 80 [121]
+41: A <- P[48:4]
+42: pc += (A > 2147483647) ? 0 [43] : 78 [121]
+43: A <- P[24:4]
+44: pc += (A == 4294967295) ? 0 [45] : 117 [162]
+45: A <- P[28:4]
+46: pc += (A == 4294967295) ? 0 [47] : 115 [162]
+47: A <- P[40:4]
+48: pc += (A == 127) ? 0 [49] : 2 [51]
+49: A <- P[44:4]
+50: pc += (A == 0) ? 111 [162] : 0 [51]
+51: ret 0
+52: A <- P[28:4]
+53: pc += (A > 0) ? 108 [162] : 0 [54]
+54: pc += (A == 0) ? 0 [55] : 2 [57]
+55: A <- P[24:4]
+56: pc += (A > 0) ? 105 [162] : 0 [57]
+57: A <- P[40:4]
+58: pc += (A == 2147483648) ? 0 [59] : 103 [162]
+59: A <- P[44:4]
+60: pc += (A == 0) ? 0 [61] : 101 [162]
+61: A <- P[48:4]
+62: pc += (A == 0) ? 0 [63] : 98 [161]
+63: A <- P[52:4]
+64: pc += (A == 4294967295) ? 97 [162] : 96 [161]
+65: A <- P[36:4]
+66: pc += (A > 4294967295) ? 95 [162] : 0 [67]
+67: pc += (A == 4294967295) ? 0 [68] : 2 [70]
+68: A <- P[32:4]
+69: pc += (A > 4294967295) ? 92 [162] : 0 [70]
+70: A <- P[40:4]
+71: pc += (A & 1) ? 90 [162] : 0 [72]
+72: A <- P[44:4]
+73: A <- A & 0
+74: pc += (A == 4294967295) ? 0 [75] : 87 [162]
+75: A <- P[56:4]
+76: A <- A & 0
+77: pc += (A == 3) ? 0 [78] : 84 [162]
+78: A <- P[60:4]
+79: pc += (A == 0) ? 57 [137] : 82 [162]
+80: A <- P[28:4]
+81: pc += (A > 0) ? 80 [162] : 0 [82]
+82: pc += (A == 0) ? 0 [83] : 2 [85]
+83: A <- P[24:4]
+84: pc += (A > 0) ? 77 [162] : 0 [85]
+85: A <- P[40:4]
+86: pc += (A == 2147483648) ? 0 [87] : 75 [162]
+87: A <- P[44:4]
+88: pc += (A == 0) ? 0 [89] : 73 [162]
+89: A <- P[48:4]
+90: pc += (A == 0) ? 0 [91] : 70 [161]
+91: A <- P[52:4]
+92: pc += (A == 4294967295) ? 69 [162] : 68 [161]
+93: A <- P[36:4]
+94: pc += (A > 4294967295) ? 67 [162] : 0 [95]
+95: pc += (A == 4294967295) ? 0 [96] : 2 [98]
+96: A <- P[32:4]
+97: pc += (A > 4294967295) ? 64 [162] : 0 [98]
+98: A <- P[40:4]
+99: pc += (A & 1) ? 62 [162] : 0 [100]
+100: A <- P[44:4]
+101: A <- A & 0
+102: pc += (A == 4294967295) ? 0 [103] : 59 [162]
+103: A <- P[56:4]
+104: A <- A & 0
+105: pc += (A == 3) ? 0 [106] : 56 [162]
+106: A <- P[60:4]
+107: pc += (A == 0) ? 29 [137] : 54 [162]
+108: A <- P[28:4]
+109: pc += (A >= 0) ? 0 [110] : 52 [162]
+110: pc += (A == 0) ? 0 [111] : 2 [113]
+111: A <- P[24:4]
+112: pc += (A > 65535) ? 0 [113] : 49 [162]
+113: A <- P[32:4]
+114: A <- A & 0
+115: pc += (A == 2) ? 0 [116] : 46 [162]
+116: A <- P[52:4]
+117: pc += (A > 0) ? 44 [162] : 0 [118]
+118: pc += (A == 0) ? 0 [119] : 2 [121]
+119: A <- P[48:4]
+120: pc += (A > 2147483647) ? 41 [162] : 0 [121]
+121: ret 196608
+122: A <- P[36:4]
+123: pc += (A > 4294967295) ? 14 [138] : 0 [124]
+124: pc += (A == 4294967295) ? 0 [125] : 2 [127]
+125: A <- P[32:4]
+126: pc += (A > 4294967295) ? 11 [138] : 0 [127]
+127: A <- P[40:4]
+128: pc += (A & 1) ? 9 [138] : 0 [129]
+129: A <- P[44:4]
+130: A <- A & 0
+131: pc += (A == 4294967295) ? 0 [132] : 6 [138]
+132: A <- P[56:4]
+133: A <- A & 0
+134: pc += (A == 3) ? 0 [135] : 3 [138]
+135: A <- P[60:4]
+136: pc += (A == 0) ? 0 [137] : 1 [138]
+137: ret 2146435073
+138: A <- P[44:4]
+139: pc += (A >= 4294967295) ? 0 [140] : 22 [162]
+140: pc += (A == 4294967295) ? 0 [141] : 2 [143]
+141: A <- P[40:4]
+142: pc += (A > 4294967295) ? 0 [143] : 19 [162]
+143: A <- P[52:4]
+144: pc += (A > 0) ? 17 [162] : 0 [145]
+145: pc += (A == 0) ? 0 [146] : 16 [162]
+146: A <- P[48:4]
+147: ret 2147418112
+148: A <- P[28:4]
+149: pc += (A > 0) ? 12 [162] : 0 [150]
+150: pc += (A == 0) ? 0 [151] : 2 [153]
+151: A <- P[24:4]
+152: pc += (A > 0) ? 9 [162] : 0 [153]
+153: A <- P[40:4]
+154: pc += (A == 2147483648) ? 0 [155] : 7 [162]
+155: A <- P[44:4]
+156: pc += (A == 0) ? 0 [157] : 5 [162]
+157: A <- P[48:4]
+158: pc += (A == 0) ? 0 [159] : 2 [161]
+159: A <- P[52:4]
+160: pc += (A == 4294967295) ? 1 [162] : 0 [161]
+161: ret 2147221504
+162: ret 2147418112
+filter-end
+bpf 2000000004000000150000313e0000c0200000000000000035000001a60000002500060ca600000035000001290000002500031729000000350000010b00000015002b990b000000150037980100000015004597a500000035000001a901000025000350a9010000350000011001000015005d931001000015006a920101000015008391b5010000200000001c0000003500008f00000000150000020000000020000000180000002500008cffff0000200000002000000054000000000000001500008902000000200000003400000025008700000000001500005d0000000020000000300000002500845bffffff7f200000001c0000003500000b000000001500000200000000200000001800000025000008ffff000020000000200000005400000000000000150000050200000020000000340000002500030000000000150000500000000020000000300000002500004effffff7f200000001800000015000075ffffffff200000001c00000015000073ffffffff2000000028000000150000027f000000200000002c00000015006f00000000000600000000000000200000001c00000025006c000000000015000002000000002000000018000000250069000000000020000000280000001500006700000080200000002c000000150000650000000020000000300000001500006200000000200000003400000015006160ffffffff200000002400000025005f00ffffffff15000002ffffffff200000002000000025005c00ffffffff200000002800000045005a0001000000200000002c000000540000000000000015000057ffffffff200000003800000054000000000000001500005403000000200000003c0000001500395200000000200000001c00000025005000000000001500000200000000200000001800000025004d000000000020000000280000001500004b00000080200000002c000000150000490000000020000000300000001500004600000000200000003400000015004544ffffffff200000002400000025004300ffffffff15000002ffffffff200000002000000025004000ffffffff200000002800000045003e0001000000200000002c00000054000000000000001500003bffffffff200000003800000054000000000000001500003803000000200000003c00000015001d3600000000200000001c00000035000034000000001500000200000000200000001800000025000031ffff0000200000002000000054000000000000001500002e02000000200000003400000025002c00000000001500000200000000200000003000000025002900ffffff7f0600000000000300200000002400000025000e00ffffffff15000002ffffffff200000002000000025000b00ffffffff20000000280000004500090001000000200000002c000000540000000000000015000006ffffffff200000003800000054000000000000001500000303000000200000003c0000001500000100000000060000000100f07f200000002c00000035000016ffffffff15000002ffffffff200000002800000025000013ffffffff2000000034000000250011000000000015000010000000002000000030000000060000000000ff7f200000001c00000025000c000000000015000002000000002000000018000000250009000000000020000000280000001500000700000080200000002c000000150000050000000020000000300000001500000200000000200000003400000015000100ffffffff060000000000fc7f060000000000ff7f
+end
+case random-35
+json {"defaultAction":"SCMP_ACT_KILL_THREAD","defaultErrnoRet":41,"syscalls":[{"names":["read","futex","stat","bpf"],"action":"SCMP_ACT_TRAP","errnoRet":16},{"names":["openat","kill"],"action":"SCMP_ACT_KILL_THREAD","args":[{"index":3,"value":3,"valueTwo":127,"op":"SCMP_CMP_MASKED_EQ"},{"index":2,"value":2147483647,"valueTwo":127,"op":"SCMP_CMP_LE"}]},{"names":["open","unshare","keyctl","openat"],"action":"SCMP_ACT_KILL_PROCESS","errnoRet":70,"args":[{"index":1,"value":65535,"valueTwo":128,"op":"SCMP_CMP_GT"}]},{"names":["read"],"action":"SCMP_ACT_KILL_THREAD"},{"names":["execve","socketcall"],"action":"SCMP_ACT_KILL_THREAD"},{"names":["write","umount2"],"action":"SCMP_ACT_LOG","args":[{"index":5,"value":128,"valueTwo":2147483648,"op":"SCMP_CMP_LT"},{"index":0,"value":2,"valueTwo":4294967295,"op":"SCMP_CMP_GT"}]},{"names":["stat"],"action":"SCMP_ACT_ALLOW"}]}
+default kill_thread
+rule trap 0,202,4,321 A
+rule kill_thread 257,62 P(_,_,le7fffffff,me3/7f,_,_,_)
+rule kill_process 2,272,250,257 P(_,gtffff,_,_,_,_,_)
+rule kill_thread 0 A
+rule kill_thread 59 A
+rule log 1,166 P(gt2,_,_,_,_,lt80,_)
+rule allow 4 A
+actions 0:30000:true:true 1:7ffc0000:false:false 2:80000000:false:false 4:30000:true:true 59:0:true:true 62:0:true:false 166:7ffc0000:false:false 202:30000:true:true 250:80000000:false:false 257:0:false:false 272:80000000:false:false 321:30000:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x30000 (trap): syscalls 0, 4, 202, 321
+  0x0 (kill thread): syscalls 3, 5-165, 167-201, 203-249, 251-256, 258-271, 273-320, 322-2000
+No fixed action: syscalls 1-2, 166, 250, 257, 272
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 60 [62]
+2: A <- P[0:4]
+3: pc += (A >= 250) ? 0 [4] : 1 [5]
+4: pc += (A > 250) ? 4 [9] : 7 [12]
+5: pc += (A >= 2) ? 0 [6] : 1 [7]
+6: pc += (A > 2) ? 1 [8] : 10 [17]
+7: pc += (A == 1) ? 14 [22] : 54 [62]
+8: pc += (A == 166) ? 23 [32] : 53 [62]
+9: pc += (A >= 272) ? 0 [10] : 1 [11]
+10: pc += (A == 272) ? 32 [43] : 51 [62]
+11: pc += (A == 257) ? 36 [48] : 50 [62]
+12: A <- P[28:4]
+13: pc += (A >= 0) ? 0 [14] : 48 [62]
+14: pc += (A == 0) ? 0 [15] : 46 [61]
+15: A <- P[24:4]
+16: pc += (A > 65535) ? 44 [61] : 45 [62]
+17: A <- P[28:4]
+18: pc += (A >= 0) ? 0 [19] : 43 [62]
+19: pc += (A == 0) ? 0 [20] : 41 [61]
+20: A <- P[24:4]
+21: pc += (A > 65535) ? 39 [61] : 40 [62]
+22: A <- P[20:4]
+23: pc += (A >= 0) ? 0 [24] : 38 [62]
+24: pc += (A == 0) ? 0 [25] : 2 [27]
+25: A <- P[16:4]
+26: pc += (A > 2) ? 0 [27] : 35 [62]
+27: A <- P[60:4]
+28: pc += (A > 0) ? 33 [62] : 0 [29]
+29: pc += (A == 0) ? 0 [30] : 12 [42]
+30: A <- P[56:4]
+31: pc += (A >= 128) ? 30 [62] : 10 [42]
+32: A <- P[20:4]
+33: pc += (A >= 0) ? 0 [34] : 28 [62]
+34: pc += (A == 0) ? 0 [35] : 2 [37]
+35: A <- P[16:4]
+36: pc += (A > 2) ? 0 [37] : 25 [62]
+37: A <- P[60:4]
+38: pc += (A > 0) ? 23 [62] : 0 [39]
+39: pc += (A == 0) ? 0 [40] : 2 [42]
+40: A <- P[56:4]
+41: pc += (A >= 128) ? 20 [62] : 0 [42]
+42: ret 2147221504
+43: A <- P[28:4]
+44: pc += (A >= 0) ? 0 [45] : 17 [62]
+45: pc += (A == 0) ? 0 [46] : 15 [61]
+46: A <- P[24:4]
+47: pc += (A > 65535) ? 13 [61] : 14 [62]
+48: A <- P[36:4]
+49: pc += (A > 0) ? 6 [56] : 0 [50]
+50: pc += (A == 0) ? 0 [51] : 2 [53]
+51: A <- P[32:4]
+52: pc += (A > 2147483647) ? 3 [56] : 0 [53]
+53: A <- P[40:4]
+54: A <- A & 3
+55: pc += (A == 127) ? 6 [62] : 0 [56]
+56: A <- P[28:4]
+57: pc += (A >= 0) ? 0 [58] : 4 [62]
+58: pc += (A == 0) ? 0 [59] : 2 [61]
+59: A <- P[24:4]
+60: pc += (A > 65535) ? 0 [61] : 1 [62]
+61: ret 2147483648
+62: ret 0
+filter-end
+bpf 20000000040000001500003c3e0000c0200000000000000035000001fa00000025000407fa00000035000001020000002500010a0200000015000e360100000015001735a6000000350000011001000015002033100100001500243201010000200000001c00000035000030000000001500002e00000000200000001800000025002c2dffff0000200000001c0000003500002b000000001500002900000000200000001800000025002728ffff000020000000140000003500002600000000150000020000000020000000100000002500002302000000200000003c00000025002100000000001500000c00000000200000003800000035001e0a8000000020000000140000003500001c00000000150000020000000020000000100000002500001902000000200000003c0000002500170000000000150000020000000020000000380000003500140080000000060000000000fc7f200000001c00000035000011000000001500000f00000000200000001800000025000d0effff0000200000002400000025000600000000001500000200000000200000002000000025000300ffffff7f20000000280000005400000003000000150006007f000000200000001c00000035000004000000001500000200000000200000001800000025000001ffff000006000000000000800600000000000000
+end
+case random-36
+json {"defaultAction":"SCMP_ACT_ERRNO","defaultErrnoRet":86,"syscalls":[{"names":["mmap","io_uring_setup","openat2"],"action":"SCMP_ACT_TRAP","errnoRet":1},{"names":["unshare","clone","mount"],"action":"SCMP_ACT_KILL_PROCESS"}]}
+default return_error:0056
+rule trap 9,425,437 A
+rule kill_process 272,56,165 A
+actions 9:30000:true:true 56:80000000:true:true 165:80000000:true:true 272:80000000:true:true 425:30000:true:true 437:30000:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x50056 (return errno=0x56): syscalls 0-8, 10-55, 57-164, 166-271, 273-424, 426-436, 438-2000
+  0x30000 (trap): syscalls 9, 425, 437
+  0x80000000 (kill process): syscalls 56, 165, 272
+No fixed action: syscalls none
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 2 [4]
+2: A <- P[0:4]
+3: ret 327766
+4: ret 0
+filter-end
+bpf 2000000004000000150000023e0000c0200000000000000006000000560005000600000000000000
+end
+case random-37
+json {"defaultAction":"SCMP_ACT_TRAP","defaultErrnoRet":7,"syscalls":[{"names":["munmap","_llseek","umount2"],"action":"SCMP_ACT_LOG","args":[{"index":0,"value":4294967296,"valueTwo":2147483648,"op":"SCMP_CMP_LT"}]},{"names":["read","clone","openat2","personality"],"action":"SCMP_ACT_LOG","args":[{"index":5,"value":65535,"valueTwo":127,"op":"SCMP_CMP_EQ"},{"index":3,"value":2147483648,"valueTwo":4294967295,"op":"SCMP_CMP_LT"},{"index":4,"value":127,"valueTwo":18446744069414584320,"op":"SCMP_CMP_EQ"},{"index":5,"value":0,"valueTwo":65535,"op":"SCMP_CMP_EQ"}]},{"names":["fstat","unshare","clone3"],"action":"SCMP_ACT_ERRNO","args":[{"index":2,"value":1,"valueTwo":2147483648,"op":"SCMP_CMP_EQ"},{"index":2,"value":1,"valueTwo":2,"op":"SCMP_CMP_LT"},{"index":1,"value":2147483647,"valueTwo":127,"op":"SCMP_CMP_MASKED_EQ"}]},{"names":["socketcall","ptrace","keyctl"],"action":"SCMP_ACT_KILL_THREAD"}]}
+default trap
+rule log 11,166 P(lt100000000,_,_,_,_,_,_)
+rule log 0,56,437,135 O(P(_,_,_,_,_,eqffff,_),P(_,_,_,lt80000000,_,_,_),P(_,_,_,_,eq7f,_,_),P(_,_,_,_,_,eq0,_))
+rule return_error:0001 5,272,435 O(P(_,_,eq1,_,_,_,_),P(_,_,lt1,_,_,_,_),P(_,me7fffffff/7f,_,_,_,_,_))
+rule kill_thread 101,250 A
+actions 0:7ffc0000:false:false 5:50001:false:false 11:7ffc0000:false:false 56:7ffc0000:false:false 101:0:true:true 135:7ffc0000:false:false 166:7ffc0000:false:false 250:0:true:true 272:50001:false:false 435:50001:false:false 437:7ffc0000:false:false
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x30000 (trap): syscalls 1-4, 6-10, 12-55, 57-100, 102-134, 136-165, 167-249, 251-271, 273-434, 436, 438-2000
+  0x0 (kill thread): syscalls 101, 250
+No fixed action: syscalls 0, 5, 11, 56, 135, 166, 272, 435, 437
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 1 [3] : 0 [2]
+2: ret 0
+3: A <- P[0:4]
+4: pc += (A >= 135) ? 0 [5] : 1 [6]
+5: pc += (A > 135) ? 6 [12] : 12 [18]
+6: pc += (A >= 11) ? 0 [7] : 1 [8]
+7: pc += (A > 11) ? 3 [11] : 27 [35]
+8: pc += (A >= 5) ? 0 [9] : 1 [10]
+9: pc += (A == 5) ? 30 [40] : 124 [134]
+10: pc += (A == 0) ? 41 [52] : 123 [134]
+11: pc += (A == 56) ? 57 [69] : 122 [134]
+12: pc += (A >= 435) ? 0 [13] : 1 [14]
+13: pc += (A > 435) ? 3 [17] : 72 [86]
+14: pc += (A >= 272) ? 0 [15] : 1 [16]
+15: pc += (A == 272) ? 82 [98] : 118 [134]
+16: pc += (A == 166) ? 94 [111] : 117 [134]
+17: pc += (A == 437) ? 98 [116] : 116 [134]
+18: A <- P[56:4]
+19: pc += (A == 65535) ? 0 [20] : 2 [22]
+20: A <- P[60:4]
+21: pc += (A == 0) ? 111 [133] : 0 [22]
+22: A <- P[44:4]
+23: pc += (A > 0) ? 3 [27] : 0 [24]
+24: pc += (A == 0) ? 0 [25] : 108 [133]
+25: A <- P[40:4]
+26: pc += (A >= 2147483648) ? 0 [27] : 106 [133]
+27: A <- P[48:4]
+28: pc += (A == 127) ? 0 [29] : 2 [31]
+29: A <- P[52:4]
+30: pc += (A == 0) ? 102 [133] : 0 [31]
+31: A <- P[56:4]
+32: pc += (A == 0) ? 0 [33] : 101 [134]
+33: A <- P[60:4]
+34: pc += (A == 0) ? 98 [133] : 99 [134]
+35: A <- P[20:4]
+36: pc += (A > 1) ? 97 [134] : 0 [37]
+37: pc += (A == 1) ? 0 [38] : 95 [133]
+38: A <- P[16:4]
+39: pc += (A >= 0) ? 94 [134] : 93 [133]
+40: A <- P[32:4]
+41: pc += (A == 1) ? 0 [42] : 2 [44]
+42: A <- P[36:4]
+43: pc += (A == 0) ? 66 [110] : 0 [44]
+44: A <- P[36:4]
+45: pc += (A > 0) ? 3 [49] : 0 [46]
+46: pc += (A == 0) ? 0 [47] : 63 [110]
+47: A <- P[32:4]
+48: pc += (A >= 1) ? 0 [49] : 61 [110]
+49: A <- P[24:4]
+50: A <- A & 2147483647
+51: pc += (A == 127) ? 58 [110] : 82 [134]
+52: A <- P[56:4]
+53: pc += (A == 65535) ? 0 [54] : 2 [56]
+54: A <- P[60:4]
+55: pc += (A == 0) ? 77 [133] : 0 [56]
+56: A <- P[44:4]
+57: pc += (A > 0) ? 3 [61] : 0 [58]
+58: pc += (A == 0) ? 0 [59] : 74 [133]
+59: A <- P[40:4]
+60: pc += (A >= 2147483648) ? 0 [61] : 72 [133]
+61: A <- P[48:4]
+62: pc += (A == 127) ? 0 [63] : 2 [65]
+63: A <- P[52:4]
+64: pc += (A == 0) ? 68 [133] : 0 [65]
+65: A <- P[56:4]
+66: pc += (A == 0) ? 0 [67] : 67 [134]
+67: A <- P[60:4]
+68: pc += (A == 0) ? 64 [133] : 65 [134]
+69: A <- P[56:4]
+70: pc += (A == 65535) ? 0 [71] : 2 [73]
+71: A <- P[60:4]
+72: pc += (A == 0) ? 60 [133] : 0 [73]
+73: A <- P[44:4]
+74: pc += (A > 0) ? 3 [78] : 0 [75]
+75: pc += (A == 0) ? 0 [76] : 57 [133]
+76: A <- P[40:4]
+77: pc += (A >= 2147483648) ? 0 [78] : 55 [133]
+78: A <- P[48:4]
+79: pc += (A == 127) ? 0 [80] : 2 [82]
+80: A <- P[52:4]
+81: pc += (A == 0) ? 51 [133] : 0 [82]
+82: A <- P[56:4]
+83: pc += (A == 0) ? 0 [84] : 50 [134]
+84: A <- P[60:4]
+85: pc += (A == 0) ? 47 [133] : 48 [134]
+86: A <- P[32:4]
+87: pc += (A == 1) ? 0 [88] : 2 [90]
+88: A <- P[36:4]
+89: pc += (A == 0) ? 20 [110] : 0 [90]
+90: A <- P[36:4]
+91: pc += (A > 0) ? 3 [95] : 0 [92]
+92: pc += (A == 0) ? 0 [93] : 17 [110]
+93: A <- P[32:4]
+94: pc += (A >= 1) ? 0 [95] : 15 [110]
+95: A <- P[24:4]
+96: A <- A & 2147483647
+97: pc += (A == 127) ? 12 [110] : 36 [134]
+98: A <- P[32:4]
+99: pc += (A == 1) ? 0 [100] : 2 [102]
+100: A <- P[36:4]
+101: pc += (A == 0) ? 8 [110] : 0 [102]
+102: A <- P[36:4]
+103: pc += (A > 0) ? 3 [107] : 0 [104]
+104: pc += (A == 0) ? 0 [105] : 5 [110]
+105: A <- P[32:4]
+106: pc += (A >= 1) ? 0 [107] : 3 [110]
+107: A <- P[24:4]
+108: A <- A & 2147483647
+109: pc += (A == 127) ? 0 [110] : 24 [134]
+110: ret 327681
+111: A <- P[20:4]
+112: pc += (A > 1) ? 21 [134] : 0 [113]
+113: pc += (A == 1) ? 0 [114] : 19 [133]
+114: A <- P[16:4]
+115: pc += (A >= 0) ? 18 [134] : 17 [133]
+116: A <- P[56:4]
+117: pc += (A == 65535) ? 0 [118] : 2 [120]
+118: A <- P[60:4]
+119: pc += (A == 0) ? 13 [133] : 0 [120]
+120: A <- P[44:4]
+121: pc += (A > 0) ? 3 [125] : 0 [122]
+122: pc += (A == 0) ? 0 [123] : 10 [133]
+123: A <- P[40:4]
+124: pc += (A >= 2147483648) ? 0 [125] : 8 [133]
+125: A <- P[48:4]
+126: pc += (A == 127) ? 0 [127] : 2 [129]
+127: A <- P[52:4]
+128: pc += (A == 0) ? 4 [133] : 0 [129]
+129: A <- P[56:4]
+130: pc += (A == 0) ? 0 [131] : 3 [134]
+131: A <- P[60:4]
+132: pc += (A == 0) ? 0 [133] : 1 [134]
+133: ret 2147221504
+134: ret 196608
+filter-end
+bpf 2000000004000000150001003e0000c00600000000000000200000000000000035000001870000002500060c87000000350000010b0000002500031b0b000000350000010500000015001e7c050000001500297b000000001500397a3800000035000001b301000025000348b30100003500000110010000150052761001000015005e75a600000015006274b5010000200000003800000015000002ffff0000200000003c00000015006f0000000000200000002c00000025000300000000001500006c0000000020000000280000003500006a000000802000000030000000150000027f0000002000000034000000150066000000000020000000380000001500006500000000200000003c0000001500626300000000200000001400000025006100010000001500005f01000000200000001000000035005e5d000000002000000020000000150000020100000020000000240000001500420000000000200000002400000025000300000000001500003f0000000020000000200000003500003d01000000200000001800000054000000ffffff7f15003a527f000000200000003800000015000002ffff0000200000003c00000015004d0000000000200000002c00000025000300000000001500004a00000000200000002800000035000048000000802000000030000000150000027f0000002000000034000000150044000000000020000000380000001500004300000000200000003c0000001500404100000000200000003800000015000002ffff0000200000003c00000015003c0000000000200000002c00000025000300000000001500003900000000200000002800000035000037000000802000000030000000150000027f0000002000000034000000150033000000000020000000380000001500003200000000200000003c00000015002f3000000000200000002000000015000002010000002000000024000000150014000000000020000000240000002500030000000000150000110000000020000000200000003500000f01000000200000001800000054000000ffffff7f15000c247f000000200000002000000015000002010000002000000024000000150008000000000020000000240000002500030000000000150000050000000020000000200000003500000301000000200000001800000054000000ffffff7f150000187f000000060000000100050020000000140000002500150001000000150000130100000020000000100000003500121100000000200000003800000015000002ffff0000200000003c00000015000d0000000000200000002c00000025000300000000001500000a00000000200000002800000035000008000000802000000030000000150000027f0000002000000034000000150004000000000020000000380000001500000300000000200000003c0000001500000100000000060000000000fc7f0600000000000300
+end
+case random-38
+json {"defaultAction":"SCMP_ACT_TRACE","defaultErrnoRet":38,"syscalls":[{"names":["epoll_wait","chown32"],"action":"SCMP_ACT_LOG"}]}
+default trace:0026
+rule log 232 A
+actions 232:7ffc0000:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x7ff00026 (trace (data=0x26)): syscalls 0-231, 233-2000
+  0x7ffc0000 (log): syscalls 232
+No fixed action: syscalls none
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 2 [4]
+2: A <- P[0:4]
+3: ret 2146435110
+4: ret 0
+filter-end
+bpf 2000000004000000150000023e0000c02000000000000000060000002600f07f0600000000000000
+end
+case random-39
+json {"defaultAction":"SCMP_ACT_KILL","syscalls":[{"names":["openat"],"action":"SCMP_ACT_TRAP"},{"names":["ptrace","ioctl","open"],"action":"SCMP_ACT_KILL_PROCESS"}]}
+default kill_thread
+rule trap 257 A
+rule kill_process 101,16,2 A
+actions 2:80000000:true:true 16:80000000:true:true 101:80000000:true:true 257:30000:true:true
+filter-begin
+Fixed actions for architecture 0xc000003e:
+  0x0 (kill thread): syscalls 0-1, 3-15, 17-100, 102-256, 258-2000
+  0x80000000 (kill process): syscalls 2, 16, 101
+  0x30000 (trap): syscalls 257
+No fixed action: syscalls none
+Program for the syscalls with no fixed action:
+0: A <- P[4:4]
+1: pc += (A == 3221225534) ? 0 [2] : 1 [3]
+2: A <- P[0:4]
+3: ret 0
+filter-end
+bpf 2000000004000000150000013e0000c020000000000000000600000000000000
+end

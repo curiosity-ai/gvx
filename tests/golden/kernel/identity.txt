@@ -1,0 +1,621 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> fork 1
+= 1 2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> setgroups 2 5 6
+= 2 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[5 6] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> setfsuid 2 7
+= 2 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/7 gid=0/0/0/0 groups=[5 6] caps=0x1ffffffffff/0x0/0x1fef7fffde0/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> setfsgid 2 8
+= 2 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/7 gid=0/0/0/8 groups=[5 6] caps=0x1ffffffffff/0x0/0x1fef7fffde0/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> setresgid 2 10 11 12
+= 2 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/7 gid=10/11/12/11 groups=[5 6] caps=0x1ffffffffff/0x0/0x1fef7fffde0/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> setresuid 2 100 101 102
+= 2 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=100/101/102/101 gid=10/11/12/11 groups=[5 6] caps=0x0/0x0/0x0/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> setuid 2 0
+= 2 -1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=100/101/102/101 gid=10/11/12/11 groups=[5 6] caps=0x0/0x0/0x0/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> setuid 2 102
+= 2 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=100/102/102/102 gid=10/11/12/11 groups=[5 6] caps=0x0/0x0/0x0/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> setreuid 2 101 -1
+= 2 -1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=100/102/102/102 gid=10/11/12/11 groups=[5 6] caps=0x0/0x0/0x0/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> setreuid 2 102 100
+= 2 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=102/100/100/100 gid=10/11/12/11 groups=[5 6] caps=0x0/0x0/0x0/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> setresuid 2 -1 -1 -1
+= 2 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=102/100/100/100 gid=10/11/12/11 groups=[5 6] caps=0x0/0x0/0x0/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> setgid 2 0
+= 2 -1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=102/100/100/100 gid=10/11/12/11 groups=[5 6] caps=0x0/0x0/0x0/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> setgid 2 12
+= 2 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=102/100/100/100 gid=10/12/12/12 groups=[5 6] caps=0x0/0x0/0x0/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> setregid 2 12 10
+= 2 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=102/100/100/100 gid=12/10/10/10 groups=[5 6] caps=0x0/0x0/0x0/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> setgroups 2 1
+= 2 -1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=102/100/100/100 gid=12/10/10/10 groups=[5 6] caps=0x0/0x0/0x0/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> setfsuid 2 9
+= 2 100
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=102/100/100/100 gid=12/10/10/10 groups=[5 6] caps=0x0/0x0/0x0/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> setfsuid 2 102
+= 2 100
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=102/100/100/102 gid=12/10/10/10 groups=[5 6] caps=0x0/0x0/0x0/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> capset 2 0x0 0x0 0x0
+= 2 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=102/100/100/102 gid=12/10/10/10 groups=[5 6] caps=0x0/0x0/0x0/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> capset 2 0x1 0x0 0x0
+= 2 -1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=102/100/100/102 gid=12/10/10/10 groups=[5 6] caps=0x0/0x0/0x0/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> securebits 2 0x10
+= 2 -1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=102/100/100/102 gid=12/10/10/10 groups=[5 6] caps=0x0/0x0/0x0/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> securebits 2 0x0
+= 2 -1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=102/100/100/102 gid=12/10/10/10 groups=[5 6] caps=0x0/0x0/0x0/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> exitgroup 2 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x0
+> wait 1 2 0x0
+= 1 2 status=0x0 event=1 uid=102
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> fork 1
+= 1 3
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> pdeathsig 3 10
+= 3 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=10
+> keepcaps 3 1
+= 3 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=true nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=10
+> setresuid 3 5 5 5
+= 3 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=5/5/5/5 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x0/0x1ffffffffff/0x0 kc=true nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> setresuid 3 0 0 0
+= 3 -1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=5/5/5/5 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x0/0x1ffffffffff/0x0 kc=true nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> capset 3 0x3000 0x1000 0x1000
+= 3 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=5/5/5/5 gid=0/0/0/0 groups=[] caps=0x3000/0x1000/0x1000/0x1ffffffffff/0x0 kc=true nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> capset 3 0x3000 0x3000 0x3000
+= 3 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=5/5/5/5 gid=0/0/0/0 groups=[] caps=0x3000/0x3000/0x3000/0x1ffffffffff/0x0 kc=true nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> capset 3 0x3000 0x1000 0x7000
+= 3 -1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=5/5/5/5 gid=0/0/0/0 groups=[] caps=0x3000/0x3000/0x3000/0x1ffffffffff/0x0 kc=true nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> ambient 3 2 12
+= 3 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=5/5/5/5 gid=0/0/0/0 groups=[] caps=0x3000/0x3000/0x3000/0x1ffffffffff/0x1000 kc=true nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> ambient 3 2 13
+= 3 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=5/5/5/5 gid=0/0/0/0 groups=[] caps=0x3000/0x3000/0x3000/0x1ffffffffff/0x3000 kc=true nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> ambient 3 1 12
+= 3 1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=5/5/5/5 gid=0/0/0/0 groups=[] caps=0x3000/0x3000/0x3000/0x1ffffffffff/0x3000 kc=true nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> ambient 3 1 64
+= 3 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=5/5/5/5 gid=0/0/0/0 groups=[] caps=0x3000/0x3000/0x3000/0x1ffffffffff/0x3000 kc=true nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> ambient 3 3 12
+= 3 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=5/5/5/5 gid=0/0/0/0 groups=[] caps=0x3000/0x3000/0x3000/0x1ffffffffff/0x2000 kc=true nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> ambient 3 2 12
+= 3 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=5/5/5/5 gid=0/0/0/0 groups=[] caps=0x3000/0x3000/0x3000/0x1ffffffffff/0x3000 kc=true nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> ambient 3 4 0
+= 3 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=5/5/5/5 gid=0/0/0/0 groups=[] caps=0x3000/0x3000/0x3000/0x1ffffffffff/0x0 kc=true nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> capbdrop 3 21
+= 3 -1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=5/5/5/5 gid=0/0/0/0 groups=[] caps=0x3000/0x3000/0x3000/0x1ffffffffff/0x0 kc=true nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> capset 3 0x0 0x0 0x0
+= 3 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=5/5/5/5 gid=0/0/0/0 groups=[] caps=0x0/0x0/0x0/0x1ffffffffff/0x0 kc=true nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> capbdrop 3 22
+= 3 -1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=5/5/5/5 gid=0/0/0/0 groups=[] caps=0x0/0x0/0x0/0x1ffffffffff/0x0 kc=true nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> securebits 3 0x10
+= 3 -1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=5/5/5/5 gid=0/0/0/0 groups=[] caps=0x0/0x0/0x0/0x1ffffffffff/0x0 kc=true nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> securebits 3 0x100
+= 3 -1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=5/5/5/5 gid=0/0/0/0 groups=[] caps=0x0/0x0/0x0/0x1ffffffffff/0x0 kc=true nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> exitgroup 3 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 3 tg=3 nst=3 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x0
+> wait 1 3 0x0
+= 1 3 status=0x0 event=1 uid=5
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> fork 1
+= 1 4
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 4 tg=4 nst=4 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> securebits 4 0x4
+= 4 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 4 tg=4 nst=4 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=true ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> setresuid 4 7 7 7
+= 4 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 4 tg=4 nst=4 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=7/7/7/7 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=true ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> setfsuid 4 0
+= 4 7
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 4 tg=4 nst=4 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=7/7/7/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=true ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> setfsgid 4 3
+= 4 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 4 tg=4 nst=4 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=7/7/7/0 gid=0/0/0/3 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=true ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=0 pds=0
+> exitgroup 4 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 4 tg=4 nst=4 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x0
+> wait 1 4 0x0
+= 1 4 status=0x0 event=1 uid=7
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> fork 1
+= 1 5
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> sigaction 5 10 h 0x0 0x0
+= 5 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> rseq 5 a+0x101 32 0 0x53053053
+= 5 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> rseq 5 a+0x100 16 0 0x53053053
+= 5 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> rseq 5 a+0x100 32 0 0x53053053
+= 5 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> peek 5 a+0x100
+  peek 0x1 0x1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> rseq 5 a+0x100 32 0 0x1
+= 5 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> rseq 5 a+0x100 32 0 0x53053053
+= 5 -16
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> rseq 5 a+0x200 32 0 0x53053053
+= 5 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> rseq 5 a+0x100 32 1 0x1
+= 5 -1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> rseq 5 a+0x200 32 1 0x53053053
+= 5 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> rseq 5 a+0x100 32 1 0x53053053
+= 5 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> peek 5 a+0x100
+  peek 0x0 0xffffffff
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> rseq 5 a+0x100 32 1 0x53053053
+= 5 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> rseq 5 a+0x100 32 0 0x53053053
+= 5 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> poke 5 a+0x300 0x0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> poke 5 a+0x308 0x400000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> poke 5 a+0x310 0x10
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> poke 5 a+0x318 a+0x408
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> poke 5 a+0x400 0x5305305300000000
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> poke 5 a+0x108 a+0x300
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> tkill 1 5 10
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x10a00 h=10 si=10,-6,1,0,0 um=0x0 onalt=false fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> peek 5 a+0x108
+  peek 0x0 0x0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x10a00 h=10 si=10,-6,1,0,0 um=0x0 onalt=false fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> sigreturn 5
+= 5 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=a+0x408 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> oldcrit 5 a+0x408 a+0x410 a+0x500
+= 5 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=a+0x408 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> oldcrit 5 a+0x408 a+0x410 a+0x40c
+= 5 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=a+0x408 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> oldcrit 5 a+0x410 a+0x408 a+0x500
+= 5 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=a+0x408 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> oldcrit 5 a+0x408 a+0x410 a+0x500
+= 5 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=a+0x408 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> tkill 1 5 10
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x10a00 h=10 si=10,-6,1,0,0 um=0x0 onalt=false fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> sigreturn 5
+= 5 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=a+0x500 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> oldcpu 5 a+0x600
+= 5 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=a+0x500 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> peek 5 a+0x600
+  peek 0x1 0x0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=a+0x500 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> oldcrit 5 0x0 0x0 0x0
+= 5 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=a+0x500 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> poke 5 a+0x300 0x1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=a+0x500 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> poke 5 a+0x108 a+0x300
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=a+0x500 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> tkill 1 5 10
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0xb
+> exitgroup 5 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0xb
+> wait 1 5 0x0
+= 1 5 status=0xb event=1 uid=0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> fork 1
+= 1 6
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> sigaction 6 10 h 0x0 0x0
+= 6 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> pipe 6
+= 6 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:p1r 1:p1w] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> clone 6 0x50f00 1
+= 6 7
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:p1r 1:p1w] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 7 tg=6 nst=7 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> pidfd 1 6 0x0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:p1r 1:p1w] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 7 tg=6 nst=7 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> pidfd 1 6 0x80
+= 1 1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:p1r 1:p1w] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 7 tg=6 nst=7 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> pidfd 1 7 0x0
+= 1 -2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:p1r 1:p1w] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 7 tg=6 nst=7 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> pidfd 1 7 0x880
+= 1 2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2* 2:pidfd3*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:p1r 1:p1w] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 7 tg=6 nst=7 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> pidfd 1 99 0x0
+= 1 -3
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2* 2:pidfd3*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:p1r 1:p1w] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 7 tg=6 nst=7 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> pidfdinfo 1 0
+= 1 0 ready=0x0 task=6 tids=[6] tg=6 nb=false
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2* 2:pidfd3*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:p1r 1:p1w] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 7 tg=6 nst=7 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> pidfdinfo 1 1
+= 1 0 ready=0x0 task=6 tids=[6] tg=-22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2* 2:pidfd3*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:p1r 1:p1w] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 7 tg=6 nst=7 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> pidfdinfo 1 2
+= 1 0 ready=0x0 task=7 tids=[7] tg=-22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2* 2:pidfd3*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:p1r 1:p1w] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 7 tg=6 nst=7 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> pidfdkill 1 0 10 0 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2* 2:pidfd3*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x200 p=0x0 gp=0x0 es=0x0 ip=0x10a00 h=10 si=10,0,1,0,0 um=0x0 onalt=false fds=[0:p1r 1:p1w] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 7 tg=6 nst=7 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> sigreturn 6
+= 6 7
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2* 2:pidfd3*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:p1r 1:p1w] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 7 tg=6 nst=7 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> pidfdkill 1 0 10 -6 0
+= 1 -1
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2* 2:pidfd3*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:p1r 1:p1w] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 7 tg=6 nst=7 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> pidfdkill 1 0 12 0 4
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2* 2:pidfd3*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:p1r 1:p1w] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 7 tg=6 nst=7 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> pidfdkill 1 2 17 0 1
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2* 2:pidfd3*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:p1r 1:p1w] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 7 tg=6 nst=7 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> pidfdkill 1 0 10 0 7
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2* 2:pidfd3*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:p1r 1:p1w] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 7 tg=6 nst=7 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> pidfdgetfd 1 0 1 0
+= 1 3
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2* 2:pidfd3* 3:p1w*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:p1r 1:p1w] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 7 tg=6 nst=7 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> pidfdgetfd 1 0 9 0
+= 1 -9
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2* 2:pidfd3* 3:p1w*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:p1r 1:p1w] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 7 tg=6 nst=7 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> pidfdgetfd 1 3 0 0
+= 1 -9
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2* 2:pidfd3* 3:p1w*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:p1r 1:p1w] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 7 tg=6 nst=7 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> exit 7 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2* 2:pidfd3* 3:p1w*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:p1r 1:p1w] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> pidfdinfo 1 2
+= 1 0 ready=0x51 task=-3 tids=[-1] tg=-22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2* 2:pidfd3* 3:p1w*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:p1r 1:p1w] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> exitgroup 6 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2* 2:pidfd3* 3:p1w*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x0
+> pidfdinfo 1 0
+= 1 0 ready=0x41 task=-3 tids=[6] tg=6 nb=false
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2* 2:pidfd3* 3:p1w*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 6 tg=6 nst=6 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x0
+> wait 1 6 0x0
+= 1 6 status=0x0 event=1 uid=0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2* 2:pidfd3* 3:p1w*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> pidfdinfo 1 0
+= 1 0 ready=0x51 task=-3 tids=[-1] tg=-3
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2* 2:pidfd3* 3:p1w*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> pidfdinfo 1 1
+= 1 0 ready=0x51 task=-3 tids=[-1] tg=-22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2* 2:pidfd3* 3:p1w*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> pidfdkill 1 0 10 0 0
+= 1 -3
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:pidfd1* 1:pidfd2* 2:pidfd3* 3:p1w*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> close 1 0
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[1:pidfd2* 2:pidfd3* 3:p1w*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> close 1 1
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[2:pidfd3* 3:p1w*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> close 1 2
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[3:p1w*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> close 1 3
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> clonepidfd 1 0x1011 a+0x700
+= 1 8
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> peek 1 a+0x700
+  peek 0x0 0x0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> pidfdinfo 1 0
+= 1 0 ready=0x0 task=8 tids=[8] tg=8 nb=false
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> unshare 8 0x100
+= 8 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> unshare 8 0x800
+= 8 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> unshare 8 0x2000000
+= 8 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> unshare 8 0x10000
+= 8 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> unshare 8 0x4000000
+= 8 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+> unshare 8 0x8000000
+= 8 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:4,mnt:5,pid:6 dump=1 pds=0
+> unshare 8 0x40000000
+= 8 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:5,pid:6 dump=1 pds=0
+> unshare 8 0x20000
+= 8 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+> unshare 8 0x20000000
+= 8 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+> unshare 8 0x400
+= 8 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+> unshare 8 0x200
+= 8 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+> fork 8
+= 8 9
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:2,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 9 tg=9 nst=1 pp=8 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:11 dump=1 pds=0
+> setns 1 0 0x4000000
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 9 tg=9 nst=1 pp=8 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:11 dump=1 pds=0
+> setns 1 0 0x0
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 9 tg=9 nst=1 pp=8 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:11 dump=1 pds=0
+> setns 1 0 0x2000000
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:3,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 9 tg=9 nst=1 pp=8 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:11 dump=1 pds=0
+> setns 1 0 0x8000000
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:4,mnt:5,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 9 tg=9 nst=1 pp=8 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:11 dump=1 pds=0
+> setns 1 0 0x40000000
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:5,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 9 tg=9 nst=1 pp=8 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:11 dump=1 pds=0
+> setns 1 0 0x20000
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 9 tg=9 nst=1 pp=8 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:11 dump=1 pds=0
+> setns 1 0 0x20000000
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 9 tg=9 nst=1 pp=8 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:11 dump=1 pds=0
+> setns 1 0 0x10000000
+= 1 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 9 tg=9 nst=1 pp=8 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:11 dump=1 pds=0
+> unshare 8 0x10000000
+= 8 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:12,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 9 tg=9 nst=1 pp=8 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:11 dump=1 pds=0
+> unshare 8 0x4000000
+= 8 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:12,uts:13,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 9 tg=9 nst=1 pp=8 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:11 dump=1 pds=0
+> setuid 8 0
+= 8 -22
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:12,uts:13,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 9 tg=9 nst=1 pp=8 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:11 dump=1 pds=0
+> setns 1 0 0x10000000
+= 1 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:12,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:12,uts:13,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 9 tg=9 nst=1 pp=8 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:1,uts:7,ipc:8,net:9,mnt:10,pid:11 dump=1 pds=0
+> exitgroup 9 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:12,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:12,uts:13,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 9 tg=9 nst=1 pp=8 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x0
+> wait 8 9 0x0
+= 8 9 status=0x0 event=1 uid=65534
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:12,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:12,uts:13,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+> exitgroup 8 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:12,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+  t 8 tg=8 nst=8 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x0
+> wait 1 8 0x0
+= 1 8 status=0x0 event=1 uid=65534
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:?*] uid=0/0/0/0 gid=0/0/0/0 groups=[] caps=0x1ffffffffff/0x0/0x1ffffffffff/0x1ffffffffff/0x0 kc=false nfx=false ns=user:12,uts:7,ipc:8,net:9,mnt:10,pid:6 dump=1 pds=0
+> killall 0

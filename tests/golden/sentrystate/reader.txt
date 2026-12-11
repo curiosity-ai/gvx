@@ -1,0 +1,22 @@
+bad-compression.bin	false	-	statefile.NewReader failed: EOF	-	-	-	nil
+bad-compression.bin	true	-	statefile.NewReader failed: EOF	-	-	-	nil
+bad-key.bin	false	-	statefile.NewReader failed: EOF	-	-	-	nil
+bad-key.bin	true	-	statefile.NewReader failed: EOF	-	-	-	nil
+empty-nokey.bin	false	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","compression"=""}	-	0	e3b0c44298fc1c14	-	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","compression"=""}
+empty-nokey.bin	true	-	statefile.NewReader failed: unexpected EOF	-	-	-	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","compression"=""}
+empty.bin	false	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","compression"="none"}	-	32	4c842ab49fbb6b02	-	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","compression"="none"}
+empty.bin	true	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","compression"="none"}	-	0	e3b0c44298fc1c14	-	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","compression"="none"}
+flate-key.bin.gz	false	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","compression"="flate-best-speed","x"="y"}	read: unexpected EOF	0	e3b0c44298fc1c14	-	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","compression"="flate-best-speed","x"="y"}
+flate-key.bin.gz	true	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","compression"="flate-best-speed","x"="y"}	-	1200000	2754f568babc407c	-	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","compression"="flate-best-speed","x"="y"}
+flate-nokey.bin	false	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","compression"="flate-best-speed"}	-	5000	df42b0340a8f3dfd	-	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","compression"="flate-best-speed"}
+flate-nokey.bin	true	-	statefile.NewReader failed: hash mismatch	-	-	-	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","compression"="flate-best-speed"}
+none-explicit.bin	false	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","compression"="none","z"="é<>"}	-	5068	0b7d0d73817818d6	-	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","compression"="none","z"="é<>"}
+none-explicit.bin	true	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","compression"="none","z"="é<>"}	-	5000	9c282e528d5ff858	-	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","compression"="none","z"="é<>"}
+none-key.bin.gz	false	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","compression"="none"}	-	1200104	cc80d9e5b54d2da8	-	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","compression"="none"}
+none-key.bin.gz	true	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","compression"="none"}	-	1200000	6b05db6a11881503	-	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","compression"="none"}
+none-nokey.bin	false	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","a"="b","compression"="none"}	-	30000	508cc457f4d1d8ff	-	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","a"="b","compression"="none"}
+none-nokey.bin	true	-	statefile.NewReader failed: hash mismatch	-	-	-	{"_timestamp"="2000-01-01 00:00:00 +0000 UTC","a"="b","compression"="none"}
+time-whole.bin	false	{"_timestamp"="2000-01-01 03:00:00 +0000 UTC","compression"="none"}	-	10	fd671dee0495ae7a	-	{"_timestamp"="2000-01-01 03:00:00 +0000 UTC","compression"="none"}
+time-whole.bin	true	-	statefile.NewReader failed: unexpected EOF	-	-	-	{"_timestamp"="2000-01-01 03:00:00 +0000 UTC","compression"="none"}
+time.bin	false	{"_timestamp"="2000-01-01 00:00:01.2345678 +0000 UTC","compression"="none","t"="1"}	-	78	6ee55e476820abbd	-	{"_timestamp"="2000-01-01 00:00:01.2345678 +0000 UTC","compression"="none","t"="1"}
+time.bin	true	{"_timestamp"="2000-01-01 00:00:01.2345678 +0000 UTC","compression"="none","t"="1"}	-	10	8cd17558959b2685	-	{"_timestamp"="2000-01-01 00:00:01.2345678 +0000 UTC","compression"="none","t"="1"}

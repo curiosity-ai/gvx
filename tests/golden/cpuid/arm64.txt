@@ -1,0 +1,644 @@
+feat 0 fp 0 true
+feat 1 asimd 1 true
+feat 2 evtstrm 2 true
+feat 3 aes 3 true
+feat 4 pmull 4 true
+feat 5 sha1 5 true
+feat 6 sha2 6 true
+feat 7 crc32 7 true
+feat 8 atomics 8 true
+feat 9 fphp 9 true
+feat 10 asimdhp 10 true
+feat 11 cpuid 11 true
+feat 12 asimdrdm 12 true
+feat 13 jscvt 13 true
+feat 14 fcma 14 true
+feat 15 lrcpc 15 true
+feat 16 dcpop 16 true
+feat 17 sha3 17 true
+feat 18 sm3 18 true
+feat 19 sm4 19 true
+feat 20 asimddp 20 true
+feat 21 sha512 21 true
+feat 22 sve 22 true
+feat 23 asimdfhm 23 true
+feat 24 dit 24 true
+feat 25 uscat 25 true
+feat 26 ilrcpc 26 true
+feat 27 flagm 27 true
+feat 28 [0x1c?] 0 false
+feat 29 [0x1d?] 0 false
+feat 30 [0x1e?] 0 false
+feat 31 [0x1f?] 0 false
+feat 32 [0x20?] 0 false
+feat 33 [0x21?] 0 false
+feat 34 [0x22?] 0 false
+feat 35 [0x23?] 0 false
+feat 36 [0x24?] 0 false
+feat 37 [0x25?] 0 false
+feat 38 [0x26?] 0 false
+feat 39 [0x27?] 0 false
+feat 40 [0x28?] 0 false
+feat 41 [0x29?] 0 false
+feat 42 [0x2a?] 0 false
+feat 43 [0x2b?] 0 false
+feat 44 [0x2c?] 0 false
+feat 45 [0x2d?] 0 false
+feat 46 [0x2e?] 0 false
+feat 47 [0x2f?] 0 false
+feat 48 [0x30?] 0 false
+feat 49 [0x31?] 0 false
+feat 50 [0x32?] 0 false
+feat 51 [0x33?] 0 false
+feat 52 [0x34?] 0 false
+feat 53 [0x35?] 0 false
+feat 54 [0x36?] 0 false
+feat 55 [0x37?] 0 false
+feat 56 [0x38?] 0 false
+feat 57 [0x39?] 0 false
+feat 58 [0x3a?] 0 false
+feat 59 [0x3b?] 0 false
+feat 60 [0x3c?] 0 false
+feat 61 [0x3d?] 0 false
+feat 62 [0x3e?] 0 false
+feat 63 [0x3f?] 0 false
+feat 64 [0x40?] 0 false
+feat 65 [0x41?] 0 false
+feat 66 [0x42?] 0 false
+feat 67 [0x43?] 0 false
+feat 68 [0x44?] 0 false
+feat 69 [0x45?] 0 false
+fromstring "" 0 false
+fromstring "FP" 0 false
+fromstring "fp" 0 true
+fromstring "sve2" 0 false
+fromstring "asimd " 0 false
+all 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27
+numblocks 1
+maskfromnames "" [0] ok "0x00000000" ok
+maskfromnames "fp||flagm|sve" [138412033] ok "0x08400001" ok
+maskfromnames "fp|paca" [] err unknown CPU feature "paca" "" err unknown CPU feature "paca"
+profiles armv8.0,armv8.1,armv8.2 portable
+lookup "portable" "armv8.0" true
+lookup "armv8.0" "armv8.0" true
+lookup "armv8.1" "armv8.1" true
+lookup "armv8.2" "armv8.2" true
+lookup "armv8.3" "" false
+lookup "x86-64-v2" "" false
+lookup "" "" false
+idregs 0 0 0 0 FEAT_AdvSIMD,FEAT_FP 3 0
+idregs ff0000 0 0 0  0 0
+idregs 110000 ffffffffffffffff ffffffffffffffff ffffffffffffffff FEAT_AES,FEAT_AdvSIMD,FEAT_BF16,FEAT_CRC32,FEAT_DPB,FEAT_DPB2,FEAT_DotProd,FEAT_FCMA,FEAT_FHM,FEAT_FP,FEAT_FP16,FEAT_FRINTTS,FEAT_FlagM,FEAT_FlagM2,FEAT_I8MM,FEAT_JSCVT,FEAT_LRCPC,FEAT_LRCPC2,FEAT_LSE,FEAT_LSE2,FEAT_PMULL,FEAT_RDM,FEAT_SB,FEAT_SHA1,FEAT_SHA256,FEAT_SHA3,FEAT_SHA512,FEAT_SM3,FEAT_SM4 2ebff7fb 6181
+idregs 1000000000000 221100110212120 1211122 100000000 FEAT_AES,FEAT_AdvSIMD,FEAT_CRC32,FEAT_DIT,FEAT_DPB,FEAT_DPB2,FEAT_DotProd,FEAT_FCMA,FEAT_FHM,FEAT_FP,FEAT_FlagM,FEAT_FlagM2,FEAT_JSCVT,FEAT_LRCPC,FEAT_LRCPC2,FEAT_LSE,FEAT_LSE2,FEAT_PMULL,FEAT_RDM,FEAT_SHA1,FEAT_SHA256,FEAT_SHA3,FEAT_SHA512 fb3f1fb 81
+idregs 2121212016012210 2102012100012011 a121001120002001 1010010221711201 FEAT_AES,FEAT_AdvSIMD,FEAT_CRC32,FEAT_DIT,FEAT_DPB,FEAT_FHM,FEAT_FP,FEAT_FRINTTS,FEAT_I8MM,FEAT_JSCVT,FEAT_LSE2,FEAT_SB,FEAT_SHA256,FEAT_SHA3,FEAT_SHA512,FEAT_SM3,FEAT_SM4 23af20cb 2100
+idregs 2220002011110020 5001e110012102e 11f0f2231000102 271111222112200 FEAT_AES,FEAT_AdvSIMD,FEAT_CRC32,FEAT_DPB,FEAT_DPB2,FEAT_DotProd,FEAT_FP,FEAT_FP16,FEAT_FRINTTS,FEAT_I8MM,FEAT_LSE2,FEAT_PMULL,FEAT_SB,FEAT_SHA256,FEAT_SHA3,FEAT_SM3,FEAT_SM4 221f06db 2101
+idregs 3610912221000121 10110110021112 1ff0200112202022 108602f022001f02 FEAT_AES,FEAT_AdvSIMD,FEAT_BF16,FEAT_CRC32,FEAT_DPB,FEAT_DPB2,FEAT_DotProd,FEAT_FP,FEAT_FRINTTS,FEAT_FlagM,FEAT_I8MM,FEAT_JSCVT,FEAT_LRCPC,FEAT_LRCPC2,FEAT_RDM,FEAT_SHA1,FEAT_SHA256,FEAT_SHA3,FEAT_SM4 c1bb0eb 6101
+idregs 212e0110200001c2 1121122011242122 22008010203121 2112010217222120 FEAT_AES,FEAT_AdvSIMD,FEAT_CRC32,FEAT_DIT,FEAT_DPB,FEAT_DotProd,FEAT_FHM,FEAT_FP,FEAT_FlagM,FEAT_FlagM2,FEAT_I8MM,FEAT_JSCVT,FEAT_LRCPC,FEAT_LRCPC2,FEAT_LSE,FEAT_LSE2,FEAT_PMULL,FEAT_RDM,FEAT_SB,FEAT_SHA1,FEAT_SHA256,FEAT_SHA512,FEAT_SM3,FEAT_SM4 2fbdb1fb 2080
+idregs 1110020002000002 2212221013c21291 22221c0201220110 2930211101011121 FEAT_AES,FEAT_AdvSIMD,FEAT_BF16,FEAT_CRC32,FEAT_DotProd,FEAT_FCMA,FEAT_FHM,FEAT_FP,FEAT_FRINTTS,FEAT_FlagM,FEAT_I8MM,FEAT_LRCPC,FEAT_LRCPC2,FEAT_LSE,FEAT_LSE2,FEAT_PMULL,FEAT_RDM,FEAT_SHA1,FEAT_SHA256,FEAT_SM3,FEAT_SM4 e9cd1fb 6100
+idregs 1000102222082100 2100120010202922 220a12010d110212 2301101260220122 FEAT_AES,FEAT_AdvSIMD,FEAT_BF16,FEAT_DPB,FEAT_DPB2,FEAT_DotProd,FEAT_FCMA,FEAT_FP,FEAT_FRINTTS,FEAT_LRCPC,FEAT_LSE,FEAT_LSE2,FEAT_PMULL,FEAT_RDM,FEAT_SHA1,FEAT_SHA256,FEAT_SHA512,FEAT_SM4 239d17b 4101
+idregs 20211000a200 1db1127f50012002 1011011100001229 132022021c022211 FEAT_AdvSIMD,FEAT_CRC32,FEAT_DPB,FEAT_DPB2,FEAT_DotProd,FEAT_FHM,FEAT_FP,FEAT_FRINTTS,FEAT_FlagM,FEAT_FlagM2,FEAT_I8MM,FEAT_JSCVT,FEAT_LSE2,FEAT_RDM,FEAT_SB,FEAT_SHA256,FEAT_SHA3,FEAT_SHA512,FEAT_SM3,FEAT_SM4 2abf30c3 2181
+idregs 21102200220d2022 3223012f20202010 2012022401112210 d0007a0122120120 FEAT_AES,FEAT_AdvSIMD,FEAT_FCMA,FEAT_FHM,FEAT_FP,FEAT_FRINTTS,FEAT_FlagM,FEAT_FlagM2,FEAT_I8MM,FEAT_JSCVT,FEAT_LRCPC,FEAT_LSE,FEAT_LSE2,FEAT_RDM,FEAT_SB,FEAT_SHA256,FEAT_SHA3,FEAT_SHA512,FEAT_SM3,FEAT_SM4 2aaef14b 2180
+idregs c201200112b02 6022110522130200 21223111102e22 5120126202212e00 FEAT_AdvSIMD,FEAT_BF16,FEAT_CRC32,FEAT_DIT,FEAT_DPB,FEAT_DPB2,FEAT_DotProd,FEAT_FHM,FEAT_FP,FEAT_FP16,FEAT_FRINTTS,FEAT_FlagM,FEAT_FlagM2,FEAT_I8MM,FEAT_JSCVT,FEAT_LRCPC,FEAT_LSE2,FEAT_RDM,FEAT_SB,FEAT_SHA1,FEAT_SHA3,FEAT_SM4 2b9bb6a3 6181
+idregs 1100021001d100 1e00102110121 1001b46112002212 c00220122110 FEAT_AES,FEAT_AdvSIMD,FEAT_BF16,FEAT_CRC32,FEAT_DIT,FEAT_DPB,FEAT_DPB2,FEAT_DotProd,FEAT_FHM,FEAT_FP,FEAT_FRINTTS,FEAT_JSCVT,FEAT_LSE2,FEAT_PMULL,FEAT_SB,FEAT_SHA1,FEAT_SHA3 239320bb 4101
+idregs 2210200011112000 201011122f120111 102222212121118 2021121022e021 FEAT_AES,FEAT_AdvSIMD,FEAT_BF16,FEAT_CRC32,FEAT_DPB,FEAT_DPB2,FEAT_DotProd,FEAT_FCMA,FEAT_FP,FEAT_FP16,FEAT_FRINTTS,FEAT_FlagM,FEAT_JSCVT,FEAT_LRCPC,FEAT_LSE2,FEAT_RDM,FEAT_SB,FEAT_SHA1,FEAT_SHA3,FEAT_SM3,FEAT_SM4 2a1ff6ab 4101
+idregs 2202020100201022 2201101020120101 1118104211c08 1101101001201000 FEAT_AdvSIMD,FEAT_BF16,FEAT_CRC32,FEAT_DIT,FEAT_DPB,FEAT_DPB2,FEAT_DotProd,FEAT_FCMA,FEAT_FHM,FEAT_FP,FEAT_FRINTTS,FEAT_JSCVT,FEAT_LRCPC,FEAT_LRCPC2,FEAT_RDM,FEAT_SB,FEAT_SHA1,FEAT_SM3 2595f0a3 4101
+idregs 10221111010211c 111012202110004 2170320222120010 101202f100110 FEAT_AdvSIMD,FEAT_BF16,FEAT_CRC32,FEAT_DIT,FEAT_FCMA,FEAT_FHM,FEAT_FP,FEAT_FRINTTS,FEAT_FlagM,FEAT_I8MM,FEAT_LRCPC,FEAT_SHA3,FEAT_SM3,FEAT_SM4 98ec083 6100
+idregs 100022102022900 217e09220011012e 22c110e0110022d 2140110222121602 FEAT_AES,FEAT_AdvSIMD,FEAT_BF16,FEAT_CRC32,FEAT_DPB,FEAT_DPB2,FEAT_FHM,FEAT_FP,FEAT_FRINTTS,FEAT_FlagM,FEAT_FlagM2,FEAT_I8MM,FEAT_LRCPC,FEAT_LSE2,FEAT_PMULL,FEAT_SHA1,FEAT_SHA3,FEAT_SM3,FEAT_SM4 a8f80bb 6181
+idregs 1210e02020221b01 2222f22102010120 1011000c0822100 22e1020021102021 FEAT_AES,FEAT_AdvSIMD,FEAT_BF16,FEAT_CRC32,FEAT_DotProd,FEAT_FCMA,FEAT_FHM,FEAT_FP,FEAT_FlagM,FEAT_FlagM2,FEAT_JSCVT,FEAT_LRCPC,FEAT_LRCPC2,FEAT_PMULL,FEAT_SHA1,FEAT_SHA3,FEAT_SM3,FEAT_SM4 c9ee0bb 4080
+idregs 1123102fa1220202 11f111120012012 110011100c1100 251122000212001 FEAT_AES,FEAT_AdvSIMD,FEAT_CRC32,FEAT_DIT,FEAT_DotProd,FEAT_FCMA,FEAT_FHM,FEAT_FP,FEAT_FRINTTS,FEAT_FlagM,FEAT_I8MM,FEAT_JSCVT,FEAT_RDM,FEAT_SB,FEAT_SHA256,FEAT_SHA3,FEAT_SHA512,FEAT_SM3,FEAT_SM4 29be70cb 2100
+idregs 3011014012200921 221020711f032d21 10112500d2112202 c22101202112222 FEAT_AES,FEAT_AdvSIMD,FEAT_BF16,FEAT_CRC32,FEAT_DIT,FEAT_DPB,FEAT_DPB2,FEAT_DotProd,FEAT_FCMA,FEAT_FP,FEAT_FlagM,FEAT_I8MM,FEAT_JSCVT,FEAT_LRCPC,FEAT_LSE2,FEAT_PMULL,FEAT_RDM,FEAT_SHA1,FEAT_SHA256,FEAT_SHA3,FEAT_SHA512,FEAT_SM3 b37f0fb 6001
+idregs 1010220001100019 1221d0020122010 2222220c02212100 2111212211221200 FEAT_AES,FEAT_AdvSIMD,FEAT_BF16,FEAT_CRC32,FEAT_DotProd,FEAT_FCMA,FEAT_FHM,FEAT_FP,FEAT_FRINTTS,FEAT_FlagM,FEAT_FlagM2,FEAT_I8MM,FEAT_JSCVT,FEAT_LRCPC,FEAT_LRCPC2,FEAT_LSE2,FEAT_RDM,FEAT_SHA256,FEAT_SHA512,FEAT_SM4 eb8f0cb 6180
+idregs 20102c0112121202 22f1300222014000 2a22010120092110 2222001220100011 FEAT_AdvSIMD,FEAT_CRC32,FEAT_DotProd,FEAT_FCMA,FEAT_FHM,FEAT_FP,FEAT_FRINTTS,FEAT_FlagM,FEAT_FlagM2,FEAT_I8MM,FEAT_JSCVT,FEAT_LSE2,FEAT_RDM,FEAT_SHA256,FEAT_SHA3,FEAT_SHA512 ab270c3 2180
+idregs 100021101421211 211010406010202 2012202200010d2 1222011012228001 FEAT_AdvSIMD,FEAT_BF16,FEAT_CRC32,FEAT_DPB,FEAT_DPB2,FEAT_FHM,FEAT_FP,FEAT_FRINTTS,FEAT_FlagM,FEAT_JSCVT,FEAT_SHA1,FEAT_SHA3,FEAT_SM4 88b20a3 4101
+idregs 11c10121f0112102 10002111c2f0100 1010400101b10122 2012002222018110 FEAT_AdvSIMD,FEAT_BF16,FEAT_CRC32,FEAT_DIT,FEAT_DPB,FEAT_DPB2,FEAT_FCMA,FEAT_FP,FEAT_FP16,FEAT_FRINTTS,FEAT_I8MM,FEAT_LRCPC,FEAT_LRCPC2,FEAT_LSE,FEAT_LSE2,FEAT_RDM,FEAT_SHA1,FEAT_SHA3,FEAT_SM3,FEAT_SM4 70fd7a3 6101
+idregs 1121220110011010 201220010017112 120211020121230 221121121020122 FEAT_AES,FEAT_AdvSIMD,FEAT_BF16,FEAT_CRC32,FEAT_DIT,FEAT_DotProd,FEAT_FCMA,FEAT_FHM,FEAT_FP,FEAT_I8MM,FEAT_JSCVT,FEAT_LRCPC,FEAT_LSE2,FEAT_RDM,FEAT_SB,FEAT_SHA1,FEAT_SHA256,FEAT_SHA512,FEAT_SM4 23b8f0eb 6000
+idregs 2121090020212091 1010100002001011 1120220220222001 22010212010011 FEAT_AES,FEAT_AdvSIMD,FEAT_BF16,FEAT_DIT,FEAT_DPB,FEAT_DotProd,FEAT_FCMA,FEAT_FP,FEAT_FRINTTS,FEAT_FlagM,FEAT_I8MM,FEAT_JSCVT,FEAT_LRCPC,FEAT_LRCPC2,FEAT_LSE2,FEAT_SHA256 f11e04b 6100
+idregs a01220101002224 2122021706101201 220171000020011 222221110102f FEAT_AdvSIMD,FEAT_BF16,FEAT_DIT,FEAT_DPB,FEAT_FCMA,FEAT_FHM,FEAT_FP,FEAT_FlagM,FEAT_FlagM2,FEAT_I8MM,FEAT_LSE2,FEAT_SB,FEAT_SHA1,FEAT_SHA256,FEAT_SHA3,FEAT_SM3,FEAT_SM4 2b8f4063 6080
+idregs 2222020d1111012 8010101c1ea00220 1007111102010501 222202211062210c FEAT_AES,FEAT_AdvSIMD,FEAT_BF16,FEAT_DIT,FEAT_DPB,FEAT_DotProd,FEAT_FCMA,FEAT_FP,FEAT_FP16,FEAT_FRINTTS,FEAT_FlagM,FEAT_LSE,FEAT_LSE2,FEAT_PMULL,FEAT_RDM,FEAT_SB,FEAT_SHA1,FEAT_SHA3,FEAT_SM3 2b17573b 4100
+idregs 7020222021001521 2111121010001210 1e0e0c0221112210 120112121010102 FEAT_AES,FEAT_AdvSIMD,FEAT_DotProd,FEAT_FCMA,FEAT_FHM,FEAT_FP,FEAT_FRINTTS,FEAT_FlagM,FEAT_JSCVT,FEAT_LRCPC,FEAT_LSE2,FEAT_RDM,FEAT_SHA1,FEAT_SHA256,FEAT_SM3,FEAT_SM4 a9cf06b 100
+idregs 122102e02021101e a00001000110010 21012111122100b0 122e2012120121 FEAT_AES,FEAT_AdvSIMD,FEAT_BF16,FEAT_CRC32,FEAT_DIT,FEAT_FCMA,FEAT_FP,FEAT_FRINTTS,FEAT_LRCPC,FEAT_LRCPC2,FEAT_SB,FEAT_SM3 2504c08b 4100
+idregs d801022071d10010 22211e12001211 1201021221100 211b22102200111 FEAT_AES,FEAT_AdvSIMD,FEAT_BF16,FEAT_DIT,FEAT_DotProd,FEAT_FCMA,FEAT_FHM,FEAT_FP,FEAT_FlagM,FEAT_FlagM2,FEAT_JSCVT,FEAT_LRCPC,FEAT_LRCPC2,FEAT_LSE2,FEAT_RDM,FEAT_SB,FEAT_SHA1,FEAT_SHA256,FEAT_SHA3,FEAT_SM3,FEAT_SM4 2f9ef06b 4080
+idregs 181c020112001121 f122012201a01010 1111210011210 2822229012500111 FEAT_AES,FEAT_AdvSIMD,FEAT_BF16,FEAT_DIT,FEAT_FCMA,FEAT_FHM,FEAT_FP,FEAT_FRINTTS,FEAT_FlagM,FEAT_FlagM2,FEAT_JSCVT,FEAT_LSE,FEAT_SB,FEAT_SHA256,FEAT_SHA3,FEAT_SM3,FEAT_SM4 298e614b 4180
+idregs 12a210211100870 1212011e20012200 21121101021a1220 2012000121001021 FEAT_AdvSIMD,FEAT_BF16,FEAT_CRC32,FEAT_DIT,FEAT_FCMA,FEAT_FHM,FEAT_FP,FEAT_FRINTTS,FEAT_FlagM,FEAT_I8MM,FEAT_JSCVT,FEAT_LRCPC,FEAT_LSE2,FEAT_RDM,FEAT_SHA1,FEAT_SHA256,FEAT_SHA3,FEAT_SHA512,FEAT_SM3,FEAT_SM4 baef0e3 6100
+idregs 221212022020121 220111202220001 611e00122a0a1120 20120a2202151112 FEAT_AdvSIMD,FEAT_CRC32,FEAT_DIT,FEAT_DotProd,FEAT_FCMA,FEAT_FP,FEAT_FRINTTS,FEAT_FlagM,FEAT_FlagM2,FEAT_I8MM,FEAT_JSCVT,FEAT_LSE,FEAT_LSE2,FEAT_SB,FEAT_SHA3,FEAT_SM3,FEAT_SM4 2b1e6183 2180
+idregs 10a0072121210160 202110df01021210 20072a221221120 d111218110100e22 FEAT_AES,FEAT_AdvSIMD,FEAT_BF16,FEAT_CRC32,FEAT_DotProd,FEAT_FCMA,FEAT_FHM,FEAT_FP,FEAT_FRINTTS,FEAT_FlagM,FEAT_FlagM2,FEAT_JSCVT,FEAT_LRCPC,FEAT_LRCPC2,FEAT_LSE2,FEAT_SB,FEAT_SHA1,FEAT_SHA256,FEAT_SHA3,FEAT_SM3 2e96e0eb 4180
+idregs 100212100002032 252002021c2100 1211000101001070 170201171d7b1101 FEAT_AdvSIMD,FEAT_CRC32,FEAT_DotProd,FEAT_FHM,FEAT_FP,FEAT_FRINTTS,FEAT_FlagM,FEAT_FlagM2,FEAT_I8MM,FEAT_JSCVT,FEAT_LSE2,FEAT_SHA1,FEAT_SHA256,FEAT_SHA3,FEAT_SHA512 ab220e3 2180
+idregs 2122022042020010 5112111210122011 112000011011b221 1002001010102201 FEAT_AES,FEAT_AdvSIMD,FEAT_CRC32,FEAT_DIT,FEAT_DPB,FEAT_DotProd,FEAT_FCMA,FEAT_FHM,FEAT_FP,FEAT_FRINTTS,FEAT_FlagM,FEAT_I8MM,FEAT_JSCVT,FEAT_LRCPC,FEAT_RDM,FEAT_SHA256,FEAT_SHA3,FEAT_SHA512,FEAT_SM3,FEAT_SM4 9bff0cb 2100
+idregs 2100022602220012 1020010170221120 231810102001222 102ec20121220022 FEAT_AES,FEAT_AdvSIMD,FEAT_BF16,FEAT_CRC32,FEAT_DPB,FEAT_DPB2,FEAT_FP,FEAT_FRINTTS,FEAT_FlagM,FEAT_FlagM2,FEAT_I8MM,FEAT_JSCVT,FEAT_LSE,FEAT_LSE2,FEAT_PMULL,FEAT_RDM,FEAT_SHA1,FEAT_SHA256,FEAT_SHA3,FEAT_SM4 a0b31fb 6181
+idregs 1000221a02220100 12200112510a202 1121202511120211 1220012101010012 FEAT_AdvSIMD,FEAT_BF16,FEAT_DPB,FEAT_FCMA,FEAT_FHM,FEAT_FP,FEAT_FRINTTS,FEAT_FlagM,FEAT_FlagM2,FEAT_I8MM,FEAT_LRCPC,FEAT_LSE2,FEAT_RDM,FEAT_SB,FEAT_SHA1,FEAT_SHA256,FEAT_SHA3,FEAT_SHA512,FEAT_SM3 2aa7d063 6180
+midr 610f0000 61 0 0 0 16e3600 4048000000000000 0 0 4048000000000000 61 8 0 0 0
+midr e35639a3da4e656d da 4 656 d 124f800 4043333333333333 0 0 4043333333333333 da 8 4 656 d
+midr f5a7e21f0aa56933 a a 693 3 1 3ec0c6f7a0b5ed8d 0 0 3ec0c6f7a0b5ed8d a 8 a 693 3
+midr 54ba9ccc7d9b6458 7d 9 645 8 5ce0b16ca 40e858eadc768dfc 0 0 40e858eadc768dfc 7d 8 9 645 8
+midr 946a6929b5897170 b5 8 717 0 30f0dd79 4099a8bbcfd4bf0a 0 0 4099a8bbcfd4bf0a b5 8 8 717 0
+midr f75aef0ed5c608f2 d5 c 8f 2 7ea83834e 40f099e845308bb9 0 0 40f099e845308bb9 d5 8 c 8f 2
+midr b5c52c8331c063e3 31 c 63e 3 130735427 40c3f3d4f3eccc47 0 0 40c3f3d4f3eccc47 31 8 c 63e 3
+midr 12c99e7c58410274 58 4 27 4 2d75de4 4057d5983947496b 0 0 4057d5983947496b 58 8 4 27 4
+midr e4bcea420b12bdf7 b 1 bdf 7 34f 3f5bc126a65cf67b 0 0 3f5bc126a65cf67b b 8 1 bdf 7
+midr 84539e0b69489134 69 4 913 4 d3af7d98c6d0f 41fbbefcafcdc67c 0 0 41fbbefcafcdc67c 69 8 4 913 4
+midr 602fb0de7c88dea6 7c 8 dea 6 26dd4792 40946049b30728e9 0 0 40946049b30728e9 7c 8 8 dea 6
+midr 2cbd5a25a8735f6a a8 7 5f6 a 3a177a1ff7b6 419e74efdc97f51f 0 0 419e74efdc97f51f a8 8 7 5f6 a
+midr b318ab31a872783b a8 7 783 b bf30c8a53d6 41790f4a6b372e6a 0 0 41790f4a6b372e6a a8 8 7 783 b
+midr 63809e8135a7538c 35 a 538 c 8e1d45d00 40f2a090f0e90bc8 0 0 40f2a090f0e90bc8 35 8 a 538 c
+midr ec54544b8ef57fc6 8e f 7fc 6 19508c 400a8b588e368f08 0 0 400a8b588e368f08 8e 8 f 7fc 6
+midr e93d0e1ae6a25cd7 e6 a 5cd 7 152f83d0ecc 414636f7b2752546 0 0 414636f7b2752546 e6 8 a 5cd 7
+auxv  0 0 ok
+auxv 100000000000000034120000000000001a00000000000000785600000000000000000000000000000000000000000000 1234 5678 ok
+auxv 210000000000000007000000000000001000000000000000ff00000000000000060000000000000000100000000000001a0000000000000000000000000000001000000000000000ee0000000000000000000000000000000000000000000000 ee 0 ok
+auxv 1a0000000000000003000000000000001000000000000000090000000000000010000000000000000a00000000000000 9 3 ok
+auxv 100000000000000001000000000000001a000000000000000200000000000000010203 1 2 ok
+auxv 100000000000000000000000000000001a000000000000000000000000000000 0 0 ok
+auxv 0000000000000000e566af5ad820cfa51000000000000000a8b2a853632197641a000000000000008bd40000000000002100000000000000617ae48190ac00002100000000000000fa4a721c000000000000000000000000cac6ca7e358e0000 6497216353a8b2a8 d48b ok
+auxv 8e28244bb666f6c6bf940000000000001a000000000000007c5efa2d000000000000000000000000d08937cb2cc3b4cc0000000000000000ff7cdf295354a6eb10000000000000002d3a4326dc106e061a000000000000008f10683d3a9cb8511a00000000000000bbc448aa000000001000000000000000adbcde009686e155210000000000000019a8354432d371b1 66e10dc26433a2d 2dfa5e7c ok
+auxv 1a00000000000000fa27dda500000000 0 a5dd27fa ok
+auxv 060000000000000036fc75913335d64b210000000000000075830000000000001000000000000000c3d5000000000000210000000000000079de000000000000187f6e5535ffeb8290eada095be400002100000000000000561c0fe3c12d00000600000000000000f0f7000000000000 d5c3 0 ok
+auxv  0 0 ok
+auxv 0000000000000000bc07758f5b8f00002100000000000000a580cbab000000001000000000000000f58fd5aa23d3d36a1a00000000000000e57e16acb3754a521000000000000000c1481fda42e800002100000000000000130bfcb0000000001000000000000000cbb56c74e3184e34 6ad3d323aad58ff5 524a75b3ac167ee5 ok
+auxv 1000000000000000950fcbacab52d1221000000000000000ebacdbb65f639d7e0000000000000000754a0000000000002100000000000000f01e89bea49400001a000000000000009b884b7e20890000 7e9d635fb6dbaceb 89207e4b889b ok
+auxv 0000000000000000a5e9f8bd953bf94a 0 0 ok
+auxv 0000000000000000f912ea22000000000000000000000000ca8e0000000000000fd920a66f0c287de82400000000000006000000000000003386ec454a400000 0 0 ok
+auxv 21000000000000008530d8d99a7ebf83 0 0 ok
+auxv 10000000000000002da2ffb6ef9700002100000000000000d9762a160000000006000000000000004c541800000000002100000000000000bca30000000000001000000000000000086b70dd67e0beac0600000000000000efd732c0ed195a5106000000000000009857f570000000008652b73ddb3e149b2845000000000000c80902fda4153c425468000000000000 acbee067dd706b08 0 ok
+auxv 00000000000000000998000000000000000000000000000004c67375e20300001a000000000000008f8f00000000000021000000000000006fa8265fc593a804060000000000000063a51c98000000001a000000000000005a88cb01c9c100001000000000000000060c00000000000000000000000000003d9b6bb8000000001000000000000000f98e00d0e25600001a00000000000000cad3a1ab4c090000 c06 c1c901cb885a ok
+auxv 100000000000000049130666a57ff5a41000000000000000d5ddd92403d600001000000000000000a1e79549dd7f4947 47497fdd4995e7a1 0 ok
+auxv 100000000000000030ffa729f43900000600000000000000ce6d0000000000001a00000000000000df2e13ee858b000006000000000000007eb7ca9a88ca153e3e8260003c28a06f9979e0b600000000 39f429a7ff30 8b85ee132edf ok
+auxv 2100000000000000d524a5cb695069f80000000000000000cf75d151b99f0000f7155e226a1fc10d17ca00000000000000000000000000005b874d2ba4300000 0 0 ok
+auxv 000000000000000030f9a2737244c907 0 0 ok
+auxv  0 0 ok
+auxv 2100000000000000648b175bf50bca94ec65ca1e568333491373c92e2e2fdbdf0600000000000000e3ee6b694fb3ee812100000000000000b0a550dc5dbff4d01a00000000000000cc729c77000000001a0000000000000089f5000000000000d0982837eb6bd3ed87ae00000000000021000000000000001d9e6b61cc85dac0 0 f589 ok
+auxv 210000000000000014c10000000000001a0000000000000075f50fc61e415b41210000000000000068a60000000000008b4f613ab620f1551c918006d4b7000010000000000000008faa00000000000000000000000000004f399152a6d6000021000000000000009ee70000000000002a90fb40ceb190bd5c89c420ac2c00000600000000000000a3a50000000000001a00000000000000aa532592fceea2be060000000000000038f65b9600000000 aa8f 415b411ec60ff575 ok
+auxv 2100000000000000fb6b707b0000000010000000000000000c7ca5f587f0f83e1c0a90e0e8800f6a9dec7d22927c3b90 3ef8f087f5a57c0c 0 ok
+auxvmissing 0 0 err failed to read file TMP/missing: open TMP/missing: no such file or directory
+cpuinfofile "processor\t: 0\nBogoMIPS\t: 48.00\nFeatures\t: fp asimd\nCPU implementer\t: 0x41\nCPU architecture: 8\nCPU variant\t: 0x0\nCPU part\t: 0xd03\nCPU revision\t: 4\n" 0 0 4048000000000000 41 8 0 d03 4
+cpuinfofile "BogoMIPS : 1_2.5\nCPU implementer : 65\nCPU architecture : 0b1000\nCPU variant : 0o7\nCPU part : 0xd0_3\nCPU revision : 017\n" 0 0 4029000000000000 41 8 7 d03 f
+cpuinfofile "BogoMIPS\nCPU implementer\nCPU architecture\nCPU variant\nCPU part\nCPU revision\n" 0 0 bff0000000000000 63 63 63 63 63
+log "Warning Could not read /proc/cpuinfo: malformed BogoMIPS"
+log "Warning Could not read /proc/cpuinfo: malformed CPU implementer"
+log "Warning Could not read /proc/cpuinfo: malformed CPU architecture"
+log "Warning Could not read /proc/cpuinfo: malformed CPU variant"
+log "Warning Could not read /proc/cpuinfo: malformed CPU part"
+log "Warning Could not read /proc/cpuinfo: malformed CPU revision"
+cpuinfofile "BogoMIPS: x\nCPU implementer: 0x\nCPU architecture: -1\nCPU variant: 18446744073709551616\nCPU part: 08\nCPU revision: \n" 0 0 0 0 0 0 0 0
+log "Warning Could not parse BogoMIPS value  x: strconv.ParseFloat: parsing \"x\": invalid syntax"
+log "Warning Could not parse CPU implementer value  0x: strconv.ParseUint: parsing \"0x\": invalid syntax"
+log "Warning Could not parse CPU architecture value  -1: strconv.ParseUint: parsing \"-1\": invalid syntax"
+log "Warning Could not parse CPU variant value  18446744073709551616: strconv.ParseUint: parsing \"18446744073709551616\": value out of range"
+log "Warning Could not parse CPU part value  08: strconv.ParseUint: parsing \"08\": invalid syntax"
+log "Warning Could not parse CPU revision value  : strconv.ParseUint: parsing \"\": invalid syntax"
+cpuinfofile "BogoMIPS: 1e400\nCPU implementer: 0x41:12\nCPU revision: +1\n" 0 0 0 41 63 63 63 0
+log "Warning Could not parse BogoMIPS value  1e400: strconv.ParseFloat: parsing \"1e400\": value out of range"
+log "Warning Could not parse CPU revision value  +1: strconv.ParseUint: parsing \"+1\": invalid syntax"
+cpuinfofile "BogoMIPS: 50\r\nCPU part: 0XD4C \n" 0 0 4049000000000000 63 63 63 d4c 63
+cpuinfofile "" 0 0 bff0000000000000 63 63 63 63 63
+cpuinfofile "CPU part CPU revision: 7\n" 0 0 bff0000000000000 63 63 63 7 63
+cpuinfofile missing 0 0 0 0 0 0 0 0
+case zero
+in 0 0 0 0 0 0 0 0
+has 
+flags ""
+names ""
+mask 0x00000000
+misc 0 0 false 528 16 0
+sig 0 0 0 0 0
+cpuinfo 0 1 0 "processor\t: 0\nBogoMIPS\t: 0.00\nFeatures\t\t: \nCPU implementer\t: 0x0\nCPU architecture\t: 0\nCPU variant\t: 0x0\nCPU part\t: 0x0\nCPU revision\t: 0\n\n"
+cpuinfo 3 8 4048000000000000 "processor\t: 3\nBogoMIPS\t: 48.00\nFeatures\t\t: \nCPU implementer\t: 0x0\nCPU architecture\t: 0\nCPU variant\t: 0x0\nCPU part\t: 0x0\nCPU revision\t: 0\n\n"
+cpuinfo 7 16 4058ffae147ae148 "processor\t: 7\nBogoMIPS\t: 100.00\nFeatures\t\t: \nCPU implementer\t: 0x0\nCPU architecture\t: 0\nCPU variant\t: 0x0\nCPU part\t: 0x0\nCPU revision\t: 0\n\n"
+cpuinfo 1 2 4001000000000000 "processor\t: 1\nBogoMIPS\t: 2.12\nFeatures\t\t: \nCPU implementer\t: 0x0\nCPU architecture\t: 0\nCPU variant\t: 0x0\nCPU part\t: 0x0\nCPU revision\t: 0\n\n"
+profile armv8.0 err CPU profile armv8.0 requires absent features: fp asimd aes pmull sha1 sha2 crc32
+profile armv8.1 err CPU profile armv8.1 requires absent features: fp asimd aes pmull sha1 sha2 crc32 atomics asimdrdm
+profile armv8.2 err CPU profile armv8.2 requires absent features: fp asimd aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm lrcpc dcpop asimddp
+profile - err empty CPU profile
+guestid 1101202011421220 210221101011112e 1111211111112122 2012200072210000 0 0 0 0 0 0 0 0
+guestid b121121201022211 21411121212b1221 11121110121110 1f2002a02202100 0 0 0 0 0 0 0 0
+guestid 2110029210042002 1c20011021002122 2e10000106010220 2122122b10220212 0 0 0 0 0 0 0 0
+subtract cortex-a53 .
+compat cortex-a53 ok
+intersect err FeatureSet intersection is not supported on ARM64
+fixed 0 0 0 0 0 0 0 0
+unset 0 0 0 0 0 0 0 0
+end
+case cortex-a53
+in 8ff 0 4043333333333333 41 8 0 d03 4
+has 0,1,2,3,4,5,6,7,11
+flags "fp asimd evtstrm aes pmull sha1 sha2 crc32 cpuid"
+names "fp asimd evtstrm aes pmull sha1 sha2 crc32 cpuid"
+mask 0x000008ff
+misc ff 0 false 528 16 4043333333333333
+sig 65 8 0 3331 4
+cpuinfo 0 1 0 "processor\t: 0\nBogoMIPS\t: 0.00\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32\nCPU implementer\t: 0x41\nCPU architecture\t: 8\nCPU variant\t: 0x0\nCPU part\t: 0xd03\nCPU revision\t: 4\n\n"
+cpuinfo 3 8 4048000000000000 "processor\t: 3\nBogoMIPS\t: 48.00\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32\nCPU implementer\t: 0x41\nCPU architecture\t: 8\nCPU variant\t: 0x0\nCPU part\t: 0xd03\nCPU revision\t: 4\n\n"
+cpuinfo 7 16 4058ffae147ae148 "processor\t: 7\nBogoMIPS\t: 100.00\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32\nCPU implementer\t: 0x41\nCPU architecture\t: 8\nCPU variant\t: 0x0\nCPU part\t: 0xd03\nCPU revision\t: 4\n\n"
+cpuinfo 1 2 4001000000000000 "processor\t: 1\nBogoMIPS\t: 2.12\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32\nCPU implementer\t: 0x41\nCPU architecture\t: 8\nCPU variant\t: 0x0\nCPU part\t: 0xd03\nCPU revision\t: 4\n\n"
+profile armv8.0 fb 0 4043333333333333 41 8 0 d03 4
+profile armv8.1 err CPU profile armv8.1 requires absent features: atomics asimdrdm
+profile armv8.2 err CPU profile armv8.2 requires absent features: atomics fphp asimdhp asimdrdm lrcpc dcpop asimddp
+profile - err empty CPU profile
+guestid 22211221021110b 22200111421e2113 1026221220201220 203c222242112111 8ef 0 4043333333333333 41 8 0 d03 4
+guestid 210212010d01222 2d20011222102122 2011211161212221 2b0a210100100110 87f 0 4043333333333333 41 8 0 d03 4
+guestid 100060f21121212 110222211101211 b0020120000102d 112102204012b200 86f 0 4043333333333333 41 8 0 d03 4
+subtract cortex-a55 11
+compat cortex-a55 err incompatible FeatureSet: missing features: map[cpuid:{}]
+intersect err FeatureSet intersection is not supported on ARM64
+fixed 8ff 0 4043333333333333 41 8 0 d03 4
+unset 8ff 0 4043333333333333 41 8 0 d03 4
+end
+case cortex-a55
+in 1197ff 1 4048000000000000 41 8 2 d05 0
+has 0,1,2,3,4,5,6,7,8,9,10,12,15,16,20
+flags "fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm lrcpc dcpop asimddp"
+names "fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm lrcpc dcpop asimddp"
+mask 0x001197ff
+misc 1197ff 1 false 528 16 4048000000000000
+sig 65 8 2 3333 0
+cpuinfo 0 1 0 "processor\t: 0\nBogoMIPS\t: 0.00\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm lrcpc dcpop asimddp\nCPU implementer\t: 0x41\nCPU architecture\t: 8\nCPU variant\t: 0x2\nCPU part\t: 0xd05\nCPU revision\t: 0\n\n"
+cpuinfo 3 8 4048000000000000 "processor\t: 3\nBogoMIPS\t: 48.00\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm lrcpc dcpop asimddp\nCPU implementer\t: 0x41\nCPU architecture\t: 8\nCPU variant\t: 0x2\nCPU part\t: 0xd05\nCPU revision\t: 0\n\n"
+cpuinfo 7 16 4058ffae147ae148 "processor\t: 7\nBogoMIPS\t: 100.00\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm lrcpc dcpop asimddp\nCPU implementer\t: 0x41\nCPU architecture\t: 8\nCPU variant\t: 0x2\nCPU part\t: 0xd05\nCPU revision\t: 0\n\n"
+cpuinfo 1 2 4001000000000000 "processor\t: 1\nBogoMIPS\t: 2.12\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm lrcpc dcpop asimddp\nCPU implementer\t: 0x41\nCPU architecture\t: 8\nCPU variant\t: 0x2\nCPU part\t: 0xd05\nCPU revision\t: 0\n\n"
+profile armv8.0 fb 0 4048000000000000 41 8 2 d05 0
+profile armv8.1 11fb 0 4048000000000000 41 8 2 d05 0
+profile armv8.2 1197fb 0 4048000000000000 41 8 2 d05 0
+profile - err empty CPU profile
+guestid 22211221021110b 22200111421e2113 1026221220201220 203c222242112111 90ef 0 4048000000000000 41 8 2 d05 0
+guestid 210212010d01222 2d20011222102122 2011211161212221 2b0a210100100110 1907f 0 4048000000000000 41 8 2 d05 0
+guestid 100060f21121212 110222211101211 b0020120000102d 112102204012b200 11106f 1 4048000000000000 41 8 2 d05 0
+subtract apple-m1 .
+compat apple-m1 ok
+intersect err FeatureSet intersection is not supported on ARM64
+fixed 1197ff 1 4048000000000000 41 8 2 d05 0
+unset 1197ff 1 4048000000000000 41 8 2 d05 0
+end
+case apple-m1
+in ffbfffff 3ff1ff 4048000000000000 61 8 1 22 1
+has 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,23,24,25,26,27,28,29,30,31
+flags "fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 asimdfhm dit uscat ilrcpc flagm"
+names "fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 asimdfhm dit uscat ilrcpc flagm"
+mask 0x0fbfffff
+misc fbff7ff e181 true 528 16 4048000000000000
+sig 97 8 1 34 1
+cpuinfo 0 1 0 "processor\t: 0\nBogoMIPS\t: 0.00\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 asimdfhm dit uscat ilrcpc flagm\nCPU implementer\t: 0x61\nCPU architecture\t: 8\nCPU variant\t: 0x1\nCPU part\t: 0x22\nCPU revision\t: 1\n\n"
+cpuinfo 3 8 4048000000000000 "processor\t: 3\nBogoMIPS\t: 48.00\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 asimdfhm dit uscat ilrcpc flagm\nCPU implementer\t: 0x61\nCPU architecture\t: 8\nCPU variant\t: 0x1\nCPU part\t: 0x22\nCPU revision\t: 1\n\n"
+cpuinfo 7 16 4058ffae147ae148 "processor\t: 7\nBogoMIPS\t: 100.00\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 asimdfhm dit uscat ilrcpc flagm\nCPU implementer\t: 0x61\nCPU architecture\t: 8\nCPU variant\t: 0x1\nCPU part\t: 0x22\nCPU revision\t: 1\n\n"
+cpuinfo 1 2 4001000000000000 "processor\t: 1\nBogoMIPS\t: 2.12\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 asimdfhm dit uscat ilrcpc flagm\nCPU implementer\t: 0x61\nCPU architecture\t: 8\nCPU variant\t: 0x1\nCPU part\t: 0x22\nCPU revision\t: 1\n\n"
+profile armv8.0 fb 0 4048000000000000 61 8 1 22 1
+profile armv8.1 11fb 0 4048000000000000 61 8 1 22 1
+profile armv8.2 1197fb 0 4048000000000000 61 8 1 22 1
+profile - err empty CPU profile
+guestid 2101101032822220 20112021120a002 410b200190000032 2002022100011022 d3bb1947 3fd17f 4048000000000000 61 8 1 22 1
+guestid 1110211210200210 2202002011022 1502030141100 200000211e1221 f094e8df 3fd07e 4048000000000000 61 8 1 22 1
+guestid 2202020121110001 1021101202121100 2102010112010117 2010111101221001 db974ee7 3f91ff 4048000000000000 61 8 1 22 1
+subtract raspberry-pi4 3,4,5,6,8,9,10,12,13,14,15,16,17,18,19,20,21,23,24,25,26,27
+compat raspberry-pi4 err incompatible FeatureSet: missing features: map[aes:{} pmull:{} sha1:{} sha2:{} atomics:{} fphp:{} asimdhp:{} asimdrdm:{} jscvt:{} fcma:{} lrcpc:{} dcpop:{} sha3:{} sm3:{} sm4:{} asimddp:{} sha512:{} asimdfhm:{} dit:{} uscat:{} ilrcpc:{} flagm:{}]
+intersect err FeatureSet intersection is not supported on ARM64
+fixed ffbfffff 3ff1ff 4048000000000000 61 8 1 22 1
+unset ffbfffff 3ff1ff 4048000000000000 61 8 1 22 1
+end
+case raspberry-pi4
+in 887 0 405b000000000000 41 8 0 d08 3
+has 0,1,2,7,11
+flags "fp asimd evtstrm crc32 cpuid"
+names "fp asimd evtstrm crc32 cpuid"
+mask 0x00000887
+misc 87 0 false 528 16 405b000000000000
+sig 65 8 0 3336 3
+cpuinfo 0 1 0 "processor\t: 0\nBogoMIPS\t: 0.00\nFeatures\t\t: fp asimd evtstrm crc32\nCPU implementer\t: 0x41\nCPU architecture\t: 8\nCPU variant\t: 0x0\nCPU part\t: 0xd08\nCPU revision\t: 3\n\n"
+cpuinfo 3 8 4048000000000000 "processor\t: 3\nBogoMIPS\t: 48.00\nFeatures\t\t: fp asimd evtstrm crc32\nCPU implementer\t: 0x41\nCPU architecture\t: 8\nCPU variant\t: 0x0\nCPU part\t: 0xd08\nCPU revision\t: 3\n\n"
+cpuinfo 7 16 4058ffae147ae148 "processor\t: 7\nBogoMIPS\t: 100.00\nFeatures\t\t: fp asimd evtstrm crc32\nCPU implementer\t: 0x41\nCPU architecture\t: 8\nCPU variant\t: 0x0\nCPU part\t: 0xd08\nCPU revision\t: 3\n\n"
+cpuinfo 1 2 4001000000000000 "processor\t: 1\nBogoMIPS\t: 2.12\nFeatures\t\t: fp asimd evtstrm crc32\nCPU implementer\t: 0x41\nCPU architecture\t: 8\nCPU variant\t: 0x0\nCPU part\t: 0xd08\nCPU revision\t: 3\n\n"
+profile armv8.0 err CPU profile armv8.0 requires absent features: aes pmull sha1 sha2
+profile armv8.1 err CPU profile armv8.1 requires absent features: aes pmull sha1 sha2 atomics asimdrdm
+profile armv8.2 err CPU profile armv8.2 requires absent features: aes pmull sha1 sha2 atomics fphp asimdhp asimdrdm lrcpc dcpop asimddp
+profile - err empty CPU profile
+guestid 2810112000202013 121201222781212 8011121110f2212 2021100201c78125 887 0 405b000000000000 41 8 0 d08 3
+guestid 1022122112005210 2024021011010212 2021210241111311 201012220ee02100 887 0 405b000000000000 41 8 0 d08 3
+guestid 222620e2d110021 212001001220210 20c0129222100b01 21a7231212210101 887 0 405b000000000000 41 8 0 d08 3
+subtract wide .
+compat wide ok
+intersect err FeatureSet intersection is not supported on ARM64
+fixed 887 0 405b000000000000 41 8 0 d08 3
+unset 887 0 405b000000000000 41 8 0 d08 3
+end
+case wide
+in ffffffffffffffff ffffffffffffffff 40934a456d5cfaad 1ff 1234 1ff 12345 1ff
+has 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63
+flags "fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 sve asimdfhm dit uscat ilrcpc flagm"
+names "fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 sve asimdfhm dit uscat ilrcpc flagm"
+mask 0x0fffffff
+misc fbff7ff e181 true 528 16 40934a456d5cfaad
+sig 255 52 255 9029 255
+cpuinfo 0 1 0 "processor\t: 0\nBogoMIPS\t: 0.00\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 asimdfhm dit uscat ilrcpc flagm\nCPU implementer\t: 0x1ff\nCPU architecture\t: 4660\nCPU variant\t: 0x1ff\nCPU part\t: 0x12345\nCPU revision\t: 511\n\n"
+cpuinfo 3 8 4048000000000000 "processor\t: 3\nBogoMIPS\t: 48.00\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 asimdfhm dit uscat ilrcpc flagm\nCPU implementer\t: 0x1ff\nCPU architecture\t: 4660\nCPU variant\t: 0x1ff\nCPU part\t: 0x12345\nCPU revision\t: 511\n\n"
+cpuinfo 7 16 4058ffae147ae148 "processor\t: 7\nBogoMIPS\t: 100.00\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 asimdfhm dit uscat ilrcpc flagm\nCPU implementer\t: 0x1ff\nCPU architecture\t: 4660\nCPU variant\t: 0x1ff\nCPU part\t: 0x12345\nCPU revision\t: 511\n\n"
+cpuinfo 1 2 4001000000000000 "processor\t: 1\nBogoMIPS\t: 2.12\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm jscvt fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 asimdfhm dit uscat ilrcpc flagm\nCPU implementer\t: 0x1ff\nCPU architecture\t: 4660\nCPU variant\t: 0x1ff\nCPU part\t: 0x12345\nCPU revision\t: 511\n\n"
+profile armv8.0 fb 0 40934a456d5cfaad 1ff 1234 1ff 12345 1ff
+profile armv8.1 11fb 0 40934a456d5cfaad 1ff 1234 1ff 12345 1ff
+profile armv8.2 1197fb 0 40934a456d5cfaad 1ff 1234 1ff 12345 1ff
+profile - err empty CPU profile
+guestid 1101202011421220 210221101011112e 1111211111112122 2012200072210000 fffffffff1ddf8ff ffffffffffffff7f 40934a456d5cfaad 1ff 1234 1ff 12345 1ff
+guestid b121121201022211 21411121212b1221 11121110121110 1f2002a02202100 fffffffffbdef9ff fffffffffffffffe 40934a456d5cfaad 1ff 1234 1ff 12345 1ff
+guestid 2110029210042002 1c20011021002122 2e10000106010220 2122122b10220212 ffffffffda6c587f ffffffffffffbffe 40934a456d5cfaad 1ff 1234 1ff 12345 1ff
+subtract random0 0,1,3,7,8,9,10,13,15,16,17,19,21,22,23,24,25,26,27
+compat random0 err incompatible FeatureSet: missing features: map[fp:{} asimd:{} aes:{} crc32:{} atomics:{} fphp:{} asimdhp:{} jscvt:{} lrcpc:{} dcpop:{} sha3:{} sm4:{} sha512:{} sve:{} asimdfhm:{} dit:{} uscat:{} ilrcpc:{} flagm:{}]
+intersect err FeatureSet intersection is not supported on ARM64
+fixed ffffffffffffffff ffffffffffffffff 40934a456d5cfaad 1ff 1234 1ff 12345 1ff
+unset ffffffffffffffff ffffffffffffffff 40934a456d5cfaad 1ff 1234 1ff 12345 1ff
+end
+case random0
+in 50145874 c52d98be8395 40a2246800000000 39f9e8f5d1256efa 15366fe7b82b 2f5dc2db11f1 4b5c1cfde7fc 628c30030b43d4c6
+has 2,4,5,6,11,12,14,18,20,28,30
+flags "evtstrm pmull sha1 sha2 cpuid asimdrdm fcma sm3 asimddp"
+names "evtstrm pmull sha1 sha2 cpuid asimdrdm fcma sm3 asimddp"
+mask 0x00145874
+misc 145074 8181 true 528 16 40a2246800000000
+sig 250 43 241 59388 198
+cpuinfo 0 1 0 "processor\t: 0\nBogoMIPS\t: 0.00\nFeatures\t\t: evtstrm pmull sha1 sha2 asimdrdm fcma sm3 asimddp\nCPU implementer\t: 0x39f9e8f5d1256efa\nCPU architecture\t: 23323549874219\nCPU variant\t: 0x2f5dc2db11f1\nCPU part\t: 0x4b5c1cfde7fc\nCPU revision\t: 7101103502088459462\n\n"
+cpuinfo 3 8 4048000000000000 "processor\t: 3\nBogoMIPS\t: 48.00\nFeatures\t\t: evtstrm pmull sha1 sha2 asimdrdm fcma sm3 asimddp\nCPU implementer\t: 0x39f9e8f5d1256efa\nCPU architecture\t: 23323549874219\nCPU variant\t: 0x2f5dc2db11f1\nCPU part\t: 0x4b5c1cfde7fc\nCPU revision\t: 7101103502088459462\n\n"
+cpuinfo 7 16 4058ffae147ae148 "processor\t: 7\nBogoMIPS\t: 100.00\nFeatures\t\t: evtstrm pmull sha1 sha2 asimdrdm fcma sm3 asimddp\nCPU implementer\t: 0x39f9e8f5d1256efa\nCPU architecture\t: 23323549874219\nCPU variant\t: 0x2f5dc2db11f1\nCPU part\t: 0x4b5c1cfde7fc\nCPU revision\t: 7101103502088459462\n\n"
+cpuinfo 1 2 4001000000000000 "processor\t: 1\nBogoMIPS\t: 2.12\nFeatures\t\t: evtstrm pmull sha1 sha2 asimdrdm fcma sm3 asimddp\nCPU implementer\t: 0x39f9e8f5d1256efa\nCPU architecture\t: 23323549874219\nCPU variant\t: 0x2f5dc2db11f1\nCPU part\t: 0x4b5c1cfde7fc\nCPU revision\t: 7101103502088459462\n\n"
+profile armv8.0 err CPU profile armv8.0 requires absent features: fp asimd aes crc32
+profile armv8.1 err CPU profile armv8.1 requires absent features: fp asimd aes crc32 atomics
+profile armv8.2 err CPU profile armv8.2 requires absent features: fp asimd aes crc32 atomics fphp asimdhp lrcpc dcpop
+profile - err empty CPU profile
+guestid da00c0120120200 1401200722221f20 1202112212f40110 1110222251050110 50105874 c52d98be8314 40a2246800000000 39f9e8f5d1256efa 15366fe7b82b 2f5dc2db11f1 4b5c1cfde7fc 628c30030b43d4c6
+guestid d211010221001a21 2120101110811201 1184020000800c21 5162221000221d11 50141864 c52d98be8294 40a2246800000000 39f9e8f5d1256efa 15366fe7b82b 2f5dc2db11f1 4b5c1cfde7fc 628c30030b43d4c6
+guestid 1211212111d0002 2001212000213111 210222f21200201 122101200201122 50140864 c52d98be8314 40a2246800000000 39f9e8f5d1256efa 15366fe7b82b 2f5dc2db11f1 4b5c1cfde7fc 628c30030b43d4c6
+subtract random1 2,11,12,18,20
+compat random1 err incompatible FeatureSet: missing features: map[evtstrm:{} cpuid:{} asimdrdm:{} sm3:{} asimddp:{}]
+intersect err FeatureSet intersection is not supported on ARM64
+fixed 50145874 c52d98be8395 40a2246800000000 39f9e8f5d1256efa 15366fe7b82b 2f5dc2db11f1 4b5c1cfde7fc 628c30030b43d4c6
+unset 50145874 c52d98be8395 40a2246800000000 39f9e8f5d1256efa 15366fe7b82b 2f5dc2db11f1 4b5c1cfde7fc 628c30030b43d4c6
+end
+case random1
+in 7018079dd3ebc1fb 65444c9432d93 40c5b17000000000 e3 8e 6bb 13d2d4b11f5b12 4e849
+has 0,1,3,4,5,6,7,8,14,15,16,17,19,21,22,23,24,25,28,30,31,32,34,35,36,39,40,41,42,51,52,60,61,62
+flags "fp asimd aes pmull sha1 sha2 crc32 atomics fcma lrcpc dcpop sha3 sm4 sha512 sve asimdfhm dit uscat"
+names "fp asimd aes pmull sha1 sha2 crc32 atomics fcma lrcpc dcpop sha3 sm4 sha512 sve asimdfhm dit uscat"
+mask 0x03ebc1fb
+misc 3abc1fb 2181 true 528 16 40c5b17000000000
+sig 227 142 187 23314 73
+cpuinfo 0 1 0 "processor\t: 0\nBogoMIPS\t: 0.00\nFeatures\t\t: fp asimd aes pmull sha1 sha2 crc32 atomics fcma lrcpc dcpop sha3 sm4 sha512 asimdfhm dit uscat\nCPU implementer\t: 0xe3\nCPU architecture\t: 142\nCPU variant\t: 0x6bb\nCPU part\t: 0x13d2d4b11f5b12\nCPU revision\t: 321609\n\n"
+cpuinfo 3 8 4048000000000000 "processor\t: 3\nBogoMIPS\t: 48.00\nFeatures\t\t: fp asimd aes pmull sha1 sha2 crc32 atomics fcma lrcpc dcpop sha3 sm4 sha512 asimdfhm dit uscat\nCPU implementer\t: 0xe3\nCPU architecture\t: 142\nCPU variant\t: 0x6bb\nCPU part\t: 0x13d2d4b11f5b12\nCPU revision\t: 321609\n\n"
+cpuinfo 7 16 4058ffae147ae148 "processor\t: 7\nBogoMIPS\t: 100.00\nFeatures\t\t: fp asimd aes pmull sha1 sha2 crc32 atomics fcma lrcpc dcpop sha3 sm4 sha512 asimdfhm dit uscat\nCPU implementer\t: 0xe3\nCPU architecture\t: 142\nCPU variant\t: 0x6bb\nCPU part\t: 0x13d2d4b11f5b12\nCPU revision\t: 321609\n\n"
+cpuinfo 1 2 4001000000000000 "processor\t: 1\nBogoMIPS\t: 2.12\nFeatures\t\t: fp asimd aes pmull sha1 sha2 crc32 atomics fcma lrcpc dcpop sha3 sm4 sha512 asimdfhm dit uscat\nCPU implementer\t: 0xe3\nCPU architecture\t: 142\nCPU variant\t: 0x6bb\nCPU part\t: 0x13d2d4b11f5b12\nCPU revision\t: 321609\n\n"
+profile armv8.0 fb 0 40c5b17000000000 e3 8e 6bb 13d2d4b11f5b12 4e849
+profile armv8.1 err CPU profile armv8.1 requires absent features: asimdrdm
+profile armv8.2 err CPU profile armv8.2 requires absent features: fphp asimdhp asimdrdm asimddp
+profile - err empty CPU profile
+guestid da00c0120120200 1401200722221f20 1202112212f40110 1110222251050110 7018079dd2c2c1fb 65444c9430d12 40c5b17000000000 e3 8e 6bb 13d2d4b11f5b12 4e849
+guestid d211010221001a21 2120101110811201 1184020000800c21 5162221000221d11 7018079dd14381e3 65444c9432c92 40c5b17000000000 e3 8e 6bb 13d2d4b11f5b12 4e849
+guestid 1211212111d0002 2001212000213111 210222f21200201 122101200201122 7018079dd3e981eb 65444c9432d12 40c5b17000000000 e3 8e 6bb 13d2d4b11f5b12 4e849
+subtract random2 .
+compat random2 ok
+intersect err FeatureSet intersection is not supported on ARM64
+fixed 7018079dd3ebc1fb 65444c9432d93 40c5b17000000000 e3 8e 6bb 13d2d4b11f5b12 4e849
+unset 7018079dd3ebc1fb 65444c9432d93 40c5b17000000000 e3 8e 6bb 13d2d4b11f5b12 4e849
+end
+case random2
+in 280bc683ffffd7ff 1619830d 40c93bb000000000 6c33 103cea55e e477b5711 920db3a 133d7
+has 0,1,2,3,4,5,6,7,8,9,10,12,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,39,41,42,46,47,48,49,51,59,61
+flags "fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 sve asimdfhm dit uscat ilrcpc flagm"
+names "fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 sve asimdfhm dit uscat ilrcpc flagm"
+mask 0x0fffd7ff
+misc fbfd7ff 8101 true 528 16 40c93bb000000000
+sig 51 94 17 56122 215
+cpuinfo 0 1 0 "processor\t: 0\nBogoMIPS\t: 0.00\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 asimdfhm dit uscat ilrcpc flagm\nCPU implementer\t: 0x6c33\nCPU architecture\t: 4358841694\nCPU variant\t: 0xe477b5711\nCPU part\t: 0x920db3a\nCPU revision\t: 78807\n\n"
+cpuinfo 3 8 4048000000000000 "processor\t: 3\nBogoMIPS\t: 48.00\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 asimdfhm dit uscat ilrcpc flagm\nCPU implementer\t: 0x6c33\nCPU architecture\t: 4358841694\nCPU variant\t: 0xe477b5711\nCPU part\t: 0x920db3a\nCPU revision\t: 78807\n\n"
+cpuinfo 7 16 4058ffae147ae148 "processor\t: 7\nBogoMIPS\t: 100.00\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 asimdfhm dit uscat ilrcpc flagm\nCPU implementer\t: 0x6c33\nCPU architecture\t: 4358841694\nCPU variant\t: 0xe477b5711\nCPU part\t: 0x920db3a\nCPU revision\t: 78807\n\n"
+cpuinfo 1 2 4001000000000000 "processor\t: 1\nBogoMIPS\t: 2.12\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm fcma lrcpc dcpop sha3 sm3 sm4 asimddp sha512 asimdfhm dit uscat ilrcpc flagm\nCPU implementer\t: 0x6c33\nCPU architecture\t: 4358841694\nCPU variant\t: 0xe477b5711\nCPU part\t: 0x920db3a\nCPU revision\t: 78807\n\n"
+profile armv8.0 fb 0 40c93bb000000000 6c33 103cea55e e477b5711 920db3a 133d7
+profile armv8.1 11fb 0 40c93bb000000000 6c33 103cea55e e477b5711 920db3a 133d7
+profile armv8.2 1197fb 0 40c93bb000000000 6c33 103cea55e e477b5711 920db3a 133d7
+profile - err empty CPU profile
+guestid da00c0120120200 1401200722221f20 1202112212f40110 1110222251050110 280bc683f6d2d1ff 1619830c 40c93bb000000000 6c33 103cea55e e477b5711 920db3a 133d7
+guestid d211010221001a21 2120101110811201 1184020000800c21 5162221000221d11 280bc683dd5791e7 1619820c 40c93bb000000000 6c33 103cea55e e477b5711 920db3a 133d7
+guestid 1211212111d0002 2001212000213111 210222f21200201 122101200201122 280bc683f7fd81ef 1619830c 40c93bb000000000 6c33 103cea55e e477b5711 920db3a 133d7
+subtract random3 1,2,3,6,7,9,10,14,16,19,20,27
+compat random3 err incompatible FeatureSet: missing features: map[asimd:{} evtstrm:{} aes:{} sha2:{} crc32:{} fphp:{} asimdhp:{} fcma:{} dcpop:{} sm4:{} asimddp:{} flagm:{}]
+intersect err FeatureSet intersection is not supported on ARM64
+fixed 280bc683ffffd7ff 1619830d 40c93bb000000000 6c33 103cea55e e477b5711 920db3a 133d7
+unset 280bc683ffffd7ff 1619830d 40c93bb000000000 6c33 103cea55e e477b5711 920db3a 133d7
+end
+case random3
+in 67e6b131 6e3abcbfd4d9 40c2d2bc00000000 20 4eed6922ee9a7e b3dfbb8982 3 619
+has 0,4,5,8,12,13,15,17,18,21,22,23,24,25,26,29,30
+flags "fp pmull sha1 atomics asimdrdm jscvt lrcpc sha3 sm3 sha512 sve asimdfhm dit uscat ilrcpc"
+names "fp pmull sha1 atomics asimdrdm jscvt lrcpc sha3 sm3 sha512 sve asimdfhm dit uscat ilrcpc"
+mask 0x07e6b131
+misc 7a6b131 c081 true 528 16 40c2d2bc00000000
+sig 32 126 130 3 25
+cpuinfo 0 1 0 "processor\t: 0\nBogoMIPS\t: 0.00\nFeatures\t\t: fp pmull sha1 atomics asimdrdm jscvt lrcpc sha3 sm3 sha512 asimdfhm dit uscat ilrcpc\nCPU implementer\t: 0x20\nCPU architecture\t: 22216083996842622\nCPU variant\t: 0xb3dfbb8982\nCPU part\t: 0x3\nCPU revision\t: 1561\n\n"
+cpuinfo 3 8 4048000000000000 "processor\t: 3\nBogoMIPS\t: 48.00\nFeatures\t\t: fp pmull sha1 atomics asimdrdm jscvt lrcpc sha3 sm3 sha512 asimdfhm dit uscat ilrcpc\nCPU implementer\t: 0x20\nCPU architecture\t: 22216083996842622\nCPU variant\t: 0xb3dfbb8982\nCPU part\t: 0x3\nCPU revision\t: 1561\n\n"
+cpuinfo 7 16 4058ffae147ae148 "processor\t: 7\nBogoMIPS\t: 100.00\nFeatures\t\t: fp pmull sha1 atomics asimdrdm jscvt lrcpc sha3 sm3 sha512 asimdfhm dit uscat ilrcpc\nCPU implementer\t: 0x20\nCPU architecture\t: 22216083996842622\nCPU variant\t: 0xb3dfbb8982\nCPU part\t: 0x3\nCPU revision\t: 1561\n\n"
+cpuinfo 1 2 4001000000000000 "processor\t: 1\nBogoMIPS\t: 2.12\nFeatures\t\t: fp pmull sha1 atomics asimdrdm jscvt lrcpc sha3 sm3 sha512 asimdfhm dit uscat ilrcpc\nCPU implementer\t: 0x20\nCPU architecture\t: 22216083996842622\nCPU variant\t: 0xb3dfbb8982\nCPU part\t: 0x3\nCPU revision\t: 1561\n\n"
+profile armv8.0 err CPU profile armv8.0 requires absent features: asimd aes sha2 crc32
+profile armv8.1 err CPU profile armv8.1 requires absent features: asimd aes sha2 crc32
+profile armv8.2 err CPU profile armv8.2 requires absent features: asimd aes sha2 crc32 fphp asimdhp dcpop asimddp
+profile - err empty CPU profile
+guestid da00c0120120200 1401200722221f20 1202112212f40110 1110222251050110 66c29131 6e3abcbfd458 40c2d2bc00000000 20 4eed6922ee9a7e b3dfbb8982 3 619
+guestid d211010221001a21 2120101110811201 1184020000800c21 5162221000221d11 45469121 6e3abcbf94d8 40c2d2bc00000000 20 4eed6922ee9a7e b3dfbb8982 3 619
+guestid 1211212111d0002 2001212000213111 210222f21200201 122101200201122 67e48121 6e3abcbfd458 40c2d2bc00000000 20 4eed6922ee9a7e b3dfbb8982 3 619
+subtract random4 0,8,15,17,18,21,25
+compat random4 err incompatible FeatureSet: missing features: map[fp:{} atomics:{} lrcpc:{} sha3:{} sm3:{} sha512:{} uscat:{}]
+intersect err FeatureSet intersection is not supported on ARM64
+fixed 67e6b131 6e3abcbfd4d9 40c2d2bc00000000 20 4eed6922ee9a7e b3dfbb8982 3 619
+unset 67e6b131 6e3abcbfd4d9 40c2d2bc00000000 20 4eed6922ee9a7e b3dfbb8982 3 619
+end
+case random4
+in 6b41ac83bdd130fa 32f521cd74 40c798fa00000000 21035f244dd736 11835faa 1916aa32cf91e b3564cc6af3d 159a89
+has 1,3,4,5,6,7,12,13,16,20,22,23,24,26,27,28,29,31,32,33,39,42,43,45,47,48,54,56,57,59,61,62
+flags "asimd aes pmull sha1 sha2 crc32 asimdrdm jscvt dcpop asimddp sve asimdfhm dit ilrcpc flagm"
+names "asimd aes pmull sha1 sha2 crc32 asimdrdm jscvt dcpop asimddp sve asimdfhm dit ilrcpc flagm"
+mask 0x0dd130fa
+misc d9130fa c100 false 528 16 40c798fa00000000
+sig 54 170 30 44861 137
+cpuinfo 0 1 0 "processor\t: 0\nBogoMIPS\t: 0.00\nFeatures\t\t: asimd aes pmull sha1 sha2 crc32 asimdrdm jscvt dcpop asimddp asimdfhm dit ilrcpc flagm\nCPU implementer\t: 0x21035f244dd736\nCPU architecture\t: 293822378\nCPU variant\t: 0x1916aa32cf91e\nCPU part\t: 0xb3564cc6af3d\nCPU revision\t: 1415817\n\n"
+cpuinfo 3 8 4048000000000000 "processor\t: 3\nBogoMIPS\t: 48.00\nFeatures\t\t: asimd aes pmull sha1 sha2 crc32 asimdrdm jscvt dcpop asimddp asimdfhm dit ilrcpc flagm\nCPU implementer\t: 0x21035f244dd736\nCPU architecture\t: 293822378\nCPU variant\t: 0x1916aa32cf91e\nCPU part\t: 0xb3564cc6af3d\nCPU revision\t: 1415817\n\n"
+cpuinfo 7 16 4058ffae147ae148 "processor\t: 7\nBogoMIPS\t: 100.00\nFeatures\t\t: asimd aes pmull sha1 sha2 crc32 asimdrdm jscvt dcpop asimddp asimdfhm dit ilrcpc flagm\nCPU implementer\t: 0x21035f244dd736\nCPU architecture\t: 293822378\nCPU variant\t: 0x1916aa32cf91e\nCPU part\t: 0xb3564cc6af3d\nCPU revision\t: 1415817\n\n"
+cpuinfo 1 2 4001000000000000 "processor\t: 1\nBogoMIPS\t: 2.12\nFeatures\t\t: asimd aes pmull sha1 sha2 crc32 asimdrdm jscvt dcpop asimddp asimdfhm dit ilrcpc flagm\nCPU implementer\t: 0x21035f244dd736\nCPU architecture\t: 293822378\nCPU variant\t: 0x1916aa32cf91e\nCPU part\t: 0xb3564cc6af3d\nCPU revision\t: 1415817\n\n"
+profile armv8.0 err CPU profile armv8.0 requires absent features: fp
+profile armv8.1 err CPU profile armv8.1 requires absent features: fp atomics
+profile armv8.2 err CPU profile armv8.2 requires absent features: fp atomics fphp asimdhp lrcpc
+profile - err empty CPU profile
+guestid da00c0120120200 1401200722221f20 1202112212f40110 1110222251050110 6b41ac83b4d010fa 32f521cd74 40c798fa00000000 21035f244dd736 11835faa 1916aa32cf91e b3564cc6af3d 159a89
+guestid d211010221001a21 2120101110811201 1184020000800c21 5162221000221d11 6b41ac839d5110e2 32f5218c74 40c798fa00000000 21035f244dd736 11835faa 1916aa32cf91e b3564cc6af3d 159a89
+guestid 1211212111d0002 2001212000213111 210222f21200201 122101200201122 6b41ac83b5d100ea 32f521cd74 40c798fa00000000 21035f244dd736 11835faa 1916aa32cf91e b3564cc6af3d 159a89
+subtract random5 13,16,20,22,24,26
+compat random5 err incompatible FeatureSet: missing features: map[jscvt:{} dcpop:{} asimddp:{} sve:{} dit:{} ilrcpc:{}]
+intersect err FeatureSet intersection is not supported on ARM64
+fixed 6b41ac83bdd130fa 32f521cd74 40c798fa00000000 21035f244dd736 11835faa 1916aa32cf91e b3564cc6af3d 159a89
+unset 6b41ac83bdd130fa 32f521cd74 40c798fa00000000 21035f244dd736 11835faa 1916aa32cf91e b3564cc6af3d 159a89
+end
+case random5
+in c7508e94f88492fb bce13e3d 40c9b3ae00000000 bf63d a 3ffd3726e09a a659633b 111e940a
+has 0,1,3,4,5,6,7,9,12,15,18,23,27,28,29,30,31,34,36,39,41,42,43,47,52,54,56,57,58,62,63
+flags "fp asimd aes pmull sha1 sha2 crc32 fphp asimdrdm lrcpc sm3 asimdfhm flagm"
+names "fp asimd aes pmull sha1 sha2 crc32 fphp asimdrdm lrcpc sm3 asimdfhm flagm"
+mask 0x088492fb
+misc 88492fb 2001 true 528 16 40c9b3ae00000000
+sig 61 10 154 25403 10
+cpuinfo 0 1 0 "processor\t: 0\nBogoMIPS\t: 0.00\nFeatures\t\t: fp asimd aes pmull sha1 sha2 crc32 fphp asimdrdm lrcpc sm3 asimdfhm flagm\nCPU implementer\t: 0xbf63d\nCPU architecture\t: 10\nCPU variant\t: 0x3ffd3726e09a\nCPU part\t: 0xa659633b\nCPU revision\t: 287216650\n\n"
+cpuinfo 3 8 4048000000000000 "processor\t: 3\nBogoMIPS\t: 48.00\nFeatures\t\t: fp asimd aes pmull sha1 sha2 crc32 fphp asimdrdm lrcpc sm3 asimdfhm flagm\nCPU implementer\t: 0xbf63d\nCPU architecture\t: 10\nCPU variant\t: 0x3ffd3726e09a\nCPU part\t: 0xa659633b\nCPU revision\t: 287216650\n\n"
+cpuinfo 7 16 4058ffae147ae148 "processor\t: 7\nBogoMIPS\t: 100.00\nFeatures\t\t: fp asimd aes pmull sha1 sha2 crc32 fphp asimdrdm lrcpc sm3 asimdfhm flagm\nCPU implementer\t: 0xbf63d\nCPU architecture\t: 10\nCPU variant\t: 0x3ffd3726e09a\nCPU part\t: 0xa659633b\nCPU revision\t: 287216650\n\n"
+cpuinfo 1 2 4001000000000000 "processor\t: 1\nBogoMIPS\t: 2.12\nFeatures\t\t: fp asimd aes pmull sha1 sha2 crc32 fphp asimdrdm lrcpc sm3 asimdfhm flagm\nCPU implementer\t: 0xbf63d\nCPU architecture\t: 10\nCPU variant\t: 0x3ffd3726e09a\nCPU part\t: 0xa659633b\nCPU revision\t: 287216650\n\n"
+profile armv8.0 fb 0 40c9b3ae00000000 bf63d a 3ffd3726e09a a659633b 111e940a
+profile armv8.1 err CPU profile armv8.1 requires absent features: atomics
+profile armv8.2 err CPU profile armv8.2 requires absent features: atomics asimdhp dcpop asimddp
+profile - err empty CPU profile
+guestid da00c0120120200 1401200722221f20 1202112212f40110 1110222251050110 c7508e94f08090fb bce11e3c 40c9b3ae00000000 bf63d a 3ffd3726e09a a659633b 111e940a
+guestid d211010221001a21 2120101110811201 1184020000800c21 5162221000221d11 c7508e94d80490e3 bce13e3c 40c9b3ae00000000 bf63d a 3ffd3726e09a a659633b 111e940a
+guestid 1211212111d0002 2001212000213111 210222f21200201 122101200201122 c7508e94f08480eb bce13e3c 40c9b3ae00000000 bf63d a 3ffd3726e09a a659633b 111e940a
+subtract random6 23
+compat random6 err incompatible FeatureSet: missing features: map[asimdfhm:{}]
+intersect err FeatureSet intersection is not supported on ARM64
+fixed c7508e94f88492fb bce13e3d 40c9b3ae00000000 bf63d a 3ffd3726e09a a659633b 111e940a
+unset c7508e94f88492fb bce13e3d 40c9b3ae00000000 bf63d a 3ffd3726e09a a659633b 111e940a
+end
+case random6
+in bc3db7ff 466b15805 40b267ac00000000 47b1317219623 1c4 1b ea92b70 bf866cc
+has 0,1,2,3,4,5,6,7,8,9,10,12,13,15,16,18,19,20,21,26,27,28,29,31
+flags "fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm jscvt lrcpc dcpop sm3 sm4 asimddp sha512 ilrcpc flagm"
+names "fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm jscvt lrcpc dcpop sm3 sm4 asimddp sha512 ilrcpc flagm"
+mask 0x0c3db7ff
+misc c3db7ff 4001 false 528 16 40b267ac00000000
+sig 35 196 27 11120 204
+cpuinfo 0 1 0 "processor\t: 0\nBogoMIPS\t: 0.00\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm jscvt lrcpc dcpop sm3 sm4 asimddp sha512 ilrcpc flagm\nCPU implementer\t: 0x47b1317219623\nCPU architecture\t: 452\nCPU variant\t: 0x1b\nCPU part\t: 0xea92b70\nCPU revision\t: 200828620\n\n"
+cpuinfo 3 8 4048000000000000 "processor\t: 3\nBogoMIPS\t: 48.00\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm jscvt lrcpc dcpop sm3 sm4 asimddp sha512 ilrcpc flagm\nCPU implementer\t: 0x47b1317219623\nCPU architecture\t: 452\nCPU variant\t: 0x1b\nCPU part\t: 0xea92b70\nCPU revision\t: 200828620\n\n"
+cpuinfo 7 16 4058ffae147ae148 "processor\t: 7\nBogoMIPS\t: 100.00\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm jscvt lrcpc dcpop sm3 sm4 asimddp sha512 ilrcpc flagm\nCPU implementer\t: 0x47b1317219623\nCPU architecture\t: 452\nCPU variant\t: 0x1b\nCPU part\t: 0xea92b70\nCPU revision\t: 200828620\n\n"
+cpuinfo 1 2 4001000000000000 "processor\t: 1\nBogoMIPS\t: 2.12\nFeatures\t\t: fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm jscvt lrcpc dcpop sm3 sm4 asimddp sha512 ilrcpc flagm\nCPU implementer\t: 0x47b1317219623\nCPU architecture\t: 452\nCPU variant\t: 0x1b\nCPU part\t: 0xea92b70\nCPU revision\t: 200828620\n\n"
+profile armv8.0 fb 0 40b267ac00000000 47b1317219623 1c4 1b ea92b70 bf866cc
+profile armv8.1 11fb 0 40b267ac00000000 47b1317219623 1c4 1b ea92b70 bf866cc
+profile armv8.2 1197fb 0 40b267ac00000000 47b1317219623 1c4 1b ea92b70 bf866cc
+profile - err empty CPU profile
+guestid da00c0120120200 1401200722221f20 1202112212f40110 1110222251050110 b41091ff 466b15804 40b267ac00000000 47b1317219623 1c4 1b ea92b70 bf866cc
+guestid d211010221001a21 2120101110811201 1184020000800c21 5162221000221d11 9c1591e7 466b11804 40b267ac00000000 47b1317219623 1c4 1b ea92b70 bf866cc
+guestid 1211212111d0002 2001212000213111 210222f21200201 122101200201122 b43d81ef 466b15804 40b267ac00000000 47b1317219623 1c4 1b ea92b70 bf866cc
+subtract random7 2,5,7,10,12,15,16,18,19,20
+compat random7 err incompatible FeatureSet: missing features: map[evtstrm:{} sha1:{} crc32:{} asimdhp:{} asimdrdm:{} lrcpc:{} dcpop:{} sm3:{} sm4:{} asimddp:{}]
+intersect err FeatureSet intersection is not supported on ARM64
+fixed bc3db7ff 466b15805 40b267ac00000000 47b1317219623 1c4 1b ea92b70 bf866cc
+unset bc3db7ff 466b15805 40b267ac00000000 47b1317219623 1c4 1b ea92b70 bf866cc
+end
+case random7
+in c96889935da06b5b 3c76c812692ecd 409aca5000000000 123 39 31b6ae1f8 11 78b5e56ff7
+has 0,1,3,4,6,8,9,11,13,14,21,23,24,26,27,28,30,32,33,36,39,40,43,47,51,53,54,56,59,62,63
+flags "fp asimd aes pmull sha2 atomics fphp cpuid jscvt fcma sha512 asimdfhm dit ilrcpc flagm"
+names "fp asimd aes pmull sha2 atomics fphp cpuid jscvt fcma sha512 asimdfhm dit ilrcpc flagm"
+mask 0x0da06b5b
+misc da0635b 2081 true 528 16 409aca5000000000
+sig 35 57 248 17 247
+cpuinfo 0 1 0 "processor\t: 0\nBogoMIPS\t: 0.00\nFeatures\t\t: fp asimd aes pmull sha2 atomics fphp jscvt fcma sha512 asimdfhm dit ilrcpc flagm\nCPU implementer\t: 0x123\nCPU architecture\t: 57\nCPU variant\t: 0x31b6ae1f8\nCPU part\t: 0x11\nCPU revision\t: 518447788023\n\n"
+cpuinfo 3 8 4048000000000000 "processor\t: 3\nBogoMIPS\t: 48.00\nFeatures\t\t: fp asimd aes pmull sha2 atomics fphp jscvt fcma sha512 asimdfhm dit ilrcpc flagm\nCPU implementer\t: 0x123\nCPU architecture\t: 57\nCPU variant\t: 0x31b6ae1f8\nCPU part\t: 0x11\nCPU revision\t: 518447788023\n\n"
+cpuinfo 7 16 4058ffae147ae148 "processor\t: 7\nBogoMIPS\t: 100.00\nFeatures\t\t: fp asimd aes pmull sha2 atomics fphp jscvt fcma sha512 asimdfhm dit ilrcpc flagm\nCPU implementer\t: 0x123\nCPU architecture\t: 57\nCPU variant\t: 0x31b6ae1f8\nCPU part\t: 0x11\nCPU revision\t: 518447788023\n\n"
+cpuinfo 1 2 4001000000000000 "processor\t: 1\nBogoMIPS\t: 2.12\nFeatures\t\t: fp asimd aes pmull sha2 atomics fphp jscvt fcma sha512 asimdfhm dit ilrcpc flagm\nCPU implementer\t: 0x123\nCPU architecture\t: 57\nCPU variant\t: 0x31b6ae1f8\nCPU part\t: 0x11\nCPU revision\t: 518447788023\n\n"
+profile armv8.0 err CPU profile armv8.0 requires absent features: sha1 crc32
+profile armv8.1 err CPU profile armv8.1 requires absent features: sha1 crc32 asimdrdm
+profile armv8.2 err CPU profile armv8.2 requires absent features: sha1 crc32 asimdhp asimdrdm lrcpc dcpop asimddp
+profile - err empty CPU profile
+guestid da00c0120120200 1401200722221f20 1202112212f40110 1110222251050110 c96889935480495b 3c76c812690e4c 409aca5000000000 123 39 31b6ae1f8 11 78b5e56ff7
+guestid d211010221001a21 2120101110811201 1184020000800c21 5162221000221d11 c96889935d000943 3c76c812692ecc 409aca5000000000 123 39 31b6ae1f8 11 78b5e56ff7
+guestid 1211212111d0002 2001212000213111 210222f21200201 122101200201122 c968899355a0094b 3c76c812692e4c 409aca5000000000 123 39 31b6ae1f8 11 78b5e56ff7
+subtract random8 0,1,3,4,6,8,11,14,21,23,26
+compat random8 err incompatible FeatureSet: missing features: map[fp:{} asimd:{} aes:{} pmull:{} sha2:{} atomics:{} cpuid:{} fcma:{} sha512:{} asimdfhm:{} ilrcpc:{}]
+intersect err FeatureSet intersection is not supported on ARM64
+fixed c96889935da06b5b 3c76c812692ecd 409aca5000000000 123 39 31b6ae1f8 11 78b5e56ff7
+unset c96889935da06b5b 3c76c812692ecd 409aca5000000000 123 39 31b6ae1f8 11 78b5e56ff7
+end
+case random8
+in 5099f2a1bb02b600 2fc1d096add3e783 40be7ab000000000 776bbd079 a57c81 c3 60658440b63e c40708ab
+has 9,10,12,13,15,17,24,25,27,28,29,31,32,37,39,41,44,45,46,47,48,51,52,55,60,62
+flags "fphp asimdhp asimdrdm jscvt lrcpc sha3 dit uscat flagm"
+names "fphp asimdhp asimdrdm jscvt lrcpc sha3 dit uscat flagm"
+mask 0x0b02b600
+misc b02b600 e181 false 528 16 40be7ab000000000
+sig 121 129 195 46654 171
+cpuinfo 0 1 0 "processor\t: 0\nBogoMIPS\t: 0.00\nFeatures\t\t: fphp asimdhp asimdrdm jscvt lrcpc sha3 dit uscat flagm\nCPU implementer\t: 0x776bbd079\nCPU architecture\t: 10845313\nCPU variant\t: 0xc3\nCPU part\t: 0x60658440b63e\nCPU revision\t: 3288795307\n\n"
+cpuinfo 3 8 4048000000000000 "processor\t: 3\nBogoMIPS\t: 48.00\nFeatures\t\t: fphp asimdhp asimdrdm jscvt lrcpc sha3 dit uscat flagm\nCPU implementer\t: 0x776bbd079\nCPU architecture\t: 10845313\nCPU variant\t: 0xc3\nCPU part\t: 0x60658440b63e\nCPU revision\t: 3288795307\n\n"
+cpuinfo 7 16 4058ffae147ae148 "processor\t: 7\nBogoMIPS\t: 100.00\nFeatures\t\t: fphp asimdhp asimdrdm jscvt lrcpc sha3 dit uscat flagm\nCPU implementer\t: 0x776bbd079\nCPU architecture\t: 10845313\nCPU variant\t: 0xc3\nCPU part\t: 0x60658440b63e\nCPU revision\t: 3288795307\n\n"
+cpuinfo 1 2 4001000000000000 "processor\t: 1\nBogoMIPS\t: 2.12\nFeatures\t\t: fphp asimdhp asimdrdm jscvt lrcpc sha3 dit uscat flagm\nCPU implementer\t: 0x776bbd079\nCPU architecture\t: 10845313\nCPU variant\t: 0xc3\nCPU part\t: 0x60658440b63e\nCPU revision\t: 3288795307\n\n"
+profile armv8.0 err CPU profile armv8.0 requires absent features: fp asimd aes pmull sha1 sha2 crc32
+profile armv8.1 err CPU profile armv8.1 requires absent features: fp asimd aes pmull sha1 sha2 crc32 atomics
+profile armv8.2 err CPU profile armv8.2 requires absent features: fp asimd aes pmull sha1 sha2 crc32 atomics dcpop asimddp
+profile - err empty CPU profile
+guestid da00c0120120200 1401200722221f20 1202112212f40110 1110222251050110 5099f2a1b2029000 2fc1d096add3c702 40be7ab000000000 776bbd079 a57c81 c3 60658440b63e c40708ab
+guestid d211010221001a21 2120101110811201 1184020000800c21 5162221000221d11 5099f2a199029000 2fc1d096add3a682 40be7ab000000000 776bbd079 a57c81 c3 60658440b63e c40708ab
+guestid 1211212111d0002 2001212000213111 210222f21200201 122101200201122 5099f2a1b3008000 2fc1d096add3e702 40be7ab000000000 776bbd079 a57c81 c3 60658440b63e c40708ab
+subtract random9 9,10,12,17,24,27
+compat random9 err incompatible FeatureSet: missing features: map[fphp:{} asimdhp:{} asimdrdm:{} sha3:{} dit:{} flagm:{}]
+intersect err FeatureSet intersection is not supported on ARM64
+fixed 5099f2a1bb02b600 2fc1d096add3e783 40be7ab000000000 776bbd079 a57c81 c3 60658440b63e c40708ab
+unset 5099f2a1bb02b600 2fc1d096add3e783 40be7ab000000000 776bbd079 a57c81 c3 60658440b63e c40708ab
+end
+case random9
+in 1658e8fb 41221f80 40cf212a00000000 518280c6c d4c160e170cf 47b4c2b 6d9a ab8dd846968
+has 0,1,3,4,5,6,7,11,13,14,15,19,20,22,25,26,28
+flags "fp asimd aes pmull sha1 sha2 crc32 cpuid jscvt fcma lrcpc sm4 asimddp sve uscat ilrcpc"
+names "fp asimd aes pmull sha1 sha2 crc32 cpuid jscvt fcma lrcpc sm4 asimddp sve uscat ilrcpc"
+mask 0x0658e8fb
+misc 618e0fb 180 false 528 16 40cf212a00000000
+sig 108 207 43 28058 104
+cpuinfo 0 1 0 "processor\t: 0\nBogoMIPS\t: 0.00\nFeatures\t\t: fp asimd aes pmull sha1 sha2 crc32 jscvt fcma lrcpc sm4 asimddp uscat ilrcpc\nCPU implementer\t: 0x518280c6c\nCPU architecture\t: 233927019163855\nCPU variant\t: 0x47b4c2b\nCPU part\t: 0x6d9a\nCPU revision\t: 11789106702696\n\n"
+cpuinfo 3 8 4048000000000000 "processor\t: 3\nBogoMIPS\t: 48.00\nFeatures\t\t: fp asimd aes pmull sha1 sha2 crc32 jscvt fcma lrcpc sm4 asimddp uscat ilrcpc\nCPU implementer\t: 0x518280c6c\nCPU architecture\t: 233927019163855\nCPU variant\t: 0x47b4c2b\nCPU part\t: 0x6d9a\nCPU revision\t: 11789106702696\n\n"
+cpuinfo 7 16 4058ffae147ae148 "processor\t: 7\nBogoMIPS\t: 100.00\nFeatures\t\t: fp asimd aes pmull sha1 sha2 crc32 jscvt fcma lrcpc sm4 asimddp uscat ilrcpc\nCPU implementer\t: 0x518280c6c\nCPU architecture\t: 233927019163855\nCPU variant\t: 0x47b4c2b\nCPU part\t: 0x6d9a\nCPU revision\t: 11789106702696\n\n"
+cpuinfo 1 2 4001000000000000 "processor\t: 1\nBogoMIPS\t: 2.12\nFeatures\t\t: fp asimd aes pmull sha1 sha2 crc32 jscvt fcma lrcpc sm4 asimddp uscat ilrcpc\nCPU implementer\t: 0x518280c6c\nCPU architecture\t: 233927019163855\nCPU variant\t: 0x47b4c2b\nCPU part\t: 0x6d9a\nCPU revision\t: 11789106702696\n\n"
+profile armv8.0 fb 0 40cf212a00000000 518280c6c d4c160e170cf 47b4c2b 6d9a ab8dd846968
+profile armv8.1 err CPU profile armv8.1 requires absent features: atomics asimdrdm
+profile armv8.2 err CPU profile armv8.2 requires absent features: atomics fphp asimdhp asimdrdm dcpop
+profile - err empty CPU profile
+guestid da00c0120120200 1401200722221f20 1202112212f40110 1110222251050110 1650c8fb 41221f00 40cf212a00000000 518280c6c d4c160e170cf 47b4c2b 6d9a ab8dd846968
+guestid d211010221001a21 2120101110811201 1184020000800c21 5162221000221d11 145088e3 41221e80 40cf212a00000000 518280c6c d4c160e170cf 47b4c2b 6d9a ab8dd846968
+guestid 1211212111d0002 2001212000213111 210222f21200201 122101200201122 165888eb 41221f00 40cf212a00000000 518280c6c d4c160e170cf 47b4c2b 6d9a ab8dd846968
+subtract random10 13,19
+compat random10 err incompatible FeatureSet: missing features: map[jscvt:{} sm4:{}]
+intersect err FeatureSet intersection is not supported on ARM64
+fixed 1658e8fb 41221f80 40cf212a00000000 518280c6c d4c160e170cf 47b4c2b 6d9a ab8dd846968
+unset 1658e8fb 41221f80 40cf212a00000000 518280c6c d4c160e170cf 47b4c2b 6d9a ab8dd846968
+end
+case random10
+in ba7296803e77dffb 19b2aedd 40b69b3c00000000 1fa6fd116d 5817f2a5f3aeb 10274 307f7276 147bf
+has 0,1,3,4,5,6,7,8,9,10,11,12,14,15,16,17,18,20,21,22,25,26,27,28,29,39,41,42,44,47,49,52,53,54,57,59,60,61,63
+flags "fp asimd aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm fcma lrcpc dcpop sha3 sm3 asimddp sha512 sve uscat ilrcpc flagm"
+names "fp asimd aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm fcma lrcpc dcpop sha3 sm3 asimddp sha512 sve uscat ilrcpc flagm"
+mask 0x0e77dffb
+misc e37d7fb a081 false 528 16 40b69b3c00000000
+sig 109 235 116 29302 191
+cpuinfo 0 1 0 "processor\t: 0\nBogoMIPS\t: 0.00\nFeatures\t\t: fp asimd aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm fcma lrcpc dcpop sha3 sm3 asimddp sha512 uscat ilrcpc flagm\nCPU implementer\t: 0x1fa6fd116d\nCPU architecture\t: 1549758055267051\nCPU variant\t: 0x10274\nCPU part\t: 0x307f7276\nCPU revision\t: 83903\n\n"
+cpuinfo 3 8 4048000000000000 "processor\t: 3\nBogoMIPS\t: 48.00\nFeatures\t\t: fp asimd aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm fcma lrcpc dcpop sha3 sm3 asimddp sha512 uscat ilrcpc flagm\nCPU implementer\t: 0x1fa6fd116d\nCPU architecture\t: 1549758055267051\nCPU variant\t: 0x10274\nCPU part\t: 0x307f7276\nCPU revision\t: 83903\n\n"
+cpuinfo 7 16 4058ffae147ae148 "processor\t: 7\nBogoMIPS\t: 100.00\nFeatures\t\t: fp asimd aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm fcma lrcpc dcpop sha3 sm3 asimddp sha512 uscat ilrcpc flagm\nCPU implementer\t: 0x1fa6fd116d\nCPU architecture\t: 1549758055267051\nCPU variant\t: 0x10274\nCPU part\t: 0x307f7276\nCPU revision\t: 83903\n\n"
+cpuinfo 1 2 4001000000000000 "processor\t: 1\nBogoMIPS\t: 2.12\nFeatures\t\t: fp asimd aes pmull sha1 sha2 crc32 atomics fphp asimdhp asimdrdm fcma lrcpc dcpop sha3 sm3 asimddp sha512 uscat ilrcpc flagm\nCPU implementer\t: 0x1fa6fd116d\nCPU architecture\t: 1549758055267051\nCPU variant\t: 0x10274\nCPU part\t: 0x307f7276\nCPU revision\t: 83903\n\n"
+profile armv8.0 fb 0 40b69b3c00000000 1fa6fd116d 5817f2a5f3aeb 10274 307f7276 147bf
+profile armv8.1 11fb 0 40b69b3c00000000 1fa6fd116d 5817f2a5f3aeb 10274 307f7276 147bf
+profile armv8.2 1197fb 0 40b69b3c00000000 1fa6fd116d 5817f2a5f3aeb 10274 307f7276 147bf
+profile - err empty CPU profile
+guestid 2101101032822220 20112021120a002 410b200190000032 2002022100011022 ba72968012731943 19b28e5d 40b69b3c00000000 1fa6fd116d 5817f2a5f3aeb 10274 307f7276 147bf
+guestid 1110211210200210 2202002011022 1502030141100 200000211e1221 ba7296803054c8db 19b28e5c 40b69b3c00000000 1fa6fd116d 5817f2a5f3aeb 10274 307f7276 147bf
+guestid 2202020121110001 1021101202121100 2102010112010117 2010111101221001 ba7296801a574ee3 19b28edd 40b69b3c00000000 1fa6fd116d 5817f2a5f3aeb 10274 307f7276 147bf
+subtract random11 0,1,8,10,11,14,15,16,26,27
+compat random11 err incompatible FeatureSet: missing features: map[fp:{} asimd:{} atomics:{} asimdhp:{} cpuid:{} fcma:{} lrcpc:{} dcpop:{} ilrcpc:{} flagm:{}]
+intersect err FeatureSet intersection is not supported on ARM64
+fixed ba7296803e77dffb 19b2aedd 40b69b3c00000000 1fa6fd116d 5817f2a5f3aeb 10274 307f7276 147bf
+unset ba7296803e77dffb 19b2aedd 40b69b3c00000000 1fa6fd116d 5817f2a5f3aeb 10274 307f7276 147bf
+end
+case random11
+in 3e61bf01e27612f8 152973397 40c19f8200000000 b38d41ed 21 114598fa05dd0d 142c892bc 6f5a
+has 3,4,5,6,7,9,12,17,18,20,21,22,25,29,30,31,32,40,41,42,43,44,45,47,48,53,54,57,58,59,60,61
+flags "aes pmull sha1 sha2 crc32 fphp asimdrdm sha3 sm3 asimddp sha512 sve uscat"
+names "aes pmull sha1 sha2 crc32 fphp asimdrdm sha3 sm3 asimddp sha512 sve uscat"
+mask 0x027612f8
+misc 23612f8 2181 true 528 16 40c19f8200000000
+sig 237 33 13 37564 90
+cpuinfo 0 1 0 "processor\t: 0\nBogoMIPS\t: 0.00\nFeatures\t\t: aes pmull sha1 sha2 crc32 fphp asimdrdm sha3 sm3 asimddp sha512 uscat\nCPU implementer\t: 0xb38d41ed\nCPU architecture\t: 33\nCPU variant\t: 0x114598fa05dd0d\nCPU part\t: 0x142c892bc\nCPU revision\t: 28506\n\n"
+cpuinfo 3 8 4048000000000000 "processor\t: 3\nBogoMIPS\t: 48.00\nFeatures\t\t: aes pmull sha1 sha2 crc32 fphp asimdrdm sha3 sm3 asimddp sha512 uscat\nCPU implementer\t: 0xb38d41ed\nCPU architecture\t: 33\nCPU variant\t: 0x114598fa05dd0d\nCPU part\t: 0x142c892bc\nCPU revision\t: 28506\n\n"
+cpuinfo 7 16 4058ffae147ae148 "processor\t: 7\nBogoMIPS\t: 100.00\nFeatures\t\t: aes pmull sha1 sha2 crc32 fphp asimdrdm sha3 sm3 asimddp sha512 uscat\nCPU implementer\t: 0xb38d41ed\nCPU architecture\t: 33\nCPU variant\t: 0x114598fa05dd0d\nCPU part\t: 0x142c892bc\nCPU revision\t: 28506\n\n"
+cpuinfo 1 2 4001000000000000 "processor\t: 1\nBogoMIPS\t: 2.12\nFeatures\t\t: aes pmull sha1 sha2 crc32 fphp asimdrdm sha3 sm3 asimddp sha512 uscat\nCPU implementer\t: 0xb38d41ed\nCPU architecture\t: 33\nCPU variant\t: 0x114598fa05dd0d\nCPU part\t: 0x142c892bc\nCPU revision\t: 28506\n\n"
+profile armv8.0 err CPU profile armv8.0 requires absent features: fp asimd
+profile armv8.1 err CPU profile armv8.1 requires absent features: fp asimd atomics
+profile armv8.2 err CPU profile armv8.2 requires absent features: fp asimd atomics asimdhp lrcpc dcpop
+profile - err empty CPU profile
+guestid 2101101032822220 20112021120a002 410b200190000032 2002022100011022 3e61bf01c2721040 152971317 40c19f8200000000 b38d41ed 21 114598fa05dd0d 142c892bc 6f5a
+guestid 1110211210200210 2202002011022 1502030141100 200000211e1221 3e61bf01e05400d8 152971216 40c19f8200000000 b38d41ed 21 114598fa05dd0d 142c892bc 6f5a
+guestid 2202020121110001 1021101202121100 2102010112010117 2010111101221001 3e61bf01c25602e0 152971397 40c19f8200000000 b38d41ed 21 114598fa05dd0d 142c892bc 6f5a
+subtract zero 3,4,5,6,7,9,12,17,18,20,21,22,25
+compat zero err incompatible FeatureSet: missing features: map[aes:{} pmull:{} sha1:{} sha2:{} crc32:{} fphp:{} asimdrdm:{} sha3:{} sm3:{} asimddp:{} sha512:{} sve:{} uscat:{}]
+intersect err FeatureSet intersection is not supported on ARM64
+fixed 3e61bf01e27612f8 152973397 40c19f8200000000 b38d41ed 21 114598fa05dd0d 142c892bc 6f5a
+unset 3e61bf01e27612f8 152973397 40c19f8200000000 b38d41ed 21 114598fa05dd0d 142c892bc 6f5a
+end

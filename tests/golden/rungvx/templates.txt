@@ -1,0 +1,196 @@
+{"out":"web<1>&co","spec":"{{.Name}}","table":false}
+{"out":"1234567","spec":"{{.Size}}","table":false}
+{"out":"3","spec":"{{.Count}}","table":false}
+{"out":"18446744073709551615","spec":"{{.U}}","table":false}
+{"out":"true","spec":"{{.Flag}}","table":false}
+{"out":"[b a c]","spec":"{{.Tags}}","table":false}
+{"out":"map[alpha:a mid:m=1 zeta:z]","spec":"{{.Labels}}","table":false}
+{"out":"{inner 2 [x]}","spec":"{{.Inner}}","table":false}
+{"out":"{ptr -7 []}","spec":"{{.Ptr}}","table":false}
+{"out":"<nil>","spec":"{{.NilPtr}}","table":false}
+{"out":"[{l0 0 []} {l1 1 [t]}]","spec":"{{.List}}","table":false}
+{"out":"2024-02-29 13:04:05.123456789 +0000 UTC","spec":"{{.When}}","table":false}
+{"out":"[]","spec":"{{.Empty}}","table":false}
+{"out":"map[k0:{n0 9 []} k1:{n1 0 []}]","spec":"{{.Nested}}","table":false}
+{"out":"héllo wörld \"quoted\" 'single' =tab\there","spec":"{{.Text}}","table":false}
+{"out":"{web<1>&co 1234567 3 18446744073709551615 true [b a c] map[alpha:a mid:m=1 zeta:z] {inner 2 [x]} 0xADDR <nil> [{l0 0 []} {l1 1 [t]}] 2024-02-29 13:04:05.123456789 +0000 UTC [] map[k0:{n0 9 []} k1:{n1 0 []}] héllo wörld \"quoted\" 'single' =tab\there}","spec":"{{.}}","table":false}
+{"out":"inner-2","spec":"{{.Inner.Name}}-{{.Inner.Count}}","table":false}
+{"out":"ptr","spec":"{{.Ptr.Name}}","table":false}
+{"out":"a","spec":"{{.Labels.alpha}}","table":false}
+{"out":"9","spec":"{{.Nested.k0.Count}}","table":false}
+{"out":"{\"Name\":\"web<1>&co\",\"Size\":1234567,\"Count\":3,\"U\":18446744073709551615,\"Flag\":true,\"Tags\":[\"b\",\"a\",\"c\"],\"Labels\":{\"alpha\":\"a\",\"mid\":\"m=1\",\"zeta\":\"z\"},\"Inner\":{\"Name\":\"inner\",\"Count\":2,\"Tags\":[\"x\"]},\"Ptr\":{\"Name\":\"ptr\",\"Count\":-7,\"Tags\":null},\"NilPtr\":null,\"List\":[{\"Name\":\"l0\",\"Count\":0,\"Tags\":null},{\"Name\":\"l1\",\"Count\":1,\"Tags\":[\"t\"]}],\"When\":\"2024-02-29T13:04:05.123456789Z\",\"Empty\":null,\"Nested\":{\"k0\":{\"Name\":\"n0\",\"Count\":9,\"Tags\":null},\"k1\":{\"Name\":\"n1\",\"Count\":0,\"Tags\":null}},\"Text\":\"héllo wörld \\\"quoted\\\" 'single' =tab\\there\"}","spec":"{{json .}}","table":false}
+{"out":"{\"alpha\":\"a\",\"mid\":\"m=1\",\"zeta\":\"z\"}","spec":"{{json .Labels}}","table":false}
+{"out":"[\"b\",\"a\",\"c\"]","spec":"{{json .Tags}}","table":false}
+{"out":"\"web<1>&co\"","spec":"{{json .Name}}","table":false}
+{"out":"\"2024-02-29T13:04:05.123456789Z\"","spec":"{{json .When}}","table":false}
+{"out":"null","spec":"{{json .Empty}}","table":false}
+{"out":"1.5","spec":"{{json 1.5}}","table":false}
+{"out":"null","spec":"{{json nil}}","table":false}
+{"out":"web<1>&co","spec":"{{lower .Name}}","table":false}
+{"out":"HÉLLO WÖRLD \"QUOTED\" 'SINGLE' =TAB\tHERE","spec":"{{upper .Text}}","table":false}
+{"out":"b,a,c","spec":"{{join .Tags \",\"}}","table":false}
+{"out":"","spec":"{{join .Empty \",\"}}","table":false}
+{"out":"[a b  c]","spec":"{{split \"a,b,,c\" \",\"}}","table":false}
+{"out":"[a b c]","spec":"{{split \"abc\" \"\"}}","table":false}
+{"out":"héll","spec":"{{truncate .Text 4}}","table":false}
+{"out":"","spec":"{{truncate .Text 0}}","table":false}
+{"out":"web<1>&co","spec":"{{truncate .Name 99}}","table":false}
+{"out":"","spec":"{{truncate .Name -1}}","table":false}
+{"out":"3","spec":"{{len .Tags}}","table":false}
+{"out":"3","spec":"{{len .Labels}}","table":false}
+{"out":"9","spec":"{{len .Name}}","table":false}
+{"out":"41","spec":"{{len .Text}}","table":false}
+{"out":"2","spec":"{{len .List}}","table":false}
+{"out":"a","spec":"{{index .Tags 1}}","table":false}
+{"out":"m=1","spec":"{{index .Labels \"mid\"}}","table":false}
+{"out":"","spec":"{{index .Labels \"none\"}}","table":false}
+{"out":"{l1 1 [t]}","spec":"{{index .List 1 | printf \"%v\"}}","table":false}
+{"out":"{n1 0 []}","spec":"{{index .Nested \"k1\"}}","table":false}
+{"out":"119","spec":"{{index .Name 0}}","table":false}
+{"out":"eb","spec":"{{slice .Name 1 3}}","table":false}
+{"out":"[a c]","spec":"{{slice .Tags 1}}","table":false}
+{"out":"[b a]","spec":"{{slice .Tags 0 2}}","table":false}
+{"out":"yes","spec":"{{if .Flag}}yes{{else}}no{{end}}","table":false}
+{"out":"no","spec":"{{if .Empty}}yes{{else}}no{{end}}","table":false}
+{"out":"q","spec":"{{if .NilPtr}}p{{else if .Ptr}}q{{end}}","table":false}
+{"out":"ptr","spec":"{{with .Ptr}}{{.Name}}{{end}}","table":false}
+{"out":"none","spec":"{{with .NilPtr}}x{{else}}none{{end}}","table":false}
+{"out":"inner","spec":"{{with $x := .Inner}}{{$x.Name}}{{end}}","table":false}
+{"out":"[b][a][c]","spec":"{{range .Tags}}[{{.}}]{{end}}","table":false}
+{"out":"0=b 1=a 2=c ","spec":"{{range $i, $t := .Tags}}{{$i}}={{$t}} {{end}}","table":false}
+{"out":"alpha:a;mid:m=1;zeta:z;","spec":"{{range $k, $v := .Labels}}{{$k}}:{{$v}};{{end}}","table":false}
+{"out":"empty","spec":"{{range .Empty}}x{{else}}empty{{end}}","table":false}
+{"out":"012","spec":"{{range 3}}{{.}}{{end}}","table":false}
+{"out":"01","spec":"{{range $i := 2}}{{$i}}{{end}}","table":false}
+{"out":"b","spec":"{{range .Tags}}{{if eq . \"a\"}}{{break}}{{end}}{{.}}{{end}}","table":false}
+{"out":"bc","spec":"{{range .Tags}}{{if eq . \"a\"}}{{continue}}{{end}}{{.}}{{end}}","table":false}
+{"out":"web<1>&co","spec":"{{$n := .Name}}{{$n}}","table":false}
+{"out":"2","spec":"{{$n := 1}}{{$n = 2}}{{$n}}","table":false}
+{"out":"{web<1>&co 1234567 3 18446744073709551615 true [b a c] map[alpha:a mid:m=1 zeta:z] {inner 2 [x]} 0xADDR <nil> [{l0 0 []} {l1 1 [t]}] 2024-02-29 13:04:05.123456789 +0000 UTC [] map[k0:{n0 9 []} k1:{n1 0 []}] héllo wörld \"quoted\" 'single' =tab\there}","spec":"{{$}}","table":false}
+{"out":"3","spec":"{{$.Count}}","table":false}
+{"out":"web<1>&co","spec":"{{and .Flag .Name}}","table":false}
+{"out":"[]","spec":"{{and .Empty .Name}}","table":false}
+{"out":"web<1>&co","spec":"{{or .Empty .Name}}","table":false}
+{"out":"<nil>","spec":"{{or .Empty .NilPtr}}","table":false}
+{"out":"false","spec":"{{not .Flag}}","table":false}
+{"out":"true","spec":"{{not 0}}","table":false}
+{"out":"true","spec":"{{eq .Count 3}}","table":false}
+{"out":"true","spec":"{{eq .Count 1 2 3}}","table":false}
+{"out":"false","spec":"{{eq .Name \"x\"}}","table":false}
+{"out":"false","spec":"{{ne .Count 3}}","table":false}
+{"out":"true","spec":"{{eq .U 18446744073709551615}}","table":false}
+{"out":"false","spec":"{{eq .Count .U}}","table":false}
+{"out":"true","spec":"{{lt .Count 4}}","table":false}
+{"out":"true","spec":"{{le .Count 3}}","table":false}
+{"out":"true","spec":"{{gt .Size .Count}}","table":false}
+{"out":"true","spec":"{{ge \"b\" \"a\"}}","table":false}
+{"out":"true","spec":"{{lt 1.5 2.5}}","table":false}
+{"out":"true","spec":"{{lt -1 .U}}","table":false}
+{"out":"web<1>&co3 true","spec":"{{print .Name .Count .Flag}}","table":false}
+{"out":"ab1 2","spec":"{{print \"a\" \"b\" 1 2}}","table":false}
+{"out":"3 web<1>&co\n","spec":"{{println .Count .Name}}","table":false}
+{"out":"web<1>&co|    3|3    |00003|12d687|12D687|3|11|\"web<1>&co\"|{inner 2 [x]}|{Name:inner Count:2 Tags:[x]}","spec":"{{printf \"%s|%5d|%-5d|%05d|%x|%X|%o|%b|%q|%v|%+v\" .Name .Count .Count .Count .Size .Size .Count .Count .Name .Inner .Inner}}","table":false}
+{"out":"true [b a c] [b a c]","spec":"{{printf \"%t %v %s\" .Flag .Tags .Tags}}","table":false}
+{"out":"3.14    2.5 1.234568e+04 1.2e-05","spec":"{{printf \"%.2f %6.1f %e %g\" 3.14159 2.5 12345.678 0.000012}}","table":false}
+{"out":"A U+2603 U+2603 '☃' 'A'","spec":"{{printf \"%c %U %#U %q\" 65 9731 9731 65}}","table":false}
+{"out":"%!d(string=web<1>&co)","spec":"{{printf \"%d\" .Name}}","table":false}
+{"out":"%!s(MISSING)","spec":"{{printf \"%s\"}}","table":false}
+{"out":"%!s(int=1)%!(EXTRA int=2)","spec":"{{printf \"%s\" 1 2}}","table":false}
+{"out":"string []string rungvxgolden.tInner","spec":"{{printf \"%T %T %T\" .Name .Tags .Inner}}","table":false}
+{"out":"7765623c313e26636f 77 65 62 3c 31 3e 26 63 6f 0xADDR","spec":"{{printf \"%x % x %#x\" .Name .Name .Name}}","table":false}
+{"out":"     web|","spec":"{{printf \"%8.3s|\" .Name}}","table":false}
+{"out":"map[alpha:a mid:m=1 zeta:z]","spec":"{{printf \"%v\" .Labels}}","table":false}
+{"out":"&{ptr -7 []}","spec":"{{printf \"%v\" .Ptr}}","table":false}
+{"out":"<nil>","spec":"{{printf \"%v\" .NilPtr}}","table":false}
+{"out":"web&lt;1&gt;&amp;co","spec":"{{html .Name}}","table":false}
+{"out":"héllo wörld \\\"quoted\\\" \\'single\\' \\u003Dtab\\u0009here","spec":"{{js .Text}}","table":false}
+{"out":"h%C3%A9llo+w%C3%B6rld+%22quoted%22+%27single%27+%3Dtab%09here","spec":"{{urlquery .Text}}","table":false}
+{"out":"web&lt;1&gt;&amp;co3","spec":"{{html .Name .Count}}","table":false}
+{"out":"2024-02-29T13:04:05.123Z Thu Feb 29 1PM","spec":"{{.When.Format \"2006-01-02T15:04:05.000Z07:00 Mon Jan _2 3PM\"}}","table":false}
+{"out":"1709211845","spec":"{{.When.UTC.Unix}}","table":false}
+{"out":"1709211845123","spec":"{{.When.UnixMilli}}","table":false}
+{"out":"1709211845123456789","spec":"{{.When.UnixNano}}","table":false}
+{"out":"false","spec":"{{.When.IsZero}}","table":false}
+{"out":"2024-02-29 13:04:05.123456789 +0000 UTC","spec":"{{.When.String}}","table":false}
+{"out":"Thursday February 29 2024 13:04:05.123456 +0000 UTC","spec":"{{.When.Format \"Monday January 2 2006 15:04:05.999999 -0700 MST\"}}","table":false}
+{"out":"WEB<1>&CO","spec":"{{.Name | lower | upper}}","table":false}
+{"out":"3","spec":"{{.Tags | len}}","table":false}
+{"out":"l1","spec":"{{(index .List 1).Name}}","table":false}
+{"out":"2","spec":"{{(.Inner).Count}}","table":false}
+{"out":"x","spec":"{{/* comment */}}x","table":false}
+{"out":"web<1>&co|3","spec":"{{- .Name -}} | {{- .Count}}","table":false}
+{"out":"a\tb\nc3\t","spec":"a\\tb\\nc{{.Count}}\\t","table":false}
+{"out":"a\tb","spec":"{{\"a\\tb\"}}","table":false}
+{"out":"raw","spec":"{{`raw`}}","table":false}
+{"out":"31 1000 97 1000 15 5 0 0.5","spec":"{{0x1F}} {{1_000}} {{'a'}} {{1e3}} {{0o17}} {{0b101}} {{-0}} {{.5}}","table":false}
+{"out":"(1+2i)","spec":"{{1+2i}}","table":false}
+{"out":"9223372036854775807","spec":"{{9223372036854775807}}","table":false}
+{"out":"18446744073709551615","spec":"{{18446744073709551615}}","table":false}
+{"out":"[3]","spec":"{{define \"x\"}}[{{.}}]{{end}}{{template \"x\" .Count}}","table":false}
+{"out":"<web<1>&co>","spec":"{{block \"b\" .Name}}<{{.}}>{{end}}","table":false}
+{"out":"web<1>&co\t3","spec":"table {{.Name}}\\t{{.Count}}","table":true}
+{"nil":true,"spec":"table","table":true}
+{"nil":true,"spec":"  table  ","table":true}
+{"out":"","spec":"","table":false}
+{"parse_error":"template: format:1: unclosed action","spec":"{{.Name","table":false}
+{"parse_error":"template: format:1: bad character U+007D '}'","spec":"{{.Name}","table":false}
+{"parse_error":"template: format:1: unexpected EOF","spec":"{{if .Flag}}x","table":false}
+{"parse_error":"template: format:1: unexpected {{end}}","spec":"{{end}}","table":false}
+{"parse_error":"template: format:1: unexpected {{else}}","spec":"{{else}}","table":false}
+{"parse_error":"template: format:1: {{break}} outside {{range}}","spec":"{{range .Tags}}{{end}}{{break}}","table":false}
+{"parse_error":"template: format:1: function \"nofunc\" not defined","spec":"{{nofunc .Name}}","table":false}
+{"parse_error":"template: format:1: undefined variable \"$x\"","spec":"{{$x}}","table":false}
+{"parse_error":"template: format:1: non executable command in pipeline stage 2","spec":"{{.Name | 3}}","table":false}
+{"parse_error":"template: format:1: unclosed comment","spec":"{{/* x","table":false}
+{"parse_error":"template: format:1: bad number syntax: \"1x\"","spec":"{{1x}}","table":false}
+{"parse_error":"template: format:1: malformed character constant: 'ab'","spec":"{{'ab'}}","table":false}
+{"parse_error":"template: format:1: unterminated quoted string","spec":"{{\"unterminated}}","table":false}
+{"parse_error":"template: format:1: unclosed left paren","spec":"{{(.Name}}","table":false}
+{"parse_error":"template: format:1: unexpected right paren","spec":"{{.Name)}}","table":false}
+{"parse_error":"template: format:1: unexpected \"@\" in operand","spec":"{{.Name @}}","table":false}
+{"parse_error":"template: format:1: template: multiple definition of template \"x\"","spec":"{{.}}{{define \"x\"}}a{{end}}{{define \"x\"}}b{{end}}","table":false}
+{"exec_error":"template \"x\" not defined","out":"","spec":"{{template \"x\"}}","table":false}
+{"parse_error":"template: format:1: too many declarations in range","spec":"{{range $a, $b, $c := .Tags}}{{end}}","table":false}
+{"parse_error":"template: format:1: missing value for with","spec":"{{with}}{{end}}","table":false}
+{"parse_error":"template: format:1: expected end; found {{else}}","spec":"{{if .Flag}}{{else}}{{else}}{{end}}","table":false}
+{"exec_error":"nil is not a command","out":"","spec":"{{nil}}","table":false}
+{"parse_error":"template: format:1: unexpected <.> in operand","spec":"{{.Name.}}","table":false}
+{"parse_error":"template: format:1: bad number syntax: \"3.N\"","spec":"{{3.Name}}","table":false}
+{"parse_error":"template: format:1: integer overflow: \"99999999999999999999\"","spec":"{{99999999999999999999}}","table":false}
+{"exec_error":"can't evaluate field Missing in type rungvxgolden.tRow","out":"","spec":"{{.Missing}}","table":false}
+{"exec_error":"can't evaluate field Missing in type rungvxgolden.tInner","out":"","spec":"{{.Inner.Missing}}","table":false}
+{"exec_error":"map has no entry for key \"missing\"","out":"","spec":"{{.Labels.missing}}","table":false}
+{"exec_error":"nil pointer evaluating *rungvxgolden.tInner.Name","out":"","spec":"{{.NilPtr.Name}}","table":false}
+{"exec_error":"index out of range: 9","out":"","spec":"{{index .Tags 9}}","table":false}
+{"exec_error":"index out of range: -1","out":"","spec":"{{index .Name -1}}","table":false}
+{"exec_error":"can't index item of type bool","out":"","spec":"{{index .Flag 0}}","table":false}
+{"exec_error":"index of untyped nil","out":"","spec":"{{index nil 0}}","table":false}
+{"exec_error":"value has type int; should be string","out":"","spec":"{{index .Labels 1}}","table":false}
+{"exec_error":"len of type bool","out":"","spec":"{{len .Flag}}","table":false}
+{"exec_error":"len of nil pointer","out":"","spec":"{{len .NilPtr}}","table":false}
+{"exec_error":"incompatible types for ordered comparison: string and int","out":"","spec":"{{lt .Name 3}}","table":false}
+{"exec_error":"non-comparable types for comparison: []string and []string","out":"","spec":"{{eq .Tags .Tags}}","table":false}
+{"exec_error":"non-comparable types for comparison: rungvxgolden.tInner and rungvxgolden.tInner","out":"","spec":"{{eq .Inner .Inner}}","table":false}
+{"exec_error":"incompatible types for comparison: string and int","out":"","spec":"{{eq .Name 3}}","table":false}
+{"exec_error":"slice index out of range: 3:1","out":"","spec":"{{slice .Name 3 1}}","table":false}
+{"exec_error":"cannot 3-index slice a string","out":"","spec":"{{slice .Name 1 2 3}}","table":false}
+{"exec_error":"can't slice item of type bool","out":"","spec":"{{slice .Flag 0}}","table":false}
+{"exec_error":"join expects a []string argument","out":"","spec":"{{join .Name \",\"}}","table":false}
+{"exec_error":"join expects a string argument","out":"","spec":"{{join .Tags 1}}","table":false}
+{"exec_error":"lower expects a string argument","out":"","spec":"{{lower 3}}","table":false}
+{"exec_error":"truncate expects an integer argument, got string","out":"","spec":"{{truncate .Name \"x\"}}","table":false}
+{"exec_error":"range can't iterate over bool","out":"","spec":"{{range .Flag}}{{end}}","table":false}
+{"exec_error":"can't use two variables to range over int","out":"","spec":"{{range $i, $v := 3}}{{end}}","table":false}
+{"exec_error":"Name is not a method but has arguments","out":"","spec":"{{.Name 1}}","table":false}
+{"exec_error":"wrong number of args for Format: want 1 got 0","out":"","spec":"{{.When.Format}}","table":false}
+{"exec_error":"wrong number of args for UTC: want 0","out":"","spec":"{{.When.UTC 1}}","table":false}
+{"exec_error":"can't evaluate field Nope in type time.Time","out":"","spec":"{{.When.Nope}}","table":false}
+{"exec_error":"nil is not a command","out":"","spec":"{{nil | print}}","table":false}
+{"exec_error":"Name is not a method but has arguments","out":"","spec":"{{.Count | .Name}}","table":false}
+{"exec_error":"wrong number of args for and: want at least 1 got 0","out":"","spec":"{{and}}","table":false}
+{"exec_error":"wrong number of args for not: want 1 got 0","out":"","spec":"{{not}}","table":false}
+{"exec_error":"wrong number of args for json: want 1 got 0","out":"","spec":"{{json}}","table":false}
+{"exec_error":"exceeded maximum template depth (1000)","out":"","spec":"{{template \"rec\" .}}{{define \"rec\"}}{{template \"rec\" .}}{{end}}","table":false}
+{"exec_error":"can't evaluate field x in type string","out":"","spec":"{{.Labels.alpha.x}}","table":false}
+{"exec_error":"can't evaluate field Missing in type rungvxgolden.tRow","out":"","spec":"{{$.Missing}}","table":false}
+{"exec_error":"printf expects a string argument","out":"","spec":"{{printf 3}}","table":false}

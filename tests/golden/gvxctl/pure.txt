@@ -1,0 +1,97 @@
+policy "" "default" ok
+policy "default" "default" ok
+policy " ReadOnly " "readonly" ok
+policy "checkpoint-only" "checkpoint-only" ok
+policy "bogus" "" err unsupported control policy "bogus" (want default, readonly, or checkpoint-only)
+policy "CHECKPOINT-ONLY\t" "checkpoint-only" ok
+policy "read only" "" err unsupported control policy "read only" (want default, readonly, or checkpoint-only)
+disable [] ok
+disable ["exec"] ok
+disable ["EXEC.tty"] ok
+disable ["port"] ok
+disable [""] ok
+disable [" "] ok
+disable ["bogus"] err unknown control capability or group "bogus" in disable list
+disable ["exec" "nope.x"] err unknown control capability or group "nope.x" in disable list
+disable ["net"] ok
+disable ["net.dial"] ok
+disable ["mount."] err unknown control capability or group "mount." in disable list
+disable ["resource.memory.x"] err unknown control capability or group "resource.memory.x" in disable list
+disable ["system"] ok
+disable ["Kernel.log"] ok
+filter "" [] ["checkpoint.local" "checkpoint.stream" "debug" "exec" "exec.tty" "fs.export" "fs.import" "kernel.log" "kernel.log_clear" "lifecycle.pause" "lifecycle.stop" "mount.bind" "mount.bind_attach" "mount.list" "mount.remount" "mount.remove" "mount.serve" "mount.tmpfs" "mount.volume_attach" "net.dial" "net.policy.read" "net.policy.write" "net.unix_forward" "port.any_bind" "port.dynamic_any" "port.dynamic_loopback" "port.list" "port.remove" "proc.list" "proc.signal" "resource.cpu" "resource.memory" "resource.network" "resource.pids" "resource.tuning" "sandbox.events" "sandbox.inspect" "sandbox.stats" "system.ping" "zzz"]
+filter "" ["exec"] ["checkpoint.local" "checkpoint.stream" "debug" "fs.export" "fs.import" "kernel.log" "kernel.log_clear" "lifecycle.pause" "lifecycle.stop" "mount.bind" "mount.bind_attach" "mount.list" "mount.remount" "mount.remove" "mount.serve" "mount.tmpfs" "mount.volume_attach" "net.dial" "net.policy.read" "net.policy.write" "net.unix_forward" "port.any_bind" "port.dynamic_any" "port.dynamic_loopback" "port.list" "port.remove" "proc.list" "proc.signal" "resource.cpu" "resource.memory" "resource.network" "resource.pids" "resource.tuning" "sandbox.events" "sandbox.inspect" "sandbox.stats" "system.ping" "zzz"]
+filter "" ["port" "MOUNT"] ["checkpoint.local" "checkpoint.stream" "debug" "exec" "exec.tty" "fs.export" "fs.import" "kernel.log" "kernel.log_clear" "lifecycle.pause" "lifecycle.stop" "net.dial" "net.policy.read" "net.policy.write" "net.unix_forward" "proc.list" "proc.signal" "resource.cpu" "resource.memory" "resource.network" "resource.pids" "resource.tuning" "sandbox.events" "sandbox.inspect" "sandbox.stats" "system.ping" "zzz"]
+filter "" ["net.policy"] ["checkpoint.local" "checkpoint.stream" "debug" "exec" "exec.tty" "fs.export" "fs.import" "kernel.log" "kernel.log_clear" "lifecycle.pause" "lifecycle.stop" "mount.bind" "mount.bind_attach" "mount.list" "mount.remount" "mount.remove" "mount.serve" "mount.tmpfs" "mount.volume_attach" "net.dial" "net.unix_forward" "port.any_bind" "port.dynamic_any" "port.dynamic_loopback" "port.list" "port.remove" "proc.list" "proc.signal" "resource.cpu" "resource.memory" "resource.network" "resource.pids" "resource.tuning" "sandbox.events" "sandbox.inspect" "sandbox.stats" "system.ping" "zzz"]
+filter "" ["system.ping" "debug"] ["checkpoint.local" "checkpoint.stream" "exec" "exec.tty" "fs.export" "fs.import" "kernel.log" "kernel.log_clear" "lifecycle.pause" "lifecycle.stop" "mount.bind" "mount.bind_attach" "mount.list" "mount.remount" "mount.remove" "mount.serve" "mount.tmpfs" "mount.volume_attach" "net.dial" "net.policy.read" "net.policy.write" "net.unix_forward" "port.any_bind" "port.dynamic_any" "port.dynamic_loopback" "port.list" "port.remove" "proc.list" "proc.signal" "resource.cpu" "resource.memory" "resource.network" "resource.pids" "resource.tuning" "sandbox.events" "sandbox.inspect" "sandbox.stats" "zzz"]
+filter "" [" kernel "] ["checkpoint.local" "checkpoint.stream" "debug" "exec" "exec.tty" "fs.export" "fs.import" "lifecycle.pause" "lifecycle.stop" "mount.bind" "mount.bind_attach" "mount.list" "mount.remount" "mount.remove" "mount.serve" "mount.tmpfs" "mount.volume_attach" "net.dial" "net.policy.read" "net.policy.write" "net.unix_forward" "port.any_bind" "port.dynamic_any" "port.dynamic_loopback" "port.list" "port.remove" "proc.list" "proc.signal" "resource.cpu" "resource.memory" "resource.network" "resource.pids" "resource.tuning" "sandbox.events" "sandbox.inspect" "sandbox.stats" "system.ping" "zzz"]
+filter "default" [] ["checkpoint.local" "checkpoint.stream" "debug" "exec" "exec.tty" "fs.export" "fs.import" "kernel.log" "kernel.log_clear" "lifecycle.pause" "lifecycle.stop" "mount.bind" "mount.bind_attach" "mount.list" "mount.remount" "mount.remove" "mount.serve" "mount.tmpfs" "mount.volume_attach" "net.dial" "net.policy.read" "net.policy.write" "net.unix_forward" "port.any_bind" "port.dynamic_any" "port.dynamic_loopback" "port.list" "port.remove" "proc.list" "proc.signal" "resource.cpu" "resource.memory" "resource.network" "resource.pids" "resource.tuning" "sandbox.events" "sandbox.inspect" "sandbox.stats" "system.ping" "zzz"]
+filter "default" ["exec"] ["checkpoint.local" "checkpoint.stream" "debug" "fs.export" "fs.import" "kernel.log" "kernel.log_clear" "lifecycle.pause" "lifecycle.stop" "mount.bind" "mount.bind_attach" "mount.list" "mount.remount" "mount.remove" "mount.serve" "mount.tmpfs" "mount.volume_attach" "net.dial" "net.policy.read" "net.policy.write" "net.unix_forward" "port.any_bind" "port.dynamic_any" "port.dynamic_loopback" "port.list" "port.remove" "proc.list" "proc.signal" "resource.cpu" "resource.memory" "resource.network" "resource.pids" "resource.tuning" "sandbox.events" "sandbox.inspect" "sandbox.stats" "system.ping" "zzz"]
+filter "default" ["port" "MOUNT"] ["checkpoint.local" "checkpoint.stream" "debug" "exec" "exec.tty" "fs.export" "fs.import" "kernel.log" "kernel.log_clear" "lifecycle.pause" "lifecycle.stop" "net.dial" "net.policy.read" "net.policy.write" "net.unix_forward" "proc.list" "proc.signal" "resource.cpu" "resource.memory" "resource.network" "resource.pids" "resource.tuning" "sandbox.events" "sandbox.inspect" "sandbox.stats" "system.ping" "zzz"]
+filter "default" ["net.policy"] ["checkpoint.local" "checkpoint.stream" "debug" "exec" "exec.tty" "fs.export" "fs.import" "kernel.log" "kernel.log_clear" "lifecycle.pause" "lifecycle.stop" "mount.bind" "mount.bind_attach" "mount.list" "mount.remount" "mount.remove" "mount.serve" "mount.tmpfs" "mount.volume_attach" "net.dial" "net.unix_forward" "port.any_bind" "port.dynamic_any" "port.dynamic_loopback" "port.list" "port.remove" "proc.list" "proc.signal" "resource.cpu" "resource.memory" "resource.network" "resource.pids" "resource.tuning" "sandbox.events" "sandbox.inspect" "sandbox.stats" "system.ping" "zzz"]
+filter "default" ["system.ping" "debug"] ["checkpoint.local" "checkpoint.stream" "exec" "exec.tty" "fs.export" "fs.import" "kernel.log" "kernel.log_clear" "lifecycle.pause" "lifecycle.stop" "mount.bind" "mount.bind_attach" "mount.list" "mount.remount" "mount.remove" "mount.serve" "mount.tmpfs" "mount.volume_attach" "net.dial" "net.policy.read" "net.policy.write" "net.unix_forward" "port.any_bind" "port.dynamic_any" "port.dynamic_loopback" "port.list" "port.remove" "proc.list" "proc.signal" "resource.cpu" "resource.memory" "resource.network" "resource.pids" "resource.tuning" "sandbox.events" "sandbox.inspect" "sandbox.stats" "zzz"]
+filter "default" [" kernel "] ["checkpoint.local" "checkpoint.stream" "debug" "exec" "exec.tty" "fs.export" "fs.import" "lifecycle.pause" "lifecycle.stop" "mount.bind" "mount.bind_attach" "mount.list" "mount.remount" "mount.remove" "mount.serve" "mount.tmpfs" "mount.volume_attach" "net.dial" "net.policy.read" "net.policy.write" "net.unix_forward" "port.any_bind" "port.dynamic_any" "port.dynamic_loopback" "port.list" "port.remove" "proc.list" "proc.signal" "resource.cpu" "resource.memory" "resource.network" "resource.pids" "resource.tuning" "sandbox.events" "sandbox.inspect" "sandbox.stats" "system.ping" "zzz"]
+filter "readonly" [] ["fs.export" "kernel.log" "mount.list" "net.policy.read" "port.list" "proc.list" "sandbox.events" "sandbox.inspect" "sandbox.stats" "system.ping"]
+filter "readonly" ["exec"] ["fs.export" "kernel.log" "mount.list" "net.policy.read" "port.list" "proc.list" "sandbox.events" "sandbox.inspect" "sandbox.stats" "system.ping"]
+filter "readonly" ["port" "MOUNT"] ["fs.export" "kernel.log" "net.policy.read" "proc.list" "sandbox.events" "sandbox.inspect" "sandbox.stats" "system.ping"]
+filter "readonly" ["net.policy"] ["fs.export" "kernel.log" "mount.list" "port.list" "proc.list" "sandbox.events" "sandbox.inspect" "sandbox.stats" "system.ping"]
+filter "readonly" ["system.ping" "debug"] ["fs.export" "kernel.log" "mount.list" "net.policy.read" "port.list" "proc.list" "sandbox.events" "sandbox.inspect" "sandbox.stats"]
+filter "readonly" [" kernel "] ["fs.export" "mount.list" "net.policy.read" "port.list" "proc.list" "sandbox.events" "sandbox.inspect" "sandbox.stats" "system.ping"]
+filter "checkpoint-only" [] ["checkpoint.local" "checkpoint.stream" "sandbox.inspect" "system.ping"]
+filter "checkpoint-only" ["exec"] ["checkpoint.local" "checkpoint.stream" "sandbox.inspect" "system.ping"]
+filter "checkpoint-only" ["port" "MOUNT"] ["checkpoint.local" "checkpoint.stream" "sandbox.inspect" "system.ping"]
+filter "checkpoint-only" ["net.policy"] ["checkpoint.local" "checkpoint.stream" "sandbox.inspect" "system.ping"]
+filter "checkpoint-only" ["system.ping" "debug"] ["checkpoint.local" "checkpoint.stream" "sandbox.inspect"]
+filter "checkpoint-only" [" kernel "] ["checkpoint.local" "checkpoint.stream" "sandbox.inspect" "system.ping"]
+filter "weird" [] ["checkpoint.local" "checkpoint.stream" "debug" "exec" "exec.tty" "fs.export" "fs.import" "kernel.log" "kernel.log_clear" "lifecycle.pause" "lifecycle.stop" "mount.bind" "mount.bind_attach" "mount.list" "mount.remount" "mount.remove" "mount.serve" "mount.tmpfs" "mount.volume_attach" "net.dial" "net.policy.read" "net.policy.write" "net.unix_forward" "port.any_bind" "port.dynamic_any" "port.dynamic_loopback" "port.list" "port.remove" "proc.list" "proc.signal" "resource.cpu" "resource.memory" "resource.network" "resource.pids" "resource.tuning" "sandbox.events" "sandbox.inspect" "sandbox.stats" "system.ping" "zzz"]
+filter "weird" ["exec"] ["checkpoint.local" "checkpoint.stream" "debug" "fs.export" "fs.import" "kernel.log" "kernel.log_clear" "lifecycle.pause" "lifecycle.stop" "mount.bind" "mount.bind_attach" "mount.list" "mount.remount" "mount.remove" "mount.serve" "mount.tmpfs" "mount.volume_attach" "net.dial" "net.policy.read" "net.policy.write" "net.unix_forward" "port.any_bind" "port.dynamic_any" "port.dynamic_loopback" "port.list" "port.remove" "proc.list" "proc.signal" "resource.cpu" "resource.memory" "resource.network" "resource.pids" "resource.tuning" "sandbox.events" "sandbox.inspect" "sandbox.stats" "system.ping" "zzz"]
+filter "weird" ["port" "MOUNT"] ["checkpoint.local" "checkpoint.stream" "debug" "exec" "exec.tty" "fs.export" "fs.import" "kernel.log" "kernel.log_clear" "lifecycle.pause" "lifecycle.stop" "net.dial" "net.policy.read" "net.policy.write" "net.unix_forward" "proc.list" "proc.signal" "resource.cpu" "resource.memory" "resource.network" "resource.pids" "resource.tuning" "sandbox.events" "sandbox.inspect" "sandbox.stats" "system.ping" "zzz"]
+filter "weird" ["net.policy"] ["checkpoint.local" "checkpoint.stream" "debug" "exec" "exec.tty" "fs.export" "fs.import" "kernel.log" "kernel.log_clear" "lifecycle.pause" "lifecycle.stop" "mount.bind" "mount.bind_attach" "mount.list" "mount.remount" "mount.remove" "mount.serve" "mount.tmpfs" "mount.volume_attach" "net.dial" "net.unix_forward" "port.any_bind" "port.dynamic_any" "port.dynamic_loopback" "port.list" "port.remove" "proc.list" "proc.signal" "resource.cpu" "resource.memory" "resource.network" "resource.pids" "resource.tuning" "sandbox.events" "sandbox.inspect" "sandbox.stats" "system.ping" "zzz"]
+filter "weird" ["system.ping" "debug"] ["checkpoint.local" "checkpoint.stream" "exec" "exec.tty" "fs.export" "fs.import" "kernel.log" "kernel.log_clear" "lifecycle.pause" "lifecycle.stop" "mount.bind" "mount.bind_attach" "mount.list" "mount.remount" "mount.remove" "mount.serve" "mount.tmpfs" "mount.volume_attach" "net.dial" "net.policy.read" "net.policy.write" "net.unix_forward" "port.any_bind" "port.dynamic_any" "port.dynamic_loopback" "port.list" "port.remove" "proc.list" "proc.signal" "resource.cpu" "resource.memory" "resource.network" "resource.pids" "resource.tuning" "sandbox.events" "sandbox.inspect" "sandbox.stats" "zzz"]
+filter "weird" [" kernel "] ["checkpoint.local" "checkpoint.stream" "debug" "exec" "exec.tty" "fs.export" "fs.import" "lifecycle.pause" "lifecycle.stop" "mount.bind" "mount.bind_attach" "mount.list" "mount.remount" "mount.remove" "mount.serve" "mount.tmpfs" "mount.volume_attach" "net.dial" "net.policy.read" "net.policy.write" "net.unix_forward" "port.any_bind" "port.dynamic_any" "port.dynamic_loopback" "port.list" "port.remove" "proc.list" "proc.signal" "resource.cpu" "resource.memory" "resource.network" "resource.pids" "resource.tuning" "sandbox.events" "sandbox.inspect" "sandbox.stats" "system.ping" "zzz"]
+allowed 0 ["system.ping" "sandbox.inspect" "sandbox.stats" "sandbox.events" "lifecycle.pause" "lifecycle.unpause" "lifecycle.stop" "lifecycle.checkpoint" "lifecycle.checkpoint_stream" "exec.start" "fs.stat" "fs.export" "fs.import" "resource.update" "port.list" "port.add" "port.remove" "net.dial" "net.policy_get" "net.policy_set" "net.unix_forward" "net.unix_accept" "mount.list" "mount.add" "mount.remount" "mount.remove" "mount.serve" "proc.list" "proc.signal" "kernel.log"]
+allowed 1 ["system.ping" "sandbox.inspect" "sandbox.stats" "sandbox.events" "fs.stat" "fs.export" "port.list" "net.policy_get" "mount.list" "proc.list" "kernel.log"]
+allowed 2 ["resource.update"]
+allowed 3 ["port.add"]
+allowed 4 ["mount.add"]
+allowed 5 ["resource.update" "mount.add"]
+allowed 6 []
+proto "BUSY"
+proto "INTERNAL: x: y"
+proto ": m"
+iscode true false false "outer: NOT_FOUND: id 7"
+endpoint "" "" "" err control socket address is empty
+endpoint "  " "" "" err control socket address is empty
+endpoint "tcp://127.0.0.1:7" "tcp" "127.0.0.1:7" ok
+endpoint "tcp://localhost:9" "tcp" "localhost:9" ok
+endpoint "tcp://[::1]:1" "tcp" "[::1]:1" ok
+endpoint "tcp://10.0.0.1:5" "" "" err control TCP socket must bind a loopback address, got "10.0.0.1:5"
+endpoint "tcp://127.0.0.1" "" "" err invalid TCP control socket address "127.0.0.1"
+endpoint "tcp://host:1" "" "" err control TCP socket must bind a loopback address, got "host:1"
+endpoint "unix:///run/x.sock" "unix" "/run/x.sock" ok
+endpoint "unix:rel.sock" "unix" "rel.sock" ok
+endpoint "127.0.0.1:80" "tcp" "127.0.0.1:80" ok
+endpoint "localhost:8" "tcp" "localhost:8" ok
+endpoint "[::1]:3" "tcp" "[::1]:3" ok
+endpoint "10.1.1.1:4" "" "" err control TCP socket must bind a loopback address, got "10.1.1.1:4"
+endpoint "[::ffff:127.0.0.1]:5" "tcp" "[::ffff:127.0.0.1]:5" ok
+endpoint "example.com:4" "unix" "example.com:4" ok
+endpoint "/abs/path.sock" "unix" "/abs/path.sock" ok
+endpoint "rel.sock" "unix" "rel.sock" ok
+endpoint "C:\\gvx\\x.sock" "unix" "C:\\gvx\\x.sock" ok
+endpoint "host:" "unix" "host:" ok
+endpoint ":7" "unix" ":7" ok
+endpoint "127.0.0.1:" "unix" "127.0.0.1:" ok
+endpoint " 127.0.0.2:9 " "tcp" "127.0.0.2:9" ok
+endpoint "[fe80::1%eth0]:1" "unix" "[fe80::1%eth0]:1" ok
+endpoint "::1:5" "unix" "::1:5" ok
+endpoint "1.2.3:5" "unix" "1.2.3:5" ok
+endpoint "0.0.0.0:1" "" "" err control TCP socket must bind a loopback address, got "0.0.0.0:1"
+endpoint "tcp://[::ffff:10.0.0.1]:2" "" "" err control TCP socket must bind a loopback address, got "[::ffff:10.0.0.1]:2"
+endpoint "tcp://127.000.0.1:1" "" "" err control TCP socket must bind a loopback address, got "127.000.0.1:1"
+token "" "" true
+token "" "x" true
+token "a" "a" true
+token "a" "b" false
+token "abc" "ab" false
+token "tok" "tok " false

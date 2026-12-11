@@ -1,0 +1,35 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:?]
+> fread 1 16
+= 6 61646f6e6c79
+> fread 2 16
+= 4 6f776572
+> fs getdents 0
+= 
+> fs getdents 4
+= 
+> fs stat 0 ro
+= mode=0100000 nlink=1 uid=0 gid=0 ino=4 size=8 rdev=0:0 dev=0:13
+> fs stat 0 dir/low
+= mode=0100000 nlink=1 uid=0 gid=0 ino=3 size=5 rdev=0:0 dev=0:11
+> fs stat 0 new.txt
+= mode=0100000 nlink=1 uid=0 gid=0 ino=4 size=3 rdev=0:0 dev=0:11
+> fs stat 0 gone
+= -2
+> fs stat 0 newdir
+= mode=040755 nlink=1 uid=0 gid=0 ino=3 size=40 rdev=0:0 dev=0:12
+> fs readlink 0 lnk
+= "dir/low"
+> fs openat 0 ro 0x2
+= 5
+> fwrite 5 58
+= 1
+> fs openat 0 ro 0
+= 6
+> fread 6 16
+= 8 586561646f6e6c79
+> fs openat 0 . 0x10000
+= 7
+> fs getdents 7
+= .:4:1 ..:4:2 dir:4:3 new.txt:8:4 newdir:4:5 ro:8:6 lnk:10:7
+> fs stat 4 low
+= mode=0100000 nlink=1 uid=0 gid=0 ino=3 size=5 rdev=0:0 dev=0:11

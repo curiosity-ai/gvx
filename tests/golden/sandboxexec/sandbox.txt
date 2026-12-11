@@ -1,0 +1,560 @@
+euid 0
+spec defaults
+ {
+   "ociVersion": "1.0.0",
+   "process": {
+     "user": {
+       "uid": 0,
+       "gid": 0
+     },
+     "args": [
+       "/bin/sleep",
+       "infinity"
+     ],
+     "env": [
+       "PATH=/bin:/usr/bin:/usr/local/bin"
+     ],
+     "cwd": "/"
+   },
+   "root": {
+     "path": "rootfs"
+   },
+   "mounts": [
+     {
+       "destination": "/proc",
+       "type": "proc",
+       "source": "proc"
+     },
+     {
+       "destination": "/dev",
+       "type": "tmpfs",
+       "source": "tmpfs"
+     }
+   ],
+   "linux": {
+     "namespaces": [
+       {
+         "type": "pid"
+       },
+       {
+         "type": "mount"
+       },
+       {
+         "type": "uts"
+       },
+       {
+         "type": "ipc"
+       }
+     ]
+   }
+ }
+spec full
+ {
+   "ociVersion": "1.0.0",
+   "process": {
+     "user": {
+       "uid": 5,
+       "gid": 6
+     },
+     "args": [
+       "/bin/sleep",
+       "infinity"
+     ],
+     "env": [
+       "PATH=/bin:/usr/bin:/usr/local/bin",
+       "A=1",
+       "B=2=3"
+     ],
+     "cwd": "/dir/x",
+     "capabilities": {
+       "bounding": [
+         "CAP_KILL"
+       ]
+     }
+   },
+   "root": {
+     "path": "/srv/root",
+     "readonly": true
+   },
+   "hostname": "h",
+   "mounts": [
+     {
+       "destination": "/proc",
+       "type": "proc",
+       "source": "proc"
+     },
+     {
+       "destination": "/dev",
+       "type": "tmpfs",
+       "source": "tmpfs"
+     },
+     {
+       "destination": "/y",
+       "type": "bind",
+       "source": "/a/b",
+       "options": [
+         "rbind",
+         "rprivate",
+         "nosuid",
+         "nodev",
+         "ro"
+       ]
+     },
+     {
+       "destination": "/t",
+       "type": "tmpfs",
+       "options": [
+         "mode=0750"
+       ]
+     },
+     {
+       "destination": "/p",
+       "type": "proc"
+     },
+     {
+       "destination": "/s",
+       "type": "sysfs"
+     },
+     {
+       "destination": "/d",
+       "type": "devtmpfs"
+     },
+     {
+       "destination": "/d/pts",
+       "type": "devpts"
+     },
+     {
+       "destination": "/c",
+       "type": "cgroupfs"
+     }
+   ],
+   "linux": {
+     "namespaces": [
+       {
+         "type": "pid"
+       },
+       {
+         "type": "mount"
+       },
+       {
+         "type": "uts"
+       },
+       {
+         "type": "ipc"
+       },
+       {
+         "type": "network"
+       }
+     ]
+   }
+ }
+spec skips
+ {
+   "ociVersion": "1.0.0",
+   "process": {
+     "user": {
+       "uid": 0,
+       "gid": 0
+     },
+     "args": [
+       "/bin/sleep",
+       "infinity"
+     ],
+     "env": [
+       "X=y"
+     ],
+     "cwd": "/"
+   },
+   "root": {
+     "path": "rootfs"
+   },
+   "linux": {
+     "namespaces": [
+       {
+         "type": "pid"
+       },
+       {
+         "type": "mount"
+       },
+       {
+         "type": "uts"
+       },
+       {
+         "type": "ipc"
+       }
+     ]
+   }
+ }
+spec skip-env-empty
+ {
+   "ociVersion": "1.0.0",
+   "process": {
+     "user": {
+       "uid": 0,
+       "gid": 0
+     },
+     "args": [
+       "/bin/sleep",
+       "infinity"
+     ],
+     "cwd": "/"
+   },
+   "root": {
+     "path": "rootfs"
+   },
+   "mounts": [
+     {
+       "destination": "/proc",
+       "type": "proc",
+       "source": "proc"
+     },
+     {
+       "destination": "/dev",
+       "type": "tmpfs",
+       "source": "tmpfs"
+     }
+   ],
+   "linux": {
+     "namespaces": [
+       {
+         "type": "pid"
+       },
+       {
+         "type": "mount"
+       },
+       {
+         "type": "uts"
+       },
+       {
+         "type": "ipc"
+       }
+     ]
+   }
+ }
+spec namespaces
+ {
+   "ociVersion": "1.0.0",
+   "process": {
+     "user": {
+       "uid": 0,
+       "gid": 0
+     },
+     "args": [
+       "/bin/sleep",
+       "infinity"
+     ],
+     "env": [
+       "PATH=/bin:/usr/bin:/usr/local/bin"
+     ],
+     "cwd": "/"
+   },
+   "root": {
+     "path": "rootfs"
+   },
+   "mounts": [
+     {
+       "destination": "/proc",
+       "type": "proc",
+       "source": "proc"
+     },
+     {
+       "destination": "/dev",
+       "type": "tmpfs",
+       "source": "tmpfs"
+     }
+   ],
+   "linux": {
+     "namespaces": [
+       {
+         "type": "user"
+       },
+       {
+         "type": "network",
+         "path": "/n"
+       }
+     ]
+   }
+ }
+spec no-namespaces
+ {
+   "ociVersion": "1.0.0",
+   "process": {
+     "user": {
+       "uid": 0,
+       "gid": 0
+     },
+     "args": [
+       "/bin/sleep",
+       "infinity"
+     ],
+     "env": [
+       "PATH=/bin:/usr/bin:/usr/local/bin"
+     ],
+     "cwd": "/"
+   },
+   "root": {
+     "path": "rootfs"
+   },
+   "mounts": [
+     {
+       "destination": "/proc",
+       "type": "proc",
+       "source": "proc"
+     },
+     {
+       "destination": "/dev",
+       "type": "tmpfs",
+       "source": "tmpfs"
+     }
+   ],
+   "linux": {}
+ }
+spec idmaps
+ {
+   "ociVersion": "1.0.0",
+   "process": {
+     "user": {
+       "uid": 0,
+       "gid": 0
+     },
+     "args": [
+       "/bin/sleep",
+       "infinity"
+     ],
+     "env": [
+       "PATH=/bin:/usr/bin:/usr/local/bin"
+     ],
+     "cwd": "/"
+   },
+   "root": {
+     "path": "rootfs"
+   },
+   "mounts": [
+     {
+       "destination": "/proc",
+       "type": "proc",
+       "source": "proc"
+     },
+     {
+       "destination": "/dev",
+       "type": "tmpfs",
+       "source": "tmpfs"
+     }
+   ],
+   "linux": {
+     "uidMappings": [
+       {
+         "containerID": 0,
+         "hostID": 1000,
+         "size": 1
+       }
+     ],
+     "namespaces": [
+       {
+         "type": "pid"
+       },
+       {
+         "type": "mount"
+       },
+       {
+         "type": "uts"
+       },
+       {
+         "type": "ipc"
+       }
+     ]
+   }
+ }
+spec bad-network
+err invalid network mode "bridge": must be one of none, host, sandbox
+spec bad-env
+err invalid environment variable format, expected KEY=VALUE: "B"
+spec empty-cwd
+err working directory cannot be empty
+spec empty-rootfs
+err rootfs path cannot be empty
+spec bad-mount
+err unknown mount type 42
+flow basic
+res bundle $RT/sb1
+argv [--root] [$RT/state] [--network=none] [run] [--bundle] [$RT/sb1] [--detach] [sb1]
+file config.json
+ {
+   "ociVersion": "1.0.0",
+   "process": {
+     "user": {
+       "uid": 0,
+       "gid": 0
+     },
+     "args": [
+       "/bin/sleep",
+       "infinity"
+     ],
+     "env": [
+       "PATH=/bin:/usr/bin:/usr/local/bin",
+       "K=v"
+     ],
+     "cwd": "/"
+   },
+   "root": {
+     "path": "rootfs"
+   },
+   "mounts": [
+     {
+       "destination": "/proc",
+       "type": "proc",
+       "source": "proc"
+     },
+     {
+       "destination": "/dev",
+       "type": "tmpfs",
+       "source": "tmpfs"
+     }
+   ],
+   "linux": {
+     "namespaces": [
+       {
+         "type": "pid"
+       },
+       {
+         "type": "mount"
+       },
+       {
+         "type": "uts"
+       },
+       {
+         "type": "ipc"
+       }
+     ]
+   }
+ }
+res rootfs present state present
+res exec 0 "hello world\n" ""
+res exec 0 "" "oops\n"
+res exec 7 "" ""
+res exec 137 "" ""
+res exec 0 "from stdin\n" ""
+res exec 0 "" ""
+res redirected "redirected\n"
+res exec 0 "" ""
+res exec 0 "relayed\n" ""
+argv [--root] [$RT/state] [exec] [sb1] [echo] [hello] [world]
+argv [--root] [$RT/state] [exec] [sb1] [err] [oops]
+argv [--root] [$RT/state] [exec] [sb1] [exit] [7]
+argv [--root] [$RT/state] [exec] [sb1] [kill]
+argv [--root] [$RT/state] [exec] [sb1] [cat]
+argv [--root] [$RT/state] [exec] [sb1] [echo] [redirected]
+argv [--root] [$RT/state] [exec] [--user] [3:4] [--exec-path] [/bin/true] [--new-pidns] [sb1] [true]
+argv [--root] [$RT/state] [exec] [--internal-pid-file] [$RT/sb1/exec-ID.pid] [sb1] [echo] [relayed]
+res close <nil>
+argv [--root] [$RT/state] [kill] [sb1] [SIGKILL]
+argv [--root] [$RT/state] [delete] [--force] [sb1]
+res bundle missing state missing rt present
+flow statedir
+argv [--root] [$RT/st] [--network=host] [--debug] [--debug-log=$RT/dbg.log] [run] [--bundle] [$RT/sb2] [--detach] [sb2]
+res close failed to clean up sandbox state: exit status 1
+argv [--root] [$RT/st] [kill] [sb2] [SIGKILL]
+argv [--root] [$RT/st] [delete] [--force] [sb2]
+res state present
+flow run-fails
+res new failed to create sandbox via subprocess: exit status 3: fake: boom
+argv [--root] [$RT/state] [--network=none] [run] [--bundle] [$RT/sb3] [--detach] [sb3]
+res bundle missing state missing
+flow no-runsc
+res new runsc binary is not found: exec: "runsc": executable file not found in $PATH
+flow bad-option
+res new invalid environment variable format, expected KEY=VALUE: "NOEQUALS"
+flow snapshot
+argv [--root] [$RT/state] [--network=none] [run] [--bundle] [$RT/sb5] [--detach] [sb5]
+res snapshot snap-ID
+argv [--root] [$RT/state] [tar] [rootfs-upper] [--file] [$RT/tmp/rootfs-N.tar] [sb5]
+file metadata.json
+ {"type":"RootfsTarSnapshot","created_at":"TIME"}
+file rootfs.tar
+ TARDATA
+argv [--root] [$RT/state] [kill] [sb5] [SIGKILL]
+argv [--root] [$RT/state] [delete] [--force] [sb5]
+argv [--root] [$RT/state] [--network=none] [--allow-rootfs-tar-annotation] [run] [--bundle] [$RT/sb6] [--detach] [sb6]
+file config.json
+ {
+   "ociVersion": "1.0.0",
+   "process": {
+     "user": {
+       "uid": 0,
+       "gid": 0
+     },
+     "args": [
+       "/bin/sleep",
+       "infinity"
+     ],
+     "env": [
+       "PATH=/bin:/usr/bin:/usr/local/bin"
+     ],
+     "cwd": "/"
+   },
+   "root": {
+     "path": "rootfs"
+   },
+   "mounts": [
+     {
+       "destination": "/proc",
+       "type": "proc",
+       "source": "proc"
+     },
+     {
+       "destination": "/dev",
+       "type": "tmpfs",
+       "source": "tmpfs"
+     }
+   ],
+   "annotations": {
+     "dev.gvisor.tar.rootfs.upper": "$RT/tmp/rootfs-N.tar"
+   },
+   "linux": {
+     "namespaces": [
+       {
+         "type": "pid"
+       },
+       {
+         "type": "mount"
+       },
+       {
+         "type": "uts"
+       },
+       {
+         "type": "ipc"
+       }
+     ]
+   }
+ }
+res tmp entries 0
+argv [--root] [$RT/state] [kill] [sb6] [SIGKILL]
+argv [--root] [$RT/state] [delete] [--force] [sb6]
+flow restore-CheckpointRestore
+argv [--root] [$RT/state] [--network=none] [restore] [--image-path] [$RT/state/checkpoint-restore] [--detach] [sb7]
+argv [--root] [$RT/state] [kill] [sb7] [SIGKILL]
+argv [--root] [$RT/state] [delete] [--force] [sb7]
+flow restore-FilesystemSnapshot
+argv [--root] [$RT/state] [--network=none] [run] [--fs-restore-image-path=$RT/state/fs-restore] [--bundle] [$RT/sb7] [--detach] [sb7]
+argv [--root] [$RT/state] [kill] [sb7] [SIGKILL]
+argv [--root] [$RT/state] [delete] [--force] [sb7]
+flow restore-errors
+res new no snapshot storage configured for restore
+res new failed to read snapshot metadata: open $RT/store/nosuch/metadata.json: no such file or directory
+res new failed to parse snapshot metadata: unexpected EOF
+flow storage
+res new-missing stat $RT/missing: no such file or directory
+res new-file root directory "$RT/afile" is not a directory
+res put ".." "a" invalid snapshot ID: invalid name: ".."
+res put "ok" "." invalid asset name: invalid name: "."
+res put "/" "a" invalid snapshot ID: invalid name: "/"
+res put "x/../y" "a/b" ok
+res get open $RT/store/y/nosuch: no such file or directory
+res list [snap-CheckpointRestore snap-FilesystemSnapshot snap-ID snap-bad y] <nil>
+res lookup-missing snapshot not found
+res lookup y <nil>
+res lookup-file snapshot path "$RT/store/plain" is not a directory
+res lookup-dots invalid snapshot ID: invalid name: ".."
+res delete <nil>
+res delete-missing <nil>
+res delete-dots invalid snapshot ID: invalid name: "."

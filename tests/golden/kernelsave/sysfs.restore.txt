@@ -1,0 +1,17 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:?]
+> fread 2 16
+= 2 330a
+> fs getdents 0
+= .:4:1 ..:4:2 block:4:3 bus:4:4 class:4:5 dev:4:6 devices:4:7 firmware:4:8 fs:4:9 kernel:4:10 module:4:11 power:4:12
+> fs getdents 1
+= .:4:1 ..:4:2 online:8:3 possible:8:4 present:8:5 cpu0:4:6 cpu1:4:7 cpu2:4:8 cpu3:4:9
+> fs getdents 3
+= 
+> fs stat 4 .
+= mode=040755 nlink=2 uid=0 gid=0 ino=1 size=0 rdev=0:0 dev=0:10
+> fs stat 1 cpu0
+= mode=040755 nlink=3 uid=0 gid=0 ino=51 size=0 rdev=0:0 dev=0:10
+> fs stat 0 class/net
+= mode=040755 nlink=2 uid=0 gid=0 ino=5 size=0 rdev=0:0 dev=0:10
+> fs readlink 1 cpu0/subsystem
+= -2

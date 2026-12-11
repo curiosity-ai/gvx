@@ -1,0 +1,422 @@
+codec linux active=false win=false fold=false max=0
+  "plain" forms=ok["plain"] leaf=ok:"plain" host=ok:"plain" host2=ok:"plain" back="plain" canon=true:"plain" prefix=false
+  "a.txt" forms=ok["a.txt"] leaf=ok:"a.txt" host=ok:"a.txt" host2=ok:"a.txt" back="a.txt" canon=true:"a.txt" prefix=false
+  "MiXeD.Case" forms=ok["MiXeD.Case"] leaf=ok:"MiXeD.Case" host=ok:"MiXeD.Case" host2=ok:"MiXeD.Case" back="MiXeD.Case" canon=true:"MiXeD.Case" prefix=false
+  "UPPER" forms=ok["UPPER"] leaf=ok:"UPPER" host=ok:"UPPER" host2=ok:"UPPER" back="UPPER" canon=true:"UPPER" prefix=false
+  "lower" forms=ok["lower"] leaf=ok:"lower" host=ok:"lower" host2=ok:"lower" back="lower" canon=true:"lower" prefix=false
+  "a:b" forms=ok["a:b"] leaf=ok:"a:b" host=ok:"a:b" host2=ok:"a:b" back="a:b" canon=true:"a:b" prefix=false
+  "q?x" forms=ok["q?x"] leaf=ok:"q?x" host=ok:"q?x" host2=ok:"q?x" back="q?x" canon=true:"q?x" prefix=false
+  "pipe|x" forms=ok["pipe|x"] leaf=ok:"pipe|x" host=ok:"pipe|x" host2=ok:"pipe|x" back="pipe|x" canon=true:"pipe|x" prefix=false
+  "star*" forms=ok["star*"] leaf=ok:"star*" host=ok:"star*" host2=ok:"star*" back="star*" canon=true:"star*" prefix=false
+  "lt<gt>" forms=ok["lt<gt>"] leaf=ok:"lt<gt>" host=ok:"lt<gt>" host2=ok:"lt<gt>" back="lt<gt>" canon=true:"lt<gt>" prefix=false
+  "back\\slash" forms=ok["back\\slash"] leaf=ok:"back\\slash" host=ok:"back\\slash" host2=ok:"back\\slash" back="back\\slash" canon=true:"back\\slash" prefix=false
+  "quote\"x" forms=ok["quote\"x"] leaf=ok:"quote\"x" host=ok:"quote\"x" host2=ok:"quote\"x" back="quote\"x" canon=true:"quote\"x" prefix=false
+  "tab\tx" forms=ok["tab\tx"] leaf=ok:"tab\tx" host=ok:"tab\tx" host2=ok:"tab\tx" back="tab\tx" canon=true:"tab\tx" prefix=false
+  "nl\nx" forms=ok["nl\nx"] leaf=ok:"nl\nx" host=ok:"nl\nx" host2=ok:"nl\nx" back="nl\nx" canon=true:"nl\nx" prefix=false
+  "trail." forms=ok["trail."] leaf=ok:"trail." host=ok:"trail." host2=ok:"trail." back="trail." canon=true:"trail." prefix=false
+  "trail " forms=ok["trail "] leaf=ok:"trail " host=ok:"trail " host2=ok:"trail " back="trail " canon=true:"trail " prefix=false
+  "a. " forms=ok["a. "] leaf=ok:"a. " host=ok:"a. " host2=ok:"a. " back="a. " canon=true:"a. " prefix=false
+  "..." forms=ok["..."] leaf=ok:"..." host=ok:"..." host2=ok:"..." back="..." canon=true:"..." prefix=false
+  "CON" forms=ok["CON"] leaf=ok:"CON" host=ok:"CON" host2=ok:"CON" back="CON" canon=true:"CON" prefix=false
+  "con.txt" forms=ok["con.txt"] leaf=ok:"con.txt" host=ok:"con.txt" host2=ok:"con.txt" back="con.txt" canon=true:"con.txt" prefix=false
+  "Com1" forms=ok["Com1"] leaf=ok:"Com1" host=ok:"Com1" host2=ok:"Com1" back="Com1" canon=true:"Com1" prefix=false
+  "LPT9.log" forms=ok["LPT9.log"] leaf=ok:"LPT9.log" host=ok:"LPT9.log" host2=ok:"LPT9.log" back="LPT9.log" canon=true:"LPT9.log" prefix=false
+  "COM¹" forms=ok["COM¹"] leaf=ok:"COM¹" host=ok:"COM¹" host2=ok:"COM¹" back="COM¹" canon=true:"COM¹" prefix=false
+  "COM0" forms=ok["COM0"] leaf=ok:"COM0" host=ok:"COM0" host2=ok:"COM0" back="COM0" canon=true:"COM0" prefix=false
+  "COMa" forms=ok["COMa"] leaf=ok:"COMa" host=ok:"COMa" host2=ok:"COMa" back="COMa" canon=true:"COMa" prefix=false
+  "AUX " forms=ok["AUX "] leaf=ok:"AUX " host=ok:"AUX " host2=ok:"AUX " back="AUX " canon=true:"AUX " prefix=false
+  "nul.a.b" forms=ok["nul.a.b"] leaf=ok:"nul.a.b" host=ok:"nul.a.b" host2=ok:"nul.a.b" back="nul.a.b" canon=true:"nul.a.b" prefix=false
+  "CONIN$" forms=ok["CONIN$"] leaf=ok:"CONIN$" host=ok:"CONIN$" host2=ok:"CONIN$" back="CONIN$" canon=true:"CONIN$" prefix=false
+  "conout$.x" forms=ok["conout$.x"] leaf=ok:"conout$.x" host=ok:"conout$.x" host2=ok:"conout$.x" back="conout$.x" canon=true:"conout$.x" prefix=false
+  "CONS" forms=ok["CONS"] leaf=ok:"CONS" host=ok:"CONS" host2=ok:"CONS" back="CONS" canon=true:"CONS" prefix=false
+  "~gvx~x" forms=ok["~gvx~x"] leaf=ok:"~gvx~x" host=ok:"~gvx~x" host2=ok:"~gvx~x" back="~gvx~x" canon=false:"x" prefix=true
+  "~gvx~tmp.y" forms=ok["~gvx~tmp.y"] leaf=ok:"~gvx~tmp.y" host=ok:"~gvx~tmp.y" host2=ok:"~gvx~tmp.y" back="~gvx~tmp.y" canon=false:"tmp.y" prefix=true
+  "tmp.a" forms=ok["tmp.a"] leaf=ok:"tmp.a" host=ok:"tmp.a" host2=ok:"tmp.a" back="tmp.a" canon=true:"tmp.a" prefix=false
+  "swap.b" forms=ok["swap.b"] leaf=ok:"swap.b" host=ok:"swap.b" host2=ok:"swap.b" back="swap.b" canon=true:"swap.b" prefix=false
+  "50%" forms=ok["50%"] leaf=ok:"50%" host=ok:"50%" host2=ok:"50%" back="50%" canon=true:"50%" prefix=false
+  "%41" forms=ok["%41"] leaf=ok:"%41" host=ok:"%41" host2=ok:"%41" back="%41" canon=true:"%41" prefix=false
+  "café" forms=ok["café"] leaf=ok:"café" host=ok:"café" host2=ok:"café" back="café" canon=true:"café" prefix=false
+  "café" forms=ok["café"] leaf=ok:"café" host=ok:"café" host2=ok:"café" back="café" canon=true:"café" prefix=false
+  "ÉCOLE" forms=ok["ÉCOLE"] leaf=ok:"ÉCOLE" host=ok:"ÉCOLE" host2=ok:"ÉCOLE" back="ÉCOLE" canon=true:"ÉCOLE" prefix=false
+  "straße" forms=ok["straße"] leaf=ok:"straße" host=ok:"straße" host2=ok:"straße" back="straße" canon=true:"straße" prefix=false
+  "STRASSE" forms=ok["STRASSE"] leaf=ok:"STRASSE" host=ok:"STRASSE" host2=ok:"STRASSE" back="STRASSE" canon=true:"STRASSE" prefix=false
+  "K" forms=ok["K"] leaf=ok:"K" host=ok:"K" host2=ok:"K" back="K" canon=true:"K" prefix=false
+  "k" forms=ok["k"] leaf=ok:"k" host=ok:"k" host2=ok:"k" back="k" canon=true:"k" prefix=false
+  "ſ" forms=ok["ſ"] leaf=ok:"ſ" host=ok:"ſ" host2=ok:"ſ" back="ſ" canon=true:"ſ" prefix=false
+  "S" forms=ok["S"] leaf=ok:"S" host=ok:"S" host2=ok:"S" back="S" canon=true:"S" prefix=false
+  "Σσς" forms=ok["Σσς"] leaf=ok:"Σσς" host=ok:"Σσς" host2=ok:"Σσς" back="Σσς" canon=true:"Σσς" prefix=false
+  "İ" forms=ok["İ"] leaf=ok:"İ" host=ok:"İ" host2=ok:"İ" back="İ" canon=true:"İ" prefix=false
+  "ı" forms=ok["ı"] leaf=ok:"ı" host=ok:"ı" host2=ok:"ı" back="ı" canon=true:"ı" prefix=false
+  "😀x" forms=ok["😀x"] leaf=ok:"😀x" host=ok:"😀x" host2=ok:"😀x" back="😀x" canon=true:"😀x" prefix=false
+  "𐐀𐐨" forms=ok["𐐀𐐨"] leaf=ok:"𐐀𐐨" host=ok:"𐐀𐐨" host2=ok:"𐐀𐐨" back="𐐀𐐨" canon=true:"𐐀𐐨" prefix=false
+  "bad\xffbyte" forms=ok["bad\xffbyte"] leaf=ok:"bad\xffbyte" host=ok:"bad\xffbyte" host2=ok:"bad\xffbyte" back="bad\xffbyte" canon=true:"bad\xffbyte" prefix=true
+  "\xe2\x82" forms=ok["\xe2\x82"] leaf=ok:"\xe2\x82" host=ok:"\xe2\x82" host2=ok:"\xe2\x82" back="\xe2\x82" canon=true:"\xe2\x82" prefix=true
+  "\xed\xa0\x80" forms=ok["\xed\xa0\x80"] leaf=ok:"\xed\xa0\x80" host=ok:"\xed\xa0\x80" host2=ok:"\xed\xa0\x80" back="\xed\xa0\x80" canon=true:"\xed\xa0\x80" prefix=true
+  "" forms=ok[""] leaf=ok:"" host=ok:"" host2=ok:"" back="" canon=true:"" prefix=false
+  "." forms=ok["."] leaf=ok:"." host=ok:"." host2=ok:"." back="." canon=true:"." prefix=false
+  ".." forms=ok[".."] leaf=ok:".." host=ok:".." host2=ok:".." back=".." canon=true:".." prefix=false
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" forms=ok["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"] leaf=ok:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" host=ok:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" host2=ok:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" back="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" canon=true:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" prefix=false
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" forms=ok["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"] leaf=ok:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" host=ok:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" host2=ok:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" back="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" canon=true:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" prefix=false
+  "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" forms=ok["😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"] leaf=ok:"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" host=ok:"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" host2=ok:"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" back="😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" canon=true:"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" prefix=false
+  "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" forms=ok["éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"] leaf=ok:"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" host=ok:"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" host2=ok:"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" back="éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" canon=true:"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" prefix=false
+codec darwin active=true win=false fold=true max=2
+  "plain" forms=ok["plain" "~gvx~plain" "~gvx~%70%6C%61%69%6E"] leaf=ok:"plain" host=ok:"plain" host2=ok:"~gvx~plain" back="plain" canon=true:"plain" prefix=false
+  "a.txt" forms=ok["a.txt" "~gvx~a.txt" "~gvx~%61.%74%78%74"] leaf=ok:"a.txt" host=ok:"a.txt" host2=ok:"~gvx~a.txt" back="a.txt" canon=true:"a.txt" prefix=false
+  "MiXeD.Case" forms=ok["MiXeD.Case" "~gvx~%4Di%58e%44.%43ase" "~gvx~%4D%69%58%65%44.%43%61%73%65"] leaf=ok:"MiXeD.Case" host=ok:"MiXeD.Case" host2=ok:"~gvx~%4Di%58e%44.%43ase" back="MiXeD.Case" canon=true:"MiXeD.Case" prefix=false
+  "UPPER" forms=ok["UPPER" "~gvx~%55%50%50%45%52"] leaf=ok:"UPPER" host=ok:"UPPER" host2=ok:"~gvx~%55%50%50%45%52" back="UPPER" canon=true:"UPPER" prefix=false
+  "lower" forms=ok["lower" "~gvx~lower" "~gvx~%6C%6F%77%65%72"] leaf=ok:"lower" host=ok:"lower" host2=ok:"~gvx~lower" back="lower" canon=true:"lower" prefix=false
+  "a:b" forms=ok["a:b" "~gvx~a:b" "~gvx~%61:%62"] leaf=ok:"a:b" host=ok:"a:b" host2=ok:"~gvx~a:b" back="a:b" canon=true:"a:b" prefix=false
+  "q?x" forms=ok["q?x" "~gvx~q?x" "~gvx~%71?%78"] leaf=ok:"q?x" host=ok:"q?x" host2=ok:"~gvx~q?x" back="q?x" canon=true:"q?x" prefix=false
+  "pipe|x" forms=ok["pipe|x" "~gvx~pipe|x" "~gvx~%70%69%70%65|%78"] leaf=ok:"pipe|x" host=ok:"pipe|x" host2=ok:"~gvx~pipe|x" back="pipe|x" canon=true:"pipe|x" prefix=false
+  "star*" forms=ok["star*" "~gvx~star*" "~gvx~%73%74%61%72*"] leaf=ok:"star*" host=ok:"star*" host2=ok:"~gvx~star*" back="star*" canon=true:"star*" prefix=false
+  "lt<gt>" forms=ok["lt<gt>" "~gvx~lt<gt>" "~gvx~%6C%74<%67%74>"] leaf=ok:"lt<gt>" host=ok:"lt<gt>" host2=ok:"~gvx~lt<gt>" back="lt<gt>" canon=true:"lt<gt>" prefix=false
+  "back\\slash" forms=ok["back\\slash" "~gvx~back\\slash" "~gvx~%62%61%63%6B\\%73%6C%61%73%68"] leaf=ok:"back\\slash" host=ok:"back\\slash" host2=ok:"~gvx~back\\slash" back="back\\slash" canon=true:"back\\slash" prefix=false
+  "quote\"x" forms=ok["quote\"x" "~gvx~quote\"x" "~gvx~%71%75%6F%74%65\"%78"] leaf=ok:"quote\"x" host=ok:"quote\"x" host2=ok:"~gvx~quote\"x" back="quote\"x" canon=true:"quote\"x" prefix=false
+  "tab\tx" forms=ok["tab\tx" "~gvx~tab\tx" "~gvx~%74%61%62\t%78"] leaf=ok:"tab\tx" host=ok:"tab\tx" host2=ok:"~gvx~tab\tx" back="tab\tx" canon=true:"tab\tx" prefix=false
+  "nl\nx" forms=ok["nl\nx" "~gvx~nl\nx" "~gvx~%6E%6C\n%78"] leaf=ok:"nl\nx" host=ok:"nl\nx" host2=ok:"~gvx~nl\nx" back="nl\nx" canon=true:"nl\nx" prefix=false
+  "trail." forms=ok["trail." "~gvx~trail." "~gvx~%74%72%61%69%6C."] leaf=ok:"trail." host=ok:"trail." host2=ok:"~gvx~trail." back="trail." canon=true:"trail." prefix=false
+  "trail " forms=ok["trail " "~gvx~trail " "~gvx~%74%72%61%69%6C "] leaf=ok:"trail " host=ok:"trail " host2=ok:"~gvx~trail " back="trail " canon=true:"trail " prefix=false
+  "a. " forms=ok["a. " "~gvx~a. " "~gvx~%61. "] leaf=ok:"a. " host=ok:"a. " host2=ok:"~gvx~a. " back="a. " canon=true:"a. " prefix=false
+  "..." forms=ok["..." "~gvx~..."] leaf=ok:"..." host=ok:"..." host2=ok:"~gvx~..." back="..." canon=true:"..." prefix=false
+  "CON" forms=ok["CON" "~gvx~%43%4F%4E"] leaf=ok:"CON" host=ok:"CON" host2=ok:"~gvx~%43%4F%4E" back="CON" canon=true:"CON" prefix=false
+  "con.txt" forms=ok["con.txt" "~gvx~con.txt" "~gvx~%63%6F%6E.%74%78%74"] leaf=ok:"con.txt" host=ok:"con.txt" host2=ok:"~gvx~con.txt" back="con.txt" canon=true:"con.txt" prefix=false
+  "Com1" forms=ok["Com1" "~gvx~%43om1" "~gvx~%43%6F%6D1"] leaf=ok:"Com1" host=ok:"Com1" host2=ok:"~gvx~%43om1" back="Com1" canon=true:"Com1" prefix=false
+  "LPT9.log" forms=ok["LPT9.log" "~gvx~%4C%50%549.log" "~gvx~%4C%50%549.%6C%6F%67"] leaf=ok:"LPT9.log" host=ok:"LPT9.log" host2=ok:"~gvx~%4C%50%549.log" back="LPT9.log" canon=true:"LPT9.log" prefix=false
+  "COM¹" forms=ok["COM¹" "~gvx~%43%4F%4D¹"] leaf=ok:"COM¹" host=ok:"COM¹" host2=ok:"~gvx~%43%4F%4D¹" back="COM¹" canon=true:"COM¹" prefix=false
+  "COM0" forms=ok["COM0" "~gvx~%43%4F%4D0"] leaf=ok:"COM0" host=ok:"COM0" host2=ok:"~gvx~%43%4F%4D0" back="COM0" canon=true:"COM0" prefix=false
+  "COMa" forms=ok["COMa" "~gvx~%43%4F%4Da" "~gvx~%43%4F%4D%61"] leaf=ok:"COMa" host=ok:"COMa" host2=ok:"~gvx~%43%4F%4Da" back="COMa" canon=true:"COMa" prefix=false
+  "AUX " forms=ok["AUX " "~gvx~%41%55%58 "] leaf=ok:"AUX " host=ok:"AUX " host2=ok:"~gvx~%41%55%58 " back="AUX " canon=true:"AUX " prefix=false
+  "nul.a.b" forms=ok["nul.a.b" "~gvx~nul.a.b" "~gvx~%6E%75%6C.%61.%62"] leaf=ok:"nul.a.b" host=ok:"nul.a.b" host2=ok:"~gvx~nul.a.b" back="nul.a.b" canon=true:"nul.a.b" prefix=false
+  "CONIN$" forms=ok["CONIN$" "~gvx~%43%4F%4E%49%4E$"] leaf=ok:"CONIN$" host=ok:"CONIN$" host2=ok:"~gvx~%43%4F%4E%49%4E$" back="CONIN$" canon=true:"CONIN$" prefix=false
+  "conout$.x" forms=ok["conout$.x" "~gvx~conout$.x" "~gvx~%63%6F%6E%6F%75%74$.%78"] leaf=ok:"conout$.x" host=ok:"conout$.x" host2=ok:"~gvx~conout$.x" back="conout$.x" canon=true:"conout$.x" prefix=false
+  "CONS" forms=ok["CONS" "~gvx~%43%4F%4E%53"] leaf=ok:"CONS" host=ok:"CONS" host2=ok:"~gvx~%43%4F%4E%53" back="CONS" canon=true:"CONS" prefix=false
+  "~gvx~x" forms=ok["~gvx~~gvx~x" "~gvx~~%67%76%78~%78"] leaf=ok:"~gvx~~gvx~x" host=ok:"~gvx~~gvx~x" host2=ok:"~gvx~~gvx~x" back="~gvx~x" canon=true:"~gvx~x" prefix=true
+  "~gvx~tmp.y" forms=ok["~gvx~~gvx~tmp.y" "~gvx~~%67%76%78~%74%6D%70.%79"] leaf=ok:"~gvx~~gvx~tmp.y" host=ok:"~gvx~~gvx~tmp.y" host2=ok:"~gvx~~gvx~tmp.y" back="~gvx~tmp.y" canon=true:"~gvx~tmp.y" prefix=true
+  "tmp.a" forms=ok["tmp.a" "~gvx~%74mp.a" "~gvx~%74%6D%70.%61"] leaf=ok:"tmp.a" host=ok:"tmp.a" host2=ok:"~gvx~%74mp.a" back="tmp.a" canon=true:"tmp.a" prefix=false
+  "swap.b" forms=ok["swap.b" "~gvx~%73wap.b" "~gvx~%73%77%61%70.%62"] leaf=ok:"swap.b" host=ok:"swap.b" host2=ok:"~gvx~%73wap.b" back="swap.b" canon=true:"swap.b" prefix=false
+  "50%" forms=ok["50%" "~gvx~50%25"] leaf=ok:"50%" host=ok:"50%" host2=ok:"~gvx~50%25" back="50%" canon=true:"50%" prefix=false
+  "%41" forms=ok["%41" "~gvx~%2541"] leaf=ok:"%41" host=ok:"%41" host2=ok:"~gvx~%2541" back="%41" canon=true:"%41" prefix=false
+  "café" forms=ok["café" "~gvx~café" "~gvx~%63%61%66%C3%A9"] leaf=ok:"café" host=ok:"café" host2=ok:"~gvx~café" back="café" canon=true:"café" prefix=false
+  "café" forms=ok["café" "~gvx~café" "~gvx~%63%61%66%65́"] leaf=ok:"café" host=ok:"café" host2=ok:"~gvx~café" back="café" canon=true:"café" prefix=false
+  "ÉCOLE" forms=ok["ÉCOLE" "~gvx~%C3%89%43%4F%4C%45"] leaf=ok:"ÉCOLE" host=ok:"ÉCOLE" host2=ok:"~gvx~%C3%89%43%4F%4C%45" back="ÉCOLE" canon=true:"ÉCOLE" prefix=false
+  "straße" forms=ok["straße" "~gvx~straße" "~gvx~%73%74%72%61%C3%9F%65"] leaf=ok:"straße" host=ok:"straße" host2=ok:"~gvx~straße" back="straße" canon=true:"straße" prefix=false
+  "STRASSE" forms=ok["STRASSE" "~gvx~%53%54%52%41%53%53%45"] leaf=ok:"STRASSE" host=ok:"STRASSE" host2=ok:"~gvx~%53%54%52%41%53%53%45" back="STRASSE" canon=true:"STRASSE" prefix=false
+  "K" forms=ok["K" "~gvx~%E2%84%AA"] leaf=ok:"K" host=ok:"K" host2=ok:"~gvx~%E2%84%AA" back="K" canon=true:"K" prefix=false
+  "k" forms=ok["k" "~gvx~k" "~gvx~%6B"] leaf=ok:"k" host=ok:"k" host2=ok:"~gvx~k" back="k" canon=true:"k" prefix=false
+  "ſ" forms=ok["ſ" "~gvx~%C5%BF"] leaf=ok:"ſ" host=ok:"ſ" host2=ok:"~gvx~%C5%BF" back="ſ" canon=true:"ſ" prefix=false
+  "S" forms=ok["S" "~gvx~%53"] leaf=ok:"S" host=ok:"S" host2=ok:"~gvx~%53" back="S" canon=true:"S" prefix=false
+  "Σσς" forms=ok["Σσς" "~gvx~%CE%A3%CF%83ς" "~gvx~%CE%A3%CF%83%CF%82"] leaf=ok:"Σσς" host=ok:"Σσς" host2=ok:"~gvx~%CE%A3%CF%83ς" back="Σσς" canon=true:"Σσς" prefix=false
+  "İ" forms=ok["İ" "~gvx~İ"] leaf=ok:"İ" host=ok:"İ" host2=ok:"~gvx~İ" back="İ" canon=true:"İ" prefix=false
+  "ı" forms=ok["ı" "~gvx~ı"] leaf=ok:"ı" host=ok:"ı" host2=ok:"~gvx~ı" back="ı" canon=true:"ı" prefix=false
+  "😀x" forms=ok["😀x" "~gvx~😀x" "~gvx~😀%78"] leaf=ok:"😀x" host=ok:"😀x" host2=ok:"~gvx~😀x" back="😀x" canon=true:"😀x" prefix=false
+  "𐐀𐐨" forms=ok["𐐀𐐨" "~gvx~%F0%90%90%80𐐨" "~gvx~%F0%90%90%80%F0%90%90%A8"] leaf=ok:"𐐀𐐨" host=ok:"𐐀𐐨" host2=ok:"~gvx~%F0%90%90%80𐐨" back="𐐀𐐨" canon=true:"𐐀𐐨" prefix=false
+  "bad\xffbyte" forms=ok["~gvx~bad%FFbyte" "~gvx~%62%61%64%FF%62%79%74%65"] leaf=ok:"~gvx~bad%FFbyte" host=ok:"~gvx~bad%FFbyte" host2=ok:"~gvx~bad%FFbyte" back="bad\xffbyte" canon=true:"bad\xffbyte" prefix=true
+  "\xe2\x82" forms=ok["~gvx~%E2%82"] leaf=ok:"~gvx~%E2%82" host=ok:"~gvx~%E2%82" host2=ok:"~gvx~%E2%82" back="\xe2\x82" canon=true:"\xe2\x82" prefix=true
+  "\xed\xa0\x80" forms=ok["~gvx~%ED%A0%80"] leaf=ok:"~gvx~%ED%A0%80" host=ok:"~gvx~%ED%A0%80" host2=ok:"~gvx~%ED%A0%80" back="\xed\xa0\x80" canon=true:"\xed\xa0\x80" prefix=true
+  "" forms=error[] leaf=error:"" host=error:"" host2=error:"" back="" canon=true:"" prefix=false
+  "." forms=error[] leaf=error:"" host=error:"" host2=error:"" back="" canon=true:"" prefix=false
+  ".." forms=error[] leaf=error:"" host=error:"" host2=error:"" back="" canon=true:"" prefix=false
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" forms=toolong[] leaf=ok:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" host=ok:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" host2=toolong:"" back="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" canon=true:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" prefix=false
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" forms=toolong[] leaf=toolong:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" host=toolong:"" host2=toolong:"" back="" canon=true:"" prefix=false
+  "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" forms=toolong[] leaf=toolong:"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" host=toolong:"" host2=toolong:"" back="" canon=true:"" prefix=false
+  "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" forms=toolong[] leaf=toolong:"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" host=toolong:"" host2=toolong:"" back="" canon=true:"" prefix=false
+codec windows active=true win=true fold=true max=2
+  "plain" forms=ok["plain" "~gvx~plain" "~gvx~%70%6C%61%69%6E"] leaf=ok:"plain" host=ok:"plain" host2=ok:"~gvx~plain" back="plain" canon=true:"plain" prefix=false
+  "a.txt" forms=ok["a.txt" "~gvx~a.txt" "~gvx~%61.%74%78%74"] leaf=ok:"a.txt" host=ok:"a.txt" host2=ok:"~gvx~a.txt" back="a.txt" canon=true:"a.txt" prefix=false
+  "MiXeD.Case" forms=ok["MiXeD.Case" "~gvx~%4Di%58e%44.%43ase" "~gvx~%4D%69%58%65%44.%43%61%73%65"] leaf=ok:"MiXeD.Case" host=ok:"MiXeD.Case" host2=ok:"~gvx~%4Di%58e%44.%43ase" back="MiXeD.Case" canon=true:"MiXeD.Case" prefix=false
+  "UPPER" forms=ok["UPPER" "~gvx~%55%50%50%45%52"] leaf=ok:"UPPER" host=ok:"UPPER" host2=ok:"~gvx~%55%50%50%45%52" back="UPPER" canon=true:"UPPER" prefix=false
+  "lower" forms=ok["lower" "~gvx~lower" "~gvx~%6C%6F%77%65%72"] leaf=ok:"lower" host=ok:"lower" host2=ok:"~gvx~lower" back="lower" canon=true:"lower" prefix=false
+  "a:b" forms=ok["~gvx~a%3Ab" "~gvx~%61%3A%62"] leaf=ok:"~gvx~a%3Ab" host=ok:"~gvx~a%3Ab" host2=ok:"~gvx~a%3Ab" back="a:b" canon=true:"a:b" prefix=true
+  "q?x" forms=ok["~gvx~q%3Fx" "~gvx~%71%3F%78"] leaf=ok:"~gvx~q%3Fx" host=ok:"~gvx~q%3Fx" host2=ok:"~gvx~q%3Fx" back="q?x" canon=true:"q?x" prefix=true
+  "pipe|x" forms=ok["~gvx~pipe%7Cx" "~gvx~%70%69%70%65%7C%78"] leaf=ok:"~gvx~pipe%7Cx" host=ok:"~gvx~pipe%7Cx" host2=ok:"~gvx~pipe%7Cx" back="pipe|x" canon=true:"pipe|x" prefix=true
+  "star*" forms=ok["~gvx~star%2A" "~gvx~%73%74%61%72%2A"] leaf=ok:"~gvx~star%2A" host=ok:"~gvx~star%2A" host2=ok:"~gvx~star%2A" back="star*" canon=true:"star*" prefix=true
+  "lt<gt>" forms=ok["~gvx~lt%3Cgt%3E" "~gvx~%6C%74%3C%67%74%3E"] leaf=ok:"~gvx~lt%3Cgt%3E" host=ok:"~gvx~lt%3Cgt%3E" host2=ok:"~gvx~lt%3Cgt%3E" back="lt<gt>" canon=true:"lt<gt>" prefix=true
+  "back\\slash" forms=ok["~gvx~back%5Cslash" "~gvx~%62%61%63%6B%5C%73%6C%61%73%68"] leaf=ok:"~gvx~back%5Cslash" host=ok:"~gvx~back%5Cslash" host2=ok:"~gvx~back%5Cslash" back="back\\slash" canon=true:"back\\slash" prefix=true
+  "quote\"x" forms=ok["~gvx~quote%22x" "~gvx~%71%75%6F%74%65%22%78"] leaf=ok:"~gvx~quote%22x" host=ok:"~gvx~quote%22x" host2=ok:"~gvx~quote%22x" back="quote\"x" canon=true:"quote\"x" prefix=true
+  "tab\tx" forms=ok["~gvx~tab%09x" "~gvx~%74%61%62%09%78"] leaf=ok:"~gvx~tab%09x" host=ok:"~gvx~tab%09x" host2=ok:"~gvx~tab%09x" back="tab\tx" canon=true:"tab\tx" prefix=true
+  "nl\nx" forms=ok["~gvx~nl%0Ax" "~gvx~%6E%6C%0A%78"] leaf=ok:"~gvx~nl%0Ax" host=ok:"~gvx~nl%0Ax" host2=ok:"~gvx~nl%0Ax" back="nl\nx" canon=true:"nl\nx" prefix=true
+  "trail." forms=ok["~gvx~trail%2E" "~gvx~%74%72%61%69%6C%2E"] leaf=ok:"~gvx~trail%2E" host=ok:"~gvx~trail%2E" host2=ok:"~gvx~trail%2E" back="trail." canon=true:"trail." prefix=true
+  "trail " forms=ok["~gvx~trail%20" "~gvx~%74%72%61%69%6C%20"] leaf=ok:"~gvx~trail%20" host=ok:"~gvx~trail%20" host2=ok:"~gvx~trail%20" back="trail " canon=true:"trail " prefix=true
+  "a. " forms=ok["~gvx~a.%20" "~gvx~%61.%20"] leaf=ok:"~gvx~a.%20" host=ok:"~gvx~a.%20" host2=ok:"~gvx~a.%20" back="a. " canon=true:"a. " prefix=true
+  "..." forms=ok["~gvx~..%2E"] leaf=ok:"~gvx~..%2E" host=ok:"~gvx~..%2E" host2=ok:"~gvx~..%2E" back="..." canon=true:"..." prefix=true
+  "CON" forms=ok["~gvx~CON" "~gvx~%43%4F%4E"] leaf=ok:"~gvx~CON" host=ok:"~gvx~CON" host2=ok:"~gvx~%43%4F%4E" back="CON" canon=true:"CON" prefix=true
+  "con.txt" forms=ok["~gvx~con.txt" "~gvx~%63%6F%6E.%74%78%74"] leaf=ok:"~gvx~con.txt" host=ok:"~gvx~con.txt" host2=ok:"~gvx~con.txt" back="con.txt" canon=true:"con.txt" prefix=true
+  "Com1" forms=ok["~gvx~Com1" "~gvx~%43om1" "~gvx~%43%6F%6D1"] leaf=ok:"~gvx~Com1" host=ok:"~gvx~Com1" host2=ok:"~gvx~%43om1" back="Com1" canon=true:"Com1" prefix=true
+  "LPT9.log" forms=ok["~gvx~LPT9.log" "~gvx~%4C%50%549.log" "~gvx~%4C%50%549.%6C%6F%67"] leaf=ok:"~gvx~LPT9.log" host=ok:"~gvx~LPT9.log" host2=ok:"~gvx~%4C%50%549.log" back="LPT9.log" canon=true:"LPT9.log" prefix=true
+  "COM¹" forms=ok["~gvx~COM¹" "~gvx~%43%4F%4D¹"] leaf=ok:"~gvx~COM¹" host=ok:"~gvx~COM¹" host2=ok:"~gvx~%43%4F%4D¹" back="COM¹" canon=true:"COM¹" prefix=true
+  "COM0" forms=ok["~gvx~COM0" "~gvx~%43%4F%4D0"] leaf=ok:"~gvx~COM0" host=ok:"~gvx~COM0" host2=ok:"~gvx~%43%4F%4D0" back="COM0" canon=true:"COM0" prefix=true
+  "COMa" forms=ok["COMa" "~gvx~%43%4F%4Da" "~gvx~%43%4F%4D%61"] leaf=ok:"COMa" host=ok:"COMa" host2=ok:"~gvx~%43%4F%4Da" back="COMa" canon=true:"COMa" prefix=false
+  "AUX " forms=ok["~gvx~AUX%20" "~gvx~%41%55%58%20"] leaf=ok:"~gvx~AUX%20" host=ok:"~gvx~AUX%20" host2=ok:"~gvx~%41%55%58%20" back="AUX " canon=true:"AUX " prefix=true
+  "nul.a.b" forms=ok["~gvx~nul.a.b" "~gvx~%6E%75%6C.%61.%62"] leaf=ok:"~gvx~nul.a.b" host=ok:"~gvx~nul.a.b" host2=ok:"~gvx~nul.a.b" back="nul.a.b" canon=true:"nul.a.b" prefix=true
+  "CONIN$" forms=ok["~gvx~CONIN$" "~gvx~%43%4F%4E%49%4E$"] leaf=ok:"~gvx~CONIN$" host=ok:"~gvx~CONIN$" host2=ok:"~gvx~%43%4F%4E%49%4E$" back="CONIN$" canon=true:"CONIN$" prefix=true
+  "conout$.x" forms=ok["~gvx~conout$.x" "~gvx~%63%6F%6E%6F%75%74$.%78"] leaf=ok:"~gvx~conout$.x" host=ok:"~gvx~conout$.x" host2=ok:"~gvx~conout$.x" back="conout$.x" canon=true:"conout$.x" prefix=true
+  "CONS" forms=ok["CONS" "~gvx~%43%4F%4E%53"] leaf=ok:"CONS" host=ok:"CONS" host2=ok:"~gvx~%43%4F%4E%53" back="CONS" canon=true:"CONS" prefix=false
+  "~gvx~x" forms=ok["~gvx~~gvx~x" "~gvx~~%67%76%78~%78"] leaf=ok:"~gvx~~gvx~x" host=ok:"~gvx~~gvx~x" host2=ok:"~gvx~~gvx~x" back="~gvx~x" canon=true:"~gvx~x" prefix=true
+  "~gvx~tmp.y" forms=ok["~gvx~~gvx~tmp.y" "~gvx~~%67%76%78~%74%6D%70.%79"] leaf=ok:"~gvx~~gvx~tmp.y" host=ok:"~gvx~~gvx~tmp.y" host2=ok:"~gvx~~gvx~tmp.y" back="~gvx~tmp.y" canon=true:"~gvx~tmp.y" prefix=true
+  "tmp.a" forms=ok["tmp.a" "~gvx~%74mp.a" "~gvx~%74%6D%70.%61"] leaf=ok:"tmp.a" host=ok:"tmp.a" host2=ok:"~gvx~%74mp.a" back="tmp.a" canon=true:"tmp.a" prefix=false
+  "swap.b" forms=ok["swap.b" "~gvx~%73wap.b" "~gvx~%73%77%61%70.%62"] leaf=ok:"swap.b" host=ok:"swap.b" host2=ok:"~gvx~%73wap.b" back="swap.b" canon=true:"swap.b" prefix=false
+  "50%" forms=ok["50%" "~gvx~50%25"] leaf=ok:"50%" host=ok:"50%" host2=ok:"~gvx~50%25" back="50%" canon=true:"50%" prefix=false
+  "%41" forms=ok["%41" "~gvx~%2541"] leaf=ok:"%41" host=ok:"%41" host2=ok:"~gvx~%2541" back="%41" canon=true:"%41" prefix=false
+  "café" forms=ok["café" "~gvx~café" "~gvx~%63%61%66%C3%A9"] leaf=ok:"café" host=ok:"café" host2=ok:"~gvx~café" back="café" canon=true:"café" prefix=false
+  "café" forms=ok["café" "~gvx~café" "~gvx~%63%61%66%65́"] leaf=ok:"café" host=ok:"café" host2=ok:"~gvx~café" back="café" canon=true:"café" prefix=false
+  "ÉCOLE" forms=ok["ÉCOLE" "~gvx~%C3%89%43%4F%4C%45"] leaf=ok:"ÉCOLE" host=ok:"ÉCOLE" host2=ok:"~gvx~%C3%89%43%4F%4C%45" back="ÉCOLE" canon=true:"ÉCOLE" prefix=false
+  "straße" forms=ok["straße" "~gvx~straße" "~gvx~%73%74%72%61%C3%9F%65"] leaf=ok:"straße" host=ok:"straße" host2=ok:"~gvx~straße" back="straße" canon=true:"straße" prefix=false
+  "STRASSE" forms=ok["STRASSE" "~gvx~%53%54%52%41%53%53%45"] leaf=ok:"STRASSE" host=ok:"STRASSE" host2=ok:"~gvx~%53%54%52%41%53%53%45" back="STRASSE" canon=true:"STRASSE" prefix=false
+  "K" forms=ok["K" "~gvx~%E2%84%AA"] leaf=ok:"K" host=ok:"K" host2=ok:"~gvx~%E2%84%AA" back="K" canon=true:"K" prefix=false
+  "k" forms=ok["k" "~gvx~k" "~gvx~%6B"] leaf=ok:"k" host=ok:"k" host2=ok:"~gvx~k" back="k" canon=true:"k" prefix=false
+  "ſ" forms=ok["ſ" "~gvx~%C5%BF"] leaf=ok:"ſ" host=ok:"ſ" host2=ok:"~gvx~%C5%BF" back="ſ" canon=true:"ſ" prefix=false
+  "S" forms=ok["S" "~gvx~%53"] leaf=ok:"S" host=ok:"S" host2=ok:"~gvx~%53" back="S" canon=true:"S" prefix=false
+  "Σσς" forms=ok["Σσς" "~gvx~%CE%A3%CF%83ς" "~gvx~%CE%A3%CF%83%CF%82"] leaf=ok:"Σσς" host=ok:"Σσς" host2=ok:"~gvx~%CE%A3%CF%83ς" back="Σσς" canon=true:"Σσς" prefix=false
+  "İ" forms=ok["İ" "~gvx~İ"] leaf=ok:"İ" host=ok:"İ" host2=ok:"~gvx~İ" back="İ" canon=true:"İ" prefix=false
+  "ı" forms=ok["ı" "~gvx~ı"] leaf=ok:"ı" host=ok:"ı" host2=ok:"~gvx~ı" back="ı" canon=true:"ı" prefix=false
+  "😀x" forms=ok["😀x" "~gvx~😀x" "~gvx~😀%78"] leaf=ok:"😀x" host=ok:"😀x" host2=ok:"~gvx~😀x" back="😀x" canon=true:"😀x" prefix=false
+  "𐐀𐐨" forms=ok["𐐀𐐨" "~gvx~%F0%90%90%80𐐨" "~gvx~%F0%90%90%80%F0%90%90%A8"] leaf=ok:"𐐀𐐨" host=ok:"𐐀𐐨" host2=ok:"~gvx~%F0%90%90%80𐐨" back="𐐀𐐨" canon=true:"𐐀𐐨" prefix=false
+  "bad\xffbyte" forms=ok["~gvx~bad%FFbyte" "~gvx~%62%61%64%FF%62%79%74%65"] leaf=ok:"~gvx~bad%FFbyte" host=ok:"~gvx~bad%FFbyte" host2=ok:"~gvx~bad%FFbyte" back="bad\xffbyte" canon=true:"bad\xffbyte" prefix=true
+  "\xe2\x82" forms=ok["~gvx~%E2%82"] leaf=ok:"~gvx~%E2%82" host=ok:"~gvx~%E2%82" host2=ok:"~gvx~%E2%82" back="\xe2\x82" canon=true:"\xe2\x82" prefix=true
+  "\xed\xa0\x80" forms=ok["~gvx~%ED%A0%80"] leaf=ok:"~gvx~%ED%A0%80" host=ok:"~gvx~%ED%A0%80" host2=ok:"~gvx~%ED%A0%80" back="\xed\xa0\x80" canon=true:"\xed\xa0\x80" prefix=true
+  "" forms=error[] leaf=error:"" host=error:"" host2=error:"" back="" canon=true:"" prefix=false
+  "." forms=error[] leaf=error:"" host=error:"" host2=error:"" back="" canon=true:"" prefix=true
+  ".." forms=error[] leaf=error:"" host=error:"" host2=error:"" back="" canon=true:"" prefix=true
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" forms=toolong[] leaf=ok:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" host=ok:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" host2=toolong:"" back="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" canon=true:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" prefix=false
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" forms=toolong[] leaf=toolong:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" host=toolong:"" host2=toolong:"" back="" canon=true:"" prefix=false
+  "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" forms=ok["😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" "~gvx~😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"] leaf=ok:"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" host=ok:"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" host2=ok:"~gvx~😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" back="😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" canon=true:"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" prefix=false
+  "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" forms=toolong[] leaf=ok:"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" host=ok:"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" host2=ok:"~gvx~éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" back="éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" canon=true:"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" prefix=false
+codec wincs active=true win=true fold=false max=0
+  "plain" forms=ok["plain"] leaf=ok:"plain" host=ok:"plain" host2=ok:"plain" back="plain" canon=true:"plain" prefix=false
+  "a.txt" forms=ok["a.txt"] leaf=ok:"a.txt" host=ok:"a.txt" host2=ok:"a.txt" back="a.txt" canon=true:"a.txt" prefix=false
+  "MiXeD.Case" forms=ok["MiXeD.Case"] leaf=ok:"MiXeD.Case" host=ok:"MiXeD.Case" host2=ok:"MiXeD.Case" back="MiXeD.Case" canon=true:"MiXeD.Case" prefix=false
+  "UPPER" forms=ok["UPPER"] leaf=ok:"UPPER" host=ok:"UPPER" host2=ok:"UPPER" back="UPPER" canon=true:"UPPER" prefix=false
+  "lower" forms=ok["lower"] leaf=ok:"lower" host=ok:"lower" host2=ok:"lower" back="lower" canon=true:"lower" prefix=false
+  "a:b" forms=ok["~gvx~a%3Ab"] leaf=ok:"~gvx~a%3Ab" host=ok:"~gvx~a%3Ab" host2=ok:"~gvx~a%3Ab" back="a:b" canon=true:"a:b" prefix=true
+  "q?x" forms=ok["~gvx~q%3Fx"] leaf=ok:"~gvx~q%3Fx" host=ok:"~gvx~q%3Fx" host2=ok:"~gvx~q%3Fx" back="q?x" canon=true:"q?x" prefix=true
+  "pipe|x" forms=ok["~gvx~pipe%7Cx"] leaf=ok:"~gvx~pipe%7Cx" host=ok:"~gvx~pipe%7Cx" host2=ok:"~gvx~pipe%7Cx" back="pipe|x" canon=true:"pipe|x" prefix=true
+  "star*" forms=ok["~gvx~star%2A"] leaf=ok:"~gvx~star%2A" host=ok:"~gvx~star%2A" host2=ok:"~gvx~star%2A" back="star*" canon=true:"star*" prefix=true
+  "lt<gt>" forms=ok["~gvx~lt%3Cgt%3E"] leaf=ok:"~gvx~lt%3Cgt%3E" host=ok:"~gvx~lt%3Cgt%3E" host2=ok:"~gvx~lt%3Cgt%3E" back="lt<gt>" canon=true:"lt<gt>" prefix=true
+  "back\\slash" forms=ok["~gvx~back%5Cslash"] leaf=ok:"~gvx~back%5Cslash" host=ok:"~gvx~back%5Cslash" host2=ok:"~gvx~back%5Cslash" back="back\\slash" canon=true:"back\\slash" prefix=true
+  "quote\"x" forms=ok["~gvx~quote%22x"] leaf=ok:"~gvx~quote%22x" host=ok:"~gvx~quote%22x" host2=ok:"~gvx~quote%22x" back="quote\"x" canon=true:"quote\"x" prefix=true
+  "tab\tx" forms=ok["~gvx~tab%09x"] leaf=ok:"~gvx~tab%09x" host=ok:"~gvx~tab%09x" host2=ok:"~gvx~tab%09x" back="tab\tx" canon=true:"tab\tx" prefix=true
+  "nl\nx" forms=ok["~gvx~nl%0Ax"] leaf=ok:"~gvx~nl%0Ax" host=ok:"~gvx~nl%0Ax" host2=ok:"~gvx~nl%0Ax" back="nl\nx" canon=true:"nl\nx" prefix=true
+  "trail." forms=ok["~gvx~trail%2E"] leaf=ok:"~gvx~trail%2E" host=ok:"~gvx~trail%2E" host2=ok:"~gvx~trail%2E" back="trail." canon=true:"trail." prefix=true
+  "trail " forms=ok["~gvx~trail%20"] leaf=ok:"~gvx~trail%20" host=ok:"~gvx~trail%20" host2=ok:"~gvx~trail%20" back="trail " canon=true:"trail " prefix=true
+  "a. " forms=ok["~gvx~a.%20"] leaf=ok:"~gvx~a.%20" host=ok:"~gvx~a.%20" host2=ok:"~gvx~a.%20" back="a. " canon=true:"a. " prefix=true
+  "..." forms=ok["~gvx~..%2E"] leaf=ok:"~gvx~..%2E" host=ok:"~gvx~..%2E" host2=ok:"~gvx~..%2E" back="..." canon=true:"..." prefix=true
+  "CON" forms=ok["~gvx~CON"] leaf=ok:"~gvx~CON" host=ok:"~gvx~CON" host2=ok:"~gvx~CON" back="CON" canon=true:"CON" prefix=true
+  "con.txt" forms=ok["~gvx~con.txt"] leaf=ok:"~gvx~con.txt" host=ok:"~gvx~con.txt" host2=ok:"~gvx~con.txt" back="con.txt" canon=true:"con.txt" prefix=true
+  "Com1" forms=ok["~gvx~Com1"] leaf=ok:"~gvx~Com1" host=ok:"~gvx~Com1" host2=ok:"~gvx~Com1" back="Com1" canon=true:"Com1" prefix=true
+  "LPT9.log" forms=ok["~gvx~LPT9.log"] leaf=ok:"~gvx~LPT9.log" host=ok:"~gvx~LPT9.log" host2=ok:"~gvx~LPT9.log" back="LPT9.log" canon=true:"LPT9.log" prefix=true
+  "COM¹" forms=ok["~gvx~COM¹"] leaf=ok:"~gvx~COM¹" host=ok:"~gvx~COM¹" host2=ok:"~gvx~COM¹" back="COM¹" canon=true:"COM¹" prefix=true
+  "COM0" forms=ok["~gvx~COM0"] leaf=ok:"~gvx~COM0" host=ok:"~gvx~COM0" host2=ok:"~gvx~COM0" back="COM0" canon=true:"COM0" prefix=true
+  "COMa" forms=ok["COMa"] leaf=ok:"COMa" host=ok:"COMa" host2=ok:"COMa" back="COMa" canon=true:"COMa" prefix=false
+  "AUX " forms=ok["~gvx~AUX%20"] leaf=ok:"~gvx~AUX%20" host=ok:"~gvx~AUX%20" host2=ok:"~gvx~AUX%20" back="AUX " canon=true:"AUX " prefix=true
+  "nul.a.b" forms=ok["~gvx~nul.a.b"] leaf=ok:"~gvx~nul.a.b" host=ok:"~gvx~nul.a.b" host2=ok:"~gvx~nul.a.b" back="nul.a.b" canon=true:"nul.a.b" prefix=true
+  "CONIN$" forms=ok["~gvx~CONIN$"] leaf=ok:"~gvx~CONIN$" host=ok:"~gvx~CONIN$" host2=ok:"~gvx~CONIN$" back="CONIN$" canon=true:"CONIN$" prefix=true
+  "conout$.x" forms=ok["~gvx~conout$.x"] leaf=ok:"~gvx~conout$.x" host=ok:"~gvx~conout$.x" host2=ok:"~gvx~conout$.x" back="conout$.x" canon=true:"conout$.x" prefix=true
+  "CONS" forms=ok["CONS"] leaf=ok:"CONS" host=ok:"CONS" host2=ok:"CONS" back="CONS" canon=true:"CONS" prefix=false
+  "~gvx~x" forms=ok["~gvx~~gvx~x"] leaf=ok:"~gvx~~gvx~x" host=ok:"~gvx~~gvx~x" host2=ok:"~gvx~~gvx~x" back="~gvx~x" canon=true:"~gvx~x" prefix=true
+  "~gvx~tmp.y" forms=ok["~gvx~~gvx~tmp.y"] leaf=ok:"~gvx~~gvx~tmp.y" host=ok:"~gvx~~gvx~tmp.y" host2=ok:"~gvx~~gvx~tmp.y" back="~gvx~tmp.y" canon=true:"~gvx~tmp.y" prefix=true
+  "tmp.a" forms=ok["tmp.a"] leaf=ok:"tmp.a" host=ok:"tmp.a" host2=ok:"tmp.a" back="tmp.a" canon=true:"tmp.a" prefix=false
+  "swap.b" forms=ok["swap.b"] leaf=ok:"swap.b" host=ok:"swap.b" host2=ok:"swap.b" back="swap.b" canon=true:"swap.b" prefix=false
+  "50%" forms=ok["50%"] leaf=ok:"50%" host=ok:"50%" host2=ok:"50%" back="50%" canon=true:"50%" prefix=false
+  "%41" forms=ok["%41"] leaf=ok:"%41" host=ok:"%41" host2=ok:"%41" back="%41" canon=true:"%41" prefix=false
+  "café" forms=ok["café"] leaf=ok:"café" host=ok:"café" host2=ok:"café" back="café" canon=true:"café" prefix=false
+  "café" forms=ok["café"] leaf=ok:"café" host=ok:"café" host2=ok:"café" back="café" canon=true:"café" prefix=false
+  "ÉCOLE" forms=ok["ÉCOLE"] leaf=ok:"ÉCOLE" host=ok:"ÉCOLE" host2=ok:"ÉCOLE" back="ÉCOLE" canon=true:"ÉCOLE" prefix=false
+  "straße" forms=ok["straße"] leaf=ok:"straße" host=ok:"straße" host2=ok:"straße" back="straße" canon=true:"straße" prefix=false
+  "STRASSE" forms=ok["STRASSE"] leaf=ok:"STRASSE" host=ok:"STRASSE" host2=ok:"STRASSE" back="STRASSE" canon=true:"STRASSE" prefix=false
+  "K" forms=ok["K"] leaf=ok:"K" host=ok:"K" host2=ok:"K" back="K" canon=true:"K" prefix=false
+  "k" forms=ok["k"] leaf=ok:"k" host=ok:"k" host2=ok:"k" back="k" canon=true:"k" prefix=false
+  "ſ" forms=ok["ſ"] leaf=ok:"ſ" host=ok:"ſ" host2=ok:"ſ" back="ſ" canon=true:"ſ" prefix=false
+  "S" forms=ok["S"] leaf=ok:"S" host=ok:"S" host2=ok:"S" back="S" canon=true:"S" prefix=false
+  "Σσς" forms=ok["Σσς"] leaf=ok:"Σσς" host=ok:"Σσς" host2=ok:"Σσς" back="Σσς" canon=true:"Σσς" prefix=false
+  "İ" forms=ok["İ"] leaf=ok:"İ" host=ok:"İ" host2=ok:"İ" back="İ" canon=true:"İ" prefix=false
+  "ı" forms=ok["ı"] leaf=ok:"ı" host=ok:"ı" host2=ok:"ı" back="ı" canon=true:"ı" prefix=false
+  "😀x" forms=ok["😀x"] leaf=ok:"😀x" host=ok:"😀x" host2=ok:"😀x" back="😀x" canon=true:"😀x" prefix=false
+  "𐐀𐐨" forms=ok["𐐀𐐨"] leaf=ok:"𐐀𐐨" host=ok:"𐐀𐐨" host2=ok:"𐐀𐐨" back="𐐀𐐨" canon=true:"𐐀𐐨" prefix=false
+  "bad\xffbyte" forms=ok["~gvx~bad%FFbyte"] leaf=ok:"~gvx~bad%FFbyte" host=ok:"~gvx~bad%FFbyte" host2=ok:"~gvx~bad%FFbyte" back="bad\xffbyte" canon=true:"bad\xffbyte" prefix=true
+  "\xe2\x82" forms=ok["~gvx~%E2%82"] leaf=ok:"~gvx~%E2%82" host=ok:"~gvx~%E2%82" host2=ok:"~gvx~%E2%82" back="\xe2\x82" canon=true:"\xe2\x82" prefix=true
+  "\xed\xa0\x80" forms=ok["~gvx~%ED%A0%80"] leaf=ok:"~gvx~%ED%A0%80" host=ok:"~gvx~%ED%A0%80" host2=ok:"~gvx~%ED%A0%80" back="\xed\xa0\x80" canon=true:"\xed\xa0\x80" prefix=true
+  "" forms=error[] leaf=error:"" host=error:"" host2=error:"" back="" canon=true:"" prefix=false
+  "." forms=error[] leaf=error:"" host=error:"" host2=error:"" back="" canon=true:"" prefix=true
+  ".." forms=error[] leaf=error:"" host=error:"" host2=error:"" back="" canon=true:"" prefix=true
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" forms=ok["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"] leaf=ok:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" host=ok:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" host2=ok:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" back="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" canon=true:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" prefix=false
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" forms=toolong[] leaf=toolong:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" host=toolong:"" host2=toolong:"" back="" canon=true:"" prefix=false
+  "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" forms=ok["😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"] leaf=ok:"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" host=ok:"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" host2=ok:"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" back="😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" canon=true:"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" prefix=false
+  "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" forms=ok["éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"] leaf=ok:"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" host=ok:"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" host2=ok:"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" back="éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" canon=true:"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" prefix=false
+codec norm active=true win=false fold=false max=0
+  "plain" forms=ok["plain"] leaf=ok:"plain" host=ok:"plain" host2=ok:"plain" back="plain" canon=true:"plain" prefix=false
+  "a.txt" forms=ok["a.txt"] leaf=ok:"a.txt" host=ok:"a.txt" host2=ok:"a.txt" back="a.txt" canon=true:"a.txt" prefix=false
+  "MiXeD.Case" forms=ok["MiXeD.Case"] leaf=ok:"MiXeD.Case" host=ok:"MiXeD.Case" host2=ok:"MiXeD.Case" back="MiXeD.Case" canon=true:"MiXeD.Case" prefix=false
+  "UPPER" forms=ok["UPPER"] leaf=ok:"UPPER" host=ok:"UPPER" host2=ok:"UPPER" back="UPPER" canon=true:"UPPER" prefix=false
+  "lower" forms=ok["lower"] leaf=ok:"lower" host=ok:"lower" host2=ok:"lower" back="lower" canon=true:"lower" prefix=false
+  "a:b" forms=ok["a:b"] leaf=ok:"a:b" host=ok:"a:b" host2=ok:"a:b" back="a:b" canon=true:"a:b" prefix=false
+  "q?x" forms=ok["q?x"] leaf=ok:"q?x" host=ok:"q?x" host2=ok:"q?x" back="q?x" canon=true:"q?x" prefix=false
+  "pipe|x" forms=ok["pipe|x"] leaf=ok:"pipe|x" host=ok:"pipe|x" host2=ok:"pipe|x" back="pipe|x" canon=true:"pipe|x" prefix=false
+  "star*" forms=ok["star*"] leaf=ok:"star*" host=ok:"star*" host2=ok:"star*" back="star*" canon=true:"star*" prefix=false
+  "lt<gt>" forms=ok["lt<gt>"] leaf=ok:"lt<gt>" host=ok:"lt<gt>" host2=ok:"lt<gt>" back="lt<gt>" canon=true:"lt<gt>" prefix=false
+  "back\\slash" forms=ok["back\\slash"] leaf=ok:"back\\slash" host=ok:"back\\slash" host2=ok:"back\\slash" back="back\\slash" canon=true:"back\\slash" prefix=false
+  "quote\"x" forms=ok["quote\"x"] leaf=ok:"quote\"x" host=ok:"quote\"x" host2=ok:"quote\"x" back="quote\"x" canon=true:"quote\"x" prefix=false
+  "tab\tx" forms=ok["tab\tx"] leaf=ok:"tab\tx" host=ok:"tab\tx" host2=ok:"tab\tx" back="tab\tx" canon=true:"tab\tx" prefix=false
+  "nl\nx" forms=ok["nl\nx"] leaf=ok:"nl\nx" host=ok:"nl\nx" host2=ok:"nl\nx" back="nl\nx" canon=true:"nl\nx" prefix=false
+  "trail." forms=ok["trail."] leaf=ok:"trail." host=ok:"trail." host2=ok:"trail." back="trail." canon=true:"trail." prefix=false
+  "trail " forms=ok["trail "] leaf=ok:"trail " host=ok:"trail " host2=ok:"trail " back="trail " canon=true:"trail " prefix=false
+  "a. " forms=ok["a. "] leaf=ok:"a. " host=ok:"a. " host2=ok:"a. " back="a. " canon=true:"a. " prefix=false
+  "..." forms=ok["..."] leaf=ok:"..." host=ok:"..." host2=ok:"..." back="..." canon=true:"..." prefix=false
+  "CON" forms=ok["CON"] leaf=ok:"CON" host=ok:"CON" host2=ok:"CON" back="CON" canon=true:"CON" prefix=false
+  "con.txt" forms=ok["con.txt"] leaf=ok:"con.txt" host=ok:"con.txt" host2=ok:"con.txt" back="con.txt" canon=true:"con.txt" prefix=false
+  "Com1" forms=ok["Com1"] leaf=ok:"Com1" host=ok:"Com1" host2=ok:"Com1" back="Com1" canon=true:"Com1" prefix=false
+  "LPT9.log" forms=ok["LPT9.log"] leaf=ok:"LPT9.log" host=ok:"LPT9.log" host2=ok:"LPT9.log" back="LPT9.log" canon=true:"LPT9.log" prefix=false
+  "COM¹" forms=ok["COM¹"] leaf=ok:"COM¹" host=ok:"COM¹" host2=ok:"COM¹" back="COM¹" canon=true:"COM¹" prefix=false
+  "COM0" forms=ok["COM0"] leaf=ok:"COM0" host=ok:"COM0" host2=ok:"COM0" back="COM0" canon=true:"COM0" prefix=false
+  "COMa" forms=ok["COMa"] leaf=ok:"COMa" host=ok:"COMa" host2=ok:"COMa" back="COMa" canon=true:"COMa" prefix=false
+  "AUX " forms=ok["AUX "] leaf=ok:"AUX " host=ok:"AUX " host2=ok:"AUX " back="AUX " canon=true:"AUX " prefix=false
+  "nul.a.b" forms=ok["nul.a.b"] leaf=ok:"nul.a.b" host=ok:"nul.a.b" host2=ok:"nul.a.b" back="nul.a.b" canon=true:"nul.a.b" prefix=false
+  "CONIN$" forms=ok["CONIN$"] leaf=ok:"CONIN$" host=ok:"CONIN$" host2=ok:"CONIN$" back="CONIN$" canon=true:"CONIN$" prefix=false
+  "conout$.x" forms=ok["conout$.x"] leaf=ok:"conout$.x" host=ok:"conout$.x" host2=ok:"conout$.x" back="conout$.x" canon=true:"conout$.x" prefix=false
+  "CONS" forms=ok["CONS"] leaf=ok:"CONS" host=ok:"CONS" host2=ok:"CONS" back="CONS" canon=true:"CONS" prefix=false
+  "~gvx~x" forms=ok["~gvx~~gvx~x"] leaf=ok:"~gvx~~gvx~x" host=ok:"~gvx~~gvx~x" host2=ok:"~gvx~~gvx~x" back="~gvx~x" canon=true:"~gvx~x" prefix=true
+  "~gvx~tmp.y" forms=ok["~gvx~~gvx~tmp.y"] leaf=ok:"~gvx~~gvx~tmp.y" host=ok:"~gvx~~gvx~tmp.y" host2=ok:"~gvx~~gvx~tmp.y" back="~gvx~tmp.y" canon=true:"~gvx~tmp.y" prefix=true
+  "tmp.a" forms=ok["tmp.a"] leaf=ok:"tmp.a" host=ok:"tmp.a" host2=ok:"tmp.a" back="tmp.a" canon=true:"tmp.a" prefix=false
+  "swap.b" forms=ok["swap.b"] leaf=ok:"swap.b" host=ok:"swap.b" host2=ok:"swap.b" back="swap.b" canon=true:"swap.b" prefix=false
+  "50%" forms=ok["50%"] leaf=ok:"50%" host=ok:"50%" host2=ok:"50%" back="50%" canon=true:"50%" prefix=false
+  "%41" forms=ok["%41"] leaf=ok:"%41" host=ok:"%41" host2=ok:"%41" back="%41" canon=true:"%41" prefix=false
+  "café" forms=ok["café"] leaf=ok:"café" host=ok:"café" host2=ok:"café" back="café" canon=true:"café" prefix=false
+  "café" forms=ok["café"] leaf=ok:"café" host=ok:"café" host2=ok:"café" back="café" canon=true:"café" prefix=false
+  "ÉCOLE" forms=ok["ÉCOLE"] leaf=ok:"ÉCOLE" host=ok:"ÉCOLE" host2=ok:"ÉCOLE" back="ÉCOLE" canon=true:"ÉCOLE" prefix=false
+  "straße" forms=ok["straße"] leaf=ok:"straße" host=ok:"straße" host2=ok:"straße" back="straße" canon=true:"straße" prefix=false
+  "STRASSE" forms=ok["STRASSE"] leaf=ok:"STRASSE" host=ok:"STRASSE" host2=ok:"STRASSE" back="STRASSE" canon=true:"STRASSE" prefix=false
+  "K" forms=ok["K"] leaf=ok:"K" host=ok:"K" host2=ok:"K" back="K" canon=true:"K" prefix=false
+  "k" forms=ok["k"] leaf=ok:"k" host=ok:"k" host2=ok:"k" back="k" canon=true:"k" prefix=false
+  "ſ" forms=ok["ſ"] leaf=ok:"ſ" host=ok:"ſ" host2=ok:"ſ" back="ſ" canon=true:"ſ" prefix=false
+  "S" forms=ok["S"] leaf=ok:"S" host=ok:"S" host2=ok:"S" back="S" canon=true:"S" prefix=false
+  "Σσς" forms=ok["Σσς"] leaf=ok:"Σσς" host=ok:"Σσς" host2=ok:"Σσς" back="Σσς" canon=true:"Σσς" prefix=false
+  "İ" forms=ok["İ"] leaf=ok:"İ" host=ok:"İ" host2=ok:"İ" back="İ" canon=true:"İ" prefix=false
+  "ı" forms=ok["ı"] leaf=ok:"ı" host=ok:"ı" host2=ok:"ı" back="ı" canon=true:"ı" prefix=false
+  "😀x" forms=ok["😀x"] leaf=ok:"😀x" host=ok:"😀x" host2=ok:"😀x" back="😀x" canon=true:"😀x" prefix=false
+  "𐐀𐐨" forms=ok["𐐀𐐨"] leaf=ok:"𐐀𐐨" host=ok:"𐐀𐐨" host2=ok:"𐐀𐐨" back="𐐀𐐨" canon=true:"𐐀𐐨" prefix=false
+  "bad\xffbyte" forms=ok["~gvx~bad%FFbyte"] leaf=ok:"~gvx~bad%FFbyte" host=ok:"~gvx~bad%FFbyte" host2=ok:"~gvx~bad%FFbyte" back="bad\xffbyte" canon=true:"bad\xffbyte" prefix=true
+  "\xe2\x82" forms=ok["~gvx~%E2%82"] leaf=ok:"~gvx~%E2%82" host=ok:"~gvx~%E2%82" host2=ok:"~gvx~%E2%82" back="\xe2\x82" canon=true:"\xe2\x82" prefix=true
+  "\xed\xa0\x80" forms=ok["~gvx~%ED%A0%80"] leaf=ok:"~gvx~%ED%A0%80" host=ok:"~gvx~%ED%A0%80" host2=ok:"~gvx~%ED%A0%80" back="\xed\xa0\x80" canon=true:"\xed\xa0\x80" prefix=true
+  "" forms=error[] leaf=error:"" host=error:"" host2=error:"" back="" canon=true:"" prefix=false
+  "." forms=error[] leaf=error:"" host=error:"" host2=error:"" back="" canon=true:"" prefix=false
+  ".." forms=error[] leaf=error:"" host=error:"" host2=error:"" back="" canon=true:"" prefix=false
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" forms=ok["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"] leaf=ok:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" host=ok:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" host2=ok:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" back="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" canon=true:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" prefix=false
+  "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" forms=toolong[] leaf=toolong:"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" host=toolong:"" host2=toolong:"" back="" canon=true:"" prefix=false
+  "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" forms=toolong[] leaf=toolong:"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" host=toolong:"" host2=toolong:"" back="" canon=true:"" prefix=false
+  "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" forms=toolong[] leaf=toolong:"éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" host=toolong:"" host2=toolong:"" back="" canon=true:"" prefix=false
+fold "plain" => "PLAIN" "PLAIN" device=false fr=true
+fold "a.txt" => "A.TXT" "A.TXT" device=false fr=true
+fold "MiXeD.Case" => "MIXED.CASE" "MIXED.CASE" device=false fr=false
+fold "UPPER" => "UPPER" "UPPER" device=false fr=false
+fold "lower" => "LOWER" "LOWER" device=false fr=true
+fold "a:b" => "A:B" "A:B" device=false fr=true
+fold "q?x" => "Q?X" "Q?X" device=false fr=true
+fold "pipe|x" => "PIPE|X" "PIPE|X" device=false fr=true
+fold "star*" => "STAR*" "STAR*" device=false fr=true
+fold "lt<gt>" => "LT<GT>" "LT<GT>" device=false fr=true
+fold "back\\slash" => "BACK\\SLASH" "BACK\\SLASH" device=false fr=true
+fold "quote\"x" => "QUOTE\"X" "QUOTE\"X" device=false fr=true
+fold "tab\tx" => "TAB\tX" "TAB\tX" device=false fr=true
+fold "nl\nx" => "NL\nX" "NL\nX" device=false fr=true
+fold "trail." => "TRAIL." "TRAIL." device=false fr=true
+fold "trail " => "TRAIL " "TRAIL " device=false fr=true
+fold "a. " => "A. " "A. " device=false fr=true
+fold "..." => "..." "..." device=false fr=true
+fold "CON" => "CON" "CON" device=true fr=false
+fold "con.txt" => "CON.TXT" "CON.TXT" device=true fr=true
+fold "Com1" => "COM1" "COM1" device=true fr=false
+fold "LPT9.log" => "LPT9.LOG" "LPT9.LOG" device=true fr=false
+fold "COM¹" => "COM¹" "COM¹" device=true fr=false
+fold "COM0" => "COM0" "COM0" device=true fr=false
+fold "COMa" => "COMA" "COMA" device=false fr=false
+fold "AUX " => "AUX " "AUX " device=true fr=false
+fold "nul.a.b" => "NUL.A.B" "NUL.A.B" device=true fr=true
+fold "CONIN$" => "CONIN$" "CONIN$" device=true fr=false
+fold "conout$.x" => "CONOUT$.X" "CONOUT$.X" device=true fr=true
+fold "CONS" => "CONS" "CONS" device=false fr=false
+fold "~gvx~x" => "~GVX~X" "~GVX~X" device=false fr=true
+fold "~gvx~tmp.y" => "~GVX~TMP.Y" "~GVX~TMP.Y" device=false fr=true
+fold "tmp.a" => "TMP.A" "TMP.A" device=false fr=true
+fold "swap.b" => "SWAP.B" "SWAP.B" device=false fr=true
+fold "50%" => "50%" "50%" device=false fr=true
+fold "%41" => "%41" "%41" device=false fr=true
+fold "café" => "CAFÉ" "CAFÉ" device=false fr=true
+fold "café" => "CAFÉ" "CAFÉ" device=false fr=true
+fold "ÉCOLE" => "ÉCOLE" "ÉCOLE" device=false fr=false
+fold "straße" => "STRAßE" "STRAßE" device=false fr=true
+fold "STRASSE" => "STRASSE" "STRASSE" device=false fr=false
+fold "K" => "K" "K" device=false fr=false
+fold "k" => "K" "K" device=false fr=true
+fold "ſ" => "S" "S" device=false fr=false
+fold "S" => "S" "S" device=false fr=false
+fold "Σσς" => "ΣΣΣ" "ΣΣΣ" device=false fr=false
+fold "İ" => "İ" "İ" device=false fr=true
+fold "ı" => "ı" "ı" device=false fr=true
+fold "😀x" => "😀X" "😀X" device=false fr=true
+fold "𐐀𐐨" => "𐐀𐐀" "𐐀𐐀" device=false fr=false
+fold "bad\xffbyte" => "BAD�BYTE" "BAD�BYTE" device=false fr=true
+fold "\xe2\x82" => "��" "��" device=false fr=true
+fold "\xed\xa0\x80" => "���" "���" device=false fr=true
+fold "" => "" "" device=false fr=false
+fold "." => "." "." device=false fr=true
+fold ".." => ".." ".." device=false fr=true
+fold "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" => "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" device=false fr=true
+fold "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" => "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" device=false fr=true
+fold "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" => "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" device=false fr=true
+fold "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé" => "ÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉ" "ÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉÉ" device=false fr=true
+decode "~gvx~" => "" false
+decode "~gvx~a%2" => "" false
+decode "~gvx~a%zz" => "" false
+decode "~gvx~%2F" => "/" false
+decode "~gvx~%41b" => "Ab" true
+decode "~gvx~a%3Ab" => "a:b" true
+decode "~gvx~%2E%2E" => ".." false
+decode "~gvx~ok" => "ok" true
+clutter linux ".DS_Store" candidate=false content=false
+clutter linux ".ds_store" candidate=false content=false
+clutter linux "Thumbs.db" candidate=false content=false
+clutter linux "THUMBS.DB" candidate=false content=false
+clutter linux "._" candidate=false content=false
+clutter linux "._x" candidate=false content=false
+clutter linux "._.DS_Store" candidate=false content=false
+clutter linux "x" candidate=false content=false
+clutter darwin ".DS_Store" candidate=true content=false
+clutter darwin ".ds_store" candidate=false content=false
+clutter darwin "Thumbs.db" candidate=false content=false
+clutter darwin "THUMBS.DB" candidate=false content=false
+clutter darwin "._" candidate=false content=true
+clutter darwin "._x" candidate=true content=true
+clutter darwin "._.DS_Store" candidate=true content=true
+clutter darwin "x" candidate=false content=false
+clutter windows ".DS_Store" candidate=false content=false
+clutter windows ".ds_store" candidate=false content=false
+clutter windows "Thumbs.db" candidate=true content=false
+clutter windows "THUMBS.DB" candidate=true content=false
+clutter windows "._" candidate=false content=false
+clutter windows "._x" candidate=false content=false
+clutter windows "._.DS_Store" candidate=false content=false
+clutter windows "x" candidate=false content=false
+nfc "각" => "각"
+nfc "각" => "각"
+nfc "가x" => "가x"
+nfc "ą́" => "ą́"
+nfc "Ą́" => "Ą́"
+nfc "ḍ̇" => "ḍ̇"
+nfc "̈́" => "̈́"
+nfc "क़" => "क़"
+nfc "é́" => "é́"
+nfc "\xffé" => "\xffé"
+nfc "e\xff́" => "e\xff́"
+nfc "́e" => "́e"
+nfc "é\xff" => "é\xff"
+nfc "\xe2\x82́" => "\xe2\x82́"
+nfc "ợ̂" => "ợ̂"
+nfc "Å" => "Å"
+nfc "Ωx" => "Ωx"
+nfc "Å̧" => "Å̧"
+nfc "ொௗ" => "ொௗ"
+nfc "ୋ" => "ୋ"
+nfc "𝅗𝅥𝅥" => "𝅗𝅥𝅥"
+nfc "é́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́x" => "é́́́́́́́́́́́́́́́́́́́́́́́́́́́́́͏́x"
+nfc "é̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖́́́́́́́́́́́́́́́́́́́" => "é̖̖̖̖̖̖̖̖̖̖̖̖̖̖̖́́́́́́́́́́́́́́͏̖̖̖̖̖́́́́́"
+nfc "́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́" => "́́́́́́́́́́́́́́́́́́́́́́́́́́́́́́͏́́́́́"
+nfcsum 48534273 92bbea0c

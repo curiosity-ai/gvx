@@ -1,0 +1,9 @@
+B plain ok
+B csum-good ok
+B csum-bad invalid checksum: 0x2b6ec921, expected: 0xd9054a22
+B csum-badfield invalid checksum: 0xd9054a22, expected: 0xd9054aa2
+B bad-magic unknown magic: 0xe0f5e1e3
+B bad-bits-low unsupported block size bits: 9
+B bad-bits-high unsupported block size bits: 17
+B bad-incompat unsupported incompatible features detected: 0x2
+B truncated image size is too small

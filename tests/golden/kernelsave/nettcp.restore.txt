@@ -1,0 +1,73 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:? 6:? 7:?]
+> type 0
+= 2 1 6 st=10
+> type 1
+= 2 1 6 st=1
+> type 2
+= 2 1 6 st=1
+> type 3
+= 2 1 6 st=5
+> type 4
+= 2 1 6 st=8
+> type 5
+= 2 1 6 st=1
+> type 6
+= 2 1 6 st=7
+> type 7
+= 2 1 6 st=7
+> recv 2 0 16
+= 5 f=0x0 from=nil/0 d=68656c6c6f c=
+> recv 1 0 16
+= 5 f=0x0 from=nil/0 d=776f726c64 c=
+> send 1 0 6d6f7265
+= 4
+> recv 2 0 16
+= 4 f=0x0 from=nil/0 d=6d6f7265 c=
+> send 2 0 6f6b
+= 2
+> recv 1 0 16
+= 2 f=0x0 from=nil/0 d=6f6b c=
+> recv 3 0 16
+= 2 f=0x0 from=nil/0 d=6869 c=
+> recv 4 0 16
+= -0
+> send 4 0 6279
+= 2
+> recv 3 0 16
+= 2 f=0x0 from=nil/0 d=6279 c=
+> close 4
+= 0
+> recv 3 0 16
+= -0
+> type 3
+= 2 1 6 st=6
+> accept 0 0
+= 4 in:127.0.0.1:e0
+> recv 4 0 16
+= 1 f=0x0 from=nil/0 d=64 c=
+> send 4 0 65
+= 1
+> recv 5 0 16
+= 1 f=0x0 from=nil/0 d=65 c=
+> name 6
+= in:127.0.0.1:3001
+> getopt 7 6 1 4
+= 01000000
+> connect 7 in:127.0.0.1:3000
+= -115
+> accept 0 0
+= 8 in:127.0.0.1:e1
+> send 7 0 6e6577
+= 3
+> recv 8 0 16
+= 3 f=0x0 from=nil/0 d=6e6577 c=
+> close 1
+= 0
+> recv 2 0 16
+= -0
+> type 2
+= 2 1 6 st=8
+> close 2
+= 0
+> type 0
+= 2 1 6 st=10

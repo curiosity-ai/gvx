@@ -1,0 +1,127 @@
+// Ports of the small kernel accessors that procfs and sysfs use: parts of
+// pkg/sentry/kernel/kernel.go (BootID, MaxKeySetSize, HostNamePoller,
+// DomainNamePoller, Cgroup2FS().EverMounted), cgroup.go
+// (GenerateProcCgroups), task_sched.go (Kernel.CPUStats, Task.Priority),
+// total_memory_xplat.go (SetReportedMemory, ReportedMemory),
+// thread_group.go (ControllingTTYStat), context.go (ContextCanTrace), and
+// ptrace.go (CheckLandlockTaskAccess).
+//
+// The kernel has no controlling terminals, Landlock domains, or container
+// environments yet. These accessors return what Go returns when the feature
+// is unused.
+
+using System.Text;
+using Gvx.Sentry.Vfs;
+using AtomicInt32 = Gvx.AtomicBitops.Int32;
+using AuthKey = Gvx.Sentry.Kernel.Auth.Key;
+using CPUStats = Gvx.Sentry.Usage.CPUStats;
+
+namespace Gvx.Sentry.Kernel;
+
+public sealed partial class Kernel
+{
+    private readonly Lock _procfsMu = new();
+    private ulong _reportedMemory;
+    private bool _hasReportedMemory;
+    private string? _bootID;
+
+    /// <summary>The maximum number of keys in a key set (Go: MaxKeySetSize).</summary>
+    public AtomicInt32 MaxKeySetSize = new(AuthKey.MaxSetSize);
+
+    /// <summary>Notified when the hostname of any UTS namespace changes (Go: HostNamePoller).</summary>
+    public readonly DynamicBytesPoller HostNamePoller = new();
+
+    /// <summary>Notified when the domain name of any UTS namespace changes (Go: DomainNamePoller).</summary>
+    public readonly DynamicBytesPoller DomainNamePoller = new();
+
+    /// <summary>
+    /// Overrides the total memory that /proc/meminfo reports. Zero removes
+    /// the override (Go: SetReportedMemory).
+    /// </summary>
+    public void SetReportedMemory(ulong total)
+    {
+        EnsureExtState();
+        lock (_procfsMu)
+        {
+            _hasReportedMemory = total != 0;
+            _reportedMemory = total;
+        }
+    }
+
+    /// <summary>The reported total memory, if set (Go: ReportedMemory).</summary>
+    public bool ReportedMemory(out ulong total)
+    {
+        lock (_procfsMu)
+        {
+            total = _reportedMemory;
+            return _hasReportedMemory;
+        }
+    }
+
+    /// <summary>The boot ID, generated on first use (Go: BootID).</summary>
+    public string BootID()
+    {
+        lock (_procfsMu)
+        {
+            return _bootID ??= Rand.UUID();
+        }
+    }
+
+    /// <summary>
+    /// The CPU time of all tasks, from the kernel CPU clocks (Go:
+    /// Kernel.CPUStats).
+    /// </summary>
+    public CPUStats CPUStats()
+    {
+        // The CPU clock ticker advances the user clock before the user+sys
+        // clock, so the former can transiently exceed the latter.
+        long userNS = _userCPUClock.Load();
+        long userSysNS = _userSysCPUClock.Load();
+        long sysNS = Math.Max(userSysNS - userNS, 0);
+        return new CPUStats { UserTime = userNS, SysTime = sysNS };
+    }
+
+    /// <summary>Whether cgroupfs v2 was ever mounted (Go: Cgroup2FS().EverMounted()).</summary>
+    public bool Cgroup2EverMounted() => Cgroup2FS().EverMounted();
+
+    /// <summary>Writes /proc/cgroups (Go: CgroupRegistry.GenerateProcCgroups).</summary>
+    public void GenerateProcCgroups(StringBuilder buf) => CgroupRegistryField!.GenerateProcCgroups(buf);
+}
+
+public sealed partial class Task
+{
+    /// <summary>The scheduling priority, niceness plus 20 (Go: Priority).</summary>
+    public long Priority()
+    {
+        lock (Mu)
+        {
+            return Niceness() + 20;
+        }
+    }
+}
+
+/// <summary>Context helpers of procfs (Go: kernel package functions).</summary>
+public static class ProcfsContext
+{
+    /// <summary>
+    /// Whether ctx may trace t, in the sense of Task.CanTrace (Go:
+    /// ContextCanTrace).
+    /// </summary>
+    public static bool ContextCanTrace(IContext ctx, Task t, bool attach) =>
+        ctx.Value(ContextID.CtxCanTrace) is Func<Task, bool, bool> f && f(t, attach);
+
+    /// <summary>
+    /// Fails with EACCES if the Landlock domain of ctx's task does not allow
+    /// it to access target in the ptrace sense (Go: CheckLandlockTaskAccess).
+    /// Access within the thread group, and with no calling task, is allowed.
+    /// </summary>
+    public static Gvx.Errors.Errno CheckLandlockTaskAccess(IContext ctx, Task target)
+    {
+        var t = Kernel.TaskFromContext(ctx);
+        if (t is null || t.Tg == target.Tg || t.LandlockMayTrace(target))
+        {
+            return Gvx.Errors.Errno.NOERRNO;
+        }
+        return Gvx.Errors.Errno.EACCES;
+    }
+}

@@ -1,0 +1,38 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:? 6:? 7:? 8:? 9:? 10:?]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> fread 1 4096
+= 243 #243/74703e64
+> fs getdents 0
+= .:4:1 ..:4:2 dev:8:3 snmp:8:4 arp:8:5 netlink:8:6 netstat:8:7 packet:8:8 protocols:8:9 psched:8:10 ptype:8:11 route:8:12 tcp:8:13 udp:8:14 unix:8:15 ip_tables_names:8:16 ip6_tables_names:8:17 if_inet6:8:18 ipv6_route:8:19 tcp6:8:20 udp6:8:21
+> fread 2 4096
+= 145 #145/28a44b0d
+> fread 3 4096
+= 56 #56/90754897
+> fread 4 4096
+= 54 #54/11e18506
+> fread 5 4096
+= 1092 #1092/e95b5459
+> fread 6 4096
+= 128 #128/2880977a
+> fread 7 4096
+= 2151 #2151/1e24814d
+> fread 8 4096
+= 128 #128/ff643fd9
+> fread 9 4096
+= 150 #150/147a8427
+> fread 10 4096
+= 36 30303030303365382030303030303034302030303066343234302033623961636130300a
+> fs stat 0 arp
+= mode=0100444 nlink=1 uid=0 gid=0 ino=50 size=0 rdev=0:0 dev=0:10
+> fs openat 0 ptype 0
+= 11
+> fread 11 4096
+= 26 547970652044657669636520202020202046756e6374696f6e0a
+> exit 2 0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:? 6:? 7:? 8:? 9:? 10:? 11:?]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x0
+> wait 1 2 0x0
+= 1 2 status=0x0 event=1 uid=0
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:? 3:? 4:? 5:? 6:? 7:? 8:? 9:? 10:? 11:?]
+> fs stat 0 .
+= mode=040555 nlink=2 uid=0 gid=0 ino=67 size=0 rdev=0:0 dev=0:10

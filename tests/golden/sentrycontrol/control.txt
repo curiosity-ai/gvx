@@ -1,0 +1,185 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> fork 1
+= 1 2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> fork 2
+= 2 3
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> clone 1 0x50f00 1
+= 1 4
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000
+> setsid 2
+= 2 2
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000
+> fork 1
+= 1 5
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+> exit 5 3
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x300
+processes [{"uid":0,"pid":1,"ppid":0,"pgid":1,"threads":[1,4],"c":0,"tty":"?","stime":"22:13","time":"*","cmd":"init"},{"uid":0,"pid":2,"ppid":1,"pgid":2,"threads":[2],"c":0,"tty":"?","stime":"22:13","time":"*","cmd":"init"},{"uid":0,"pid":3,"ppid":2,"pgid":1,"threads":[3],"c":0,"tty":"?","stime":"22:13","time":"*","cmd":"init"},{"uid":0,"pid":5,"ppid":1,"pgid":1,"threads":[5],"c":0,"tty":"?","stime":"22:13","time":"*","cmd":"init"}]
+processes-nope null
+ps false "UID       PID       PPID      PGID      C         TTY       STIME     TIME      CMD\n0         1         0         1         0         ?         22:13     *         init\n0         2         1         2         0         ?         22:13     *         init\n0         3         2         1         0         ?         22:13     *         init\n0         5         1         1         0         ?         22:13     *         init" -
+ps true "[\n  {\n    \"uid\": 0,\n    \"pid\": 1,\n    \"ppid\": 0,\n    \"pgid\": 1,\n    \"threads\": [\n      1,\n      4\n    ],\n    \"c\": 0,\n    \"tty\": \"?\",\n    \"stime\": \"22:13\",\n    \"time\": \"*\",\n    \"cmd\": \"init\"\n  },\n  {\n    \"uid\": 0,\n    \"pid\": 2,\n    \"ppid\": 1,\n    \"pgid\": 2,\n    \"threads\": [\n      2\n    ],\n    \"c\": 0,\n    \"tty\": \"?\",\n    \"stime\": \"22:13\",\n    \"time\": \"*\",\n    \"cmd\": \"init\"\n  },\n  {\n    \"uid\": 0,\n    \"pid\": 3,\n    \"ppid\": 2,\n    \"pgid\": 1,\n    \"threads\": [\n      3\n    ],\n    \"c\": 0,\n    \"tty\": \"?\",\n    \"stime\": \"22:13\",\n    \"time\": \"*\",\n    \"cmd\": \"init\"\n  },\n  {\n    \"uid\": 0,\n    \"pid\": 5,\n    \"ppid\": 1,\n    \"pgid\": 1,\n    \"threads\": [\n      5\n    ],\n    \"c\": 0,\n    \"tty\": \"?\",\n    \"stime\": \"22:13\",\n    \"time\": \"*\",\n    \"cmd\": \"init\"\n  }\n]" -
+usage ""
+call Proc.Ps "[\n  {\n    \"uid\": 0,\n    \"pid\": 1,\n    \"ppid\": 0,\n    \"pgid\": 1,\n    \"threads\": [\n      1,\n      4\n    ],\n    \"c\": 0,\n    \"tty\": \"?\",\n    \"stime\": \"22:13\",\n    \"time\": \"*\",\n    \"cmd\": \"init\"\n  },\n  {\n    \"uid\": 0,\n    \"pid\": 2,\n    \"ppid\": 1,\n    \"pgid\": 2,\n    \"threads\": [\n      2\n    ],\n    \"c\": 0,\n    \"tty\": \"?\",\n    \"stime\": \"22:13\",\n    \"time\": \"*\",\n    \"cmd\": \"init\"\n  },\n  {\n    \"uid\": 0,\n    \"pid\": 3,\n    \"ppid\": 2,\n    \"pgid\": 1,\n    \"threads\": [\n      3\n    ],\n    \"c\": 0,\n    \"tty\": \"?\",\n    \"stime\": \"22:13\",\n    \"time\": \"*\",\n    \"cmd\": \"init\"\n  },\n  {\n    \"uid\": 0,\n    \"pid\": 5,\n    \"ppid\": 1,\n    \"pgid\": 1,\n    \"threads\": [\n      5\n    ],\n    \"c\": 0,\n    \"tty\": \"?\",\n    \"stime\": \"22:13\",\n    \"time\": \"*\",\n    \"cmd\": \"init\"\n  }\n]" "-"
+call Proc.Ps "UID       PID       PPID      PGID      C         TTY       STIME     TIME      CMD\n0         1         0         1         0         ?         22:13     *         init\n0         2         1         2         0         ?         22:13     *         init\n0         3         2         1         0         ?         22:13     *         init\n0         5         1         1         0         ?         22:13     *         init" "-"
+call Proc.SignalProcess {} "no such process with PID 99"
+call Lifecycle.GetExitStatus 0 "container \"c\" doesn't exist, or has not been started"
+call Lifecycle.IsContainerRunning false "-"
+call Lifecycle.SignalContainer {} "container c not started"
+call Lifecycle.Reap {} "no event emitters configured"
+call Lifecycle.Shutdown {} "-"
+call Lifecycle.StartContainer 0 "mount namespace is nil for c"
+call Lifecycle.StartContainer 0 "FilePayload.Files and DonatedFDs must have same number of elements (0 != 1)"
+call Logging.Change 0 "-"
+call Logging.Change 0 "-"
+call Logging.Change 0 "-"
+call Usage.Reduce {} "-"
+call Usage.GetFileIoStats "{\"ReadWait\":{\"/\":0},\"ReadWait9P\":{\"/\":0}}" "-"
+fileio 0 0
+call Usage.UsageFD {} "unsupported version requested: 2"
+call Proc.Nope {} "unknown method"
+> signalprocess 3 19 -
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=1 sid=1 x=TaskExitNone s="T (stopped)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x300
+> pause -
+> resume -
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=1 sid=1 x=TaskExitNone s="T (stopped)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x300
+stime 1700000000000000123 1700000000000000123 22:13
+stime 1700000000000000123 1699989200000000123 19:13
+stime 1700000000000000123 1699827200000000123 Nov12
+stime 1700000000000000123 1665440000000000123 2022
+stime 1700000000000000123 1700172800000000123 Nov16
+stime 0 -1 1969
+stime 86399999999999 0 00:00
+stime 1704067199000000000 1672531200000000000 Jan01
+cpu 0 0 0 0 0
+cpu 1 1 10 10 0
+cpu 1 1 10 9 0
+cpu 5 5 0 100 10
+cpu 50 49 0 100 99
+cpu 100 100 0 100 99
+cpu 7 0 0 1000 0
+cpu 1000000000 2000000000 0 10000000000 30
+call Cgroups.ReadControlFiles {"results":[{"value":"controller not active","is_error":true},{"value":"no such cgroup controller","is_error":true},{"value":"path must be absolute","is_error":true}]} "-"
+call Cgroups.WriteControlFiles {"results":[{"value":"controller not active","is_error":true}]} "-"
+call Cgroups.ReadControlFiles {"results":[{"value":"cpu memory pids cpuset io","is_error":false},{"value":"","is_error":false},{"value":"no such control file","is_error":true},{"value":"no such cgroup controller","is_error":true}]} "-"
+call Cgroups.WriteControlFiles {"results":[{"value":"","is_error":false},{"value":"invalid argument","is_error":true},{"value":"no such control file","is_error":true}]} "-"
+call Cgroups.ReadControlFiles {"results":[{"value":"cpu memory","is_error":false},{"value":"max","is_error":false},{"value":"no such control file","is_error":true}]} "-"
+call Lifecycle.StartContainer 0 "mount namespace is nil for c3"
+call Lifecycle.StartContainer 0 "container spec specified both an explicit UID/GID and a user name, only one or the other may be provided"
+call Lifecycle.StartContainer 0 "no filename or command provided"
+call Lifecycle.StartContainer 0 "unknown limit \"RLIMIT_BOGUS\""
+call Lifecycle.StartContainer 0 "failed to resolve binary path: error finding executable \"nope\" in PATH [/bin]: no such file or directory"
+call Lifecycle.StartContainer 0 "failed to resolve binary path: no filename or command provided"
+call Lifecycle.StartContainer 0 "-"
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=1 sid=1 x=TaskExitNone s="T (stopped)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x300
+  t 6 tg=6 nst=6 pp=0 pg=6 sid=6 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+c2 tid=6 uid=1000 gid=1001 init=true nofile=32/64
+c2 argv "init\x00x\x00"
+c2 envv "PATH=/\x00A=1\x00S=2\x00HOME=/home/alice\x00"
+call Lifecycle.IsContainerRunning true "-"
+call Lifecycle.GetExitStatus 0 "container \"c2\" hasn't exited yet"
+call Fs.Cat {} "cannot read from file /nope: failed to open file /nope: no such file or directory"
+out "hello control\n"
+call Fs.Cat {} "exactly one file must be provided"
+call Fs.Read {} "-"
+out "hello control\n"
+call Fs.Read {} "-"
+out "cont"
+call Fs.Read {} "-"
+out "root:"
+call Fs.Read {} "failed to find process associated with container zz"
+out ""
+call Fs.Read {} "failed to open file /nope: no such file or directory"
+out ""
+call Fs.Read {} "exactly one file must be provided"
+call Fs.Mount {} "target must be an absolute path: \"rel\""
+call Fs.Mount {} "invalid argument"
+call Fs.Mount {} "directfs mounts are not permitted"
+call Fs.Mount {} "parent directory /a does not exist: no such file or directory"
+call Fs.Mount {} "parent /ctl.txt is not a directory"
+call Fs.Mount {} "failed to find process associated with container zz"
+call Fs.Mount {} "failed to mount bogusfs at /mnt: no such device"
+call Fs.Mount {} "-"
+call Fs.Mount {} "-"
+call Fs.Read {} "-"
+out "unte"
+call Fs.Umount {} "target must be an absolute path: \"m2\""
+call Fs.Umount {} "-"
+call Fs.Umount {} "failed to unmount /m2: invalid argument"
+call Fs.Umount {} "-"
+call Fs.Umount {} "failed to find process associated with container zz"
+call Fs.Read {} "failed to open file /m2/f: no such file or directory"
+out ""
+call Fs.TarRootfsUpperLayer {} "exactly one file must be provided"
+call Fs.TarRootfsUpperLayer {} "-"
+tar 6144 "./" 5 1777 0 0 "" "" [] "./ctl.txt" 0 644 0 0 "" "hello control\n" [] "./etc/" 5 755 0 0 "" "" [] "./etc/passwd" 0 644 0 0 "" "root:x:0:0:root:/root:/bin/sh\nalice:x:1000:1001::/home/alice:/bin/sh\n" [] "./init" 0 755 0 0 "" "\x7fELF\x02\x01\x01\x00\x00\x00\x00\x00\x00\x00\x00\x00\x02\x00>\x00\x01\x00\x00\x00\x00\x00@\x00\x00\x00\x00\x00@\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00@\x008\x00\x01\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\x05\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00@\x00\x00\x00\x00\x00\x00\x00@\x00\x00\x00\x00\x00x\x00\x00\x00\x00\x00\x00\x00x\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x00\x00\x00\x00\x00" [] "./m2/" 5 755 0 0 "" "" [] "./mnt/" 5 755 0 0 "" "" []
+call Fs.TarRootfsUpperLayer {} "failed to find process associated with container zz"
+call Lifecycle.SignalContainer {} "-"
+call Lifecycle.GetExitStatus 9 "-"
+call Lifecycle.SignalContainer {} "c2 container not running"
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 2 tg=2 nst=2 pp=1 pg=2 sid=2 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 3 tg=3 nst=3 pp=2 pg=1 sid=1 x=TaskExitNone s="T (stopped)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[]
+  t 4 tg=1 nst=4 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000
+  t 5 tg=5 nst=5 pp=1 pg=1 sid=1 x=TaskExitZombie s="Z (zombie)" m=0xffffffffffffffff p=0x0 gp=0x0 es=0x300
+call Profile.CPU {} "-"
+call Profile.Heap {} "-"
+call Profile.Goroutine {} "-"
+call Profile.Block {} "-"
+call Profile.Mutex {} "-"
+call Profile.Trace {} "-"
+call Profile.CPU {} "-"
+call Profile.Heap {} "-"
+call Profile.Goroutine {} "-"
+call Profile.Block {} "-"
+call Profile.Mutex {} "-"
+call Profile.Trace {} "-"
+call Metrics.Export "ctl_.*" "metrics are not yet initialized"
+direct Metrics.Export "ctl_.*" "-"
+snapshot 4
+data ctl_latency 3 "Control golden latency." {op=b} h=1012/0 ssd=0/658852.6666666666 min=-3 max=1000 1@0/0 0@11/0 1@22/0 0@34/0 1@0/+Inf
+data ctl_level 1 "Control golden level." {} n=7/0
+data ctl_ops 2 "Control golden operations." {op=a} n=2/0
+data ctl_ops 2 "Control golden operations." {op=b} n=5/0
+direct Metrics.Export "nothing" "-"
+snapshot 0
+call Metrics.Export "ctl_(ops|level|idle)" "-"
+snapshot 3
+data ctl_level 1 "Control golden level." {} n=7/0
+data ctl_ops 2 "Control golden operations." {op=a} n=2/0
+data ctl_ops 2 "Control golden operations." {op=b} n=5/0
+call Metrics.Export "ctl_level" "-"
+snapshot 1
+data ctl_level 1 "Control golden level." {} n=7/0
+call Metrics.Export "ctl_.*" "urpc method \"Metrics.Export\" failed: EOF"
+> killall 0

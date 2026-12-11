@@ -1,0 +1,144 @@
+case grow-ok grow off=1048576 n=4194304 info=- vol=- set=- ioctl=- lock=- unlock=- create=- close=- write=-
+trace set 5 8 5242880;set 6 8 5242880
+result err=nil
+case grow-alloc-fails grow off=0 n=16777216 info=- vol=- set=112 ioctl=- lock=- unlock=- create=- close=- write=-
+trace set 5 8 16777216
+result err=e112
+case grow-alloc-unsupported grow off=0 n=16777216 info=- vol=- set=50 ioctl=- lock=- unlock=- create=- close=- write=-
+trace set 5 8 16777216
+result err=e50
+case grow-eof-fails grow off=0 n=16777216 info=- vol=- set=0,87 ioctl=- lock=- unlock=- create=- close=- write=-
+trace set 5 8 16777216;set 6 8 16777216
+result err=e87
+case alloc-dense alloc off=0 n=1048576 info=32:8388608:0 vol=0:1073741824:8:512 set=- ioctl=- lock=- unlock=- create=- close=- write=-
+trace info
+result err=nil
+case alloc-dense-past-end alloc off=7340032 n=2097152 info=32:8388608:0 vol=0:1073741824:8:512 set=- ioctl=- lock=- unlock=- create=- close=- write=-
+trace info;ntqueryvolume 32 7;write 7340032 262144;write 7602176 262144;write 7864320 262144;write 8126464 262144;write 8388608 262144;write 8650752 262144;write 8912896 262144;write 9175040 262144
+result err=nil
+case alloc-sparse alloc off=1048576 n=614400 info=544:8388608:0 vol=0:1073741824:8:512 set=- ioctl=- lock=- unlock=- create=- close=- write=-
+trace info;ntqueryvolume 32 7;write 1048576 262144;write 1310720 262144;write 1572864 90112
+result err=nil
+case alloc-small alloc off=4096 n=1000 info=544:8388608:0 vol=0:1073741824:8:512 set=- ioctl=- lock=- unlock=- create=- close=- write=-
+trace info;ntqueryvolume 32 7;write 4096 1000
+result err=nil
+case alloc-no-space alloc off=0 n=1048576 info=544:8388608:0 vol=0:255:8:512 set=- ioctl=- lock=- unlock=- create=- close=- write=-
+trace info;ntqueryvolume 32 7
+result err=e112
+case alloc-exact-space alloc off=0 n=524288 info=544:8388608:0 vol=0:128:8:512 set=- ioctl=- lock=- unlock=- create=- close=- write=-
+trace info;ntqueryvolume 32 7;write 0 262144;write 262144 262144
+result err=nil
+case alloc-avail-fails alloc off=0 n=262144 info=544:8388608:0 vol=3221225506:0:0:0 set=- ioctl=- lock=- unlock=- create=- close=- write=-
+trace info;ntqueryvolume 32 7;write 0 262144
+result err=nil
+case alloc-write-fails alloc off=0 n=1048576 info=544:8388608:0 vol=0:1073741824:8:512 set=- ioctl=- lock=- unlock=- create=- close=- write=0,112
+trace info;ntqueryvolume 32 7;write 0 262144;write 262144 262144
+result err=e112
+case alloc-info-fails alloc off=0 n=1048576 info=0:0:6 vol=0:1073741824:8:512 set=- ioctl=- lock=- unlock=- create=- close=- write=-
+trace info
+result err=e6
+case punch-dense punch off=4096 n=8192 info=32:1048576:0 vol=- set=- ioctl=- lock=- unlock=- create=- close=- write=-
+trace info;ioctl 0x900c4 0;ioctl 0x980c8 16 4096 12288
+result lo=4096 len=8192 err=nil
+case punch-sparse punch off=4096 n=8192 info=544:1048576:0 vol=- set=- ioctl=- lock=- unlock=- create=- close=- write=-
+trace info;ioctl 0x980c8 16 4096 12288
+result lo=4096 len=8192 err=nil
+case punch-clamped punch off=1044480 n=65536 info=544:1048576:0 vol=- set=- ioctl=- lock=- unlock=- create=- close=- write=-
+trace info;ioctl 0x980c8 16 1044480 1048576
+result lo=1044480 len=4096 err=nil
+case punch-past-size punch off=1048576 n=4096 info=544:1048576:0 vol=- set=- ioctl=- lock=- unlock=- create=- close=- write=-
+trace info
+result lo=0 len=0 err=nil
+case punch-big-file punch off=5368709120 n=4096 info=544:6442450944:0 vol=- set=- ioctl=- lock=- unlock=- create=- close=- write=-
+trace info;ioctl 0x980c8 16 5368709120 5368713216
+result lo=5368709120 len=4096 err=nil
+case punch-set-sparse-fails punch off=0 n=4096 info=32:1048576:0 vol=- set=- ioctl=1 lock=- unlock=- create=- close=- write=-
+trace info;ioctl 0x900c4 0
+result lo=0 len=0 err=e1
+case punch-zero-fails punch off=0 n=4096 info=544:1048576:0 vol=- set=- ioctl=665 lock=- unlock=- create=- close=- write=-
+trace info;ioctl 0x980c8 16 0 4096
+result lo=0 len=0 err=e665
+case punch-info-fails punch off=0 n=4096 info=0:0:5 vol=- set=- ioctl=- lock=- unlock=- create=- close=- write=-
+trace info
+result lo=0 len=0 err=e5
+case lock-ok lock off=0 n=0 info=- vol=- set=- ioctl=- lock=- unlock=- create=- close=- write=-
+trace lock 3 0xffffffff 0xffffffff
+result err=nil
+case lock-retry lock off=0 n=0 info=- vol=- set=- ioctl=- lock=33,33,0 unlock=- create=- close=- write=-
+trace lock 3 0xffffffff 0xffffffff;lock 3 0xffffffff 0xffffffff;lock 3 0xffffffff 0xffffffff
+result err=nil
+case lock-busy lock off=0 n=0 info=- vol=- set=- ioctl=- lock=33,33,33,33,33,33,33,33,33,33 unlock=- create=- close=- write=-
+trace lock 3 0xffffffff 0xffffffff;lock 3 0xffffffff 0xffffffff;lock 3 0xffffffff 0xffffffff;lock 3 0xffffffff 0xffffffff;lock 3 0xffffffff 0xffffffff;lock 3 0xffffffff 0xffffffff;lock 3 0xffffffff 0xffffffff;lock 3 0xffffffff 0xffffffff;lock 3 0xffffffff 0xffffffff;lock 3 0xffffffff 0xffffffff
+result err=inuse
+case lock-error lock off=0 n=0 info=- vol=- set=- ioctl=- lock=5 unlock=- create=- close=- write=-
+trace lock 3 0xffffffff 0xffffffff
+result err=e5
+case lockshared-ok lockshared off=0 n=0 info=- vol=- set=- ioctl=- lock=- unlock=- create=- close=- write=-
+trace lock 1 0xffffffff 0xffffffff
+result err=nil
+case lockshared-busy lockshared off=0 n=0 info=- vol=- set=- ioctl=- lock=33,33,33,33,33,33,33,33,33,33 unlock=- create=- close=- write=-
+trace lock 1 0xffffffff 0xffffffff;lock 1 0xffffffff 0xffffffff;lock 1 0xffffffff 0xffffffff;lock 1 0xffffffff 0xffffffff;lock 1 0xffffffff 0xffffffff;lock 1 0xffffffff 0xffffffff;lock 1 0xffffffff 0xffffffff;lock 1 0xffffffff 0xffffffff;lock 1 0xffffffff 0xffffffff;lock 1 0xffffffff 0xffffffff
+result err=inuse
+case lockshared-retry-error lockshared off=0 n=0 info=- vol=- set=- ioctl=- lock=33,6 unlock=- create=- close=- write=-
+trace lock 1 0xffffffff 0xffffffff;lock 1 0xffffffff 0xffffffff
+result err=e6
+case trylock-busy trylock off=0 n=0 info=- vol=- set=- ioctl=- lock=33 unlock=- create=- close=- write=-
+trace lock 3 0xffffffff 0xffffffff
+result err=inuse
+case trylock-error trylock off=0 n=0 info=- vol=- set=- ioctl=- lock=5 unlock=- create=- close=- write=-
+trace lock 3 0xffffffff 0xffffffff
+result err=e5
+case trylockshared-ok trylockshared off=0 n=0 info=- vol=- set=- ioctl=- lock=- unlock=- create=- close=- write=-
+trace lock 1 0xffffffff 0xffffffff
+result err=nil
+case trylockshared-busy trylockshared off=0 n=0 info=- vol=- set=- ioctl=- lock=33 unlock=- create=- close=- write=-
+trace lock 1 0xffffffff 0xffffffff
+result err=inuse
+case unlock-ok unlock off=0 n=0 info=- vol=- set=- ioctl=- lock=- unlock=- create=- close=- write=-
+trace unlock 0xffffffff 0xffffffff
+result err=nil
+case unlock-error unlock off=0 n=0 info=- vol=- set=- ioctl=- lock=- unlock=158 create=- close=- write=-
+trace unlock 0xffffffff 0xffffffff
+result err=e158
+case remove-ok remove off=0 n=0 info=- vol=- set=- ioctl=- lock=- unlock=- create=- close=- write=-
+trace create 0x10000 0 3 0x80;set 4 1 1;close
+result err=nil
+case remove-set-fails remove off=0 n=0 info=- vol=- set=5 ioctl=- lock=- unlock=- create=- close=- write=-
+trace create 0x10000 0 3 0x80;set 4 1 1;close
+result err=e5
+case remove-both-fail remove off=0 n=0 info=- vol=- set=5 ioctl=- lock=- unlock=- create=- close=6 write=-
+trace create 0x10000 0 3 0x80;set 4 1 1;close
+result err=e5+e6
+case remove-sharing-retry remove off=0 n=0 info=- vol=- set=- ioctl=- lock=- unlock=- create=32,33,0 close=- write=-
+trace create 0x10000 0 3 0x80;create 0x10000 0 3 0x80;create 0x10000 0 3 0x80;set 4 1 1;close
+result err=nil
+case remove-busy remove off=0 n=0 info=- vol=- set=- ioctl=- lock=- unlock=- create=32,32,32,32,32 close=- write=-
+trace create 0x10000 0 3 0x80;create 0x10000 0 3 0x80;create 0x10000 0 3 0x80;create 0x10000 0 3 0x80;create 0x10000 0 3 0x80
+result err=inuse
+case remove-missing remove off=0 n=0 info=- vol=- set=- ioctl=- lock=- unlock=- create=2 close=- write=-
+trace create 0x10000 0 3 0x80
+result err=notexist
+case remove-missing-path remove off=0 n=0 info=- vol=- set=- ioctl=- lock=- unlock=- create=3 close=- write=-
+trace create 0x10000 0 3 0x80
+result err=notexist
+case remove-denied remove off=0 n=0 info=- vol=- set=- ioctl=- lock=- unlock=- create=5 close=- write=-
+trace create 0x10000 0 3 0x80
+result err=e5
+case avail-ok avail off=0 n=0 info=- vol=0:1073741824:8:512 set=- ioctl=- lock=- unlock=- create=- close=- write=-
+trace ntqueryvolume 32 7
+result avail=4398046511104 err=nil
+case avail-negative avail off=0 n=0 info=- vol=0:-5:8:512 set=- ioctl=- lock=- unlock=- create=- close=- write=-
+trace ntqueryvolume 32 7
+result avail=0 err=nil
+case avail-status avail off=0 n=0 info=- vol=3221225480:0:0:0 set=- ioctl=- lock=- unlock=- create=- close=- write=-
+trace ntqueryvolume 32 7
+result avail=0 err=s0xc0000008
+class nil native=false punch=false
+class e1 native=false punch=true
+class e5 native=false punch=false
+class e33 native=false punch=false
+class e50 native=true punch=true
+class e87 native=true punch=true
+class e112 native=false punch=false
+class e665 native=false punch=true
+class s0xc00000bb native=true punch=true
