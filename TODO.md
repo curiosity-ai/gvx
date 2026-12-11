@@ -323,7 +323,7 @@ Ported: 365 of 371 packages, 823641 of 911460 non-test Go lines (90.37%).
 - [x] `pkg/sentry/fsmetric` (143 lines): `Gvx.Sentry/Fsmetric/`
 - [x] `pkg/sentry/fsutil` (13302 lines): `Gvx.Sentry/Fsutil/`
 - [x] `pkg/sentry/platform/hvf` (5037 lines): `Gvx.Platform/Hvf/ (real-hypervisor runs only on macOS; no self-sign and re-exec)`
-- [x] `pkg/sentry/platform/ptrace` (2670 lines): `Gvx.Platform/Ptrace/ (linux/amd64 engine; arm64 host pieces pending)`
+- [x] `pkg/sentry/platform/ptrace` (2670 lines): `Gvx.Platform/Ptrace/ (linux/amd64 engine; arm64 host pieces pending, and Go's own arm64 engine does not start in the arm64 VM, docs/port/arm64-vm.md)`
 - [x] `pkg/sentry/platform/systrap/sysmsg` (788 lines): `Gvx.Platform/Systrap/Sysmsg/`
 - [x] `pkg/sentry/platform/whpx` (6328 lines): `Gvx.Platform/Whpx/ (real-hypervisor runs only on WHPX hosts)`
 - [x] `pkg/sentry/seccheck` (1782 lines): `Gvx.Sentry/Seccheck/`
@@ -444,7 +444,7 @@ Ported: 365 of 371 packages, 823641 of 911460 non-test Go lines (90.37%).
 - [x] `pkg/sentry/devices/rdmaproxy/efaproxy` (74 lines): `Gvx.Sentry/Devices/Rdmaproxy/Efaproxy/`
 - [x] `pkg/sentry/devices/rdmaproxy/genericproxy` (51 lines): `Gvx.Sentry/Devices/Rdmaproxy/Genericproxy/`
 - [x] `pkg/sentry/devices/tpuproxy` (246 lines): `Gvx.Sentry/Devices/Tpuproxy/ (TPUv4 and TPUv5 registration, seccomp rules)`
-- [ ] `pkg/sentry/platform/systrap` (29706 lines): partial, `Gvx.Platform/Systrap/ (Linux engine for amd64 with usertrap State and for arm64, selected at run time, with the arm64 stub, trampoline page, register helpers, pointer authentication, and store emulation pinned by goldens; Windows host engine; pure logic); remaining: a run of the arm64 engine on a linux/arm64 runner (SystrapLinuxArm64GoldenTests.EngineArm64), Switch benchmark gate, engine runs on Windows CI`
+- [ ] `pkg/sentry/platform/systrap` (29706 lines): partial, `Gvx.Platform/Systrap/ (Linux engine for amd64 with usertrap State and for arm64, selected at run time, with the arm64 stub, trampoline page, register helpers, pointer authentication, and store emulation pinned by goldens; Windows host engine; pure logic; the arm64 engine passes EngineArm64 and the whole-system sandbox and container cases on an emulated linux/arm64 kernel, docs/port/arm64-vm.md); remaining: a run on real arm64 hardware (the VM's TCG timings mean nothing), Switch benchmark gate, engine runs on Windows CI`
 - [x] `pkg/sentry/socket/control` (821 lines): `Gvx.Sentry/Socket/Control/`
 - [x] `pkg/sentry/socket/netstack/packetmmap` (885 lines): `Gvx.Sentry/Socket/Netstack/Packetmmap/`
 - [ ] `pkg/sentry/state` (398 lines): partial, `Gvx.Control/Sentry/State/State.cs (SaveOpts.Save with pages files and filesystem bundles, save status, and BeforeResume); remaining: SaveOpts.ValidateMetadata does not reach the filesystems (Go passes vfs.PrepareSaveOptions to PrepareSave, where the gofer refreshes the metadata of regular files whose cached metadata is not authoritative)`

@@ -319,7 +319,7 @@ public sealed class HostlockdownLinuxTests
         string realWs = HL.ResolveMountPath(workspace).Real;
         string realSecret = HL.ResolveMountPath(secretPath).Real;
         string relToSecret = GoPath.Rel(realWs, realSecret, out _)!;
-        const int oRdonly = 0, oDirectory = 0x10000, oCloexec = 0x80000, oPath = 0x200000, oNofollow = 0x20000;
+        int oRdonly = 0, oDirectory = Gvx.Abi.Linux.O_DIRECTORY, oCloexec = 0x80000, oPath = 0x200000, oNofollow = Gvx.Abi.Linux.O_NOFOLLOW;
         const int oCreat = 0x40, oExcl = 0x80, oRdwr = 2;
         int wsFd = Posix.Open(C(realWs), oRdonly | oDirectory | oCloexec, 0);
         int rootFd = Posix.Open(C("/"), oPath | oDirectory | oCloexec, 0);
@@ -422,7 +422,7 @@ public sealed class HostlockdownLinuxTests
         File.WriteAllText(target, "target");
         File.WriteAllText(sibling, "sibling");
         string realDir = HL.ResolveMountPath(dir).Real;
-        const int oRdonly = 0, oDirectory = 0x10000, oCloexec = 0x80000, oNofollow = 0x20000, oRdwr = 2;
+        int oRdonly = 0, oDirectory = Gvx.Abi.Linux.O_DIRECTORY, oCloexec = 0x80000, oNofollow = Gvx.Abi.Linux.O_NOFOLLOW, oRdwr = 2;
         int dirFd = Posix.Open(C(realDir), oRdonly | oDirectory | oCloexec, 0);
         Status st = HL.Apply(new Options
         {
@@ -460,7 +460,7 @@ public sealed class HostlockdownLinuxTests
     {
         string attachDir = Environment.GetEnvironmentVariable("GVX_WORKSPACE")!;
         File.WriteAllText(Path.Combine(attachDir, "ok.txt"), "attached");
-        const int oRdonly = 0, oDirectory = 0x10000, oCloexec = 0x80000, oNofollow = 0x20000;
+        int oRdonly = 0, oDirectory = Gvx.Abi.Linux.O_DIRECTORY, oCloexec = 0x80000, oNofollow = Gvx.Abi.Linux.O_NOFOLLOW;
         int dirFd = Posix.Open(C(attachDir), oRdonly | oDirectory | oCloexec, 0);
         Status st = HL.Apply(new Options { AllowBindAttach = true, InstallSyscallFilter = InstallTestFilter(true) });
         Check(failures, st.Applied && st.SubprocessBlocked && !st.UnboundFileOpenBlocked, $"Status = {st}");
@@ -482,7 +482,7 @@ public sealed class HostlockdownLinuxTests
     {
         string workspace = Environment.GetEnvironmentVariable("GVX_WORKSPACE")!;
         File.WriteAllText(Path.Combine(workspace, "inside.txt"), "ro-data");
-        const int oRdonly = 0, oWronly = 1, oCreat = 0x40, oDirectory = 0x10000, oCloexec = 0x80000, oNofollow = 0x20000;
+        int oRdonly = 0, oWronly = 1, oCreat = 0x40, oDirectory = Gvx.Abi.Linux.O_DIRECTORY, oCloexec = 0x80000, oNofollow = Gvx.Abi.Linux.O_NOFOLLOW;
         int wsFd = Posix.Open(C(HL.ResolveMountPath(workspace).Real), oRdonly | oDirectory | oCloexec, 0);
         Status st = HL.Apply(new Options
         {

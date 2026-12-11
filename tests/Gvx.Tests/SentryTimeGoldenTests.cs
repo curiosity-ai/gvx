@@ -141,6 +141,10 @@ public sealed class SentryTimeGoldenTests
     [Fact]
     public void Trace()
     {
+        // The trace follows amd64's default sample overhead in TSC cycles;
+        // on arm64 the sampler counts CNTVCT_EL0 ticks (sampler_arm64.go).
+        Assert.SkipUnless(System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.X64,
+            "golden data is linux/amd64");
         var s = new Script(Golden.Lines("sentrytime", "trace.txt"));
         var refClocks = new FakeRef(s);
         var host = new FakeHost(s);

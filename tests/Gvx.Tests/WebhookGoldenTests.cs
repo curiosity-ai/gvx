@@ -322,7 +322,13 @@ public sealed partial class WebhookGoldenTests
             Assert.True(t.Join(TimeSpan.FromSeconds(30)), name);
             got.Append("== ").Append(name).Append('\n').Append(record).Append("Error: ").Append(err ?? "<nil>").Append('\n');
         }
-        Assert.Equal(File.ReadAllText(Golden.PathOf("webhook", "client.txt")), got.ToString());
+        // client-go's user agent names runtime.GOARCH; the golden is linux/amd64.
+        string want = File.ReadAllText(Golden.PathOf("webhook", "client.txt"));
+        if (System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.Arm64)
+        {
+            want = want.Replace(" (linux/amd64) ", " (linux/arm64) ", StringComparison.Ordinal);
+        }
+        Assert.Equal(want, got.ToString());
     }
 
     // Serves one HTTP/1.1 request on listener and records it as the oracle does.

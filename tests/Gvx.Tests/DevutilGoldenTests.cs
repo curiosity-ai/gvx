@@ -99,7 +99,7 @@ public class DevutilGoldenTests
             for (int i = 0; i < fds.Length; i++)
             {
                 fds[i] = mount
-                    ? Posix.Open(System.Text.Encoding.UTF8.GetBytes(root), 0x10000 /* O_DIRECTORY */, 0)
+                    ? Posix.Open(System.Text.Encoding.UTF8.GetBytes(root), Gvx.Abi.Linux.O_DIRECTORY, 0)
                     : Posix.Open("/dev/null"u8, 2, 0);
             }
             SockCommunicator.WriteTo(peer, x.Resp, fds);

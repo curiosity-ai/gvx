@@ -15,10 +15,9 @@ public sealed class MemeventTests
     [Fact]
     public void EventsReportMappedAndTotalUsage()
     {
-        if (!OperatingSystem.IsLinux())
-        {
-            return;
-        }
+        // The syscalls fixture runs linux/amd64 guest binaries.
+        Assert.SkipUnless(OperatingSystem.IsLinux() && System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture ==
+            System.Runtime.InteropServices.Architecture.X64 && Environment.SystemPageSize == 4096, "the fixture runs linux/amd64 guest binaries");
         var f = new SyscallsTestFixture();
         f.Init();
         try

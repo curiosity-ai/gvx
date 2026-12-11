@@ -101,6 +101,8 @@ BENCH_PARTS=sysbench BENCH_PLATFORMS=ptrace BENCH_SYSBENCH_NAMES="getpid read1" 
 GVX_GOLDEN_ONLY=sandboxe2e scripts/gen.sh  # regenerate the goldens
 ```
 
+The committed goldens are linux/amd64. On another architecture, `GVX_E2E_GOARCH` and `GVX_E2E_CC` make `sandboxe2e-kit` cross-build the kit, `go run . sandboxe2e-recorder OUT` builds a recorder that runs the cases with the kit's Go runsc there, and `GVX_SANDBOX_E2E_GOLDEN` points `SandboxE2ETests` at its output. `scripts/arm64-vm.sh e2e` does this in the arm64 VM (docs/port/arm64-vm.md).
+
 `sandboxprobe sysbench` times a null system call, one-byte reads and writes, a futex wake without waiters, `sched_yield`, and futex and pipe round trips between two threads. The bench runs it natively and under each runtime on systrap and ptrace. `BENCH_PARTS` picks the parts (`start`, `microbench`, `sysbench`), `BENCH_RUNTIMES` the runtimes (`native`, and any kit directory with a `runsc`, so a copy of `cs` gives an A/B pair), `BENCH_MICROBENCH_NAMES` and `BENCH_SYSBENCH_NAMES` the cases, and `-ms=N` in `BENCH_SYSBENCH_NAMES` the length of each run, for profiling.
 
 ## Normalization

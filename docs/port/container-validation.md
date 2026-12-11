@@ -79,6 +79,8 @@ cd oracle && CT_SHOW=1 CT_SCRIPT='apk --version' CT_FLAGS=--strace GVX_CONTAINER
 
 Like every runsc command, the harness runs runsc only in a private mount namespace.
 
+`GVX_CONTAINER_ARCH=arm64` makes `container-images` unpack the arm64 images of `tests/containers/images-arm64.txt` (busybox and alpine, same index digests). The goldens are linux/amd64, so `CT_REFERENCE=go` makes each case's Go run the reference of its C# run. `scripts/arm64-vm.sh containers` runs the busybox and alpine cases this way in the arm64 VM (docs/port/arm64-vm.md).
+
 ## Normalization
 
 Each case lists its rules; both sides apply them in order. Paths of the bundle, the root directory, the kit, and the case directory become `$BUNDLE`, `$ROOT`, `$KIT`, and `$CASE`, and hex numbers of eight digits or more become `0xADDR` (ldd's load addresses). The scripts avoid the rest: they print digests instead of data, drop timings (`redis-benchmark` keeps only its test names), and keep nginx's and initdb's timestamps out of the output. A restored container's stdout starts with seven NUL bytes, as in the sandbox harness: the restored host stdout keeps the file offset of the first container's stdout.

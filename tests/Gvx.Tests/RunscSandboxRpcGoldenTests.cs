@@ -279,6 +279,8 @@ public sealed partial class RunscSandboxRpcGoldenTests
                 flags = Convert.ToUInt64(l["flags:".Length..].Trim(), 8);
             }
         }
+        // The golden holds linux/amd64 open flags; fdinfo shows the host's.
+        flags = VtState.Amd64OpenFlags((uint)flags);
         flags &= ~(ulong)(0x80000 /* O_CLOEXEC */ | 0x8000 /* O_LARGEFILE */);
         return $"{kind} {link.Replace(tmp, "$T", StringComparison.Ordinal)} {Convert.ToString((long)flags, 8)}";
     }

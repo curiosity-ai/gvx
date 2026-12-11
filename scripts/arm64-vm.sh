@@ -215,13 +215,14 @@ e2e() {
 # containers unpacks the arm64 images of tests/containers/images-arm64.txt
 # in the guest and runs container harness cases (default: the busybox and
 # alpine ones) under the Go and the C# runsc; the Go run of each case is the
-# reference of the C# run (CT_REFERENCE=go).
+# reference of the C# run (CT_REFERENCE=go); BENCH_STEPS=1 keeps the
+# checkpoint case.
 containers() {
   local cases="${*:-busybox busybox-lisafs alpine stress stress-overlay-none stress-overlay-none-lisafs cgroup-ckp}"
   guest "set -e
     cd $src/oracle
     GVX_CONTAINER_ARCH=arm64 /opt/a64-kit/record-arm64 container-images /var/tmp/a64-images busybox alpine
-    GVX_CONTAINER_ARCH=arm64 CT_REFERENCE=go unshare -m --propagation private \
+    GVX_CONTAINER_ARCH=arm64 CT_REFERENCE=go BENCH_STEPS=1 unshare -m --propagation private \
       /opt/a64-kit/record-arm64 containere2e-run /opt/a64-kit/kit /var/tmp/a64-images go,cs $cases"
 }
 

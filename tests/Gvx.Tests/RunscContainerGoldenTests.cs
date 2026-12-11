@@ -303,7 +303,8 @@ public sealed class RunscContainerGoldenTests
         }
         foreach (JsonElement c in Cases("sandbox.txt", "rootfsUpperTarFlags"))
         {
-            Assert.Equal(Str(c, "out"), SB.RootfsUpperTarFlags(Args(c).Length == 0 ? "" : Args(c)[0]).ToString(CultureInfo.InvariantCulture));
+            // The golden holds linux/amd64 open flags.
+            Assert.Equal(Str(c, "out"), VtState.Amd64OpenFlags((uint)SB.RootfsUpperTarFlags(Args(c).Length == 0 ? "" : Args(c)[0])).ToString(CultureInfo.InvariantCulture));
         }
     }
 

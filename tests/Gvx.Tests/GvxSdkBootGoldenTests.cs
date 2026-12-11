@@ -36,6 +36,8 @@ public sealed class GvxSdkBootGoldenTests
     [Fact]
     public void BootGolden()
     {
+        Assert.SkipUnless(System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture == System.Runtime.InteropServices.Architecture.X64,
+            "the golden holds linux/amd64 system call numbers");
         var b = new StringBuilder();
         foreach (long n in (long[])[0, 1, 16 << 20])
         {
