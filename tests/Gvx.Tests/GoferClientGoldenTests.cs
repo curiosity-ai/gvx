@@ -13,6 +13,7 @@ public sealed class GoferClientGoldenTests
     public void ScriptsMatchGo()
     {
         Assert.SkipUnless(OperatingSystem.IsLinux() && Environment.SystemPageSize == 4096, "memfd-backed MemoryFile with 4 KiB pages");
+        Assert.SkipUnless(Gvx.Interop.Posix.Geteuid() == 0, "the golden data was recorded as root: the served files belong to root");
         using var gc = new GoferClientState();
         var mismatches = new List<string>();
         int n = 0;

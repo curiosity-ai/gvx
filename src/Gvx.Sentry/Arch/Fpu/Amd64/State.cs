@@ -228,7 +228,7 @@ public readonly struct State
                 // Features hidden from the app feature set for cross-CPU
                 // migration but supported by the sentry and the CPU only
                 // warn; the app may no longer migrate, but keeps running.
-                ulong supportedMask = HostFeatureSet().ValidXCR0Mask() & Fpu.SupportedXFeatureStates;
+                ulong supportedMask = Fpu.Host.ValidXCR0Mask & Fpu.SupportedXFeatureStates;
                 ulong unsupported = xstateBV & ~supportedMask;
                 if (unsupported == 0)
                 {
@@ -281,10 +281,10 @@ public readonly struct State
         s = Fpu.NewState();
 
         ulong supportedBV = Fpu.FxsaveBV;
-        FeatureSet host = HostFeatureSet();
-        if (host.UseXsave())
+        Fpu.HostParams host = Fpu.Host;
+        if (host.UseXsave)
         {
-            supportedBV = host.ValidXCR0Mask() & Fpu.SupportedXFeatureStates;
+            supportedBV = host.ValidXCR0Mask & Fpu.SupportedXFeatureStates;
         }
 
         ulong savedBV = Fpu.FxsaveBV;
@@ -374,6 +374,58 @@ public static class Fpu
     private static int s_newStateCap;
     private static int s_newStateLen;
 
+    private static HostParams? s_hostParams;
+    private static HostParams? s_pinnedParams;
+
+    /// <summary>
+    /// The host values the floating point state depends on: whether the
+    /// host saves with XSAVE, the XSAVE area size with and without the AMX
+    /// tile data, the valid XCR0 bits, and the MXCSR_MASK that FXSAVE
+    /// reports. Go reads them from cpuid.HostFeatureSet and the CPU.
+    /// </summary>
+    internal readonly record struct HostParams(bool UseXsave, ulong MaxSize, ulong AMXSize, ulong ValidXCR0Mask, uint MxcsrMask)
+    {
+        /// <summary>The parameters of a feature set (the host's in production).</summary>
+        public static HostParams Of(FeatureSet fs) =>
+            new(fs.UseXsave(), fs.ExtendedStateSize().Size, fs.AMXExtendedStateSize(), fs.ValidXCR0Mask(), HostMxcsrMask(fs));
+    }
+
+    /// <summary>The parameters in effect: the pinned ones, or the host's.</summary>
+    internal static HostParams Host
+    {
+        get
+        {
+            lock (s_initLock)
+            {
+                return s_pinnedParams ?? (s_hostParams ??= HostParams.Of(HostFeatureSet()));
+            }
+        }
+    }
+
+    /// <summary>
+    /// Makes the floating point state behave as on a host with parameters
+    /// p (null restores the real host), for tests that replay checkpoints
+    /// recorded on another CPU. Every state made afterwards uses p; callers
+    /// must hold off other users of the floating point state meanwhile.
+    /// </summary>
+    internal static void PinHostForTest(HostParams? p)
+    {
+        bool reinit;
+        lock (s_initLock)
+        {
+            s_pinnedParams = p;
+            // InitHostState runs only when a platform asks for it; redo it
+            // only if it ran, so the values PrepForHostSigframe reads follow p.
+            reinit = s_hostInit;
+            s_hostInit = false;
+            Volatile.Write(ref s_newStateInit, false);
+        }
+        if (reinit)
+        {
+            InitHostState();
+        }
+    }
+
     internal static ulong HostXCR0Mask => s_hostXCR0Mask;
 
     internal static ulong HostFPSize => s_hostFPSize;
@@ -389,10 +441,10 @@ public static class Fpu
             {
                 return;
             }
-            FeatureSet fs = HostFeatureSet();
-            s_hostXCR0Mask = fs.ValidXCR0Mask();
-            s_hostUseXsave = fs.UseXsave();
-            s_hostFPSize = fs.ExtendedStateSize().Size - fs.AMXExtendedStateSize();
+            HostParams p = Host;
+            s_hostXCR0Mask = p.ValidXCR0Mask;
+            s_hostUseXsave = p.UseXsave;
+            s_hostFPSize = p.MaxSize - p.AMXSize;
             s_hostInit = true;
         }
     }
@@ -428,18 +480,18 @@ public static class Fpu
             {
                 return;
             }
-            FeatureSet fs = HostFeatureSet();
-            ulong maxsize = fs.ExtendedStateSize().Size;
+            HostParams p = Host;
+            ulong maxsize = p.MaxSize;
             // ptrace assumes room for the AMX state, so the capacity covers it.
             ulong capacity = maxsize + FP_XSTATE_MAGIC2_SIZE;
-            ulong size = maxsize - fs.AMXExtendedStateSize();
+            ulong size = maxsize - p.AMXSize;
             // The KVM platform uses a fixed 4096 bytes.
             if (capacity < 4096)
             {
                 capacity = 4096;
             }
-            s_newStateUseXsave = fs.UseXsave();
-            s_mxcsrMask = HostMxcsrMask(fs);
+            s_newStateUseXsave = p.UseXsave;
+            s_mxcsrMask = p.MxcsrMask;
             s_newStateCap = (int)capacity;
             s_newStateLen = (int)size + FP_XSTATE_MAGIC2_SIZE;
             Volatile.Write(ref s_newStateInit, true);

@@ -1,0 +1,9 @@
+  t 1 tg=1 nst=1 pp=0 pg=1 sid=1 x=TaskExitNone s="R (running)" m=0x0 p=0x0 gp=0x0 es=0x0 ip=0x400000 fds=[0:? 1:? 2:?]
+> fread 1 32
+= 3 7a7a7a
+> fread 2 32
+= 17 6e6577206c6f6e67657220646174612121
+> fs stat 0 f2
+= mode=0100600 nlink=1 uid=1000 gid=1000 ino=5 size=17 rdev=0:0 dev=0:11
+> fs stat 0 ../file
+= mode=0100644 nlink=1 uid=1000 gid=1000 ino=2 size=3 rdev=0:0 dev=0:11

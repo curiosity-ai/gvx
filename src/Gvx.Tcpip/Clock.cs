@@ -194,6 +194,14 @@ public sealed class Job
         public ITimer? Timer;
         public MonotonicTime Deadline;
         public bool Done;
+
+        // Set on an instance a checkpoint loaded with a done flag, whose
+        // timer (not saved) is gone; Restore schedules it again if not done.
+        public bool Loaded;
+
+        // Reports whether Go's done pointer is set: the instance was
+        // scheduled, here or before a checkpoint.
+        public bool HasDone => Timer is not null || Loaded;
     }
 
     internal readonly IClock _clock;
@@ -255,9 +263,18 @@ public sealed class Job
     {
         _locker = l;
         _fn = f;
-        if (_instance.Timer is not null && !_instance.Done)
+        if (_instance.HasDone && !_instance.Done)
         {
             Schedule(_instance.Deadline.Sub(_clock.NowMonotonic()));
         }
     }
+
+    /// <summary>
+    /// Sets the instance a checkpoint saved (Go: the stateify load of
+    /// jobInstance): its deadline, and its done flag, which is null for a
+    /// job never scheduled or cancelled. Restore schedules a loaded pending
+    /// instance again.
+    /// </summary>
+    internal void LoadInstance(MonotonicTime deadline, bool? done) =>
+        _instance = new Instance { Deadline = deadline, Done = done ?? false, Loaded = done is not null };
 }

@@ -9,9 +9,14 @@ using StateT = Gvx.State.State;
 namespace Gvx.Tests;
 
 [Collection(KernelFixtureCollection.Name)]
-public sealed class KernelSaveGoldenTests
+public sealed class KernelSaveGoldenTests : IDisposable
 {
-    public static readonly TheoryData<string> Scenarios = ["init", "procs", "signals", "seccomp", "pipes", "sockets", "cputimers", "pidfd", "rights", "bound", "soerror", "keys", "pty", "devtmpfs", "sysfs", "procfs", "host", "netlo", "netudp", "ext4lite", "nettcp", "cgroupfs", "vfs", "procfds", "gofer", "goferdirect", "whiteout", "overlay", "overlaymf", "eventfd", "hosttty", "procnet", "neterrq", "hostinet", "signalfd", "procsys", "memdev", "sysvshm", "cgroup2", "cgroup2ctl", "cgroup2klog", "sysvsem", "procconf", "sysdev", "acl", "procsysconf", "hostpart", "hostfs", "hostmmap", "netring", "creds", "fifo", "procckptfds", "netwg", "netveth"];
+    // The checkpoints hold the recording host's floating point state.
+    private readonly FpuHostPin _fpu = FpuHostPin.Recorded("kernelsave");
+
+    public void Dispose() => _fpu.Dispose();
+
+    public static readonly TheoryData<string> Scenarios = ["init", "procs", "signals", "seccomp", "pipes", "sockets", "cputimers", "pidfd", "rights", "bound", "soerror", "keys", "pty", "devtmpfs", "sysfs", "procfs", "host", "netlo", "netudp", "ext4lite", "nettcp", "cgroupfs", "vfs", "procfds", "gofer", "goferdirect", "whiteout", "overlay", "overlaymf", "eventfd", "hosttty", "procnet", "neterrq", "hostinet", "signalfd", "procsys", "memdev", "sysvshm", "cgroup2", "cgroup2ctl", "cgroup2klog", "sysvsem", "procconf", "sysdev", "acl", "procsysconf", "hostpart", "hostfs", "hostmmap", "netring", "creds", "fifo", "procckptfds", "netwg", "netveth", "gofervalidate", "netneigh", "netmcast", "netrs"];
 
     /// <summary>
     /// The state model holds every field Go saves: a Go checkpoint loads into
@@ -48,6 +53,7 @@ public sealed class KernelSaveGoldenTests
         {
             return;
         }
+        KernelSaveScenario.SkipUnlessRecordingUser(name);
         byte[] golden = Golden.Bytes("kernelsave", name + ".state");
         byte[] saved = KernelSaveScenario.Save(name, graphEngine: false);
         string want = StateCanon.KernelText(new MemoryStream(golden), MaskOf(name));
@@ -70,6 +76,7 @@ public sealed class KernelSaveGoldenTests
         {
             return;
         }
+        KernelSaveScenario.SkipUnlessRecordingUser(name);
         byte[] golden = Golden.Bytes("kernelsave", name + ".state");
         byte[] saved = KernelSaveScenario.Save(name, graphEngine: true);
         var r = new MemoryStream(saved);
@@ -126,8 +133,22 @@ public sealed class KernelSaveGoldenTests
         {
             return;
         }
+        KernelSaveScenario.SkipUnlessRecordingUser(name);
         byte[] golden = Golden.Bytes("kernelsave", name + ".state");
         byte[] want = Golden.Bytes("kernelsave", name + ".reload.state");
+        // Go restores onto the clocks of the fixture it saved. A script that
+        // sleeps moves them, so the restore takes the built fixture's.
+        if (KernelSaveScenario.Script(name).Any(static l => l.StartsWith("sleep ", StringComparison.Ordinal)))
+        {
+            KernelTestFixture orig = KernelSaveScenario.Build(name, out IDisposable scope);
+            using (scope)
+            {
+                KernelTestFixture r = KernelTestFixture.Restore(golden, orig, KernelSaveScenario.RestoreContext(name));
+                byte[] resaved = KernelSaveScenario.Save(r, graphEngine: false);
+                AssertCanon(StateCanon.KernelText(new MemoryStream(want), MaskOf(name)), StateCanon.KernelText(new MemoryStream(resaved), MaskOf(name)));
+            }
+            return;
+        }
         KernelTestFixture f = KernelTestFixture.Restore(golden, null, KernelSaveScenario.RestoreContext(name));
         byte[] saved = KernelSaveScenario.Save(f, graphEngine: false);
         AssertCanon(StateCanon.KernelText(new MemoryStream(want), MaskOf(name)), StateCanon.KernelText(new MemoryStream(saved), MaskOf(name)));
@@ -146,6 +167,7 @@ public sealed class KernelSaveGoldenTests
         {
             return;
         }
+        KernelSaveScenario.SkipUnlessRecordingUser(name);
         string[] golden = Golden.Lines("kernelsave", name + ".restore.txt");
         KernelTestFixture orig = KernelSaveScenario.Build(name, out IDisposable scope);
         using (scope)
@@ -169,6 +191,7 @@ public sealed class KernelSaveGoldenTests
         {
             return;
         }
+        KernelSaveScenario.SkipUnlessRecordingUser(name);
         string[] golden = Golden.Lines("kernelsave", name + ".restore.txt");
         KernelTestFixture orig = KernelSaveScenario.Build(name, out IDisposable scope);
         using (scope)

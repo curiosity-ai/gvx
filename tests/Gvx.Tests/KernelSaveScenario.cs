@@ -11,6 +11,15 @@ internal static class KernelSaveScenario
         OperatingSystem.IsLinux() && System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture ==
         System.Runtime.InteropServices.Architecture.X64 && Environment.SystemPageSize == 4096;
 
+    /// <summary>
+    /// Skips the scenarios whose host files root made and owns in the
+    /// goldens (goferdirect and hostfs): another user gets other owners and
+    /// fails to give new files to the sandbox's root, as Go does.
+    /// </summary>
+    public static void SkipUnlessRecordingUser(string name) =>
+        Assert.SkipWhen(name is "goferdirect" or "hostfs" && Gvx.Interop.Posix.Geteuid() != 0,
+            $"the {name} scenario was recorded as root: its host files belong to root");
+
     /// <summary>The operations of each scenario (Go kernelSaveScenarios).</summary>
     public static string[] Script(string name) => name switch
     {
@@ -118,6 +127,13 @@ internal static class KernelSaveScenario
             "gofer mount", "fs open 0 file 0x2", "sock fwrite 0 414243", "fs open 0 dir 0x10000", "fs getdents 1", "fs open 0 dir/f2 0",
             "sock fread 2 4", "fs open 0 new.txt 0x42", "sock fwrite 3 6869", "fs symlink 0 sl file", "fs mkdir 0 newdir 0o755",
             "fs open 0 gone 0x42", "sock fwrite 4 64656164", "fs open 0 gone 0", "fs unlink 0 gone",
+        ],
+        // A remote revalidating gofer mount whose files the server changes
+        // before a save that validates metadata (kernel_savevalidate_test.go).
+        "gofervalidate" =>
+        [
+            "gofer rmount", "fs open 0 dir 0x10000", "fs open 0 file 0", "fs open 0 dir/f2 0", "fs stat 0 f2", "fs stat 0 ../file",
+            "gofer touch 0 file 7a7a7a", "gofer touch 0 dir/f2 6e6577206c6f6e67657220646174612121", "gofer savevalidate",
         ],
         "goferdirect" =>
         [
@@ -283,6 +299,98 @@ internal static class KernelSaveScenario
             "sock close 1",
             "wg keep",
         ],
+        // Dynamic neighbor entries of a veth pair, one Incomplete with waiting datagrams (neighsave_golden_test.go).
+        "netneigh" =>
+        [
+            "sock socket 16 3 0",
+            "sock bind 0 nl:0:0",
+            "sock nl 0 16 1541 1 000000000000000000000000000000000a0003007665746830000000340012800900010076657468000000002400028020000180000000000000000000000000000000000a0003007665746831000000",
+            "sock recvx 0 0 8192",
+            "sock nl 0 20 1029 2 0218000002000000080002000a080001080001000a080001",
+            "sock recvx 0 0 8192",
+            "sock nl 0 20 1029 3 0218000003000000080002000a080002080001000a080002",
+            "sock recvx 0 0 8192",
+            "sock nl 0 20 1029 4 0218000003000000080002000a080003080001000a080003",
+            "sock recvx 0 0 8192",
+            "sock nl 0 20 1029 5 0218000003000000080002000a080004080001000a080004",
+            "sock recvx 0 0 8192",
+            "sock nl 0 20 1029 6 0218000003000000080002000a080005080001000a080005",
+            "sock recvx 0 0 8192",
+            "sock nl 0 16 5 7 00000000020000000100000001000000",
+            "sock recvx 0 0 8192",
+            "sock nl 0 16 5 8 00000000030000000100000001000000",
+            "sock recvx 0 0 8192",
+            "sock socket 2 2 0",
+            "sock setopt 1 1 25 766574683000",
+            "sock socket 2 2 0",
+            "sock bind 2 in:0.0.0.0:9",
+            "sleep 10000000100",
+            "sock send 1 0 6e656967682002 in:10.8.0.2:9",
+            "sleep 1100",
+            "sock send 1 0 6e656967682004 in:10.8.0.4:9",
+            "sleep 1300",
+            "sock send 1 0 6e656967682005 in:10.8.0.5:9",
+            "sleep 46000000300",
+            "sock send 1 0 6e656967682004 in:10.8.0.4:9",
+            "sleep 1500",
+            "sock nl 0 21 5 9 0218000003000000080002000a080004080001000a080004",
+            "sock recvx 0 0 8192",
+            "sleep 5500000700",
+            "sock send 1 0 6e656967682003 in:10.8.0.3:9",
+            "sleep 1900",
+            "sock send 1 0 6e656967682009 in:10.8.0.9:9",
+            "sleep 2100",
+            "sock send 1 0 6e656967682009 in:10.8.0.9:9",
+            "sleep 2300",
+            "sock send 1 0 6e656967682005 in:10.8.0.5:9",
+            "sleep 2500",
+            "sock close 0",
+        ],
+        // Router solicitation of a veth pair (mcastsave_golden_test.go).
+        "netrs" =>
+        [
+            "sock socket 16 3 0",
+            "sock bind 0 nl:0:0",
+            "sock nl 0 16 1541 1 000000000000000000000000000000000a0003007665746830000000340012800900010076657468000000002400028020000180000000000000000000000000000000000a0003007665746831000000",
+            "sock recvx 0 0 8192",
+            "sock nl 0 20 1029 2 0218000002000000080002000a0a0001080001000a0a0001",
+            "sock recvx 0 0 8192",
+            "sock nl 0 20 1029 3 0218000003000000080002000a0a0002080001000a0a0002",
+            "sock recvx 0 0 8192",
+            "sock nl 0 16 5 4 00000000020000000100000001000000",
+            "sock recvx 0 0 8192",
+            "sock nl 0 16 5 5 00000000030000000100000001000000",
+            "sock recvx 0 0 8192",
+            "sock nl 0 16 5 6 00000000030000000000000001000000",
+            "sock recvx 0 0 8192",
+            "sleep 1500000100",
+            "sock close 0",
+        ],
+        // IGMPv1 timers and a scheduled IGMP report of a veth pair (mcastsave_golden_test.go).
+        "netmcast" =>
+        [
+            "sock socket 16 3 0",
+            "sock bind 0 nl:0:0",
+            "sock nl 0 16 1541 1 000000000000000000000000000000000a0003007665746830000000340012800900010076657468000000002400028020000180000000000000000000000000000000000a0003007665746831000000",
+            "sock recvx 0 0 8192",
+            "sock nl 0 20 1029 2 0218000002000000080002000a090001080001000a090001",
+            "sock recvx 0 0 8192",
+            "sock nl 0 20 1029 3 0218000003000000080002000a090002080001000a090002",
+            "sock recvx 0 0 8192",
+            "sock nl 0 16 5 4 00000000020000000100000001000000",
+            "sock recvx 0 0 8192",
+            "sock nl 0 16 5 5 00000000030000000100000001000000",
+            "sock recvx 0 0 8192",
+            "sleep 10000000100",
+            "sock socket 2 2 0",
+            "sock setopt 1 0 35 ef0102030a09000102000000",
+            "sleep 1300",
+            "sock socket 2 3 255",
+            "sock setopt 2 1 25 766574683100",
+            "sock send 2 0 4600002012340000010228980a090002e0000001940400001100eeff00000000 in:224.0.0.1:0",
+            "sleep 10000001500",
+            "sock close 0",
+        ],
         // A veth pair saved while down, with static neighbors on veth0 (vethsave_golden_test.go).
         "netveth" =>
         [
@@ -428,6 +536,7 @@ internal static class KernelSaveScenario
             "sock fread 0 32", "sock fread 2 16", "sock fread 5 16", "fs getdents 1", "fs stat 1 f2", "fs readlink 1 ../sl", "sock fwrite 3 21",
             "fs openat 1 ../new.txt 0", "sock fread 6 16", "sock fwrite 4 21", "fs stat 1 ../newdir", "fs stat 1 ../gone",
         ],
+        "gofervalidate" => ["sock fread 1 32", "sock fread 2 32", "fs stat 0 f2", "fs stat 0 ../file"],
         "goferdirect" =>
         [
             "sock fread 0 32", "sock fread 2 16", "sock fread 5 16", "fs stat 1 inner", "fs readlink 1 ../sl", "sock fwrite 3 21",
@@ -583,6 +692,61 @@ internal static class KernelSaveScenario
             "wg wgrecv 1",
             "wg keep",
         ],
+        // Dumps the neighbors as the restored timers run (neighsave_golden_test.go).
+        "netneigh" =>
+        [
+            "sock socket 16 3 0",
+            "sock bind 0 nl:0:0",
+            "sock nl 0 30 769 1 020000000000000000000000",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+            "sleep 2700",
+            "sock nl 0 20 1029 2 0218000003000000080002000a080009080001000a080009",
+            "sock recvx 0 0 8192",
+            "sleep 1500001700",
+            "sock nl 0 30 769 3 020000000000000000000000",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+            "sleep 2500001900",
+            "sock nl 0 30 769 4 020000000000000000000000",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+            "sleep 3000002100",
+            "sock nl 0 30 769 5 020000000000000000000000",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+            "sock recv 2 0 64",
+            "sock recv 2 0 64",
+            "sock recv 2 0 64",
+            "sock recv 2 0 64",
+            "sock recv 2 0 64",
+            "sock recv 2 0 64",
+            "sock recv 2 0 64",
+            "sock recv 2 0 64",
+            "sock recv 2 0 64",
+        ],
+        "netrs" =>
+        [
+            "sock socket 16 3 0",
+            "sock bind 0 nl:0:0",
+            "sock nl 0 26 769 1 0a0000000000000000000000",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+        ],
+        "netmcast" =>
+        [
+            "sock socket 16 3 0",
+            "sock bind 0 nl:0:0",
+            "sock nl 0 26 769 1 0a0000000000000000000000",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+            "sock recvx 0 0 8192",
+        ],
         "netveth" =>
         [
             "sock socket 16 3 0",
@@ -702,6 +866,12 @@ internal static class KernelSaveScenario
         }
         if (!line.StartsWith("sock ", StringComparison.Ordinal))
         {
+            if (line.StartsWith("sleep ", StringComparison.Ordinal))
+            {
+                // The bubble's clock advances only once every goroutine is
+                // idle, such as one that delivers veth packets.
+                f.Quiesce();
+            }
             f.Op(line);
             return;
         }
@@ -982,8 +1152,8 @@ internal static class KernelSaveScenario
         var f = new KernelTestFixture { Sched = new KernelFakeScheduler() };
         // IPv4 ICMP errors need a nonzero header ID, which a random source of
         // zeros never gives (Go kernelLoSecureRNG).
-        Stream? secureRNG = name == "neterrq" ? new ZeroStream(1) : null;
-        Func<Gvx.Sentry.Kernel.Auth.UserNamespace, Gvx.Sentry.Inet.Namespace>? netns = KernelSaveNet.HasNet(name) ? userNS => KernelSaveNet.LoNetNS(userNS, f.Sched!, secureRNG) : null;
+        Stream? secureRNG = name is "neterrq" or "netmcast" or "netrs" ? new ZeroStream(1) : null;
+        Func<Gvx.Sentry.Kernel.Auth.UserNamespace, Gvx.Sentry.Inet.Namespace>? netns = KernelSaveNet.HasNet(name) ? userNS => KernelSaveNet.LoNetNS(userNS, f.Sched!, secureRNG, KernelSaveNet.Protocols(name)) : null;
         if (name == "hostinet")
         {
             netns = KernelSaveNet.HostinetNetNS;
@@ -1006,7 +1176,7 @@ internal static class KernelSaveScenario
         {
             var w = new MemoryStream();
             KernelSaveExt4.FreezeDiskClocks(f);
-            f.K.SaveTo(f.K.SupervisorContext(), w, graphEngine);
+            f.K.SaveTo(f.K.SupervisorContext(), w, graphEngine, vfsOpts: KernelSaveGofer.SaveOptions(f));
             return w.ToArray();
         }
         finally

@@ -8,10 +8,19 @@ package main
 // recording publisher, and the cgroup v2 OOM watcher with a fake counter.
 // tests/Gvx.Tests/ShimRunscGoldenTests.cs replays the same steps.
 
-import "path/filepath"
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+)
 
 func init() { registerGolden("shimrunsc", goldenShimRunsc) }
 
 func goldenShimRunsc(dir string) error {
+	// The shim mounts and unmounts the container rootfs, which needs root.
+	if os.Geteuid() != 0 {
+		fmt.Fprintln(os.Stderr, "shimrunsc: skipped, keeping the committed data: needs root")
+		return copyDir(filepath.Join("..", "tests", "golden", "shimrunsc"), dir)
+	}
 	return runInternalShadow("pkg/shim/v1/runsc", "runsc", "shimrunscshadow", "z.gfire.dev/gvx/shimrunscshadow", filepath.Join(dir, "scenarios.jsonl"))
 }

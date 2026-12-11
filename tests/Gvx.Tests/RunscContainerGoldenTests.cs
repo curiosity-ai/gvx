@@ -303,8 +303,13 @@ public sealed class RunscContainerGoldenTests
         }
         foreach (JsonElement c in Cases("sandbox.txt", "rootfsUpperTarFlags"))
         {
-            // The golden holds linux/amd64 open flags.
-            Assert.Equal(Str(c, "out"), VtState.Amd64OpenFlags((uint)SB.RootfsUpperTarFlags(Args(c).Length == 0 ? "" : Args(c)[0])).ToString(CultureInfo.InvariantCulture));
+            // The golden holds linux/amd64 open flags; translate O_NOFOLLOW for arm64 hosts.
+            int want = int.Parse(Str(c, "out"), CultureInfo.InvariantCulture);
+            if ((want & Gvx.Abi.Linux.Amd64.O_NOFOLLOW) != 0)
+            {
+                want = (want & ~Gvx.Abi.Linux.Amd64.O_NOFOLLOW) | Gvx.Abi.Linux.O_NOFOLLOW;
+            }
+            Assert.Equal(want, SB.RootfsUpperTarFlags(Args(c).Length == 0 ? "" : Args(c)[0]));
         }
     }
 

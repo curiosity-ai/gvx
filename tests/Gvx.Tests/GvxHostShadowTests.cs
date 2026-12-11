@@ -193,7 +193,7 @@ public sealed class GvxHostShadowTests
         AssertLines(Golden.Lines("gvxhost", "platform.txt"), got);
     }
 
-    // The streams of a terminal scenario: FileStreams over /dev/null whose
+    // The streams of a terminal scenario: FileStreams over the null device whose
     // descriptors key the fakes, a non-file stream, and nulls.
     private sealed class Streams : IDisposable
     {
@@ -202,7 +202,7 @@ public sealed class GvxHostShadowTests
 
         public FileStream Open(string label)
         {
-            var f = new FileStream("/dev/null", FileMode.Open, FileAccess.ReadWrite);
+            var f = new FileStream(OperatingSystem.IsWindows() ? "NUL" : "/dev/null", FileMode.Open, FileAccess.ReadWrite);
             Files[label] = f;
             Labels[HostTerminal.Handle(f)!.Value] = label;
             return f;

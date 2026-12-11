@@ -868,6 +868,32 @@ public sealed class NvproxyGoldenTests
         }
     }
 
+    // Waits until fdnotifier has cached the readiness of every frontend file
+    // of task 1, as the Go oracle does (nvWaitCachedEvents): the scripted
+    // host's eventfds are writable, so each file caches EventOut once, on the
+    // notifier thread. Without the wait, a save races the delivery.
+    private static void WaitCachedEvents(KernelTestFixture f)
+    {
+        IContext ctx = f.K.SupervisorContext();
+        while (true)
+        {
+            bool ready = true;
+            f.Task(1).FDTable()!.ForEach(ctx, (_, file, _) =>
+            {
+                if (file.Impl() is Gvx.Sentry.Devices.Nvproxy.FrontendFD ffd && ffd.SavedCachedEvents == 0)
+                {
+                    ready = false;
+                }
+                return true;
+            });
+            if (ready)
+            {
+                return;
+            }
+            Thread.Sleep(1);
+        }
+    }
+
     /// <summary>
     /// A checkpoint of open nvproxy files with a root client, a device, and
     /// a subdevice encodes Go's graph; Go's checkpoint restores with GPU
@@ -882,6 +908,8 @@ public sealed class NvproxyGoldenTests
         {
             return;
         }
+        // The checkpoints hold the recording host's floating point state.
+        using FpuHostPin fpu = FpuHostPin.Recorded("nvproxy");
         IDeviceProxyHost old = DeviceProxyHost.Current;
         using IDisposable zeros = Rand.UseLocalReader(new KernelSaveScenario.ZeroStream());
         var f = new KernelTestFixture { Sched = new KernelFakeScheduler() };
@@ -913,6 +941,7 @@ public sealed class NvproxyGoldenTests
                 }
             }
             f.Quiesce();
+            WaitCachedEvents(f);
             f.Out.Add("> save");
             byte[] saved = KernelSaveScenario.Save(f, graphEngine: false);
             HostLines();

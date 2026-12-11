@@ -5,8 +5,8 @@
 // route_xplat.go). Gvx.Sentry converts the stack to the checkpoint state
 // model (Socket/Netstack/TcpipStateSave.cs).
 //
-// The neighbor entries of preserved NICs are saved and restored, except
-// incomplete ones, whose waiting packets the port does not save.
+// The neighbor entries of preserved NICs are saved and restored; an
+// incomplete entry carries the packets that wait for its resolution.
 
 using Gvx.MathRand;
 using TcpipRoute = Gvx.Tcpip.Route;
@@ -228,28 +228,8 @@ public sealed partial class Stack
                 _routeMu.RUnlock();
             }
             // Go moves the packets that wait for a resolution into their
-            // entries; the port saves no entry that waits for one.
-            foreach (Nic nic in PreservedNICs.Values)
-            {
-                foreach (LinkResolver r in nic.LinkAddrResolvers.Values)
-                {
-                    r.Neigh.Mu.RLock();
-                    try
-                    {
-                        foreach (NeighborCacheEntry e in r.Neigh.Cache.Values)
-                        {
-                            if (e.Neigh.State == NeighborState.Incomplete)
-                            {
-                                throw new NotSupportedException("incomplete neighbor entries of preserved NICs are not saved by the port");
-                            }
-                        }
-                    }
-                    finally
-                    {
-                        r.Neigh.Mu.RUnlock();
-                    }
-                }
-            }
+            // entries here; the port's save reads them from the NIC's queue
+            // (TcpipSave.NeighborEntryModel).
             if (!_removeConf)
             {
                 return;
@@ -376,7 +356,20 @@ public sealed partial class Stack
                                         e.SetStateLocked(e.Neigh.State);
                                         break;
                                     case NeighborState.Incomplete:
-                                        throw new NotSupportedException("incomplete neighbor entries of preserved NICs are not restored by the port");
+                                    {
+                                        // Go: a new done channel keys the
+                                        // waiting packets, and the multicast
+                                        // probes start again.
+                                        var ch = new ResolutionToken();
+                                        e.DoneToken = ch;
+                                        if (e.PendingPackets is { Count: > 0 } pending)
+                                        {
+                                            nic.LinkResQueue.RestorePending(ch, pending);
+                                        }
+                                        e.PendingPackets = null;
+                                        e.ScheduleMulticastProbeLocked();
+                                        break;
+                                    }
                                 }
                             }
                             finally

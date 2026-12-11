@@ -21,6 +21,12 @@ public sealed class AddressableEndpointState : IAddressableEndpoint
     internal Dictionary<Address, AddressState> _endpoints = [];
     internal readonly List<AddressState> _primary = [];
 
+    /// <summary>
+    /// The capacity Go's primary slice has, which a checkpoint saves: appends
+    /// grow it by Go's rules, and removals keep it.
+    /// </summary>
+    internal long PrimaryCap;
+
     /// <summary>Initializes the state for networkEndpoint (Init).</summary>
     public void Init(INetworkEndpoint networkEndpoint, AddressableEndpointStateOptions options)
     {
@@ -230,9 +236,19 @@ public sealed class AddressableEndpointState : IAddressableEndpoint
                     case PrimaryEndpointBehavior.NeverPrimaryEndpoint:
                         break;
                     case PrimaryEndpointBehavior.CanBePrimaryEndpoint:
+                        if (_primary.Count == PrimaryCap)
+                        {
+                            PrimaryCap = GoSliceGrowth.Cap(PrimaryCap, _primary.Count + 1, 8, false);
+                        }
                         _primary.Add(addrState);
                         break;
                     case PrimaryEndpointBehavior.FirstPrimaryEndpoint:
+                        // Go prepends to a new one-element slice when the
+                        // slice is full, and shifts in place otherwise.
+                        if (_primary.Count == PrimaryCap)
+                        {
+                            PrimaryCap = _primary.Count == 0 ? 1 : GoSliceGrowth.Cap(1, _primary.Count + 1, 8, false);
+                        }
                         _primary.Insert(0, addrState);
                         break;
                     default:

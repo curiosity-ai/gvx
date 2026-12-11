@@ -1,12 +1,15 @@
 // Host calls for runsc/gofer/fs (lisafs.go) that the other Posix files do
 // not cover: mknodat, fchmodat, the l*xattr family, connect,
 // listen, accept4, the per-thread credential calls setreuid, setregid, and
-// setgroups, umask, and the id getters. Linux only.
+// setgroups, umask, and the id getters. Linux only, except for umask and
+// the id getters, which call libc on other Unix hosts.
 //
 // Why unsafe: the calls take pointers to spans pinned by `fixed` for the
 // length of the call. Paths and names must be NUL-terminated. The
 // credential calls go through syscall(2), so they change only the calling
 // thread, as Go's unix.Syscall(SYS_SETREUID) does.
+
+using System.Runtime.InteropServices;
 
 namespace Gvx.Interop;
 
@@ -113,17 +116,50 @@ public static unsafe partial class Posix
         }
     }
 
+    // The id getters and umask have no error channel, so off Linux they call
+    // libc rather than fail with ENOSYS. Windows has neither: the getters
+    // return -1, as Go's os.Getuid does, and Umask throws.
+
     /// <summary>umask(2). Returns the previous mask.</summary>
-    public static uint Umask(uint mask) => (uint)syscall_u(s_nrUmask, mask, 0, 0, 0, 0, 0);
+    public static uint Umask(uint mask)
+    {
+        if (OperatingSystem.IsLinux())
+        {
+            return (uint)syscall_u(s_nrUmask, mask, 0, 0, 0, 0, 0);
+        }
+        if (OperatingSystem.IsWindows())
+        {
+            throw new PlatformNotSupportedException("umask is not supported on Windows");
+        }
+        return umask(mask);
+    }
 
-    /// <summary>getuid(2).</summary>
-    public static int Getuid() => (int)syscall_u(s_nrGetuid, 0, 0, 0, 0, 0, 0);
+    /// <summary>getuid(2), or -1 on Windows.</summary>
+    public static int Getuid() =>
+        OperatingSystem.IsLinux() ? (int)syscall_u(s_nrGetuid, 0, 0, 0, 0, 0, 0) :
+        OperatingSystem.IsWindows() ? -1 : (int)getuid();
 
-    /// <summary>getgid(2).</summary>
-    public static int Getgid() => (int)syscall_u(s_nrGetgid, 0, 0, 0, 0, 0, 0);
+    /// <summary>getgid(2), or -1 on Windows.</summary>
+    public static int Getgid() =>
+        OperatingSystem.IsLinux() ? (int)syscall_u(s_nrGetgid, 0, 0, 0, 0, 0, 0) :
+        OperatingSystem.IsWindows() ? -1 : (int)getgid();
 
     // Geteuid is in PosixIds.cs (libc, so it also works on macOS).
 
-    /// <summary>getegid(2).</summary>
-    public static int Getegid() => (int)syscall_u(s_nrGetegid, 0, 0, 0, 0, 0, 0);
+    /// <summary>getegid(2), or -1 on Windows.</summary>
+    public static int Getegid() =>
+        OperatingSystem.IsLinux() ? (int)syscall_u(s_nrGetegid, 0, 0, 0, 0, 0, 0) :
+        OperatingSystem.IsWindows() ? -1 : (int)getegid();
+
+    [LibraryImport(Libc, EntryPoint = "umask")]
+    private static partial uint umask(uint mask);
+
+    [LibraryImport(Libc, EntryPoint = "getuid")]
+    private static partial uint getuid();
+
+    [LibraryImport(Libc, EntryPoint = "getgid")]
+    private static partial uint getgid();
+
+    [LibraryImport(Libc, EntryPoint = "getegid")]
+    private static partial uint getegid();
 }

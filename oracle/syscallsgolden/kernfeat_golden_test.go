@@ -41,8 +41,7 @@ type sysFault struct {
 // apply sets the registers of a vsyscall call at fl.addr and returns the
 // execute fault that the platform reports for it.
 func (fl *sysFault) apply(ac *arch.Context64) (*linux.SignalInfo, hostarch.AccessType, error) {
-	r := &ac.StateData().Regs
-	r.Rax, r.Rdi, r.Rsi, r.Rip = 0x5a5a, fl.rdi, fl.rsi, fl.addr
+	sysSetFault(&ac.StateData().Regs, fl)
 	info := &linux.SignalInfo{Signo: int32(linux.SIGSEGV), Code: 1}
 	info.SetAddr(fl.addr)
 	return info, hostarch.Execute, platform.ErrContextSignal

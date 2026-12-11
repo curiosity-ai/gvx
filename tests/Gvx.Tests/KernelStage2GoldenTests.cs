@@ -31,6 +31,9 @@ internal sealed class KernelFakeScheduler : ITimerScheduler
     private readonly List<Kicker> _kickers = [];
     private long _now;
 
+    /// <summary>A scheduler whose clock starts at now, as a restore in the bubble that saved continues its clock.</summary>
+    public KernelFakeScheduler(long now = 0) => _now = now;
+
     public long Now
     {
         get

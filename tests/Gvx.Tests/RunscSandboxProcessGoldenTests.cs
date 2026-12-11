@@ -44,6 +44,7 @@ public sealed partial class RunscSandboxProcessGoldenTests
         {
             return;
         }
+        Assert.SkipUnless(Gvx.Interop.Posix.Geteuid() == 0, "the golden data was recorded as root: the sandbox user and ID maps follow the caller");
         string? oldTmp = Environment.GetEnvironmentVariable("TMPDIR");
         Assert.SkipUnless(oldTmp is null or "/tmp", "TMPDIR is part of the sandbox environment");
         Assert.SkipWhen(Environment.GetEnvironmentVariable("GVISOR_ENFORCE_RELEASE") is not null, "GVISOR_ENFORCE_RELEASE is set");

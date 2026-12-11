@@ -75,6 +75,13 @@ internal sealed class NeighborCacheEntry
     internal NudTimer? Timer;
     internal Address LocalAddr;
 
+    /// <summary>
+    /// The packets that wait for the entry's resolution, which a checkpoint
+    /// saves and Stack.Restore queues again (Go: pendingPackets). Set only
+    /// on a loaded entry, until Restore.
+    /// </summary>
+    internal List<(RouteInfo RouteInfo, PacketBuffer Pkt)>? PendingPackets;
+
     internal NeighborCacheEntry(NeighborCache cache, NeighborEntry neigh, NUDState nudState)
     {
         Cache = cache;
@@ -236,6 +243,13 @@ internal sealed class NeighborCacheEntry
         });
     }
 
+    /// <summary>Starts the multicast probes of an Incomplete entry (Go: scheduleMulticastProbeLocked).</summary>
+    internal void ScheduleMulticastProbeLocked()
+    {
+        NUDConfigurations config = _nudState.Config();
+        ScheduleProbeLocked(config.MaxMulticastProbes, Neigh.Addr, LocalAddr, default, config.RetransmitTimer);
+    }
+
     internal void HandlePacketQueuedLocked(Address localAddr)
     {
         switch (Neigh.State)
@@ -255,8 +269,7 @@ internal sealed class NeighborCacheEntry
                     DispatchChangeEventLocked();
                     Cache.Nic.IncNeighborUnreachableEntryLookups();
                 }
-                NUDConfigurations config = _nudState.Config();
-                ScheduleProbeLocked(config.MaxMulticastProbes, Neigh.Addr, LocalAddr, default, config.RetransmitTimer);
+                ScheduleMulticastProbeLocked();
                 break;
             }
             case NeighborState.Stale:
@@ -1015,6 +1028,31 @@ internal sealed class PacketsPendingLinkResolution(Nic nic)
         if (nic.GetNetworkEndpoint(pkt.NetworkProtocolNumber)!.Stats() is IIPNetworkEndpointStats ipEndpointStats)
         {
             ipEndpointStats.IPStats().OutgoingPacketErrors.Increment();
+        }
+    }
+
+    /// <summary>
+    /// The packets that wait for the resolution ch signals, in queue order,
+    /// or null (Go: packets[ch], which beforeSave hands the entry).
+    /// </summary>
+    internal List<(RouteInfo RouteInfo, PacketBuffer Pkt)>? PacketsOf(ResolutionToken ch)
+    {
+        lock (_mu)
+        {
+            return _packets.TryGetValue(ch, out List<(RouteInfo, PacketBuffer)>? l) ? [.. l] : null;
+        }
+    }
+
+    /// <summary>
+    /// Queues the loaded packets of an entry for the resolution ch signals
+    /// (Go: Stack.Restore sets packets[ch] and appends ch to cancelChans).
+    /// </summary>
+    internal void RestorePending(ResolutionToken ch, List<(RouteInfo RouteInfo, PacketBuffer Pkt)> packets)
+    {
+        lock (_mu)
+        {
+            _packets[ch] = packets;
+            _cancelChans.Add(ch);
         }
     }
 

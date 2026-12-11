@@ -137,6 +137,7 @@ public sealed class SystrapEngineGoldenTests
     [Fact]
     public void Filters()
     {
+        Assert.SkipUnless(RuntimeInformation.ProcessArchitecture == Architecture.X64, "the golden filters and hot syscall list are linux/amd64; SystrapSeccomp builds the host architecture's");
         string[] lines = Golden.Lines("systrapeng", "filters.txt");
         var info = new SystrapSeccomp();
         var vars = new Values();

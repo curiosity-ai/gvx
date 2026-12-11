@@ -155,7 +155,7 @@ internal static class TcpipSave
             instance = new MT.JobInstance
             {
                 deadline = Mono(i.Deadline),
-                done = i.Timer is null ? null : new GoBox<bool> { Value = i.Done },
+                done = i.HasDone ? new GoBox<bool> { Value = i.Done } : null,
             },
         });
     }
@@ -616,10 +616,11 @@ internal static class TcpipSave
         e.Mu.RLock();
         try
         {
-            if (e.Neigh.State == NeighborState.Incomplete)
-            {
-                throw new StateException("incomplete neighbor entries are not saved by the port");
-            }
+            // Go's beforeSave hands an entry that waits for a resolution the
+            // packets queued for it; a loaded entry keeps its loaded ones.
+            List<(RouteInfo RouteInfo, PacketBuffer Pkt)>? pending = e.DoneToken is { } ch
+                ? e.Cache.Nic.LinkResQueue.PacketsOf(ch)
+                : e.PendingPackets;
             m.mu = new MS.NeighborEntryMu
             {
                 neigh = new MS.NeighborEntry
@@ -632,6 +633,7 @@ internal static class TcpipSave
                 isRouter = e.IsRouter,
                 timer = new MS.Timer { done = e.Timer is { } t ? new GoBox<bool> { Value = t.Done } : null },
                 localAddr = Addr(e.LocalAddr),
+                pendingPackets = PendingPacketsModel(s, pending),
             };
         }
         finally
@@ -644,6 +646,35 @@ internal static class TcpipSave
             prev = e.Links.Prev is { } pv ? NeighborEntryModel(s, pv, cache) : null,
         };
         return m;
+    }
+
+    // The model of the packets that wait for a resolution. Go appends them
+    // one at a time to a nil slice, so the saved backing array has append's
+    // capacity (a pendingPacket is 120 bytes).
+    private static GoSlice<MS.PendingPacket> PendingPacketsModel(ModelSaver s, List<(RouteInfo RouteInfo, PacketBuffer Pkt)>? pending)
+    {
+        if (pending is not { Count: > 0 })
+        {
+            return default;
+        }
+        long cap = 0;
+        for (int i = 0; i < pending.Count; i++)
+        {
+            if (i == cap)
+            {
+                cap = GoSliceGrowth.Cap(cap, i + 1, 120, false);
+            }
+        }
+        var arr = new MS.PendingPacket[cap];
+        for (int i = 0; i < pending.Count; i++)
+        {
+            arr[i] = new MS.PendingPacket
+            {
+                routeInfo = TcpipEndpointSave.RouteInfoModel(pending[i].RouteInfo),
+                pkt = TcpipEndpointSave.Packet(s, pending[i].Pkt),
+            };
+        }
+        return new GoSlice<MS.PendingPacket>(arr, pending.Count);
     }
 
     private static MLoop.Endpoint Loopback(ModelSaver s, Gvx.Tcpip.Link.Loopback.Endpoint e)
@@ -682,9 +713,16 @@ internal static class TcpipSave
             {
                 m.endpoints[Addr(addr)] = AddressStateModel(s, st, m);
             }
-            if (a._primary.Count != 0)
+            if (a.PrimaryCap != 0)
             {
-                m.primary = a._primary.Select(p => AddressStateModel(s, p, m)).ToArray();
+                // Go's slice keeps its capacity as addresses go; removed
+                // slots are nil.
+                var arr = new MS.AddressState?[a.PrimaryCap];
+                for (int i = 0; i < a._primary.Count; i++)
+                {
+                    arr[i] = AddressStateModel(s, a._primary[i], m);
+                }
+                m.primary = new GoSlice<MS.AddressState?>(arr, a._primary.Count);
             }
         }
         finally

@@ -17,8 +17,13 @@ using StateT = Gvx.State.State;
 namespace Gvx.Tests;
 
 [Collection(KernelFixtureCollection.Name)]
-public sealed class KernelSaveOptsGoldenTests
+public sealed class KernelSaveOptsGoldenTests : IDisposable
 {
+    // The checkpoints hold the recording host's floating point state.
+    private readonly FpuHostPin _fpu = FpuHostPin.Recorded("kernelsave");
+
+    public void Dispose() => _fpu.Dispose();
+
     private static readonly byte[] s_key = Encoding.ASCII.GetBytes("kernel-saveopts-key");
 
     private sealed record Scenario(string Name, string Base, bool Pages, bool Key, bool Resume, bool Autosave, bool Fail);

@@ -1,0 +1,5 @@
+usexsave 1
+size 11008
+amx 8192
+xcr0 0x2e7
+mxcsrmask 0xffff

@@ -116,7 +116,7 @@ internal sealed class KubeClient : IDisposable
         {
             cmd = "unknown";
         }
-        string arch = RuntimeInformation.OSArchitecture == Architecture.Arm64 ? "arm64" : "amd64";
+        string arch = RuntimeInformation.ProcessArchitecture == Architecture.Arm64 ? "arm64" : "amd64";
         string os = OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsMacOS() ? "darwin" : "linux";
         return $"{cmd}/v0.0.0 ({os}/{arch}) kubernetes/$Format";
     }

@@ -1,3 +1,5 @@
+//go:build amd64
+
 package syscallsgolden
 
 // TestGoldenRestartSave writes the golden data of checkpoints that hold

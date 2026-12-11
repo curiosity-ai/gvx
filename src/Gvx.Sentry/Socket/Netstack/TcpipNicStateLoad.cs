@@ -158,14 +158,21 @@ public static partial class TcpipLoad
         }
         MS.NeighborEntry nm = m.mu.neigh;
         var state = (NeighborState)nm.State;
-        if (state == NeighborState.Incomplete)
-        {
-            throw new StateException("incomplete neighbor entries are not restored by the port");
-        }
         live = l.Add(m, new NeighborCacheEntry(c, new NeighborEntry(Addr(nm.Addr), new LinkAddress(nm.LinkAddr.Span), state, Mono(nm.UpdatedAt)), c.State));
         live.IsRouter = m.mu.isRouter;
         live.LocalAddr = Addr(m.mu.localAddr);
         live.Timer = m.mu.timer.done is { } d ? new NudTimer { Done = d.Value } : null;
+        // The packets that wait for the resolution; Stack.Restore queues
+        // them on the NIC again.
+        if (m.mu.pendingPackets.Length != 0)
+        {
+            live.PendingPackets = [];
+            foreach (MS.PendingPacket pp in m.mu.pendingPackets.Span)
+            {
+                live.PendingPackets.Add((TcpipEndpointLoad.RouteInfoOf(pp.routeInfo),
+                    TcpipEndpointLoad.Packet(l, pp.pkt) ?? throw new StateException("a nil packet waits for a neighbor")));
+            }
+        }
         return live;
     }
 
@@ -185,7 +192,7 @@ public static partial class TcpipLoad
             Gvx.Tcpip.Network.Ipv4.IgmpState g = e.Igmp;
             Gmp(l, g._genericMulticastProtocol, m.igmp.genericMulticastProtocol);
             g._mode = (Gvx.Tcpip.Network.Ipv4.IgmpProtocolMode)m.igmp.mode;
-            CheckIdleJob(m.igmp.igmpV1Job, "the IGMPv1 timer");
+            LoadJob(l, g._igmpV1Job, m.igmp.igmpV1Job);
         }
     }
 
@@ -209,9 +216,16 @@ public static partial class TcpipLoad
             {
                 throw new StateException("NDP routes and prefixes are not restored by the port");
             }
-            if (mn.rtrSolicitTimer.done is not null)
+            // A solicitation in progress starts again in Restore.
+            if (mn.rtrSolicitTimer.done is { } rsDone)
             {
-                throw new StateException("router solicitation in progress is not restored by the port");
+                var t = new Gvx.Tcpip.Network.Ipv6.RtrSolicitTimer();
+                t.Done.Value = rsDone.Value;
+                n._rtrSolicitTimer = t;
+            }
+            else
+            {
+                n._rtrSolicitTimer = null;
             }
             n.Configs = NdpConfigs(mn.configs);
             Dad(n.Dad, mn.dad);
@@ -261,6 +275,7 @@ public static partial class TcpipLoad
                     a._primary.Add(AddressState(l, a, s));
                 }
             }
+            a.PrimaryCap = m.primary.Array is null ? 0 : m.primary.Capacity;
         }
         finally
         {
@@ -314,7 +329,6 @@ public static partial class TcpipLoad
             g._memberships.Clear();
             foreach ((MT.Address a, MIp.MulticastGroupState ms) in m.memberships)
             {
-                CheckIdleJob(ms.delayedReportJob, "a multicast report timer");
                 Address addr = Addr(a);
                 var st = new Gvx.Tcpip.Network.Internal.Ip.GenericMulticastProtocolState.GroupState
                 {
@@ -325,10 +339,7 @@ public static partial class TcpipLoad
                     QueriedIncludeSources = [.. (ms.queriedIncludeSources ?? []).Keys.Select(k => Addr(k))],
                     DeleteScheduled = ms.deleteScheduled,
                 };
-                if (ms.delayedReportJob is { } jm)
-                {
-                    l.Add(jm, st.DelayedReportJob);
-                }
+                LoadJob(l, st.DelayedReportJob, ms.delayedReportJob);
                 g._memberships[addr] = st;
             }
         }
@@ -338,11 +349,16 @@ public static partial class TcpipLoad
         g._stateChangedReportV2TimerSet = m.stateChangedReportV2TimerSet;
     }
 
-    private static void CheckIdleJob(MT.Job? j, string what)
+    // Gives a job of a loaded endpoint the instance a checkpoint saved, so a
+    // save before Restore writes it again; Restore replaces the job or
+    // schedules the instance again, as Go's does.
+    private static void LoadJob(ModelLoader l, Job live, MT.Job? m)
     {
-        if (j?.instance.done is not null)
+        if (m is null)
         {
-            throw new StateException($"{what} of a preserved NIC is not restored by the port");
+            return;
         }
+        l.Add(m, live);
+        live.LoadInstance(Mono(m.instance.deadline), m.instance.done is { } d ? d.Value : null);
     }
 }

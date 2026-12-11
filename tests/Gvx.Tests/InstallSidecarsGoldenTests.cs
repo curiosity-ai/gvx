@@ -23,6 +23,11 @@ public sealed partial class InstallSidecarsGoldenTests
     [GeneratedRegex(@"\.runsc-sidecars\.[0-9]+")]
     private static partial Regex TmpName();
 
+    // curl's own error text, which changes between curl releases (Go:
+    // isCurlMsg). runsc passes it through; the golden keeps only the code.
+    [GeneratedRegex(@"curl: \(([0-9]+)\) [^\n]*")]
+    private static partial Regex CurlMsg();
+
     public static TheoryData<string> CaseNames()
     {
         var data = new TheoryData<string>();
@@ -122,6 +127,7 @@ public sealed partial class InstallSidecarsGoldenTests
             {
                 s = s.Replace(caseDir, "$CASE", StringComparison.Ordinal);
                 s = TmpName().Replace(s, ".runsc-sidecars.X");
+                s = CurlMsg().Replace(s, "curl: ($1) $$CURLMSG");
                 return LogTime().Replace(s, "$$TIME ");
             }
             Assert.Equal(c.GetProperty("stdout").GetString(), Norm(stdout.ToString()));

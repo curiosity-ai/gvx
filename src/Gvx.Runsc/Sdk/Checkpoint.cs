@@ -1085,7 +1085,8 @@ public sealed partial class Sandbox
         }
         try
         {
-            k.SaveTo(kCtx, stateWriter, pagesMetaWriter, pagesWriter, appMFExcludeCommittedZeroPages: true, resume: leaveRunning, graphEngine: null);
+            k.SaveTo(kCtx, stateWriter, pagesMetaWriter, pagesWriter, appMFExcludeCommittedZeroPages: true, resume: leaveRunning, graphEngine: null,
+                vfsOpts: new Gvx.Sentry.Vfs.PrepareSaveOptions { ValidateMetadata = true });
         }
         catch (Exception e) when (e is Gvx.State.StateException or IOException or InvalidOperationException or NotSupportedException)
         {

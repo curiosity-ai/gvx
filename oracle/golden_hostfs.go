@@ -1797,6 +1797,12 @@ end`,
 }
 
 func goldenHostfs(dir string) error {
+	// The scripts make files that only root may open (mode 000) and other
+	// owners; as another user the host answers differently.
+	if os.Geteuid() != 0 {
+		fmt.Fprintln(os.Stderr, "hostfs: skipped, keeping the committed data: needs root")
+		return copyDir(filepath.Join("..", "tests", "golden", "hostfs"), dir)
+	}
 	var outs []string
 	for run := 0; run < 2; run++ {
 		var b strings.Builder

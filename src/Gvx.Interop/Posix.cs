@@ -762,15 +762,19 @@ public static unsafe partial class Posix
     [LibraryImport(Libc, SetLastError = true)]
     private static partial int utimensat(int dirfd, byte* path, Timespec* times, int flags);
 
-    [LibraryImport(Libc, SetLastError = true)]
-    private static partial long syscall(long nr, long a1, nint a2, nint a3, long a4, long a5, long a6);
+    // syscall(3) with Linux numbers goes through LinuxSys, which skips the
+    // call off Linux and fails with ENOSYS. Ret and RetRaw read that errno.
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static long syscall(long nr, long a1, nint a2, nint a3, long a4, long a5, long a6) =>
+        LinuxSys.Syscall(nr, (ulong)a1, (ulong)a2, (ulong)a3, (ulong)a4, (ulong)a5, (ulong)a6);
 
-    [LibraryImport(Libc, EntryPoint = "syscall", SetLastError = true)]
-    private static partial long syscall_u(long nr, ulong a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static long syscall_u(long nr, ulong a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6) =>
+        LinuxSys.Syscall(nr, a1, a2, a3, a4, a5, a6);
 
-    [LibraryImport(Libc, EntryPoint = "syscall")]
-    [SuppressGCTransition]
-    private static partial long syscall_raw(long nr, ulong a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6);
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static long syscall_raw(long nr, ulong a1, ulong a2, ulong a3, ulong a4, ulong a5, ulong a6) =>
+        LinuxSys.RawSyscall(nr, a1, a2, a3, a4, a5, a6);
 
     [LibraryImport(Libc)]
     private static partial int getpagesize();
